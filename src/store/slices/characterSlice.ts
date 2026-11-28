@@ -15,13 +15,48 @@ import type { LifeStore } from '../lifeStore';
 import { APPEARANCE_HEADS, APPEARANCE_OUTFITS, APPEARANCE_TONES, appearanceKey, appearanceOf, readAppearance } from '@interfaces/appearance';
 import { canWearCostume,isCostumeId,isFashionId } from '@interfaces/costumes';
 import { applySectWarSeat } from '@core/life/sectWarHonor';
+import { forgeItem, markForgeSeen, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
 
 export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
+): Pick<LifeStore, 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
   return {
+    forgeStart: (req: ForgeRequest) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat) return { ok: false, reason: 'not_playing' as ForgeFailReason };
+      let reason: ForgeFailReason | undefined;
+      const next = produce(state, (draft) => {
+        const r = forgeItem(draft, req);
+        if (!r.ok) reason = r.reason;
+      });
+      if (reason) return { ok: false, reason };
+      // 結果先存檔，介面之後先播動畫（中途退出唔會重抽）
+      save(next, true);
+      set({ state: next });
+      return { ok: true };
+    },
+
+    forgeMarkSeen: () => {
+      const { state } = get();
+      if (!state?.character.forgeLast || state.character.forgeLast.seen) return;
+      const next = produce(state, (draft) => { markForgeSeen(draft); });
+      save(next);
+      set({ state: next });
+    },
+
+    meltForged: (id: string) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing') return { ok: false, refund: 0 };
+      let out: { ok: boolean; refund: number; reason?: string } = { ok: false, refund: 0 };
+      const next = produce(state, (draft) => { out = meltForgedGear(draft, id); });
+      if (!out.ok) return out;
+      save(next);
+      set({ state: next });
+      return out;
+    },
+
     recordSectWarSeat: seat => {
       const { state } = get();
       if (!state || state.phase !== 'playing') return;

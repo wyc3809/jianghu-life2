@@ -1,4 +1,5 @@
 import type { LifeGameState } from '@interfaces/lifeEngine';
+import { rollForgeDrop } from './forge';
 import { getRng } from '@core/random';
 import { syncRngFromState, snapshotRng } from './gameState';
 import { getSkillDef } from '@data/skills/catalog';
@@ -489,6 +490,9 @@ export function attemptCultivationBreakthrough(state: LifeGameState): Breakthrou
       lines.push(`儲備修為已轉入新境界，修為＋${Math.floor(reserveReleased).toLocaleString('zh-Hant')}。`);
     }
     const prestigeGain = 0;
+    // 大突破必跌鍛造台（2026-11-28；每日上限照計）
+    const forgeLine = rollForgeDrop(state, 'breakthrough', { key: String(nextTier.level) });
+    if (forgeLine) lines.push(forgeLine);
     pushChronicle(state, lines);
     snapshotRng(state);
     return {

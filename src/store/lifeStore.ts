@@ -1,4 +1,5 @@
 import { queueCloudSync } from '../cloud/sync';
+import type { ForgeFailReason, ForgeRequest } from '@core/life/forge';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import type { CombatReplay, LifeGameState, LifeMoment } from '@interfaces/lifeEngine';
@@ -111,6 +112,12 @@ export interface LifeStore {
   huashanClose: () => void;
   /** 免費換裝（不耗修煉次數） */
   equipOwned: (gearId: string, preset?: 'normal' | 'duel') => void;
+  /** 鍛造台：打造（結果即時存檔，之後介面播動畫） */
+  forgeStart: (req: ForgeRequest) => { ok: boolean; reason?: ForgeFailReason };
+  /** 鍛造動畫播完或跳過 */
+  forgeMarkSeen: () => void;
+  /** 熔煉打造品，退回部分銀兩 */
+  meltForged: (id: string) => { ok: boolean; refund: number; reason?: string };
   /** 「獲得新裝備」彈窗：換上或先收好 */
   resolveGearCompare: (action: 'equip' | 'keep') => void;
   foundSect: (sectName: string) => void;

@@ -1,6 +1,32 @@
 import { applyGearPatch, getGearPatch } from './overrides';
 
-export type GearSlot = 'weapon' | 'armor' | 'accessory';
+export type GearSlot = 'weapon' | 'armor' | 'accessory' | 'head' | 'feet' | 'cloak';
+
+/**
+ * 裝備部位清單（唯一來源）。之後加腰帶、護腕只需要喺度加一行（2026-11-28 新增頭飾、鞋具、披風）。
+ * order＝人物頁同列表排序。
+ */
+export interface GearSlotMeta {
+  id: GearSlot;
+  /** 人物頁欄名 */
+  label: string;
+  /** 詞綴／文案用雅稱 */
+  formal: string;
+}
+export const GEAR_SLOT_META: readonly GearSlotMeta[] = [
+  { id: 'weapon', label: '武器', formal: '兵刃' },
+  { id: 'armor', label: '護甲', formal: '護體' },
+  { id: 'accessory', label: '飾品', formal: '佩飾' },
+  { id: 'head', label: '頭飾', formal: '冠戴' },
+  { id: 'cloak', label: '披風', formal: '披氅' },
+  { id: 'feet', label: '鞋具', formal: '履靴' },
+];
+export const GEAR_SLOTS: readonly GearSlot[] = GEAR_SLOT_META.map((s) => s.id);
+
+/** 全部部位為空嘅裝備欄 */
+export function blankEquipment(): Record<GearSlot, string | null> {
+  return Object.fromEntries(GEAR_SLOTS.map((s) => [s, null])) as Record<GearSlot, string | null>;
+}
 /** 白（common）＜綠（fine）＜藍（rare）＜紫（epic）＜橙（mythic）＜紅（divine） */
 export type GearRarity = 'common' | 'fine' | 'rare' | 'epic' | 'mythic' | 'divine';
 export type WeaponKind = 'sword' | 'blade' | 'spear' | 'staff' | 'whip' | 'bow' | 'hidden';
@@ -117,6 +143,16 @@ export const GEAR_CATALOG: GearDef[] = [
     combat: { hitBonus: 0.04 },
     description: '門中信物，內息更穩。',
   },
+  // ── 2026-11-28 新部位：頭飾、披風、鞋具（凡至珍；絕以上只可打造） ──
+  { id: 'bamboo-hat', name: '竹笠', slot: 'head', rarity: 'common', maxQiBonus: 5, combat: { hitBonus: 0.01 }, description: '擋得風雨，也遮得幾分行藏。' },
+  { id: 'green-gauze-hood', name: '青紗頭巾', slot: 'head', rarity: 'fine', maxQiBonus: 10, combat: { hitBonus: 0.02 }, description: '束髮輕便，出手時視線不受遮擋。' },
+  { id: 'jade-hair-crown', name: '束髮玉冠', slot: 'head', rarity: 'rare', maxQiBonus: 18, martialBonus: 3, combat: { hitBonus: 0.03 }, description: '玉冠端正，運氣時心神愈定。' },
+  { id: 'hemp-cloak', name: '麻布披風', slot: 'cloak', rarity: 'common', defense: 1, maxHpBonus: 10, description: '粗麻縫成，夜宿荒郊時可當被褥。' },
+  { id: 'felt-mantle', name: '青氈斗篷', slot: 'cloak', rarity: 'fine', defense: 4, maxHpBonus: 20, description: '氈面厚實，寒風與流矢都擋去幾分。' },
+  { id: 'dark-feather-cloak', name: '玄羽大氅', slot: 'cloak', rarity: 'rare', defense: 6, maxHpBonus: 35, combat: { reflect: 0.02 }, description: '羽毛層疊，刀鋒掠過時每每滑開。' },
+  { id: 'straw-sandals', name: '草鞋', slot: 'feet', rarity: 'common', combat: { evasion: 0.01 }, description: '腳底透氣，走慣了倒也輕快。' },
+  { id: 'cloth-boots', name: '布靴', slot: 'feet', rarity: 'fine', defense: 1, combat: { evasion: 0.02 }, description: '千層底納得結實，奔走百里不磨腳。' },
+  { id: 'swift-boots', name: '快靴', slot: 'feet', rarity: 'rare', defense: 2, combat: { evasion: 0.03, hitBonus: 0.01 }, description: '鹿皮軟底，落地無聲，身法更見靈動。' },
   {
     id: 'inkrain-sword',
     name: '墨雨劍',
@@ -424,7 +460,23 @@ export function formatGearSpecialLine(def: GearDef): string {
   return `絕技·${s.name}${chanceBit}：${s.description}`;
 }
 
+/** 打造裝備 id 前綴；定義存喺角色存檔（LifeCharacter.forgedGear），由 registerForgedGear 登記 */
+export const FORGED_GEAR_PREFIX = 'forged:';
+const forgedRegistry = new Map<string, GearDef>();
+
+/** 登記打造裝備，令 getGearDef 查得到（讀檔、新角色、打造、熔煉後都要叫） */
+export function registerForgedGear(defs: readonly GearDef[] | undefined, replace = false): void {
+  if (replace) forgedRegistry.clear();
+  // 深拷貝：來源可能係 immer draft，produce 完之後會失效
+  for (const d of defs ?? []) if (d?.id?.startsWith(FORGED_GEAR_PREFIX)) forgedRegistry.set(d.id, JSON.parse(JSON.stringify(d)) as GearDef);
+}
+
+export function unregisterForgedGear(id: string): void {
+  forgedRegistry.delete(id);
+}
+
 export function getGearDef(id: string): GearDef | undefined {
+  if (id.startsWith(FORGED_GEAR_PREFIX)) return forgedRegistry.get(id);
   const base = GEAR_CATALOG.find((g) => g.id === id);
   if (!base) return undefined;
   const patch = getGearPatch(id);

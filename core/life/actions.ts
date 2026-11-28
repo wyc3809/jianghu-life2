@@ -1,4 +1,5 @@
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
+import { GEAR_SLOTS } from '@data/equipment/catalog';
 import { DAILY_TRAINING_ACTIONS } from '@data/redesign/martialEconomyParams';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
@@ -584,7 +585,7 @@ export function applyPracticeOutcome(
       break;
     }
     case 'equip_best': {
-      for (const slot of ['weapon', 'armor', 'accessory'] as const) {
+      for (const slot of GEAR_SLOTS) {
         const best = c.gear
           .map((id) => getGearDef(id))
           .filter((d) => d && d.slot === slot)

@@ -23,6 +23,10 @@ import { tickActionPoints } from '../../core/life/actionPoints';
 import { performPracticeAction } from '../../core/life/actions';
 import { accrueIdleSilver, harvestIdleSilver } from '../../core/life/idleHarvest';
 import { SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageReward } from '../../core/life/sparDuel';
+import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
+import { equipGear, combatPowerScore } from '../../core/life/equipment';
+import { GEAR_SLOTS, getGearDef, type GearSlot } from '../../data/equipment/catalog';
+import { FORGE_RARITIES, type ForgeHeat } from '../../data/redesign/forgeParams';
 import { settleSparTraining } from '../../core/life/sparTraining';
 import { addCultivationXp } from '../../core/life/cultivation';
 import { addJadePending } from '../../core/life/jadePending';
@@ -76,6 +80,36 @@ function sparFight(s: LifeGameState, stage: number) {
     }
   }
   return { won: false, kills, sec };
+}
+
+const FORGE_ON = process.env.FORGE !== '0';
+/** 鍛造策略：每台都打；揀戰力最弱嘅部位；錢多先加火；打完比較，較好就換上，換落嘅打造品熔掉 */
+function forgeAll(s: LifeGameState, st: { forges: number; forgeSilver: number }) {
+  if (!FORGE_ON) return;
+  const c = s.character;
+  const piece = (slot: GearSlot) => {
+    const id = c.equipment[slot];
+    return id ? combatPowerScore({ ...c, equipment: { weapon: null, armor: null, accessory: null, [slot]: id } }) : 0;
+  };
+  for (const rarity of [...FORGE_RARITIES].reverse()) {
+    while (forgeTableCount(s, rarity) > 0) {
+      const slot = [...GEAR_SLOTS].sort((a, b) => piece(a) - piece(b))[0]!;
+      const kind = getGearDef(c.equipment.weapon ?? '')?.weaponKind ?? 'sword';
+      const heat: ForgeHeat = c.money >= forgeCost(s, rarity, 'fierce') * 4 ? 'fierce' : c.money >= forgeCost(s, rarity, 'strong') * 3 ? 'strong' : 'gentle';
+      const req = { tableRarity: rarity, slot, weaponKind: kind, heat };
+      if (forgeBlockReason(s, req)) return;
+      const r = forgeItem(s, req);
+      if (!r.ok || !r.item) return;
+      st.forges++; st.forgeSilver += r.record!.cost;
+      const before = piece(slot);
+      const after = combatPowerScore({ ...c, equipment: { weapon: null, armor: null, accessory: null, [slot]: r.item.id } });
+      const old = c.equipment[slot];
+      if (after > before) {
+        equipGear(s, r.item.id);
+        if (old && old.startsWith('forged:') && !isForgedEquipped(s, old)) meltForgedGear(s, old);
+      } else meltForgedGear(s, r.item.id);
+    }
+  }
 }
 
 function learnAndEquip(meta: AncestryMeta, s: LifeGameState) {
@@ -151,7 +185,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
   s.pending = null;
   Object.assign(s.character.flags, { newbie_done: true, coach_done: true, newbie_trial_won: true });
   const meta = emptyAncestry();
-  const stats = { pulls: 0, events: 0, wins: 0, sparSec: 0, wallDays: 0, seen: new Set<string>(), lastFightSec: 0 };
+  const stats = { pulls: 0, events: 0, wins: 0, sparSec: 0, wallDays: 0, seen: new Set<string>(), lastFightSec: 0, forges: 0, forgeSilver: 0 };
   const rows: unknown[] = [];
   const onlineSec = prof.minutes * 60 / prof.sessions;
   const gapSec = (86400 - prof.minutes * 60) / prof.sessions;
@@ -174,6 +208,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       settle(meta, s);
       for (const g of GROWTH_GUIDES) claimGrowthGuide(meta, s, g.id);
       spendJadeAndPages(meta, s, stats);
+      forgeAll(s, stats);
       if (sess === 0) for (let i = 0; i < 3; i++) performPracticeAction(s, 'train_martial');
       // 事件：上線時間四成，受疲勞限制
       const eventBudget = Math.floor(onlineSec * 0.4 / EVENT_SEC);
@@ -197,6 +232,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
         addCultivationXp(s, sparStageClearXp(s, stage));
         if (stage % 10 === 0 && Number(c.flags.spar_jade_stage ?? 0) < stage) { c.flags.spar_jade_stage = stage; addJadePending(s, JADE_PER_SPAR_SCENE); }
         c.flags.spar_stage = stage + 1;
+        awardSparStageForgeTable(s, stage);
       }
       tickCultivation(s, onlineSec);
       while (canAttemptBreakthrough(s)) { attemptCultivationBreakthrough(s); markLevel(); }
@@ -212,7 +248,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       day, tier: c.cultivation.tier, spar: sparSavedStage(s) - 1, rating: combatRating(s),
       martial: c.martial, hp: c.maxHealth, months: c.stats.monthsLived, events: stats.events, wins: stats.wins,
       pulls: stats.pulls, arts: c.skills.length, mainVols: ext[0] ? ownedVolumes(c, ext[0]).length : 0,
-      equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays,
+      equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
       sparMinPerDay: Math.round(stats.sparSec / 60 / day), distinct: stats.seen.size, lastFightSec: stats.lastFightSec,
     });
   }

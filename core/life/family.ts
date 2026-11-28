@@ -183,8 +183,7 @@ export function previewInheritanceMoney(state: LifeGameState): number {
 /** 家族裝備庫：所有持有＋穿戴中嘅裝備（去重），接班時全數傳落後人 */
 export function familyGearCarry(state: LifeGameState): string[] {
   const c = state.character;
-  const eq = c.equipment ?? { weapon: null, armor: null, accessory: null };
-  const ids = [...(c.gear ?? []), eq.weapon, eq.armor, eq.accessory].filter(
+  const ids = [...(c.gear ?? []), ...Object.values(c.equipment ?? {})].filter(
     (x): x is string => typeof x === 'string' && x.length > 0,
   );
   return [...new Set(ids)];

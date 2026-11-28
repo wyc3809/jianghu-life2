@@ -203,11 +203,42 @@ export interface StoryState {
   nextMilestone: number;
 }
 
+/** 打造裝備（GearDef 形狀＋打造資料）；詳細型別見 core/life/forge.ts */
+export interface ForgedGearRecord {
+  id: string;
+  name: string;
+  slot: string;
+  rarity: string;
+  [key: string]: unknown;
+}
+
+/** 一次打造嘅逐敲紀錄：每敲揭開後嘅稀有度同全部已揭數值文字 */
+export interface ForgeSessionRecord {
+  itemId: string;
+  tableRarity: string;
+  finalRarity: string;
+  heat: string;
+  cost: number;
+  strikes: { rarity: string; upgraded: boolean; lines: string[] }[];
+  special?: string;
+  seen: boolean;
+}
+
+/** 裝備欄：原三格必有；頭飾、鞋具、披風（2026-11-28）舊存檔可能冇，當空置 */
+export interface EquipmentSlots {
+  weapon: string | null;
+  armor: string | null;
+  accessory: string | null;
+  head?: string | null;
+  feet?: string | null;
+  cloak?: string | null;
+}
+
 export interface MartialPreset {
   external: (string | null)[];
   internal: string | null;
   qinggong: string | null;
-  equipment: { weapon: string | null; armor: string | null; accessory: string | null };
+  equipment: EquipmentSlots;
 }
 
 export interface LifeCharacter {
@@ -243,11 +274,7 @@ export interface LifeCharacter {
   /** 升至下一階所需戰鬥等值次數 */
   skillAdvanceNeed: Record<string, number>;
   gear: string[];
-  equipment: {
-    weapon: string | null;
-    armor: string | null;
-    accessory: string | null;
-  };
+  equipment: EquipmentSlots;
   /** 主修：招式／內功／身法各一門（未揀＝預設第一門學識嘅，見 core/life/schools.ts） */
   mainArts?: { external?: string; internal?: string; qinggong?: string };
   /** 五格外功；內功及身法獨立保存。 */
@@ -255,6 +282,12 @@ export interface LifeCharacter {
   supportArts?: { internal: string | null; qinggong: string | null };
   /** 普通配搭沿用原欄位；對戰配搭獨立保存並共用收藏。 */
   combatLoadout?: MartialPreset;
+  /** 鍛造台存量（按稀有度；2026-11-28，見 design/gdd/forge-system.md） */
+  forgeTables?: Partial<Record<'common' | 'fine' | 'rare' | 'epic' | 'mythic' | 'divine', number>>;
+  /** 打造裝備定義（形狀同 data/equipment/catalog.ts GearDef，id 以 forged: 開頭；讀檔時登記） */
+  forgedGear?: ForgedGearRecord[];
+  /** 最近一次打造嘅逐敲紀錄（未播完嘅動畫可以重播） */
+  forgeLast?: ForgeSessionRecord | null;
   /** 秘笈升階（帳戶家族收藏嘅鏡像，畀戰鬥計威力用；見 core/life/gacha.ts） */
   manualStars?: Record<string, number>;
   /** 外功七卷：已得嘅卷號（1–7）；冇記錄＝只有卷一 */
@@ -695,6 +728,9 @@ export const lifeCharacterSchema = z.object({
       weapon: z.string().nullable(),
       armor: z.string().nullable(),
       accessory: z.string().nullable(),
+      head: z.string().nullable().optional(),
+      feet: z.string().nullable().optional(),
+      cloak: z.string().nullable().optional(),
     })
     .default({ weapon: 'old-sword', armor: 'plain-robe', accessory: null }),
   mainArts: z
@@ -705,8 +741,18 @@ export const lifeCharacterSchema = z.object({
   combatLoadout: z.object({
     external: z.array(z.string().nullable()).max(MARTIAL_LOADOUT_LIMIT),
     internal: z.string().nullable(), qinggong: z.string().nullable(),
-    equipment: z.object({ weapon: z.string().nullable(), armor: z.string().nullable(), accessory: z.string().nullable() }),
+    equipment: z.object({
+      weapon: z.string().nullable(), armor: z.string().nullable(), accessory: z.string().nullable(),
+      head: z.string().nullable().optional(), feet: z.string().nullable().optional(), cloak: z.string().nullable().optional(),
+    }),
   }).optional(),
+  forgeTables: z.record(z.string(), z.number()).optional(),
+  forgedGear: z.array(z.object({ id: z.string(), name: z.string(), slot: z.string(), rarity: z.string() }).passthrough()).optional(),
+  forgeLast: z.object({
+    itemId: z.string(), tableRarity: z.string(), finalRarity: z.string(), heat: z.string(), cost: z.number(),
+    strikes: z.array(z.object({ rarity: z.string(), upgraded: z.boolean(), lines: z.array(z.string()) })),
+    special: z.string().optional(), seen: z.boolean(),
+  }).nullable().optional(),
   manualStars: z.record(z.string(), z.number()).optional(),
   volumes: z.record(z.string(), z.array(z.number())).optional(),
   sectId: z.string().nullable(),

@@ -32,13 +32,13 @@ function balances(state: LifeGameState, prestigeBefore?: number) {
 }
 
 function gearIcon(def: GearDef): IconKind {
-  if (def.slot === 'armor') return 'armor';
-  if (def.slot === 'accessory') return 'accessory';
+  if (def.slot === 'armor' || def.slot === 'cloak') return 'armor';
+  if (def.slot !== 'weapon') return 'accessory';
   return def.weaponKind ?? 'sword';
 }
 
 function gearPattern(def: GearDef): CardPattern {
-  return def.slot === 'weapon' ? 'blade' : def.slot === 'armor' ? 'guard' : 'charm';
+  return def.slot === 'weapon' ? 'blade' : def.slot === 'armor' || def.slot === 'cloak' ? 'guard' : 'charm';
 }
 
 function gearStats(def: GearDef, equipped: GearDef | undefined): RewardStat[] {

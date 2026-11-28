@@ -1,4 +1,5 @@
 import type { LifeCharacter, LifeGameState, MartialPreset } from '@interfaces/lifeEngine';
+import { GEAR_SLOTS } from '@data/equipment/catalog';
 import { getSkillDef, canonicalSkillId, sumInternalPassives } from '@data/skills/catalog';
 import { getGearDef } from '@data/equipment/catalog';
 import { martialSlots, supportMartialSlots, setMartialSlot, equippedMartialArts } from './martialLoadout';
@@ -28,7 +29,7 @@ export function duelPreset(c: LifeCharacter): MartialPreset {
     seen.add(key); return id;
   });
   const equipment = { ...p.equipment };
-  for (const slot of ['weapon', 'armor', 'accessory'] as const) {
+  for (const slot of GEAR_SLOTS) {
     const id = equipment[slot];
     if (id && (!c.gear.includes(id) || getGearDef(id)?.slot !== slot)) equipment[slot] = null;
   }
