@@ -1,5 +1,5 @@
 import type { GearDef, GearRarity } from './catalog';
-import { WEAPON_KIND_LABEL, rarityLabel } from './catalog';
+import { GEAR_SLOT_META, WEAPON_KIND_LABEL, rarityLabel, type GearSlot } from './catalog';
 
 /** Diablo 式詞條行：底材／魔法詞／傳奇獨有 */
 export type GearAffixTier = 'base' | 'magic' | 'legendary';
@@ -22,11 +22,9 @@ export const RARITY_SHORT: Record<GearRarity, string> = {
   divine: '神',
 };
 
-export const SLOT_LABEL = {
-  weapon: '兵刃',
-  armor: '護體',
-  accessory: '佩飾',
-} as const;
+export const SLOT_LABEL: Record<GearSlot, string> = Object.fromEntries(
+  GEAR_SLOT_META.map((s) => [s.id, s.formal]),
+) as Record<GearSlot, string>;
 
 /** 將裝備拆成底材屬性＋魔法詞條（展示用） */
 export function listGearAffixes(def: GearDef): GearAffixLine[] {

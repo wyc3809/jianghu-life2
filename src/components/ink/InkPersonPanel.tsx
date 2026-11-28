@@ -1,4 +1,5 @@
 import { InkPersonOverview } from './InkPersonOverview';
+import { GEAR_SLOTS } from '@data/equipment/catalog';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { InkPersonNativeContext } from './InkPersonSheet';
 import { InkTapCard } from './InkTapCard';
@@ -488,7 +489,7 @@ export function InkPersonPanel({
             })()}
           </p>
           <div className="ink-gear-slots" aria-label="已披掛">
-            {(['weapon', 'armor', 'accessory'] as const).map((slot) => {
+            {GEAR_SLOTS.map((slot) => {
               const id = equipment[slot];
               const def = id ? getGearDef(id) : null;
               const affixes = def ? listGearAffixes(def) : [];

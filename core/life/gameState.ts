@@ -1,4 +1,5 @@
 import { LEGACY_FEATURES_ENABLED, isLegacyEventPaused } from '@data/redesign/legacyFeatures';
+import { syncForgedRegistry } from './forge';
 import { ensureCombatPreset } from './loadoutPresets';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
 import type { LifeCharacter, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
@@ -266,6 +267,7 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
   syncAchievements(state);
 
   ensureCombatPreset(state.character);
+  syncForgedRegistry(state);
   return state;
 }
 
@@ -347,6 +349,8 @@ function migrateLadderV2(c: LifeGameState['character']): void {
 }
 
 export function migrateLifeState(raw: LifeGameState): LifeGameState {
+  // 打造品要喺計裝備加成之前登記（2026-11-28 鍛造台）
+  syncForgedRegistry(raw);
   if (raw.moments?.some(moment => moment.kind === 'rank')) {
     raw.moments = raw.moments.filter(moment => moment.kind !== 'rank');
   }

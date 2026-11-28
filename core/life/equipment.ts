@@ -1,7 +1,7 @@
 import { equippedMartialArts } from './martialLoadout';
 import { sumInternalPassives } from '@data/skills/catalog';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
-import { GEAR_CATALOG, getGearDef, type GearCombatBonus, type GearDef, type GearSlot } from '@data/equipment/catalog';
+import { GEAR_CATALOG, GEAR_SLOTS, blankEquipment, getGearDef, type GearCombatBonus, type GearDef, type GearSlot } from '@data/equipment/catalog';
 import { torsoHpFactor } from './injuryMath';
 import { pushMoment } from './moments';
 
@@ -13,7 +13,7 @@ export function bestOwnedGear(c: LifeCharacter, slot: GearSlot): GearDef | undef
 }
 
 export function emptyEquipment(): Record<GearSlot, string | null> {
-  return { weapon: 'old-sword', armor: 'plain-robe', accessory: null };
+  return { ...blankEquipment(), weapon: 'old-sword', armor: 'plain-robe' };
 }
 
 export function ensureGear(c: LifeCharacter): void {
@@ -131,7 +131,7 @@ function addCombat(
 export function sumGearCombatBonuses(c: LifeCharacter): AggregatedGearCombat {
   ensureGear(c);
   const out = emptyCombatAgg();
-  for (const slot of ['weapon', 'armor', 'accessory'] as const) {
+  for (const slot of GEAR_SLOTS) {
     const id = c.equipment[slot];
     if (!id) continue;
     const def = getGearDef(id);

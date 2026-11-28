@@ -1,4 +1,5 @@
-import type { LifeGameState } from '@interfaces/lifeEngine';
+import type { LifeGameState, EquipmentSlots } from '@interfaces/lifeEngine';
+import { GEAR_SLOTS } from '@data/equipment/catalog';
 import { wuxiaAttributeKeys } from '@interfaces/lifeEngine';
 import { familyGearCarry, getHeirName, listChildNames, previewInheritanceMoney } from './family';
 import { sealGenealogyForLegacy, writeGenealogyChronicle } from './genealogy';
@@ -31,7 +32,7 @@ export interface LegacyCarry {
   /** 家族裝備庫：前人所有裝備 id */
   inheritedGear?: string[];
   /** 前人穿戴配搭（後人照穿） */
-  inheritedEquipment?: { weapon: string | null; armor: string | null; accessory: string | null };
+  inheritedEquipment?: EquipmentSlots;
   /** 跨世族譜殘頁 */
   genealogyChronicle?: string[];
   /** 前世人生題眼 */
@@ -154,7 +155,7 @@ export function applyLegacyToCharacter(state: LifeGameState, legacy: LegacyCarry
     c.gear = [...new Set([...(c.gear ?? []), ...gear])];
     const eq = legacy.inheritedEquipment;
     if (eq) {
-      for (const slot of ['weapon', 'armor', 'accessory'] as const) {
+      for (const slot of GEAR_SLOTS) {
         const id = eq[slot];
         if (id && getGearDef(id)) c.equipment[slot] = id;
       }

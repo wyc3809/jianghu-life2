@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { inkArtUrl } from '../../ui/inkAssets';
+import { InkForgeScreen } from './InkForgeScreen';
+import { forgeTableTotal } from '@core/life/forge';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getGearDef } from '@data/equipment/catalog';
 import { displayGearName } from '@data/equipment/affixes';
@@ -30,6 +33,8 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
   const [slot, setSlot] = useState<(typeof EQUIPMENT_SLOTS)[number] | null>(null), [more, setMore] = useState(false);
   const [notice, setNotice] = useState('');
   const [appearanceOpen,setAppearanceOpen]=useState(false);
+  const [forgeOpen,setForgeOpen]=useState(false);
+  const forgeCount=forgeTableTotal(state);
   const setAppearance=useLifeStore(s=>s.setAppearance);
   const guide = preset === 'normal' ? newbieGuide(state) : null;
   const showGuide = useOnceCoach(state, guide && guide.step !== 'trial' ? guide.step === 'equip' ? 'equip_person' : 'ready' : null);
@@ -61,8 +66,9 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
     <footer className="ink-person-footer">
     <div className="ink-person-vitals">{[{label:'氣血',now:c.health,max:c.maxHealth,icon:'blood' as const,tone:'cinnabar' as const},{label:'內力',now:c.qi??0,max:c.maxQi??0,icon:'qi' as const,tone:'blue' as const}].map(v => <div key={v.label}><span><InkIcon name={v.icon} size={20}/>{v.label}</span><b>{Math.round(v.now).toLocaleString('zh-Hant')}／{v.max.toLocaleString('zh-Hant')}</b><InkBrushBar pct={clampPct(v.now,v.max)} tone={v.tone}/></div>)}</div>
     <div className="ink-person-presets" role="tablist" aria-label="配搭方案">{(['normal','duel'] as const).map(kind => <button key={kind} type="button" role="tab" aria-selected={preset === kind} onClick={() => {onPreset(kind);setNotice('');}}>{kind === 'normal' ? '普通配搭' : '對戰配搭'}</button>)}</div>
-    <div className="ink-person-actions"><button type="button" onClick={() => onView('skills')}><InkIcon name="scroll" size={32}/>武學</button><button type="button" disabled={busy} onClick={()=>setAppearanceOpen(true)}><AppearanceBadge character={c} size={32}/>造型</button><button type="button" onClick={() => setMore(true)}><InkIcon name="pouch" size={32}/>更多</button></div>
+    <div className="ink-person-actions"><button type="button" onClick={() => onView('skills')}><InkIcon name="scroll" size={32}/>武學</button><button type="button" disabled={busy} onClick={()=>setAppearanceOpen(true)}><AppearanceBadge character={c} size={32}/>造型</button><button type="button" className="ink-person-forge" disabled={busy} aria-label={`鍛造台，現有 ${forgeCount} 台`} onClick={()=>setForgeOpen(true)}><img src={inkArtUrl('art/forge/table-common.webp')} alt="" width={32} height={32}/>鍛造{forgeCount>0&&<b className="ink-person-forge-count">{forgeCount}</b>}</button><button type="button" onClick={() => setMore(true)}><InkIcon name="pouch" size={32}/>更多</button></div>
     </footer>
+    {forgeOpen&&<InkForgeScreen onClose={()=>setForgeOpen(false)}/>}
     {appearanceOpen&&<InkAppearancePicker appearance={appearanceOf(c)} sectId={c.sectId} sectStanding={c.sectStanding} flags={c.flags} busy={busy} onConfirm={setAppearance} onClose={()=>setAppearanceOpen(false)}/>}
     {slot && <InkEquipmentPicker key={`${preset}:${slot}`} state={state} slot={slot} preset={preset} busy={busy} onEquip={id => { const ok=onEquip(id); if(ok)setNotice(`${preset==='normal'?'普通':'對戰'}配搭已更新。`); return ok; }} onClose={() => setSlot(null)}/>}
     {more && <InkPersonSheet title="人物詳情" onClose={() => setMore(false)}><nav className="ink-person-more" aria-label="人物更多功能">{entries.map(entry => <button type="button" key={entry.view} onClick={() => {setMore(false);onView(entry.view);}}>{entry.label}</button>)}<button type="button" onClick={() => {setMore(false);onStats();}}>人物誌</button><button type="button" disabled={busy} onClick={() => {onBest();setMore(false);}}>整裝披掛</button></nav></InkPersonSheet>}

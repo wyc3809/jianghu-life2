@@ -1,4 +1,5 @@
 import { buildLifeSummary } from '@core/life/summary';
+import { GEAR_SLOTS } from '@data/equipment/catalog';
 import { InkSaveStatus } from './InkSaveStatus';
 import { InkModal } from './InkModal';
 import { usePrefersReducedMotion } from '../../hooks/useStillMode';
@@ -860,7 +861,7 @@ export function InkPlayScreen({ state }: Props) {
           onSetMartialSlot={setMartialSlotAction}
           onEquipBest={(preset) => {
             if (preset === 'normal') { practice('equip_best'); return; }
-            for (const slot of ['weapon', 'armor', 'accessory'] as const) {
+            for (const slot of GEAR_SLOTS) {
               const best = bestOwnedGear(state.character, slot);
               if(best)equipOwned(best.id, 'duel');
             }

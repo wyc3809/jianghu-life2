@@ -20,6 +20,7 @@
 | Ink scene variants | `src/components/ink/sceneVariants.ts` | season + place |
 | Legacy / death / coach | `legacy.ts` / `death.ts` / `tutorial.ts` | stable |
 | Story chapters | — | **cancelled** |
+| Forge & extra gear slots | `core/life/forge.ts`、`design/gdd/forge-system.md` | EA0.123.0 |
 
 ## Leap packages
 

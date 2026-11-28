@@ -1,4 +1,5 @@
 import { isLegacyEventPaused } from '@data/redesign/legacyFeatures';
+import { rollEventForgeDrop } from './forge';
 import type { EventChoice, GameEvent, LifeGameState } from '@interfaces/lifeEngine';
 import { gameEventSchema } from '@interfaces/lifeEngine';
 import { applyEffects } from './effects';
@@ -784,10 +785,15 @@ export function resolvePendingAuto(state: LifeGameState, event: GameEvent): Reso
 /** 處理一個事件選項；完結時守武學上限（2026-11-28 節奏檢視 P5） */
 export function applyChoice(state: LifeGameState, event: GameEvent, choiceId: string): ResolveResult {
   const before = state.character.martial;
+  // 暫停、無此選擇、條件不足等冇結算嘅情況唔擲鍛造台（要喺結算前判斷）
+  const choice = event.choices.find((ch) => ch.id === choiceId);
+  const resolvable = !isLegacyEventPaused(event.id) && Boolean(choice) && meetsRequirements(state, choice?.requirements);
   const r = applyChoiceInner(state, event, choiceId);
   const cap = enforceMartialCap(r.state, before);
-  if (cap.overflow <= 0) return r;
-  return { ...r, logs: rewriteMartialGainText(r.logs, cap), deltas: rewriteMartialGainText(r.deltas, cap) };
+  const out = cap.overflow <= 0 ? r : { ...r, logs: rewriteMartialGainText(r.logs, cap), deltas: rewriteMartialGainText(r.deltas, cap) };
+  // 奇遇首次：機會跌鍛造台（2026-11-28）
+  const forgeLine = out.died || !resolvable ? null : rollEventForgeDrop(out.state, event);
+  return forgeLine ? { ...out, logs: [...out.logs, forgeLine], deltas: [...out.deltas, forgeLine.replace(/。$/, '')] } : out;
 }
 
 /** 推進一個月；完結時守武學上限 */

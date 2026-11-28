@@ -1,4 +1,5 @@
 import { internalQiRegen } from './martialTurn';
+import { rollForgeDrop } from './forge';
 import { appearanceOf } from '@interfaces/appearance';
 import { BOSS_CONTROL_RESISTANCE, MEDITATE_QI_RATIO, EVENT_FOE_HP_MULT, EVENT_FOE_CHAIN, EVENT_FOE_ATK_MULT, EVENT_FOE_BASELINE, EVENT_FOE_DIFFICULTY } from '@data/redesign/martialEconomyParams';
 import { equippedMartialArts } from './martialLoadout';
@@ -573,6 +574,11 @@ function finishCombatWin(state: LifeGameState, dispositionLabel?: CombatFoeDispo
   lines.push(...syncAchievements(state));
   lines.push(...applyCombatOutcomeRank(state, true, combat.foePower));
   lines.push(...gainPrestigeForCombatWin(state, combat.foePower));
+  // 贏強敵或首領：小機會跌凡良珍鍛造台（2026-11-28）
+  if (combat.source !== 'spar' && (combat.foePower === 'strong' || combat.foePower === 'boss')) {
+    const forgeLine = rollForgeDrop(state, 'combat', { key: combat.title });
+    if (forgeLine) lines.push(forgeLine);
+  }
 
   const chronicleExtra =
     dispositionLabel === 'kill'

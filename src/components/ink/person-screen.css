@@ -21,8 +21,12 @@
 .ink-person-stage { position:relative; flex:1 1 0; min-height:118px; isolation:isolate; }
 .ink-person-figure { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .ink-person-gear-slot { position:absolute; z-index:1; width:78px; min-height:88px; padding:0; border:0; background:transparent; color:#282b25; display:flex; flex-direction:column; align-items:center; gap:0; }
-.ink-person-gear-slot--weapon { left:0; top:25%; }
+/* 六格（2026-11-28）：左列頭飾／武器／鞋具，右列護甲／披風／飾品 */
+.ink-person-gear-slot--head { left:0; top:0; }
+.ink-person-gear-slot--weapon { left:0; top:calc(50% - 44px); }
+.ink-person-gear-slot--feet { left:0; bottom:0; }
 .ink-person-gear-slot--armor { right:0; top:0; }
+.ink-person-gear-slot--cloak { right:0; top:calc(50% - 44px); }
 .ink-person-gear-slot--accessory { right:0; bottom:0; }
 .ink-person-gear-slot > .ink-badge { flex:none; }
 .ink-person-gear-slot strong { font-size:14px; line-height:1.5; background:#f8f1e1db; padding:0 5px; }
@@ -39,7 +43,10 @@
 .ink-person-attributes dd { margin:0; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
 .ink-person-attributes p { display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:4px 8px; margin:6px 0 0; font-size:13px; }
 .ink-person-attributes p b { font-weight:500; }
-.ink-person-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; flex:none; }
+.ink-person-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; flex:none; }
+.ink-person-actions button { position:relative; gap:4px !important; padding:0 4px; font-size:15px !important; white-space:nowrap; }
+.ink-person-actions button > img, .ink-person-actions button > .ink-icon, .ink-person-actions button > span:first-child { width:26px !important; height:26px !important; flex:none; }
+.ink-person-forge-count { position:absolute; top:-6px; right:-4px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:#a33a32; color:#fff8ec; font-size:12px; line-height:20px; }
 .ink-person-actions button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; background:#faf5e8e6; border:1px solid #b4a98f; color:#36382f; font-size:16px; font-weight:700; }
 .ink-person-sheet { position:fixed; inset:auto 0 0; margin:0 auto; width:min(100%,420px); max-width:420px; height:min(62dvh,650px); max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px); padding:12px 14px max(12px,env(safe-area-inset-bottom,0px)); box-sizing:border-box; color:#30362e; background:#f8f2e5; isolation:isolate; border:1px solid #ac9875; overflow:hidden; font-family:var(--game-ui-font); }
 .ink-person-sheet[open] { display:flex; flex-direction:column; gap:7px; }
@@ -93,7 +100,7 @@
   .ink-person-summary strong { font-size:22px; }
   .ink-person-stage { min-height:105px; }
   .ink-person-gear-slot { width:68px; min-height:74px; }.ink-person-gear-slot > .ink-badge { width:52px!important; height:52px!important; }
-  .ink-person-gear-slot--weapon { top:10%; }.ink-person-gear-slot--armor { top:0; }
+  .ink-person-gear-slot--weapon,.ink-person-gear-slot--cloak { top:calc(50% - 37px); }
   .ink-person-gear-slot small { max-width:68px; -webkit-line-clamp:1; }
   .ink-person-attributes { padding-block:4px; }.ink-person-attributes p { margin-top:3px; }
   .ink-person-sheet { height:86dvh; padding:9px 10px max(9px,env(safe-area-inset-bottom,0px)); gap:5px; }
