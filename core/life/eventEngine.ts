@@ -1,4 +1,5 @@
 import { isLegacyEventPaused } from '@data/redesign/legacyFeatures';
+import { REALM_EVENT_MONTH_CHANCE, REALM_PACK_EVENTS } from '@data/events/realmPack';
 import { rollEventForgeDrop } from './forge';
 import type { EventChoice, GameEvent, LifeGameState } from '@interfaces/lifeEngine';
 import { gameEventSchema } from '@interfaces/lifeEngine';
@@ -30,7 +31,7 @@ import {
   JINYONG_SPECIAL_EVENTS,
   JINYONG_ORDINARY_EVENTS,
 } from '@data/events/jinyongTropes';
-import { getRng } from '@core/random';
+import { createRng, getRng } from '@core/random';
 import { rollAdventureGear } from '@data/equipment/catalog';
 import { grantGear } from './equipment';
 import { withRiskAndThree, jitterEffectsForRoll } from './choiceEnrich';
@@ -158,6 +159,7 @@ export function rawCatalog(): GameEvent[] {
       ...BOSS_ENCOUNTER_EVENTS,
       ...ENRICHED_CATALOG,
       ...RANDOM_PACK_EVENTS,
+      ...REALM_PACK_EVENTS,
     ];
     rawCatalogById = new Map(rawCachedCatalog.map((e) => [e.id, e]));
   }
@@ -714,6 +716,20 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     pushChronicle(state, [quietMonthLine(state.year, state.month, seasonLabel(state.month))]);
     snapshotRng(state);
     return state;
+  }
+
+  // 境界事件包（2026-11-28）：每月約兩成機會由本境界事件抽；用衍生亂數，唔郁全域 RNG 序列
+  if (!event) {
+    const realmPool = listEligibleEvents(livePool(REALM_PACK_EVENTS), state);
+    if (realmPool.length) {
+      const rr = createRng((state.seed ^ Math.imul(state.year * 12 + state.month + 1, 0x51ed27)) >>> 0);
+      if (rr.nextFloat() < REALM_EVENT_MONTH_CHANCE) {
+        const total = realmPool.reduce((n, e) => n + (e.weight ?? 10), 0);
+        let roll = rr.nextFloat() * total;
+        event = realmPool.find((e) => (roll -= e.weight ?? 10) <= 0) ?? realmPool[realmPool.length - 1]!;
+        kind = (event.tags ?? []).includes('special') ? 'special' : 'ordinary';
+      }
+    }
   }
 
   if (!event) {

@@ -1,4 +1,5 @@
 import { buildLifeSummary } from '@core/life/summary';
+import { InkWorldBossPanel } from './InkWorldBossPanel';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
 import { InkSaveStatus } from './InkSaveStatus';
 import { InkModal } from './InkModal';
@@ -311,7 +312,7 @@ export function InkPlayScreen({ state }: Props) {
   const onPersonPage = tab === 'person' && !combat && !eventFocus;
   const onLivePage=tab==='jianghu'&&jianghuView==='online'&&onlineFocused&&!combat&&!eventFocus;
   /** 華山論劍／開宗立派：同秘笈閣一樣獨立全畫面（2026-11-16 美術檢視 S6） */
-  const onFeaturePage = tab === 'jianghu' && (jianghuView === 'huashan' || jianghuView === 'sect' || jianghuView === 'sectWar') && !combat && !eventFocus;
+  const onFeaturePage = tab === 'jianghu' && (jianghuView === 'huashan' || jianghuView === 'sect' || jianghuView === 'sectWar' || jianghuView === 'worldBoss') && !combat && !eventFocus;
   const onFullPage = onJianghuMap || onGachaPage || onPersonPage || onLivePage || onFeaturePage;
   /** 交手中隱藏全局氣血條，避免與戰鬥血條重複 */
   // 有重傷／傷殘：名字旁朱砂點（撳入人物欄）
@@ -841,6 +842,7 @@ export function InkPlayScreen({ state }: Props) {
             }} />}
             {jianghuView === 'huashan' && <InkHuashanPanel state={state} onStart={huashanStart} onFight={huashanFight}
               onDismissReport={huashanDismissReport} onCloseTournament={huashanClose} />}
+            {jianghuView === 'worldBoss' && <InkWorldBossPanel state={state} />}
             {jianghuView === 'sect' && <InkJianghuSectPanel state={state} busy={practiceBusy} onPractice={practice}
               onFound={foundSect} onRecruit={recruitDisciple} onTeach={teachDisciple}
               onWar={InkSectWar ? () => setJianghuView('sectWar') : undefined} />}

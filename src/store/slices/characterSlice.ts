@@ -15,14 +15,48 @@ import type { LifeStore } from '../lifeStore';
 import { APPEARANCE_HEADS, APPEARANCE_OUTFITS, APPEARANCE_TONES, appearanceKey, appearanceOf, readAppearance } from '@interfaces/appearance';
 import { canWearCostume,isCostumeId,isFashionId } from '@interfaces/costumes';
 import { applySectWarSeat } from '@core/life/sectWarHonor';
+import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, type WorldBossFightResult } from '@core/life/worldBoss';
+import { WORLD_BOSS_SHARED_BONUS } from '@data/redesign/worldBossParams';
 import { forgeItem, markForgeSeen, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
 
 export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
   return {
+    worldBossSharedWin: () => {
+      const { state } = get();
+      if (!state) return;
+      let changed = false;
+      const next = produce(state, (draft) => { changed = markWorldBossSharedWin(draft); });
+      if (!changed) return;
+      save(next);
+      set({ state: next });
+    },
+
+    worldBossClaim: () => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing') return [];
+      let lines: string[] = [];
+      const next = produce(state, (draft) => { lines = claimWorldBossReward(draft, Date.now(), WORLD_BOSS_SHARED_BONUS)?.lines ?? []; });
+      if (next === state) return [];
+      save(next);
+      set({ state: next });
+      return lines;
+    },
+
+    worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean }) => {
+      const { state } = get();
+      if (!state || state.pendingCombat) return { ok: false as const, reason: 'not_playing' as const };
+      let out: ReturnType<typeof challengeWorldBoss> = { ok: false, reason: 'not_playing' };
+      const next = produce(state, (draft) => { out = challengeWorldBoss(draft, Date.now(), shared); });
+      if (!out.ok) return out;
+      save(next, true);
+      set({ state: next });
+      return out as { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean };
+    },
+
     forgeStart: (req: ForgeRequest) => {
       const { state } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat) return { ok: false, reason: 'not_playing' as ForgeFailReason };

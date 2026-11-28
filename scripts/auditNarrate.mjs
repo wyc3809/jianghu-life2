@@ -18,6 +18,7 @@ const contentFiles = [
   'data/events/bossEncounters.ts',
   'data/events/narrateOverrides.ts',
   'data/events/playabilityPack.ts',
+  'data/events/realmPack.ts',
   'core/life/choiceEnrich.ts',
   'core/life/flavor.ts',
   'core/life/arcs.ts',

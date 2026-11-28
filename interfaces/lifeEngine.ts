@@ -58,6 +58,8 @@ export const requirementSchema = z.object({
   maxAge: z.number().optional(),
   /** 修為境界上限（含）：超過就唔再出。未寫但有舊 maxAge 時按 LEGACY_MAX_AGE_TIER 換算 */
   maxTier: z.number().optional(),
+  /** 修為境界下限（含）：未到就唔出（2026-11-28 境界事件包） */
+  minTier: z.number().optional(),
   minAttrs: partialAttrsSchema.optional(),
   maxAttrs: partialAttrsSchema.optional(),
   minNature: partialNatureSchema.optional(),

@@ -30,6 +30,7 @@ export function meetsRequirements(
   // 舊內容嘅 minAge 唔再作門檻；maxAge 換算做境界上限（審計 C1）
   const maxTier = requirementMaxTier(req);
   if (maxTier !== undefined && (c.cultivation?.tier ?? 0) > maxTier) return false;
+  if (req.minTier !== undefined && (c.cultivation?.tier ?? 0) < req.minTier) return false;
   if (req.minMoney !== undefined && c.money < req.minMoney) return false;
   if (req.minHealth !== undefined && c.health < req.minHealth) return false;
   if (req.minMartial !== undefined && c.martial < req.minMartial) return false;
