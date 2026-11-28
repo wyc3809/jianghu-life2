@@ -1,0 +1,358 @@
+/**
+ * 鍛造台（2026-11-28，設計見 design/gdd/forge-system.md）。
+ *
+ * 流程：揀台 → 揀部位（兵器再揀種類）→ 揀火候 → 開爐。
+ * 結果由 store.forgeStart 一次過計好並存檔，呢度只係逐敲播放 forgeLast 紀錄；
+ * 中途收起再開，未睇完嘅紀錄會由頭重播，唔會重抽。
+ * 素材：public/ink/art/forge/*（Codex 出圖，座標見 production/qa/evidence/redesign/forge-art/README.md）。
+ * 動畫經 animejs（同 src/ui/inkMotion.ts 一樣受減少動態設定控制），全部可以跳過。
+ */
+import { animate } from 'animejs';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { LifeGameState } from '@interfaces/lifeEngine';
+import {
+  GEAR_SLOT_META,
+  RARITY_COLOR_CLASS,
+  WEAPON_KIND_LABEL,
+  getGearDef,
+  type GearDef,
+  type GearRarity,
+  type GearSlot,
+  type WeaponKind,
+} from '@data/equipment/catalog';
+import {
+  FORGE_BAG_LIMIT,
+  FORGE_HEAT,
+  FORGE_RARITIES,
+  FORGE_RARITY_NAME,
+  FORGE_STRIKES,
+  FORGE_UPGRADE_CHANCE,
+  type ForgeHeat,
+} from '@data/redesign/forgeParams';
+import {
+  forgeBlockReason,
+  forgeCost,
+  forgeTableCount,
+  isForgedEquipped,
+  meltRefund,
+  type ForgeFailReason,
+} from '@core/life/forge';
+import { formatGearCombatLine, formatGearSpecialLine, formatGearStatLine } from '@data/equipment/catalog';
+import { useLifeStore } from '../../store/lifeStore';
+import { inkArtUrl } from '../../ui/inkAssets';
+import { inkCountTo, inkPopIn, inkShake, inkStamp, motionReduced } from '../../ui/inkMotion';
+import { equipmentArtUrl, equipmentPiecePower } from '../../ui/personEquipment';
+import { InkPersonSheet } from './InkPersonSheet';
+import './forge-screen.css';
+
+type View = 'pick' | 'strike' | 'done' | 'bag';
+
+const BLOCK_TEXT: Record<ForgeFailReason, string> = {
+  no_table: '尚無此等鍛造台。',
+  no_money: '銀兩不足。',
+  bag_full: `行囊已滿（${FORGE_BAG_LIMIT} 件），請先熔煉。`,
+  not_playing: '此刻不宜開爐。',
+  bad_request: '請重新選擇。',
+};
+
+const RARITY_SHORT: Record<GearRarity, string> = { common: '凡', fine: '良', rare: '珍', epic: '絕', mythic: '曠', divine: '神' };
+const WEAPON_KINDS = Object.keys(WEAPON_KIND_LABEL) as WeaponKind[];
+const HEATS = Object.keys(FORGE_HEAT) as ForgeHeat[];
+const forgeArt = (name: string) => inkArtUrl(`art/forge/${name}.webp`);
+
+/** 一件裝備全部數值文字 */
+function gearLines(def: GearDef): string[] {
+  return [formatGearStatLine(def), formatGearCombatLine(def), formatGearSpecialLine(def)].filter(Boolean);
+}
+
+export function InkForgeScreen({ onClose }: { onClose: () => void }) {
+  const state = useLifeStore((s) => s.state);
+  if (!state) return null;
+  return <ForgeBody state={state} onClose={onClose} />;
+}
+
+function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => void }) {
+  const c = state.character;
+  const last = c.forgeLast ?? null;
+  const [view, setView] = useState<View>(() => (last && !last.seen ? 'strike' : 'pick'));
+  const owned = FORGE_RARITIES.filter((r) => forgeTableCount(state, r) > 0);
+  const [table, setTable] = useState<GearRarity | null>(owned[0] ?? null);
+  const [slot, setSlot] = useState<GearSlot>('weapon');
+  const [kind, setKind] = useState<WeaponKind>(() => getGearDef(c.equipment.weapon ?? '')?.weaponKind ?? 'sword');
+  const [heat, setHeat] = useState<ForgeHeat>('gentle');
+  const [notice, setNotice] = useState('');
+
+  const req = table ? { tableRarity: table, slot, weaponKind: slot === 'weapon' ? kind : undefined, heat } : null;
+  const blocked = req ? forgeBlockReason(state, req) : 'no_table';
+
+  const start = () => {
+    if (!req || blocked) return;
+    const r = useLifeStore.getState().forgeStart(req);
+    if (!r.ok) { setNotice(BLOCK_TEXT[r.reason ?? 'bad_request']); return; }
+    setNotice('');
+    setView('strike');
+  };
+
+  return (
+    <InkPersonSheet title="鍛造台" onClose={onClose} className="ink-forge-sheet">
+      {view === 'pick' && (
+        <div className="ink-forge-pick">
+          <section aria-label="鍛造台">
+            <h3>鍛造台</h3>
+            <div className="ink-forge-tables" role="radiogroup" aria-label="選擇鍛造台">
+              {FORGE_RARITIES.map((r) => {
+                const n = forgeTableCount(state, r);
+                return (
+                  <button key={r} type="button" role="radio" aria-checked={table === r} disabled={n <= 0}
+                    className={`ink-forge-table ink-forge-table--${r}`} onClick={() => setTable(r)}>
+                    <img src={forgeArt(`table-${r}`)} alt="" width={64} height={64} draggable={false} />
+                    <span className={RARITY_COLOR_CLASS[r]}>{FORGE_RARITY_NAME[r]}</span>
+                    <small>×{n}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+          <section aria-label="部位">
+            <h3>部位</h3>
+            <div className="ink-forge-chips" role="radiogroup" aria-label="選擇部位">
+              {GEAR_SLOT_META.map((s) => (
+                <button key={s.id} type="button" role="radio" aria-checked={slot === s.id} onClick={() => setSlot(s.id)}>{s.label}</button>
+              ))}
+            </div>
+            {slot === 'weapon' && (
+              <div className="ink-forge-chips ink-forge-chips--kind" role="radiogroup" aria-label="兵器種類">
+                {WEAPON_KINDS.map((k) => (
+                  <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{WEAPON_KIND_LABEL[k]}</button>
+                ))}
+              </div>
+            )}
+          </section>
+          <section aria-label="火候">
+            <h3>火候</h3>
+            <div className="ink-forge-heats" role="radiogroup" aria-label="選擇火候">
+              {HEATS.map((h) => {
+                const cost = table ? forgeCost(state, table, h) : 0;
+                const chance = Math.round((FORGE_UPGRADE_CHANCE + FORGE_HEAT[h].upgradeBonus) * 100);
+                return (
+                  <button key={h} type="button" role="radio" aria-checked={heat === h} disabled={!table || c.money < cost} onClick={() => setHeat(h)}>
+                    <strong>{FORGE_HEAT[h].name}</strong>
+                    <span>銀兩 {cost.toLocaleString('zh-Hant')}</span>
+                    <small>每敲升品 {chance}%</small>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+          <p className="ink-forge-hint">
+            {table ? `${FORGE_RARITY_NAME[table]}鍛造台敲 ${FORGE_STRIKES[table]} 下起，升品之後順延；每件最多升兩品。` : '奇遇、境界大突破、演武首領同擊敗強敵，都有機會得到鍛造台。'}
+            現有銀兩 {c.money.toLocaleString('zh-Hant')}。
+          </p>
+          {(notice || (table && blocked)) && <p className="ink-forge-notice" role="status">{notice || BLOCK_TEXT[blocked!]}</p>}
+          <div className="ink-forge-actions">
+            <button type="button" className="ink-forge-bag-link" onClick={() => setView('bag')}>
+              行囊（{c.forgedGear?.length ?? 0}／{FORGE_BAG_LIMIT}）
+            </button>
+            <button type="button" className="ink-forge-go" disabled={Boolean(blocked)} onClick={start}>開爐鍛造</button>
+          </div>
+        </div>
+      )}
+      {view === 'strike' && last && <ForgeStrike key={last.itemId} state={state} onDone={() => setView('done')} />}
+      {view === 'done' && last && <ForgeDone state={state} onAgain={() => setView('pick')} onClose={onClose} />}
+      {view === 'bag' && <ForgeBag state={state} onBack={() => setView('pick')} />}
+    </InkPersonSheet>
+  );
+}
+
+/** 逐敲播放：撳鐵砧敲一下揭一條；升品時墨環爆開 */
+function ForgeStrike({ state, onDone }: { state: LifeGameState; onDone: () => void }) {
+  const rec = state.character.forgeLast!;
+  const [step, setStep] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const stageRef = useRef<HTMLButtonElement>(null);
+  const hammerRef = useRef<HTMLImageElement>(null);
+  const ingotRef = useRef<HTMLImageElement>(null);
+  const sparkRef = useRef<HTMLDivElement>(null);
+  const burstRef = useRef<HTMLImageElement>(null);
+  const rarityRef = useRef<HTMLSpanElement>(null);
+  const linesRef = useRef<HTMLOListElement>(null);
+  const total = rec.strikes.length;
+  const shown = step > 0 ? rec.strikes[step - 1]! : null;
+  const rarity = (shown?.rarity ?? rec.tableRarity) as GearRarity;
+  // 只顯示現時品階嘅敲數，唔好預先洩露會唔會升品
+  const shownTotal = step >= total ? total : FORGE_STRIKES[rarity];
+
+  const finish = () => {
+    useLifeStore.getState().forgeMarkSeen();
+    onDone();
+  };
+
+  // 新一條數值落筆出場；升品時題字蓋印
+  useEffect(() => {
+    if (!step) return;
+    const items = linesRef.current?.querySelectorAll('li');
+    if (items?.length) inkPopIn(items[items.length - 1]!, { y: 14 });
+    if (rec.strikes[step - 1]?.upgraded) inkStamp(rarityRef.current);
+  }, [step, rec.strikes]);
+
+  const strike = () => {
+    if (busy) return;
+    if (step >= total) { finish(); return; }
+    const next = rec.strikes[step]!;
+    if (motionReduced()) { setStep(step + 1); return; }
+    setBusy(true);
+    // 鎚由右上揮落，撞正鐵胚即刻反彈
+    animate(hammerRef.current!, {
+      keyframes: [
+        { translateX: '20%', translateY: '2%', rotate: 34, duration: 0 },
+        { translateX: '0%', translateY: '0%', rotate: 0, duration: 150, ease: 'inQuad' },
+        { translateX: '20%', translateY: '2%', rotate: 34, duration: 260, ease: 'outQuad' },
+      ],
+    });
+    window.setTimeout(() => {
+      inkShake(ingotRef.current, 3, 220);
+      playSparks(sparkRef.current);
+      if (next.upgraded && burstRef.current) {
+        burstRef.current.src = forgeArt(`burst-${next.rarity}`);
+        animate(burstRef.current, {
+          keyframes: [
+            { scale: 0.35, opacity: 1, duration: 0 },
+            { scale: 1.15, opacity: 1, duration: 420, ease: 'outBack(1.6)' },
+            { scale: 1.45, opacity: 0, duration: 700, ease: 'inQuad' },
+          ],
+        });
+        inkShake(stageRef.current, 6, 380);
+      }
+      setStep(step + 1);
+      window.setTimeout(() => setBusy(false), next.upgraded ? 520 : 120);
+    }, 150);
+  };
+
+  return (
+    <div className="ink-forge-strike">
+      <div className="ink-forge-scene">
+      <div className="ink-forge-canvas" style={{ backgroundImage: `url(${forgeArt('scene')})` }}>
+      <div className="ink-forge-panel" aria-live="polite">
+        <p className="ink-forge-progress">第 {Math.min(step, total)}／{shownTotal} 敲</p>
+        <span ref={rarityRef} className={`ink-forge-rarity ${RARITY_COLOR_CLASS[rarity]}`}>{FORGE_RARITY_NAME[rarity]}</span>
+        <ol ref={linesRef} className="ink-forge-lines">
+          {(shown?.lines ?? []).map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}
+        </ol>
+        {step === 0 && <p className="ink-forge-tap">點擊鐵砧落鎚</p>}
+      </div>
+      <button ref={stageRef} type="button" className="ink-forge-stage" aria-label={step >= total ? '完成鍛造' : `落鎚（第 ${step + 1} 敲）`} onClick={strike}>
+        <img ref={burstRef} className="ink-forge-burst" src={forgeArt(`burst-${rarity}`)} alt="" draggable={false} />
+        <img ref={ingotRef} className="ink-forge-ingot" src={forgeArt('blank-ingot')} alt="" draggable={false} />
+        <div ref={sparkRef} className="ink-forge-sparks" style={{ backgroundImage: `url(${forgeArt('sparks-sheet')})` }} />
+        <img ref={hammerRef} className="ink-forge-hammer" src={forgeArt('hammer')} alt="" draggable={false} />
+        {step >= total && <span className="ink-forge-stage-done">爐火已熄，點擊取出</span>}
+      </button>
+      </div>
+      </div>
+      <div className="ink-forge-actions">
+        <button type="button" onClick={finish}>跳過</button>
+      </div>
+    </div>
+  );
+}
+
+/** 火花圖集：8 格逐格播 */
+function playSparks(el: HTMLDivElement | null) {
+  if (!el) return;
+  const o = { f: 0 };
+  el.style.opacity = '1';
+  animate(o, {
+    f: 7.99,
+    duration: 420,
+    ease: 'linear',
+    onUpdate: () => { el.style.backgroundPositionX = `${(Math.floor(o.f) / 7) * 100}%`; },
+    onComplete: () => { el.style.opacity = '0'; el.style.backgroundPositionX = '0%'; },
+  });
+}
+
+/** 完成：成品、全部數值、戰力比較；裝備／收入行囊／熔煉 */
+function ForgeDone({ state, onAgain, onClose }: { state: LifeGameState; onAgain: () => void; onClose: () => void }) {
+  const c = state.character;
+  const rec = c.forgeLast!;
+  const def = getGearDef(rec.itemId);
+  const scoreRef = useRef<HTMLElement>(null);
+  const [notice, setNotice] = useState('');
+  const current = def ? getGearDef(c.equipment[def.slot] ?? '') : undefined;
+  const power = useMemo(() => (def ? equipmentPiecePower(c, def) : 0), [c, def]);
+  const currentPower = useMemo(() => (current ? equipmentPiecePower(c, current) : 0), [c, current]);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    inkStamp(nameRef.current);
+    inkCountTo(scoreRef.current, 0, power, (n) => Math.round(n).toLocaleString('zh-Hant'));
+  }, [power]);
+
+  if (!def) {
+    return <div className="ink-forge-done"><p>此件已熔煉。</p><div className="ink-forge-actions"><button type="button" onClick={onAgain}>再鍛一件</button></div></div>;
+  }
+  const equipped = isForgedEquipped(state, def.id);
+  // 同敲擊時同一套字眼（攻擊、內力…），再加絕技
+  const finalLines = rec.itemId === def.id ? rec.strikes.at(-1)?.lines ?? [] : [];
+  const doneLines = finalLines.length ? [...finalLines, ...(rec.special ? [rec.special] : [])] : gearLines(def);
+  const slotLabel = GEAR_SLOT_META.find((s) => s.id === def.slot)?.label ?? '';
+  const delta = power - currentPower;
+  return (
+    <div className="ink-forge-done">
+      <div className="ink-forge-result">
+        <img src={forgeArt(`burst-${def.rarity}`)} alt="" className="ink-forge-result-ring" draggable={false} />
+        <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{RARITY_SHORT[def.rarity]}品 · {slotLabel}</p>
+        <h3 ref={nameRef} className={RARITY_COLOR_CLASS[def.rarity]}>{def.name}</h3>
+        <img className="ink-forge-result-icon" src={equipmentArtUrl(def, def.slot)} alt="" width={96} height={96} draggable={false} />
+        <ul className="ink-forge-lines">{doneLines.map((line) => <li key={line}>{line}</li>)}</ul>
+        <p className="ink-forge-score">裝備評分 <strong ref={scoreRef}>{power.toLocaleString('zh-Hant')}</strong>
+          <span className={delta >= 0 ? 'is-up' : 'is-down'}>{current ? `較現有${delta >= 0 ? '＋' : '－'}${Math.abs(delta).toLocaleString('zh-Hant')}` : `${slotLabel}欄空置`}</span>
+        </p>
+      </div>
+      {notice && <p className="ink-forge-notice" role="status">{notice}</p>}
+      <div className="ink-forge-actions ink-forge-actions--three">
+        <button type="button" disabled={equipped} onClick={() => { useLifeStore.getState().equipOwned(def.id); setNotice(`已裝備「${def.name}」。`); }}>{equipped ? '已裝備' : '裝備'}</button>
+        <button type="button" disabled={equipped} onClick={() => {
+          const r = useLifeStore.getState().meltForged(def.id);
+          setNotice(r.ok ? `熔回銀兩 ${r.refund.toLocaleString('zh-Hant')}。` : '未能熔煉。');
+        }}>熔煉（＋{meltRefund(state, def.id).toLocaleString('zh-Hant')}）</button>
+        <button type="button" onClick={forgeTableTotalOf(state) > 0 ? onAgain : onClose}>{forgeTableTotalOf(state) > 0 ? '再鍛一件' : '收入行囊'}</button>
+      </div>
+    </div>
+  );
+}
+
+function forgeTableTotalOf(state: LifeGameState): number {
+  return FORGE_RARITIES.reduce((n, r) => n + forgeTableCount(state, r), 0);
+}
+
+/** 行囊：打造品一覽，可熔煉 */
+function ForgeBag({ state, onBack }: { state: LifeGameState; onBack: () => void }) {
+  const items = (state.character.forgedGear ?? []).map((g) => getGearDef(g.id)).filter((d): d is GearDef => Boolean(d));
+  const [notice, setNotice] = useState('');
+  return (
+    <div className="ink-forge-bag">
+      <p className="ink-forge-hint">打造所得 {items.length}／{FORGE_BAG_LIMIT} 件。熔煉退回所付銀兩四成；已裝備者須先卸下。</p>
+      {notice && <p className="ink-forge-notice" role="status">{notice}</p>}
+      <ul>
+        {items.map((d) => {
+          const equipped = isForgedEquipped(state, d.id);
+          return (
+            <li key={d.id}>
+              <div>
+                <strong className={RARITY_COLOR_CLASS[d.rarity]}>{d.name}</strong>
+                <small>{RARITY_SHORT[d.rarity]}品 · {GEAR_SLOT_META.find((s) => s.id === d.slot)?.label}{equipped ? ' · 已裝備' : ''}</small>
+                <small>{gearLines(d).join('；')}</small>
+              </div>
+              <button type="button" disabled={equipped} onClick={() => {
+                const r = useLifeStore.getState().meltForged(d.id);
+                setNotice(r.ok ? `「${d.name}」熔回銀兩 ${r.refund.toLocaleString('zh-Hant')}。` : '未能熔煉。');
+              }}>熔煉</button>
+            </li>
+          );
+        })}
+        {!items.length && <li className="is-empty">尚未打造任何裝備。</li>}
+      </ul>
+      <div className="ink-forge-actions"><button type="button" onClick={onBack}>返回鍛造台</button></div>
+    </div>
+  );
+}

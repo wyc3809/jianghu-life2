@@ -1,0 +1,84 @@
+/* 鍛造台（2026-11-28）。場景 1080×1350：鐵砧工作面中心約 (50%, 65.4%)；火花每格敲擊點 (50%, 66%)。 */
+/* 全版面（玩家要求）：蓋滿畫面，留返安全區 */
+.ink-person-sheet.ink-forge-sheet { --forge-gap: 10px; inset: 0; width: min(100%, 420px); height: 100dvh; max-height: none; border-width: 0 1px; padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+.ink-forge-sheet > header h2 { font-family: var(--font-wuxia-title); font-weight: 400; font-size: 30px; letter-spacing: .12em; }
+.ink-forge-pick, .ink-forge-strike, .ink-forge-done, .ink-forge-bag { display: flex; flex-direction: column; gap: var(--forge-gap); min-height: 0; overflow-y: auto; padding-bottom: 4px; }
+.ink-forge-pick h3 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: .12em; color: #3a352a; }
+.ink-forge-sheet { font-family: var(--font-body); }
+
+.ink-forge-tables { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.ink-forge-table { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 0 2px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit; }
+.ink-forge-table img { width: 100%; max-width: 64px; height: auto; aspect-ratio: 1; }
+.ink-forge-table span { font-size: 13px; font-weight: 700; }
+.ink-forge-table small { font-size: 12px; color: var(--ink-mid, #5a5648); }
+.ink-forge-table[aria-checked='true'] { border-color: #9a6b1f; background: #f3e6c8b0; }
+.ink-forge-table:disabled { opacity: .38; filter: grayscale(.7); }
+
+.ink-forge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ink-forge-chips--kind { margin-top: 6px; }
+.ink-forge-chips button, .ink-forge-heats button { min-height: 40px; padding: 4px 12px; border: 1px solid #c4b695; border-radius: 4px; background: #faf6eb; color: #282b25; font-size: 14px; }
+.ink-forge-chips button[aria-checked='true'], .ink-forge-heats button[aria-checked='true'] { border-color: #a33a32; background: #f6e3d6; color: #8a2f28; font-weight: 700; }
+.ink-forge-heats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ink-forge-heats button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px; }
+.ink-forge-heats strong { font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+.ink-forge-heats span { font-size: 13px; }
+.ink-forge-heats small { font-size: 12px; color: var(--ink-mid, #5a5648); }
+.ink-forge-heats button:disabled, .ink-forge-chips button:disabled { opacity: .45; }
+
+.ink-forge-hint { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-mid, #5a5648); }
+.ink-forge-notice { margin: 0; font-size: 14px; color: #8a2f28; }
+.ink-forge-actions { display: flex; gap: 8px; justify-content: flex-end; flex: none; }
+.ink-forge-pick > .ink-forge-actions, .ink-forge-done > .ink-forge-actions, .ink-forge-bag > .ink-forge-actions { margin-top: auto; padding-top: 8px; }
+.ink-forge-pick, .ink-forge-done, .ink-forge-bag { flex: 1; }
+.ink-forge-actions button { min-height: 44px; padding: 6px 16px; border: 1px solid #8f8466; border-radius: 4px; background: #faf6eb; color: #282b25; font-size: 15px; }
+.ink-forge-actions--three { display: grid; grid-template-columns: repeat(3, 1fr); }
+.ink-forge-actions--three button { padding-inline: 4px; }
+.ink-forge-actions--three button:first-child:not(:disabled) { background: #a33a32; color: #fff8ec; border-color: #7d2a24; font-family: var(--font-display); font-size: 19px; }
+.ink-forge-go { background: #a33a32 !important; color: #fff8ec !important; border-color: #7d2a24 !important; font-family: var(--font-display) !important; font-weight: 400; font-size: 19px !important; letter-spacing: .12em; }
+.ink-forge-go:disabled { opacity: .45; }
+.ink-forge-bag-link { margin-right: auto; }
+
+/* 打鐵場景：畫布固定 1080×1350 比例，蓋滿可用高度（左右裁走少少，鐵砧居中）。
+   鐵砧工作面中心 (50%, 65.4%)；鐵胚頂面約 59%；火花每格敲擊點 (50%, 66%)。 */
+.ink-forge-strike { flex: 1; overflow: hidden; }
+.ink-forge-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 4px; background: #f3e9d2; container-type: size; }
+.ink-forge-canvas { position: absolute; top: 0; left: 50%; width: max(100cqw, 80cqh); aspect-ratio: 1080 / 1350; transform: translateX(-50%); background: center / cover no-repeat; }
+.ink-forge-panel { position: absolute; inset: 0 0 auto; height: 47%; padding: 14px 16px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; text-align: center; }
+.ink-forge-progress { margin: 0; font-size: 14px; letter-spacing: .15em; color: #6d6450; }
+.ink-forge-rarity { display: inline-block; font-family: var(--font-display); font-size: 34px; font-weight: 400; letter-spacing: .3em; text-shadow: 0 1px 0 #fff8ec; }
+.ink-forge-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: min(300px, 92cqw); }
+.ink-forge-lines li { padding: 3px 12px; background: #fff9ecde; border-left: 3px solid #b38a3e; font-size: 15px; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
+.ink-forge-tap { margin: 8px 0 0; font-family: var(--font-display); font-size: 20px; color: #8a2f28; animation: ink-forge-pulse 1.6s ease-in-out infinite; }
+@keyframes ink-forge-pulse { 50% { opacity: .45; } }
+.ink-forge-stage { position: absolute; inset: 47% 0 0; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
+/* stage 由畫布 47% 起、佔 53%：top = (畫布% − 47%) ÷ 0.53 */
+.ink-forge-ingot { position: absolute; left: 35%; width: 30%; top: calc((56.4% - 47%) / .53); pointer-events: none; }
+.ink-forge-burst { position: absolute; left: 15%; width: 70%; top: calc((40% - 47%) / .53); opacity: 0; pointer-events: none; }
+.ink-forge-sparks { position: absolute; left: 30%; width: 40%; aspect-ratio: 1; top: calc((42.5% - 47%) / .53); background-size: 800% 100%; background-repeat: no-repeat; background-position: 0% 0; opacity: 0; pointer-events: none; }
+/* 鎚頭（圖左下約 18%, 78%）放正鐵胚頂面；靜止時舉高 */
+.ink-forge-hammer { position: absolute; left: 43.9%; width: 34%; top: calc((35.8% - 47%) / .53); transform-origin: 82% 18%; transform: translate(20%, 2%) rotate(34deg); pointer-events: none; filter: drop-shadow(0 3px 2px #0003); }
+.ink-forge-stage-done { position: absolute; left: 0; right: 0; bottom: 8%; font-family: var(--font-display); font-size: 22px; color: #fff8ec; text-shadow: 0 1px 4px #000c; }
+.ink-forge-strike > .ink-forge-actions { margin-top: 2px; }
+
+/* 完成 */
+.ink-forge-result { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; background: #fbf6ea; border: 1px solid #d8cba9; border-radius: 6px; overflow: hidden; text-align: center; }
+.ink-forge-result-ring { position: absolute; top: -10%; left: 50%; width: 120%; max-width: 420px; transform: translateX(-50%); opacity: .55; pointer-events: none; }
+.ink-forge-result > *:not(.ink-forge-result-ring) { position: relative; }
+.ink-forge-result-icon { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 3px 3px #0002); }
+.ink-forge-result h3 { margin: 0; font-family: var(--font-title); font-size: 26px; letter-spacing: .08em; }
+.ink-forge-result .ink-forge-rarity { font-size: 20px; letter-spacing: .2em; }
+.ink-forge-score { margin: 4px 0 0; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+.ink-forge-score strong { font-size: 22px; color: #8a2f28; font-variant-numeric: tabular-nums; }
+.ink-forge-score .is-up { color: #3d5c4f; }
+.ink-forge-score .is-down { color: #8a2f28; }
+
+/* 行囊 */
+.ink-forge-bag ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ink-forge-bag li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 10px; background: #faf6eb; border: 1px solid #ddd0b0; border-radius: 4px; }
+.ink-forge-bag li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ink-forge-bag li small { font-size: 12px; color: var(--ink-mid, #5a5648); }
+.ink-forge-bag li button { flex: none; min-height: 40px; padding: 4px 12px; border: 1px solid #8f8466; border-radius: 4px; background: #fff; }
+.ink-forge-bag li.is-empty { justify-content: center; color: var(--ink-mid, #5a5648); }
+
+@media (prefers-reduced-motion: reduce) { .ink-forge-tap { animation: none; } }
+[data-ink-motion='reduce'] .ink-forge-tap { animation: none; }

@@ -1,6 +1,6 @@
 # 鍛造台與新裝備部位（設計稿，待玩家確認）
 
-> 狀態：玩家已確認 · 2026-11-28 · 數值係候選值，放 `data/redesign/forgeParams.ts`。
+> 狀態：已實作（EA0.123.0）· 2026-11-28 · 數值係候選值，放 `data/redesign/forgeParams.ts`。
 > 玩家已定嘅方向見 `production/prompts/鍛造台與新裝備部位-prompt.md`。
 
 ## 1. Overview
