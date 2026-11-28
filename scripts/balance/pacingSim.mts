@@ -24,6 +24,7 @@ import { performPracticeAction } from '../../core/life/actions';
 import { accrueIdleSilver, harvestIdleSilver } from '../../core/life/idleHarvest';
 import { SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageReward } from '../../core/life/sparDuel';
 import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
+import { challengeWorldBoss, claimWorldBossReward, simulateWorldBossFight, worldBossWeek } from '../../core/life/worldBoss';
 import { equipGear, combatPowerScore } from '../../core/life/equipment';
 import { GEAR_SLOTS, getGearDef, type GearSlot } from '../../data/equipment/catalog';
 import { FORGE_RARITIES, type ForgeHeat } from '../../data/redesign/forgeParams';
@@ -83,6 +84,7 @@ function sparFight(s: LifeGameState, stage: number) {
 }
 
 const FORGE_ON = process.env.FORGE !== '0';
+const WB_ON = process.env.WB !== '0';
 /** 鍛造策略：每台都打；揀戰力最弱嘅部位；錢多先加火；打完比較，較好就換上，換落嘅打造品熔掉 */
 function forgeAll(s: LifeGameState, st: { forges: number; forgeSilver: number }) {
   if (!FORGE_ON) return;
@@ -161,7 +163,9 @@ function runEvent(s: LifeGameState, stats: { events: number; wins: number; seen:
   if (s.pending) {
     const ev = resolvePendingEvent(s) ?? lookupEvent(s.pending.eventId);
     if (!ev) { s.pending = null; return; }
-    const ch = ev.choices.find((c) => !/flee|逃/.test(c.id)) ?? ev.choices[0]!;
+    // 境界交易事件：模擬玩家唔買（銀兩留俾鍛造）；其他照舊揀第一個非逃避選項
+    const trade = (ev.tags ?? []).includes('realm_trade');
+    const ch = (trade ? ev.choices.find((c) => c.id === 'pass') : undefined) ?? ev.choices.find((c) => !/flee|逃/.test(c.id)) ?? ev.choices[0]!;
     try { applyChoice(s, ev, ch.id); } catch { s.pending = null; }
     stats.events++;
     stats.seen.add(ev.id.replace(/_\d+$/, ''));
@@ -207,6 +211,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       while (canAttemptBreakthrough(s)) { attemptCultivationBreakthrough(s); markLevel(); }
       settle(meta, s);
       for (const g of GROWTH_GUIDES) claimGrowthGuide(meta, s, g.id);
+      if (WB_ON) { claimWorldBossReward(s, simNow); if (sess === 0) for (let t = 0; t < 3; t++) challengeWorldBoss(s, simNow); }
       spendJadeAndPages(meta, s, stats);
       forgeAll(s, stats);
       if (sess === 0) for (let i = 0; i < 3; i++) performPracticeAction(s, 'train_martial');
@@ -243,12 +248,13 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
     }
     spendJadeAndPages(meta, s, stats);
     if (hitWall) stats.wallDays++;
+    if (process.env.DUMP_PATH && Number(process.env.DUMP_DAY) === day) (await import('node:fs')).writeFileSync(`${process.env.DUMP_PATH}-${prof.id}.json`, JSON.stringify(s));
     const c = s.character, ext = martialSlots(c).filter(Boolean) as string[];
     if ([1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 180].includes(day) || day === DAYS) rows.push({
       day, tier: c.cultivation.tier, spar: sparSavedStage(s) - 1, rating: combatRating(s),
       martial: c.martial, hp: c.maxHealth, months: c.stats.monthsLived, events: stats.events, wins: stats.wins,
       pulls: stats.pulls, arts: c.skills.length, mainVols: ext[0] ? ownedVolumes(c, ext[0]).length : 0,
-      equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
+      equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, wb: Math.round(simulateWorldBossFight(s, worldBossWeek(simNow).index, day).ratio * 1000) / 1000, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
       sparMinPerDay: Math.round(stats.sparSec / 60 / day), distinct: stats.seen.size, lastFightSec: stats.lastFightSec,
     });
   }

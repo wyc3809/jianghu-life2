@@ -267,7 +267,8 @@ export function sparEliteCount(stage: number): number {
   return p < 2 ? 0 : p < 6 ? 1 : 2;
 }
 
-function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number): SparFoe {
+/** 由圖鑑條目建敵人（世界首領亦用） */
+export function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number): SparFoe {
   return {
     name: f.name,
     boss: f.tier === 'boss',
@@ -396,13 +397,14 @@ export class SparDuel {
   private fxRng = createRng(0);
   readonly usedArtIds = new Set<string>();
 
-  constructor(hero: SparHeroStats, stage = 1, private rand: SparRand = sparRand(0, stage)) {
+  /** foes：自訂敵人隊列（世界首領用）；冇就按關數出 */
+  constructor(hero: SparHeroStats, stage = 1, private rand: SparRand = sparRand(0, stage), foes?: SparFoe[]) {
     this.hero = hero;
     this.fxRng.chance = p => this.rand() < p;
     this.fxRng.nextFloat = () => this.rand();
     this.stage = Math.max(1, Math.floor(stage));
     this.heroHp = hero.maxHp;
-    this.queue = sparStageFoes(this.stage);
+    this.queue = foes?.length ? foes : sparStageFoes(this.stage);
     this.foeHp = this.queue[0]!.maxHp;
     this.traits = this.traitsFor(this.queue[0]);
   }

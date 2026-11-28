@@ -34,3 +34,9 @@ await build({stdin:{contents:`import { createOrganizationHandler } from './serve
 Deno.serve(createOrganizationHandler({url:Deno.env.get('SUPABASE_URL'),anonKey:Deno.env.get('SUPABASE_ANON_KEY'),serviceKey:Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}));`,resolveDir:process.cwd(),sourcefile:'organization-entry.ts'},bundle:true,platform:'neutral',format:'esm',target:'es2022',outfile:'.local-online/organization-edge/index.ts',tsconfig:'tsconfig.json',minify:true});
 await writeFile('.local-online/organization-edge/deno.json',JSON.stringify({compilerOptions:{lib:['deno.ns','dom','esnext']}}));
 console.log('幫會／組織Edge bundle已建立（無憑證）。');
+
+await mkdir('.local-online/world-boss-edge',{recursive:true});
+await build({stdin:{contents:`import { createWorldBossHandler } from './server/online/worldBossHttp';
+Deno.serve(createWorldBossHandler({url:Deno.env.get('SUPABASE_URL'),anonKey:Deno.env.get('SUPABASE_ANON_KEY'),serviceKey:Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}));`,resolveDir:process.cwd(),sourcefile:'world-boss-entry.ts'},bundle:true,platform:'neutral',format:'esm',target:'es2022',outfile:'.local-online/world-boss-edge/index.ts',tsconfig:'tsconfig.json',minify:true});
+await writeFile('.local-online/world-boss-edge/deno.json',JSON.stringify({compilerOptions:{lib:['deno.ns','dom','esnext']}}));
+console.log('世界首領Edge bundle已建立（無憑證）。');

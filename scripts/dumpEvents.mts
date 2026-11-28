@@ -12,6 +12,7 @@ import {
   JINYONG_ORDINARY_EVENTS,
 } from './data/events/jinyongTropes';
 import { RANDOM_PACK_EVENTS } from './core/life/packAdapter';
+import { REALM_PACK_EVENTS } from './data/events/realmPack';
 import { lookupNarrateOverride } from './data/events/narrateOverrides';
 
 const groups: Array<[string, { id: string; title: string; body?: string; tags?: string[]; requirements?: unknown; choices: Array<{ id: string; text: string; outcomes: Array<{ id?: string; effects: Array<Record<string, unknown>> }> }> }[]]> = [
@@ -26,6 +27,7 @@ const groups: Array<[string, { id: string; title: string; body?: string; tags?: 
   ['路遇 road', ROAD_ENCOUNTER_EVENTS],
   ['首領／傳聞 boss', BOSS_ENCOUNTER_EVENTS],
   ['百人包 pack', RANDOM_PACK_EVENTS],
+  ['境界事件 realm', REALM_PACK_EVENTS],
 ];
 
 function fmtEffect(e: Record<string, unknown>): string | null {

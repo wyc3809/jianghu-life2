@@ -1,5 +1,6 @@
 import { queueCloudSync } from '../cloud/sync';
 import type { ForgeFailReason, ForgeRequest } from '@core/life/forge';
+import type { WorldBossFightResult } from '@core/life/worldBoss';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import type { CombatReplay, LifeGameState, LifeMoment } from '@interfaces/lifeEngine';
@@ -112,6 +113,14 @@ export interface LifeStore {
   huashanClose: () => void;
   /** 免費換裝（不耗修煉次數） */
   equipOwned: (gearId: string, preset?: 'normal' | 'duel') => void;
+  /** 全服討伐成功而自己有出手：記低，下週論功多一台 */
+  worldBossSharedWin: () => void;
+  /** 世界首領：換週後派上週獎勵，回傳提示文字 */
+  worldBossClaim: () => string[];
+  /** 世界首領挑戰一次（shared＝全服模式由伺服器計好嘅結果） */
+  worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean }) =>
+    | { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean }
+    | { ok: false; reason: 'no_tries' | 'not_playing' };
   /** 鍛造台：打造（結果即時存檔，之後介面播動畫） */
   forgeStart: (req: ForgeRequest) => { ok: boolean; reason?: ForgeFailReason };
   /** 鍛造動畫播完或跳過 */

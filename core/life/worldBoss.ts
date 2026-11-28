@@ -1,0 +1,236 @@
+/**
+ * 世界首領（2026-11-28；數值見 data/redesign/worldBossParams.ts）。
+ *
+ * - 每週（香港時間週一凌晨四時換週）同一隻首領，全體玩家相同；強度按玩家境界縮放。
+ * - 每日挑戰三次。每次用演武核心（SparDuel＋SparRounds）打九十秒，計傷害。
+ * - 每週按最高一次傷害（佔首領氣血比例）分五段，下週一次過派高品鍛造台（唔計每日跌落上限）。
+ * - 全服共鬥由伺服器用同一函數計傷害（core/online/worldBoss.ts），結果亦記入本週最高。
+ * 亂數由種子衍生；同一存檔、同一週、同一次數結果一致。
+ */
+import type { LifeGameState } from '@interfaces/lifeEngine';
+import { FOE_REGIONS, type FoeEntry } from '@data/foes/roster';
+import type { FoeTraitId } from '@data/foes/traits';
+import type { GearRarity } from '@data/equipment/catalog';
+import {
+  WORLD_BOSS_ATK_MUL,
+  WORLD_BOSS_DAILY_TRIES,
+  WORLD_BOSS_FIGHT_SEC,
+  WORLD_BOSS_FOE_MOVE_SEC,
+  WORLD_BOSS_HERO_MOVE_SEC,
+  WORLD_BOSS_HP_MUL,
+  WORLD_BOSS_SHARED_BONUS,
+  WORLD_BOSS_STAGE_BASE,
+  WORLD_BOSS_STAGE_PER_TIER,
+  WORLD_BOSS_TIERS,
+} from '@data/redesign/worldBossParams';
+import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
+import { SparDuel, foeOf, sparHeroStats, sparRand, sparStageFoes, type SparFoe } from './sparDuel';
+import { economyDay } from './accountEconomy';
+
+const DAY_MS = 86400_000;
+/** 1970-01-05 係週一；香港凌晨四時換日同 economyDay 一致 */
+const MONDAY_EPOCH_DAY = 4;
+
+export interface WorldBossWeek {
+  /** 自 1970 年第一個週一起計嘅週數 */
+  index: number;
+  /** 本週開始（香港週一凌晨四時）UTC 毫秒 */
+  startMs: number;
+  endMs: number;
+}
+
+/** 而家屬於邊一週 */
+export function worldBossWeek(now = Date.now()): WorldBossWeek {
+  const day = Math.floor(Date.parse(`${economyDay(now)}T00:00:00Z`) / DAY_MS);
+  const index = Math.floor((day - MONDAY_EPOCH_DAY) / 7);
+  const startDay = index * 7 + MONDAY_EPOCH_DAY;
+  // economyDay 以 UTC+4 小時換日 → 香港凌晨四時＝UTC 前一日 20:00
+  const startMs = startDay * DAY_MS - 4 * 3600_000;
+  return { index, startMs, endMs: startMs + 7 * DAY_MS };
+}
+
+export interface WorldBossDef {
+  entry: FoeEntry;
+  trait: FoeTraitId;
+  place: string;
+  bg: string;
+}
+
+/** 本週首領：各區首領輪流（全體玩家相同） */
+export function worldBossFor(weekIndex: number): WorldBossDef {
+  const region = FOE_REGIONS[((weekIndex % FOE_REGIONS.length) + FOE_REGIONS.length) % FOE_REGIONS.length]!;
+  return { entry: region.boss, trait: region.trait, place: region.place, bg: region.bg };
+}
+
+/** 玩家面對嘅首領（按境界縮放） */
+export function worldBossFoe(state: LifeGameState, weekIndex: number): SparFoe {
+  const def = worldBossFor(weekIndex);
+  const tier = state.character.cultivation?.tier ?? 0;
+  const stage = WORLD_BOSS_STAGE_BASE + WORLD_BOSS_STAGE_PER_TIER * tier;
+  const ref = sparStageFoes(stage).at(-1)!;
+  return foeOf(def.entry, def.trait, Math.round(ref.maxHp * WORLD_BOSS_HP_MUL), Math.round(ref.atk * WORLD_BOSS_ATK_MUL));
+}
+
+export interface WorldBossFightResult {
+  damage: number;
+  /** 傷害佔首領氣血比例 */
+  ratio: number;
+  bossHp: number;
+  sec: number;
+  /** 主角倒下提早收場 */
+  heroDown: boolean;
+  hits: number;
+  crits: number;
+  /** 演出用：每一擊嘅傷害（最多 40 個） */
+  strikes: number[];
+}
+
+/** 九十秒挑戰（唔改存檔；seed 決定結果） */
+export function simulateWorldBossFight(state: LifeGameState, weekIndex: number, seed: number): WorldBossFightResult {
+  const boss = worldBossFoe(state, weekIndex);
+  const duel = new SparDuel(sparHeroStats(state), 1, sparRand(seed, weekIndex + 1), [boss]);
+  const rounds = duel.rounds;
+  let sec = 0, damage = 0, hits = 0, crits = 0, heroDown = false;
+  const strikes: number[] = [];
+  for (let guard = 0; guard < 5000 && sec < WORLD_BOSS_FIGHT_SEC && duel.foeHp > 0; guard++) {
+    if (rounds.phase === 'hero') {
+      const move = rounds.beginMove(state.character);
+      if (!move || !rounds.commitHeroMove()) break;
+      sec += WORLD_BOSS_HERO_MOVE_SEC;
+      const hit = duel.heroStrike(move.power);
+      damage += hit.dmg; hits++; if (hit.crit) crits++;
+      if (strikes.length < 40) strikes.push(hit.dmg);
+    } else {
+      sec += WORLD_BOSS_FOE_MOVE_SEC;
+      if (duel.foeStrike().heroDown) { heroDown = true; break; }
+      rounds.commitFoeMove();
+    }
+  }
+  return { damage, ratio: damage / boss.maxHp, bossHp: boss.maxHp, sec: Math.min(sec, WORLD_BOSS_FIGHT_SEC), heroDown, hits, crits, strikes };
+}
+
+/** 傷害段（-1＝未入段） */
+export function worldBossTierIndex(ratio: number): number {
+  let idx = -1;
+  WORLD_BOSS_TIERS.forEach((t, i) => { if (ratio >= t.minRatio) idx = i; });
+  return idx;
+}
+
+interface WorldBossRecord {
+  week: number;
+  best: number;
+  day: string;
+  tries: number;
+  /** 全服討伐成功而且有出手（伺服器回報） */
+  sharedWin?: boolean;
+}
+
+function readRecord(state: LifeGameState): WorldBossRecord | null {
+  try {
+    const raw = state.character.flags.world_boss;
+    return typeof raw === 'string' ? (JSON.parse(raw) as WorldBossRecord) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeRecord(state: LifeGameState, rec: WorldBossRecord): void {
+  state.character.flags.world_boss = JSON.stringify(rec);
+}
+
+export interface WorldBossStatus {
+  week: WorldBossWeek;
+  boss: WorldBossDef;
+  triesLeft: number;
+  bestRatio: number;
+  tierIndex: number;
+}
+
+/** 介面用：本週狀態 */
+export function worldBossStatus(state: LifeGameState, now = Date.now()): WorldBossStatus {
+  const week = worldBossWeek(now);
+  const rec = readRecord(state);
+  const thisWeek = rec?.week === week.index ? rec : null;
+  const today = economyDay(now);
+  const used = thisWeek && thisWeek.day === today ? thisWeek.tries : 0;
+  const best = thisWeek?.best ?? 0;
+  return { week, boss: worldBossFor(week.index), triesLeft: Math.max(0, WORLD_BOSS_DAILY_TRIES - used), bestRatio: best, tierIndex: worldBossTierIndex(best) };
+}
+
+/** 本週獎勵預覽文字 */
+export function worldBossRewardText(tierIndex: number): string {
+  const t = WORLD_BOSS_TIERS[tierIndex];
+  return t ? t.tables.map((r) => `${FORGE_RARITY_NAME[r]}鍛造台`).join('、') : '未入段';
+}
+
+export interface WorldBossClaim {
+  tables: GearRarity[];
+  lines: string[];
+}
+
+/**
+ * 上週獎勵：換週後第一次叫就派（唔計每日跌落上限），之後清走紀錄。
+ * 介面打開首領頁同挑戰前都會叫。
+ */
+export function claimWorldBossReward(state: LifeGameState, now = Date.now(), sharedBonus?: GearRarity): WorldBossClaim | null {
+  const rec = readRecord(state);
+  const week = worldBossWeek(now);
+  if (!rec || rec.week >= week.index) return null;
+  const idx = worldBossTierIndex(rec.best);
+  const tables = [...(WORLD_BOSS_TIERS[idx]?.tables ?? []), ...(rec.sharedWin && sharedBonus ? [sharedBonus] : [])];
+  delete state.character.flags.world_boss;
+  if (!tables.length) return { tables, lines: [] };
+  const c = state.character;
+  c.forgeTables ??= {};
+  for (const r of tables) c.forgeTables[r] = Math.max(0, Math.floor(c.forgeTables[r] ?? 0)) + 1;
+  const tierName = WORLD_BOSS_TIERS[idx]?.name ?? '';
+  return { tables, lines: [`上週世界首領${tierName ? `「${tierName}」` : ''}論功：獲得${tables.map((r) => `${FORGE_RARITY_NAME[r]}鍛造台`).join('、')}。`] };
+}
+
+export type WorldBossFailReason = 'no_tries' | 'not_playing';
+
+/**
+ * 單機挑戰一次：扣次數、計傷害、記本週最高。
+ * shared：全服模式下由伺服器計好嘅結果（照記本週最高同次數）。
+ */
+export function challengeWorldBoss(
+  state: LifeGameState,
+  now = Date.now(),
+  shared?: { ratio: number; sharedWin?: boolean },
+): { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean } | { ok: false; reason: WorldBossFailReason } {
+  if (state.phase !== 'playing' || !state.character.alive) return { ok: false, reason: 'not_playing' };
+  // 上週未領嘅先派，免新一週紀錄蓋過
+  claimWorldBossReward(state, now, WORLD_BOSS_SHARED_BONUS);
+  const status = worldBossStatus(state, now);
+  if (status.triesLeft <= 0) return { ok: false, reason: 'no_tries' };
+  const week = status.week.index;
+  const today = economyDay(now);
+  const prev = readRecord(state);
+  const rec: WorldBossRecord = prev?.week === week ? { ...prev } : { week, best: 0, day: today, tries: 0 };
+  if (rec.day !== today) { rec.day = today; rec.tries = 0; }
+  const attempt = Number(state.character.flags.world_boss_attempts ?? 0);
+  state.character.flags.world_boss_attempts = attempt + 1;
+  let result: WorldBossFightResult | null = null;
+  let ratio: number;
+  if (shared) {
+    ratio = shared.ratio;
+    if (shared.sharedWin) rec.sharedWin = true;
+  } else {
+    result = simulateWorldBossFight(state, week, (state.seed ^ Math.imul(attempt + 1, 0x2545f491)) >>> 0);
+    ratio = result.ratio;
+  }
+  rec.tries += 1;
+  const newBest = ratio > rec.best;
+  if (newBest) rec.best = ratio;
+  writeRecord(state, rec);
+  return { ok: true, result, ratio, newBest };
+}
+
+/** 全服討伐成功而自己本週有出手（伺服器總覽回報）：記低，下週論功多一台 */
+export function markWorldBossSharedWin(state: LifeGameState, now = Date.now()): boolean {
+  const rec = readRecord(state);
+  if (!rec || rec.week !== worldBossWeek(now).index || rec.sharedWin) return false;
+  rec.sharedWin = true;
+  writeRecord(state, rec);
+  return true;
+}
