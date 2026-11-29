@@ -20,6 +20,7 @@ import {
   type GearSpecialEffect,
   type WeaponKind,
 } from '@data/equipment/catalog';
+import { getForgedGearDesign } from '@data/equipment/forgedDesigns';
 import {
   FORGE_BAG_LIMIT,
   FORGE_COST_BASE,
@@ -342,12 +343,13 @@ export function forgeItem(state: LifeGameState, req: ForgeRequest): ForgeOutcome
     def.special = pickSpecial(rng, req.slot, rarity);
     special = describeSpecial(def.special);
   }
-  // 命名：最強嗰條附加效果（冇就用主數值）出詞號
+  // 通用打造名按最強附加效果出詞號，高品新部位改用造型專名。
   const affixSpecs = specs.filter((s) => s.kind === 'affix');
   const strongest = [...affixSpecs].sort((a, b) => b.t * b.m - a.t * a.m)[0] ?? specs[0]!;
   const prefixes = PREFIX_BY_KEY[strongest.key];
   const baseNames = BASE_NAMES[kind ?? req.slot]!;
   def.name = `${prefixes[rng.nextInt(0, prefixes.length - 1)]}・${baseNames[rng.nextInt(0, baseNames.length - 1)]}`;
+  def.name = getForgedGearDesign(def)?.name ?? def.name;
 
   // 寫入存檔
   c.money -= cost;

@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createNewLife, migrateLifeState } from '../core/life/gameState';
 import { initRng } from '../core/random';
@@ -21,6 +22,8 @@ import {
   FORGE_RARITIES,
   FORGE_UPGRADE_MAX,
 } from '../data/redesign/forgeParams';
+import { getForgedGearDesign } from '../data/equipment/forgedDesigns';
+import { equipmentArtUrl } from '../src/ui/equipmentArt';
 import type { LifeGameState } from '../interfaces/lifeEngine';
 
 const NOW = Date.UTC(2026, 10, 28, 6);
@@ -145,6 +148,71 @@ describe('打造', () => {
     const r = forgeItem(s, { tableRarity: 'epic', slot: 'armor', heat: 'gentle' });
     expect(r.item!.special).toBeDefined();
     expect(r.record!.special).toContain('絕技');
+  });
+});
+
+describe('高稀有度鍛造造型', () => {
+  it('test_forge_design_all_fifteen_are_reachable_by_final_slot_and_rarity', () => {
+    const slots = ['head', 'cloak', 'feet'] as const;
+    const tiers = ['epic', 'mythic', 'divine'] as const;
+    const found = new Set<string>();
+    let sawUpgrade = false;
+
+    for (const slot of slots) {
+      for (const tableRarity of tiers) {
+        for (let seed = 1; seed <= 16; seed++) {
+          const state = fresh(seed);
+          grantForgeTable(state, tableRarity, NOW);
+          const { item, record } = forgeItem(state, { tableRarity, slot, heat: 'gentle' });
+          expect(item).toBeDefined();
+          const design = getForgedGearDesign(item!);
+          expect(design).toBeDefined();
+          expect(item!.slot).toBe(slot);
+          expect(item!.rarity).toBe(record!.finalRarity);
+          expect(item!.name).toBe(design!.name);
+          expect(equipmentArtUrl(item)).toContain(`/rare-slot-gear/${design!.id}.webp`);
+          if (item!.rarity !== tableRarity) sawUpgrade = true;
+          found.add(`${design!.id}.webp`);
+        }
+      }
+    }
+
+    const files = readdirSync(new URL('../public/ink/art/manhua/icons/rare-slot-gear/', import.meta.url));
+    expect(found.size).toBe(15);
+    expect([...found].sort()).toEqual(files.sort());
+    expect(sawUpgrade).toBe(true);
+  });
+
+  it('test_forge_design_old_equipped_item_keeps_name_stats_and_image_after_load', () => {
+    const state = fresh(23);
+    grantForgeTable(state, 'divine', NOW);
+    const { item } = forgeItem(state, { tableRarity: 'divine', slot: 'cloak', heat: 'gentle' });
+    const id = item!.id;
+    const saved = JSON.parse(JSON.stringify(state)) as LifeGameState;
+    saved.character.forgedGear![0]!.name = '磐石・披風';
+    saved.character.equipment.cloak = id;
+
+    const beforeLoadArt = equipmentArtUrl(item);
+    registerForgedGear([], true);
+    const loaded = migrateLifeState(saved);
+    const restored = getGearDef(id);
+    expect(restored?.name).toBe('磐石・披風');
+    expect(restored?.defense).toBe(item!.defense);
+    expect(restored?.special).toEqual(item!.special);
+    expect(loaded.character.equipment.cloak).toBe(id);
+    expect(equipmentArtUrl(restored)).toBe(beforeLoadArt);
+    expect(beforeLoadArt).toContain('/rare-slot-gear/sunfire-phoenix-mantle.webp');
+  });
+
+  it('test_forge_design_existing_gear_and_low_tiers_keep_original_art_paths', () => {
+    expect(equipmentArtUrl(getGearDef('swift-boots'))).toContain('/manhua/icons/swift-boots.webp');
+    expect(equipmentArtUrl(undefined, 'feet')).toContain('/person/gear-feet.webp');
+
+    const state = fresh(24);
+    grantForgeTable(state, 'common', NOW);
+    const { item } = forgeItem(state, { tableRarity: 'common', slot: 'feet', heat: 'gentle' });
+    expect(item).toBeDefined();
+    expect(equipmentArtUrl(item)).toContain('/person/gear-feet.webp');
   });
 });
 
