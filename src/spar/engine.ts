@@ -1,3 +1,4 @@
+import { EnemyFrameBank, pickEnemyFrame } from './enemyFrames';
 /**
  * 切磋演武引擎（v3 側面圍剿版）：極簡骨骼木偶動畫 + canvas 渲染。
  *
@@ -474,6 +475,8 @@ export class SparStage {
   private bgCanvas: HTMLCanvasElement | null = null;
   private bgCtx: CanvasRenderingContext2D | null = null;
   private bgSig = '';
+  /** 敵人逐格動作（有圖先用，冇就退回單張剪影＋條帶擺動） */
+  private enemyFrames = new EnemyFrameBank();
   private bgOpacity = 1;
   private bgPrev: HTMLImageElement | null = null;
   private bgFade = 1; // 1＝冇過場緊
@@ -701,6 +704,7 @@ export class SparStage {
     // 對打模式：剪影跟關卡主題（唔再亂抽）
     const idx = next?.look !== undefined ? next.look : defIdx ?? Math.floor(this.visualRng() * pool.length);
     this.prepareCollapse(pool[idx % pool.length]!.part.src);
+    this.enemyFrames.request(pool[idx % pool.length]!.part.src);
     return {
       x,
       state,
@@ -2208,6 +2212,9 @@ export class SparStage {
     const idx = Math.max(0, this.enemyPool.indexOf(e.def));
     const enemyImg = this.images.enemies[idx] ?? this.images.enemies[0];
     if (!enemyImg) return;
+    // 逐格動作：起手、出手、收招、受擊、待機；冇圖就用原本剪影
+    const frame = pickEnemyFrame(e, LUNGE_HIT_AT);
+    const bodyImg: CanvasImageSource = this.enemyFrames.get(e.def.part.src, frame.action, frame.n) ?? enemyImg;
 
     if (e.state === 'dead') {
       const sample = collapseSample(e.t, SPAR_CLIPS['enemy-death'].dur);
@@ -2255,7 +2262,7 @@ export class SparStage {
     const sprite = { k: ke, w: e.def.part.w, h: e.def.part.h, dx: e.def.part.dx, dy: figure.dy };
     // 精英金邊、首領朱砂邊：單色剪影四向錯開畫喺後面
     if (e.tier !== 'minion') {
-      const rim = solidSilhouette(enemyImg, e.boss ? BOSS_RIM : ELITE_RIM);
+      const rim = solidSilhouette(bodyImg, e.boss ? BOSS_RIM : ELITE_RIM);
       const off = (e.boss ? 1.1 : .8) * (0.85 + 0.15 * Math.sin(e.bob * 4));
       const a = ctx.globalAlpha;
       ctx.globalAlpha = a * (e.boss ? .72 : .6);
@@ -2268,7 +2275,7 @@ export class SparStage {
       ctx.globalAlpha = a;
     }
     // 素材本身望左，唔好再 flip（否則會變望右）；條帶變形做衣擺同傾身；衣帶疊點綴色
-    drawWarpedSprite(ctx, e.accent ? accentSilhouette(enemyImg, e.accent) : enemyImg, sprite, (t) => e.rig.offsetAt(t));
+    drawWarpedSprite(ctx, e.accent ? accentSilhouette(bodyImg, e.accent) : bodyImg, sprite, (t) => e.rig.offsetAt(t));
     // 微細眼神高光用位圖，唔以圓形光暈搶走造型。
     if (this.art && !this.quiet) {
       for (const eye of e.def.eyes) {
