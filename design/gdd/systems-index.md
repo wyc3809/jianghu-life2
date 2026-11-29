@@ -21,6 +21,7 @@
 | Legacy / death / coach | `legacy.ts` / `death.ts` / `tutorial.ts` | stable |
 | Story chapters | — | **cancelled** |
 | Forge & extra gear slots | `core/life/forge.ts`、`design/gdd/forge-system.md` | EA0.123.0 |
+| Multiplayer season / assist / revenge (草稿) | `design/gdd/multiplayer-season.md` | 待批 |
 
 ## Leap packages
 

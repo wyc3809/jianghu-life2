@@ -1,4 +1,4 @@
-import { EnemyFrameBank, pickEnemyFrame } from './enemyFrames';
+import { EnemyFrameBank, fitSprite, pickEnemyFrame } from './enemyFrames';
 /**
  * 切磋演武引擎（v3 側面圍剿版）：極簡骨骼木偶動畫 + canvas 渲染。
  *
@@ -2214,7 +2214,8 @@ export class SparStage {
     if (!enemyImg) return;
     // 逐格動作：起手、出手、收招、受擊、待機；冇圖就用原本剪影
     const frame = pickEnemyFrame(e, LUNGE_HIT_AT);
-    const bodyImg: CanvasImageSource = this.enemyFrames.get(e.def.part.src, frame.action, frame.n) ?? enemyImg;
+    const frameImg = this.enemyFrames.get(e.def.part.src, frame.action, frame.n);
+    const bodyImg: CanvasImageSource = frameImg ?? enemyImg;
 
     if (e.state === 'dead') {
       const sample = collapseSample(e.t, SPAR_CLIPS['enemy-death'].dur);
@@ -2259,7 +2260,9 @@ export class SparStage {
     ctx.translate(footX, footY);
     ctx.rotate(pose.rot * DEG);
     ctx.scale(1, pose.sy);
-    const sprite = { k: ke, w: e.def.part.w, h: e.def.part.h, dx: e.def.part.dx, dy: figure.dy };
+    const baseSprite = { k: ke, w: e.def.part.w, h: e.def.part.h, dx: e.def.part.dx, dy: figure.dy };
+    // 逐格圖按 idle-0 對齊原剪影嘅身高同腳底（見 enemyFrames.frameFit）
+    const sprite = frameImg ? fitSprite(baseSprite, this.enemyFrames.fit(e.def.part.src), enemyImg.naturalWidth, enemyImg.naturalHeight) : baseSprite;
     // 精英金邊、首領朱砂邊：單色剪影四向錯開畫喺後面
     if (e.tier !== 'minion') {
       const rim = solidSilhouette(bodyImg, e.boss ? BOSS_RIM : ELITE_RIM);
