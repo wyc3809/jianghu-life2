@@ -1842,3 +1842,9 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
   - 已寫好資料表 migration、Edge 函數同部署說明（`docs/online/world-boss.md`）。呢個環境冇部署權限，要玩家自己部署；未部署前自動用單機。
 - **新部位基本裝備圖示**：九件逐件出圖嘅 Codex prompt 喺 `production/prompts/新部位基本裝備圖示-prompt.md`。
 - 數值放 `data/redesign/worldBossParams.ts`、`data/events/realmPack.ts`，全部係候選值。模擬見 `production/balance/forge-ea0123.md`，實畫見 `production/qa/evidence/redesign/world-boss/board.png`。
+
+### 第97項：高稀有度鍛造裝備造型（玩家已確認，EA0.124.1 上線）
+
+- 頭飾、披風同鞋具各有兩款絕品、兩款曠世同一款神品造型。按最後一敲後嘅實際品階同打造品固定 ID 配圖，保存後再開會見到同一造型。
+- 成品、裝備欄同換裝畫面用同一份造型。新成品使用造型專名，舊打造品保留原名。沿用現有掉落、升品、屬性、詞綴、絕技、消耗同熔煉規則，存檔格式照舊。
+- [造型對照板同素材清單](qa/evidence/redesign/rare-slot-gear/README.md)。
