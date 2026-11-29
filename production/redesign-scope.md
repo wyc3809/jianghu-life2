@@ -1862,3 +1862,9 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - Codex 逐格圖（#214）人物畫細咗約一半，上線後敵人細一半。載入時按 idle-0 同原剪影量人物範圍，自動對齊身高同腳底（`src/spar/enemyFrames.ts` 嘅 `frameFit`），唔使重出圖。
 - 對照：`production/qa/evidence/redesign/spar-frames-fit/`。
 
+
+### 世界首領神獸造型輪換（玩家確認上線，EA0.125.2）
+
+- 現有六週依次顯示雲角麒麟、霜脊白虎、蒼淵青龍、燼翎朱雀、沉岳玄武、白澤山君。首領卡同重播共用對應神獸，演武台照用各區原首領。
+- 原首領 ID、週次、特性、強度、全服血池同獎勵沿用，存檔格式照舊。
+- [六隻神獸同逐格動作](qa/evidence/redesign/world-mythic-bosses/README.md)。

@@ -9,6 +9,7 @@
 .ink-world-boss-stage { position: relative; height: min(46dvh, 380px); border-radius: 6px; overflow: hidden; background: #efe6d2 center / cover no-repeat; border: 1px solid #cdbf9e; }
 .ink-world-boss-veil { position: absolute; inset: 0; background: linear-gradient(180deg, #f8f2e5cc 0%, #f8f2e566 45%, #f8f2e5e6 100%); }
 .ink-world-boss-figure { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: 30%; height: 64%; width: auto; filter: drop-shadow(0 6px 8px #0003); pointer-events: none; }
+.ink-world-boss-figure--mythic { width: min(88%, 360px); height: auto; }
 .ink-world-boss-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 1px; background: linear-gradient(0deg, #f8f2e5f2 60%, #f8f2e500); }
 .ink-world-boss-name small { font-size: 12px; color: #6d6450; letter-spacing: .1em; }
 .ink-world-boss-name strong { font-family: var(--ui-title) !important; font-weight: 400; font-size: 28px; color: #8a2f28; letter-spacing: .12em; }

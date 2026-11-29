@@ -635,7 +635,7 @@ export class SparStage {
   /** AI四季／動作位圖；只影響演出，結算仍用原戰鬥鈎。 */
   setArt(art: SparArtImages) {
     this.art = art;
-    for (const enemy of this.enemies) this.prepareCollapse(enemy.def.part.src);
+    for (const enemy of this.enemies) this.prepareCollapse(enemy.def);
   }
 
   setSeason(season: SparSeason) {
@@ -646,7 +646,9 @@ export class SparStage {
     this.weather = [];
   }
 
-  private prepareCollapse(src: string) {
+  private prepareCollapse(def: EnemyDef) {
+    if (def.hasCollapseFrames === false) return;
+    const src = def.part.src;
     if (!this.art || this.art.deaths.has(src)) return;
     const art = this.art;
     void loadFoeCollapse(src).then(frames => art.deaths.set(src, frames)).catch(() => {
@@ -703,15 +705,16 @@ export class SparStage {
     const pool = this.enemyPool;
     // 對打模式：剪影跟關卡主題（唔再亂抽）
     const idx = next?.look !== undefined ? next.look : defIdx ?? Math.floor(this.visualRng() * pool.length);
-    this.prepareCollapse(pool[idx % pool.length]!.part.src);
-    this.enemyFrames.request(pool[idx % pool.length]!.part.src);
+    const def = pool[idx % pool.length]!;
+    this.prepareCollapse(def);
+    this.enemyFrames.request(def.part.src);
     return {
       x,
       state,
       t: state === 'hold' ? 9 : 0,
       bob: this.visualRng() * 6,
       stopJitter: 1,
-      def: pool[idx % pool.length]!,
+      def,
       speedMul: 1,
       scaleMul: boss ? 1.3 : tier === 'elite' ? 1.12 : 0.94 + this.visualRng() * 0.1,
       boss,
