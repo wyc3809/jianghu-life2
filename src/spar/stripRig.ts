@@ -127,31 +127,85 @@ export function cleanSilhouette(img: CanvasImageSource): CanvasImageSource {
  * 將剪影位圖分條畫出（座標同 drawSilhouetteSprite 一致：已 translate 到腳底）。
  * offsetFn 回傳設計單位位移（正＝向右；flipX 時喺鏡像座標入面）。
  */
+/**
+ * 預先縮放快取（2026-11-29 演武效能）：剪影按實際裝置像素大小先畫一次，
+ * 之後每幀 1:1 複製，免得每條都由 616×788 原圖縮放。尺寸按 8px 分桶，每張圖最多留 3 個尺寸。
+ */
+const scaledCache = new WeakMap<object, Map<string, HTMLCanvasElement>>();
+
+export function scaledSilhouette(src: CanvasImageSource, pxW: number, pxH: number): CanvasImageSource {
+  if (typeof document === 'undefined' || !(pxW > 0) || !(pxH > 0)) return src;
+  const w = Math.max(8, Math.round(pxW / 8) * 8);
+  const h = Math.max(8, Math.round(pxH / 8) * 8);
+  const key = `${w}x${h}`;
+  let sizes = scaledCache.get(src as object);
+  const hit = sizes?.get(key);
+  if (hit) return hit;
+  try {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const x = c.getContext('2d');
+    if (!x) return src;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(src, 0, 0, w, h);
+    if (!sizes) { sizes = new Map(); scaledCache.set(src as object, sizes); }
+    if (sizes.size >= 3) sizes.delete(sizes.keys().next().value!);
+    sizes.set(key, c);
+    return c;
+  } catch {
+    return src;
+  }
+}
+
+/** 條數：按裝置像素高度每約 28px 一條，介乎 8–24；位移細到睇唔出就 1（整張一次畫） */
+export function warpStripCount(pxH: number, maxOffsetPx: number, requested?: number): number {
+  if (maxOffsetPx < 0.6) return 1;
+  const auto = Math.max(8, Math.min(24, Math.ceil(pxH / 28)));
+  return requested ? Math.min(requested, auto) : auto;
+}
+
+/**
+ * 將剪影位圖分條畫出（座標同 drawSilhouetteSprite 一致：已 translate 到腳底）。
+ * offsetFn 回傳設計單位位移（正＝向右；flipX 時喺鏡像座標入面）。
+ */
 export function drawWarpedSprite(
   ctx: CanvasRenderingContext2D,
   img: CanvasImageSource,
   opts: { k: number; w: number; h: number; dx: number; dy: number; flipX?: boolean; strips?: number },
   offsetFn: (t: number) => number,
 ): void {
-  const src = cleanSilhouette(img);
-  const natW = (src as HTMLCanvasElement).width || (img as HTMLImageElement).naturalWidth || opts.w;
-  const natH = (src as HTMLCanvasElement).height || (img as HTMLImageElement).naturalHeight || opts.h;
-  const n = Math.max(4, opts.strips ?? 40);
   const k = opts.k;
   const dW = opts.w * k;
+  const dH = opts.h * k;
   const x0 = opts.dx * k;
   const y0 = opts.dy * k;
+  // 裝置像素比例（含 DPR 同場景縮放）；用嚟決定快取大小同條數
+  const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
+  const scale = m ? Math.hypot(m.a, m.b) || 1 : 1;
+  const pxW = dW * scale;
+  const pxH = dH * scale;
+  let maxOff = 0;
+  for (const t of [0, 0.2, 0.45, 0.7, 0.9]) maxOff = Math.max(maxOff, Math.abs(offsetFn(t) * k * scale));
+  const n = warpStripCount(pxH, maxOff, opts.strips);
+  const src = scaledSilhouette(cleanSilhouette(img), pxW, pxH);
+  const natW = (src as HTMLCanvasElement).width || (img as HTMLImageElement).naturalWidth || opts.w;
+  const natH = (src as HTMLCanvasElement).height || (img as HTMLImageElement).naturalHeight || opts.h;
   ctx.save();
   if (opts.flipX) ctx.scale(-1, 1);
-  for (let i = 0; i < n; i++) {
-    const sy = (natH * i) / n;
-    const sh = natH / n;
-    const dy = y0 + (opts.h * k * i) / n;
-    const dh = (opts.h * k) / n;
-    const t = (i + 0.5) / n;
-    const off = offsetFn(t) * k;
-    // 多畫 0.35px 重疊，避免條與條之間見縫
-    ctx.drawImage(src, 0, sy, natW, Math.min(sh + 0.5, natH - sy), x0 + off, dy, dW, dh + 0.35);
+  if (n === 1) {
+    ctx.drawImage(src, 0, 0, natW, natH, x0 + offsetFn(0.5) * k, y0, dW, dH);
+  } else {
+    for (let i = 0; i < n; i++) {
+      const sy = (natH * i) / n;
+      const sh = natH / n;
+      const dy = y0 + (dH * i) / n;
+      const dh = dH / n;
+      const t = (i + 0.5) / n;
+      const off = offsetFn(t) * k;
+      // 多畫少少重疊，避免條與條之間見縫
+      ctx.drawImage(src, 0, sy, natW, Math.min(sh + 0.5, natH - sy), x0 + off, dy, dW, dh + 0.35);
+    }
   }
   ctx.restore();
 }

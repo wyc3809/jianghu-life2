@@ -71,7 +71,8 @@ export function InkAmbientFx({ mode, season = 'spring', paused = false, classNam
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // 墨點、霧同季節粒子本身係柔邊位圖，用 1 倍解析度已經足夠（2026-11-29 演武效能：全畫面畫布每幀上傳好重）
+      const dpr = 1;
       w = r.width;
       h = r.height;
       canvas.width = Math.max(1, Math.round(w * dpr));
@@ -115,7 +116,13 @@ export function InkAmbientFx({ mode, season = 'spring', paused = false, classNam
       });
     };
 
-    const loop = createVisualLoop((_now, dt) => {
+    // 粒子飄得慢，每秒畫 30 次已經順；省一半合成工作
+    let acc = 0;
+    const loop = createVisualLoop((_now, rawDt) => {
+      acc += rawDt;
+      if (acc < 1 / 30) return;
+      const dt = Math.min(acc, 0.1);
+      acc = 0;
       t += dt;
       parts = stepParticles(parts, dt, w, h);
       let alive = 0;

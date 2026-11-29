@@ -470,6 +470,10 @@ export class SparStage {
   private weaponDef: WeaponSpriteDef | null = null;
 
   private bgImg: HTMLImageElement | null = null;
+  /** 背景底層畫布（2026-11-29 演武效能）：背景只喺有變時先重畫，唔再每幀整幅重畫 */
+  private bgCanvas: HTMLCanvasElement | null = null;
+  private bgCtx: CanvasRenderingContext2D | null = null;
+  private bgSig = '';
   private bgOpacity = 1;
   private bgPrev: HTMLImageElement | null = null;
   private bgFade = 1; // 1＝冇過場緊
@@ -546,6 +550,7 @@ export class SparStage {
     const ctx = opts.canvas.getContext('2d');
     if (!ctx) throw new Error('spar: no 2d context');
     this.ctx = ctx;
+    this.attachBackgroundLayer();
     this.images = opts.images;
     this.rig = opts.rig ?? WARRIOR;
     this.enemyPool = opts.enemies && opts.enemies.length ? opts.enemies : [ENEMY_SHADOW];
@@ -807,6 +812,11 @@ export class SparStage {
     this.dpr = dpr;
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);
+    if (this.bgCanvas) {
+      this.bgCanvas.width = this.canvas.width;
+      this.bgCanvas.height = this.canvas.height;
+      this.bgSig = '';
+    }
     this.ambience.setScene(this.ambienceKey, cssW, cssH, this.quiet);
   }
 
@@ -1599,11 +1609,14 @@ export class SparStage {
     const g = this.geom();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.cssW, this.cssH);
+    let shakeX = 0, shakeY = 0;
     if (this.presentation !== 'battle' && this.shake > 0 && !this.reviewEffectsOff) {
-      ctx.translate((this.visualRng() - 0.5) * this.shake, (this.visualRng() - 0.5) * this.shake);
+      shakeX = (this.visualRng() - 0.5) * this.shake;
+      shakeY = (this.visualRng() - 0.5) * this.shake;
+      ctx.translate(shakeX, shakeY);
     }
 
-    this.drawBackground();
+    this.renderBackgroundLayer(shakeX, shakeY);
     if (!this.art && !this.quiet) this.ambience.draw(ctx, 'back');
     // 外功：天色轉暗（聽雨、驚雷、棋局）
     if (this.darken > 0.01 && !this.reviewEffectsOff) {
@@ -1652,8 +1665,50 @@ export class SparStage {
   }
 
   /** 場景背景：cover 貼底 + 冷霧罩層，襯托純黑影角色 */
-  private drawBackground() {
-    const { ctx } = this;
+  /** 背景底層：同主畫布一樣大，放喺佢下面；重用已存在嘅（重建引擎時唔會疊多層） */
+  private attachBackgroundLayer() {
+    const canvas = this.canvas;
+    if (typeof document === 'undefined' || typeof HTMLCanvasElement === 'undefined' || !(canvas instanceof HTMLCanvasElement) || !canvas.parentElement) return;
+    const prev = canvas.previousElementSibling;
+    const bg = prev instanceof HTMLCanvasElement && prev.dataset.sparBg === '1' ? prev : document.createElement('canvas');
+    if (bg !== prev) {
+      bg.dataset.sparBg = '1';
+      bg.setAttribute('aria-hidden', 'true');
+      Object.assign(bg.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block', pointerEvents: 'none' });
+      canvas.parentElement.insertBefore(bg, canvas);
+    }
+    canvas.style.position = 'relative';
+    const bgCtx = bg.getContext('2d');
+    if (!bgCtx) return;
+    this.bgCanvas = bg;
+    this.bgCtx = bgCtx;
+  }
+
+  /** 背景有變先重畫（換季、淡入淡出、鏡頭呼吸／漂移移動過半像素）；震動用 CSS 位移跟主畫布同步 */
+  private renderBackgroundLayer(shakeX: number, shakeY: number) {
+    if (!this.bgCanvas || !this.bgCtx) { this.drawBackground(this.ctx); return; }
+    this.bgCanvas.style.transform = shakeX || shakeY ? `translate(${shakeX.toFixed(1)}px, ${shakeY.toFixed(1)}px)` : '';
+    const r = (v: number, q: number) => Math.round(v / q);
+    const sig = this.art
+      ? [
+        'art', this.presentation, this.season, this.previousSeason, r(this.seasonFade, 0.02), this.quiet,
+        this.quiet ? 0 : r(Math.sin(this.bgT * .15) * this.cssW * .055, 0.5), this.battleBackdrop?.src ?? '',
+      ]
+      : [
+        'bg', this.presentation, this.bgImg?.src ?? '', this.bgPrev?.src ?? '', r(this.bgFade, 0.02), this.bgOpacity,
+        this.presentation === 'battle' ? 0 : r(0.022 * Math.sin(this.bgT * 0.11), 0.0005),
+        this.presentation === 'battle' ? 0 : r(Math.sin(this.idleT * 0.18) * 5 - (this.heroX * 0.04) % 40, 0.5),
+      ];
+    const key = `${sig.join('|')}|${this.cssW}|${this.cssH}|${this.dpr}`;
+    if (key === this.bgSig) return;
+    this.bgSig = key;
+    const bctx = this.bgCtx;
+    bctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    bctx.clearRect(0, 0, this.cssW, this.cssH);
+    this.drawBackground(bctx);
+  }
+
+  private drawBackground(ctx: CanvasRenderingContext2D = this.ctx) {
     const drawOne = (img: HTMLImageElement, alpha: number) => {
       // 鏡頭慢慢呼吸（推近拉遠少少），靜態圖都似有景深
       const breathe = this.presentation === 'battle' ? 1 : 1 + 0.022 * Math.sin(this.bgT * 0.11);
