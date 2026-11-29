@@ -6,6 +6,7 @@ import { InkPersonNativeContext } from './InkPersonSheet';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { HighlightFxLazy, canUseWebGL, type HighlightConfig, type RewardCard } from '../../fx/highlight';
 import { gachaRewardImageUrl } from '../../fx/highlight/codexAppearance';
+import { showModalStable } from '../../ui/stableModal';
 
 type Props = { config: HighlightConfig; onDone: () => void; renderAction: (card: RewardCard, ready: boolean) => ReactNode };
 
@@ -21,7 +22,7 @@ export function GachaSheet({ title, onClose, children, footer }: { title: string
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!; const previous = document.activeElement as HTMLElement | null;
-    el.showModal();
+    showModalStable(el);
     const stopMotion=inkSurfaceIn(el,'sheet');
     return () => { stopMotion(); el.close(); previous?.focus({ preventScroll: true }); };
   }, []);

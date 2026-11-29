@@ -7,6 +7,7 @@ import { idleSilverCap, idleSilverPending, idleSilverPerHour } from '@core/life/
 import { sparSavedStage, sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
 import { InkIcon } from './InkIcon';
 import './spar-home.css';
+import { showModalStable } from '../../ui/stableModal';
 
 /** 演武台內只留入口；詳情沿用真實掛機數值及原有收成指令。 */
 export function InkIdleHarvest({ state, onHarvest, busy }: {
@@ -22,7 +23,7 @@ export function InkIdleHarvest({ state, onHarvest, busy }: {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
-    dialog.showModal();
+    showModalStable(dialog);
     const stopMotion=inkSurfaceIn(dialog,'sheet');
     return () => {stopMotion();dialog.close();};
   }, [open]);

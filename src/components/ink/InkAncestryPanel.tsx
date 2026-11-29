@@ -10,6 +10,7 @@ import { talentCost } from '@core/life/ancestry';
 import { ART_UNLOCK_COST, SECOND_SLOT_COST, TALENT_MAX_LEVEL, TALENT_STEP } from '@data/ancestry/tuning';
 import { getSkillDef } from '@data/skills/catalog';
 import { useAncestryStore } from '../../store/ancestryStore';
+import { showModalStable } from '../../ui/stableModal';
 
 export function InkAncestryPanel({ onClose }: { onClose: () => void }) {
   const meta = useAncestryStore((s) => s.meta);
@@ -22,7 +23,7 @@ export function InkAncestryPanel({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const dialog=dialogRef.current!,previous=document.activeElement as HTMLElement|null;
-    dialog.showModal();
+    showModalStable(dialog);
     const stopMotion=inkSurfaceIn(dialog.querySelector<HTMLElement>('.ink-modal-card'),'sheet');closeRef.current?.focus({preventScroll:true});
     return ()=>{stopMotion();dialog.close();previous?.focus({preventScroll:true});};
   }, []);
