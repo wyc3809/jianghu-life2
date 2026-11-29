@@ -90,6 +90,8 @@ export interface EnemyDef {
   eyes: { x: number; y: number }[];
   /** 身高倍率（1＝同俠客相若；巨漢 1.2、老翁 0.92 之類） */
   scale?: number;
+  /** 冇獨立倒地圖集時直接用現有貼地收身。 */
+  hasCollapseFrames?: boolean;
 }
 
 /** 一款武器嘅貼圖 + 掛點數據（全部原圖垂直、柄上鋒下） */
@@ -231,6 +233,16 @@ const SPAR_E = (n: string, w: number, h: number, eye: { x: number; y: number }, 
   eyes: [eye],
   scale,
 });
+
+/** 神獸用原尺寸同中心腳底，眼部保留原畫筆觸。 */
+export function worldBossEnemy(id: string): EnemyDef {
+  return {
+    part: { src: `${SPAR_BASE}sil/enemy-${id}.webp`, w: 616, h: 788, dx: -308, dy: -788 },
+    eyes: [],
+    scale: 1.25,
+    hasCollapseFrames: false,
+  };
+}
 
 const twinHooks = FOE_SPRITES.inn_blades!;
 
