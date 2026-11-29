@@ -35,7 +35,6 @@ import { applyNatureDelta } from './nature';
 import type { NatureAttr } from '@interfaces/lifeEngine';
 import { syncRngFromState, snapshotRng } from './gameState';
 import { pushChronicle } from './chronicle';
-import { buildLifeSummary } from './summary';
 import { tryGainSectStanding } from './sectStanding';
 import { getRng } from '@core/random';
 import type { LifeGameState, CombatFighterState, PendingCombat as PendingCombatState } from '@interfaces/lifeEngine';
@@ -48,7 +47,6 @@ import {
   consumeStun,
   applyRecoveryEffects,
 } from './combatCore';
-import { recordDeath } from './death';
 import { schoolBonusTotal } from './schools';
 import { SCHOOLS } from '@data/redesign/schools';
 import { MANUAL_STAR_BONUS } from '@data/redesign/testParams';
@@ -227,7 +225,7 @@ export function startCombat(
     rewardOnWin?: PendingCombat['rewardOnWin'];
     rewardOnLose?: PendingCombat['rewardOnLose'];
     eventId?: string;
-    /** 生死戰：開打前要玩家確認，輸咗會死 */
+    /** 已取消（2026-11-29 玩家決定戰敗唔會死）：保留參數兼容舊呼叫，唔再生效 */
     lifeOrDeath?: boolean;
   },
 ): string[] {
@@ -253,7 +251,6 @@ export function startCombat(
     eventId: opts.eventId,
     foePower,
     bossPhase2: false,
-    ...(opts.lifeOrDeath ? { lifeOrDeath: true, riskConfirmed: false } : {}),
   };
   // 敵人圖鑑身份：精英／首領帶特性（data/foes/traits.ts）
   const identity = resolveFoeIdentity(opts.foeName, foePower);
@@ -643,14 +640,8 @@ function finishCombat(state: LifeGameState, won: boolean): string[] {
     c.reputation += r.reputation;
     lines.push(`名望${r.reputation > 0 ? '＋' : ''}${r.reputation}`);
   }
-  if (c.health <= 0 && combat.lifeOrDeath) {
-    // 只有明確標示、玩家確認過風險嘅生死戰先會送命（design/agreed-design-2026-10.md §2）
-    recordDeath(state, `敗於${combat.foe.name}，力竭倒地。`);
-    state.phase = 'summary';
-    state.summaryText = buildLifeSummary(state);
-    lines.push('生死一戰，你力竭倒地，江湖路斷。');
-  } else {
-    // 普通戰敗（首領戰都係）：撤退受傷，唔會死
+  {
+    // 戰敗一律撤退受傷，唔會死（2026-11-29 玩家決定取消生死戰；舊存檔標記亦唔再致死）
     c.health = Math.max(1, c.health);
     lines.push(
       c.health <= 1 ? '你力竭倒地，咬牙撤出戰圈——留得青山在。' : '你見勢不妙，撤出戰圈，回去養傷再戰。',
@@ -736,9 +727,6 @@ function applyFoeHitTraits(combat: PendingCombatState, foeHpBefore: number): str
 export function playerCombatTurn(state: LifeGameState, moveId: string, chain: TurnChainOpts = {}): string[] {
   if (!state.pendingCombat || state.pendingCombat.phase !== 'player') {
     return ['此刻並無交手。'];
-  }
-  if (needsLifeOrDeathConfirm(state.pendingCombat)) {
-    return ['生死戰：先確認應戰，先可以出手。'];
   }
   syncRngFromState(state);
   const rng = getRng();
@@ -1122,33 +1110,6 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
   tickMoveCooldowns(combat);
   combat.phase = 'player';
   snapshotRng(state);
-  return lines;
-}
-
-/** 生死戰未確認風險前唔可以出手 */
-export function needsLifeOrDeathConfirm(combat: PendingCombat | null | undefined): boolean {
-  return Boolean(combat?.lifeOrDeath && !combat.riskConfirmed);
-}
-
-/** 玩家確認生死風險：之後先可以出手 */
-export function confirmLifeOrDeath(state: LifeGameState): string[] {
-  const combat = state.pendingCombat;
-  if (!combat || !needsLifeOrDeathConfirm(combat)) return [];
-  combat.riskConfirmed = true;
-  const line = '你按劍上前——此戰只論生死。';
-  combat.log.push(line);
-  return [line];
-}
-
-/** 玩家唔接生死戰：開打前退避，冇戰鬥、冇死亡風險 */
-export function declineLifeOrDeath(state: LifeGameState): string[] {
-  const combat = state.pendingCombat;
-  if (!combat || !needsLifeOrDeathConfirm(combat)) return [];
-  const lines = [`你掂量再三，未與${combat.foe.name}以命相搏，暫且退避。`];
-  combat.log.push(...lines);
-  combat.phase = 'ended';
-  state.pendingCombat = null;
-  pushChronicle(state, [`「${combat.title}」——退避`, ...lines]);
   return lines;
 }
 

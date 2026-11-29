@@ -12,7 +12,7 @@ import { startMonth, applyChoice, resolvePendingEvent, lookupEvent } from '../..
 import { runAutoCombat } from '../../core/life/autoCombat';
 import { performPracticeAction } from '../../core/life/actions';
 import { buildPlayerFighter } from '../../core/life/combat';
-import { resolveCombatDisposition, declineLifeOrDeath } from '../../core/life/combat';
+import { resolveCombatDisposition } from '../../core/life/combat';
 import { tickCultivation, canAttemptBreakthrough, attemptCultivationBreakthrough } from '../../core/life/cultivation';
 const perTier:Record<number,{hp:number[],atk:number[],def:number[],mar:number[]}>={};
 const out:any[]=[];
@@ -44,7 +44,6 @@ for (const seed of [1,2,3,4,5,6,7,8]) {
     }
     if (s.pendingCombat) {
       combats++;
-      if (s.pendingCombat.lifeOrDeath && !s.pendingCombat.riskConfirmed) { lod++; declineLifeOrDeath(s); continue; }
       const r = runAutoCombat(s);
       const pc = s.pendingCombat;
       if (pc && pc.phase==='resolve') { wins++; resolveCombatDisposition(s,'release'); }

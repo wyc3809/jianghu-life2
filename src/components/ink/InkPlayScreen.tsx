@@ -57,7 +57,6 @@ import { InkPersonPanel, type PersonView } from './InkPersonPanel';
 import { InkEventPanel } from './InkEventPanel';
 import { InkCombatPanel } from './InkCombatPanel';
 import { InkAutoBattleView } from './InkAutoBattleView';
-import { InkLifeOrDeathConfirm } from './InkLifeOrDeathConfirm';
 import { InkHomeGoals } from './InkHomeGoals';
 import { InkIdleHarvest } from './InkIdleHarvest';
 import { InkHomeQuick, type QuickTarget } from './InkHomeQuick';
@@ -66,12 +65,11 @@ import { InkJianghuHub, type JianghuView } from './InkFeatureMenu';
 import { InkEncounterCard, InkEncounterModal } from './InkEncounter';
 import { newbieActive } from '@core/life/goals';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
-import { needsLifeOrDeathConfirm } from '@core/life/combat';
 import { InkBreakthroughModal } from './InkBreakthroughModal';
 import { InkMomentFx } from './InkMomentFx';
 import { InkPracticePanel, type PracticeView } from './InkPracticePanel';
 import { InkSparStage } from './InkSparStage';
-import { choicePickKey, pickSwipeChoices } from '@core/life/choicePick';
+import { choicePickKey, pickSwipeChoices, swipeSides } from '@core/life/choicePick';
 import { LifeDebugPanel } from '../LifeDebugPanel';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { InkAchievementToast } from './InkAchievementToast';
@@ -117,8 +115,6 @@ export function InkPlayScreen({ state }: Props) {
   const combatAuto = useLifeStore((s) => s.combatAuto);
   const combatAutoCommit = useLifeStore((s) => s.combatAutoCommit);
   const combatReplay = useLifeStore((s) => s.combatReplay);
-  const combatConfirmRisk = useLifeStore((s) => s.combatConfirmRisk);
-  const combatDeclineRisk = useLifeStore((s) => s.combatDeclineRisk);
   const combatSetInternalMode = useLifeStore((s) => s.combatSetInternalMode);
   const combatResolveFoe = useLifeStore((s) => s.combatResolveFoe);
   const resolveGearCompare = useLifeStore((s) => s.resolveGearCompare);
@@ -290,9 +286,8 @@ export function InkPlayScreen({ state }: Props) {
   const resultLearnMoments = hasResult ? lastResult?.learnBeforeText : undefined;
   const resultLearnMoment = resultLearnMoments?.find(moment => state.moments?.includes(moment));
   const showResult = hasResult && !resultLearnMoment;
-  // 首領直接進入自動戰鬥；重大生死戰保留風險確認。
-  const autoReady =
-    Boolean(combat) && state.phase === 'playing' && combat?.phase === 'player' && !needsLifeOrDeathConfirm(combat);
+  // 首領同普通戰都直接進入自動戰鬥（2026-11-29 取消生死戰確認）。
+  const autoReady = Boolean(combat) && state.phase === 'playing' && combat?.phase === 'player';
   useEffect(() => {
     if (autoReady && !combatReplay) combatAuto();
   }, [autoReady, combatReplay, combat?.id, combat?.turn, combatAuto]);
@@ -486,10 +481,11 @@ export function InkPlayScreen({ state }: Props) {
   }, [combat, tab, setTab]);
 
   // 事件二選一：合資格選項多過兩個就按存檔種子＋年月抽兩個（見 core/life/choicePick.ts）
-  const eligibleChoices = pickSwipeChoices(
+  // 左右：主動向右滑、退避向左（swipeSides）
+  const eligibleChoices = swipeSides(pickSwipeChoices(
     pendingEvent?.choices.filter((ch) => meetsRequirements(state, ch.requirements)) ?? [],
     choicePickKey(state.seed, state.pending?.eventId ?? '', state.pending?.year ?? state.year, state.pending?.month),
-  );
+  ));
   const coachStep = nextCoachStep(c.flags);
   const coach = coachCopy(coachStep);
   const showCoach =
@@ -883,16 +879,12 @@ export function InkPlayScreen({ state }: Props) {
         />
       )}
 
-      {combat && state.phase === 'playing' && needsLifeOrDeathConfirm(combat) && (
-        <InkLifeOrDeathConfirm combat={combat} onConfirm={combatConfirmRisk} onDecline={combatDeclineRisk} />
-      )}
-
       {/* 全部交手自動（玩家決定 2026-10-07）：逐招演出，打完要處置敵人先出原本嘅處置畫面 */}
       {combatReplay && (
         <InkAutoBattleView key={combat?.id ?? 'auto'} replay={combatReplay.replay} onDone={combatAutoCommit} reduceMotion={reduceMotion} />
       )}
 
-      {combat && state.phase === 'playing' && !needsLifeOrDeathConfirm(combat) && combat.phase === 'resolve' && (
+      {combat && state.phase === 'playing' && combat.phase === 'resolve' && (
         <InkCombatPanel
           state={state}
           combat={combat}

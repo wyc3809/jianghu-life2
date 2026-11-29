@@ -3,7 +3,7 @@ import { emptyAncestry } from '../core/life/ancestry';
 import { addFreeJade, pull } from '../core/life/gacha';
 import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
-import { startCombat, confirmLifeOrDeath } from '../core/life/combat';
+import { startCombat } from '../core/life/combat';
 import { runAutoCombat } from '../core/life/autoCombat';
 import { simulateContestDuel } from '../core/life/duelSim';
 import { snapshotContestantFromLife } from '../core/life/huashan';
@@ -151,20 +151,18 @@ describe('自動戰鬥（core/life/autoCombat.ts）', () => {
     expect(JSON.stringify(a.rounds)).toBe(JSON.stringify(b.rounds));
   });
 
-  it('test_life_or_death_needs_confirm_before_auto', () => {
+  it('test_boss_fight_auto_runs_without_confirm', () => {
     initRng(4);
     const s = createNewLife({ seed: 4, skipCoach: true });
     startCombat(s, {
       source: 'event',
-      title: '生死戰',
+      title: '首領之戰',
       foeName: '魔頭',
       foePower: 'boss',
       lifeOrDeath: true,
       rewardOnWin: {},
       rewardOnLose: {},
     });
-    expect(runAutoCombat(s)).toBeNull();
-    confirmLifeOrDeath(s);
     expect(runAutoCombat(s)).not.toBeNull();
   });
 });

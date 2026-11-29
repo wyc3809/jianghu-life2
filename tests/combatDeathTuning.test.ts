@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  confirmLifeOrDeath,
-  declineLifeOrDeath,
-  needsLifeOrDeathConfirm,
   playerCombatTurn,
   startCombat,
 } from '../core/life/combat';
@@ -36,44 +33,43 @@ describe('combat death tuning', () => {
     }
   });
 
-  it('test_life_or_death_fight_needs_confirmation_before_any_move', () => {
-    initRng(3);
-    const state = createNewLife(3);
-    startCombat(state, { source: 'event', title: '試', foeName: '寨主', foePower: 'boss', lifeOrDeath: true });
-    expect(needsLifeOrDeathConfirm(state.pendingCombat)).toBe(true);
-    const hpBefore = state.pendingCombat!.foe.hp;
-    const lines = playerCombatTurn(state, 'basic_strike');
-    expect(lines.join('')).toContain('先確認應戰');
-    expect(state.pendingCombat!.foe.hp).toBe(hpBefore);
-    expect(state.pendingCombat!.turn).toBe(1);
-  });
-
-  it('test_life_or_death_decline_ends_fight_alive_without_combat', () => {
-    initRng(4);
-    const state = createNewLife(4);
-    const combats = state.character.stats.combats;
-    startCombat(state, { source: 'event', title: '試', foeName: '寨主', foePower: 'boss', lifeOrDeath: true });
-    declineLifeOrDeath(state);
-    expect(state.pendingCombat).toBeNull();
-    expect(state.character.alive).toBe(true);
-    expect(state.character.stats.combats).toBe(combats);
-  });
-
-  it('test_confirmed_life_or_death_loss_kills', () => {
+  it('test_boss_fight_loss_retreats_alive_without_confirmation', () => {
+    // Arrange：2026-11-29 取消生死戰，首領戰輸咗同普通戰一樣撤退受傷
     initRng(5);
     const state = createNewLife(5);
     startCombat(state, { source: 'event', title: '試', foeName: '寨主', foePower: 'boss', lifeOrDeath: true });
-    confirmLifeOrDeath(state);
-    expect(needsLifeOrDeathConfirm(state.pendingCombat)).toBe(false);
+    expect(state.pendingCombat!.lifeOrDeath).toBeUndefined();
+    // Act
     state.pendingCombat!.player.hp = 0;
     playerCombatTurn(state, 'basic_strike');
-    expect(state.character.alive).toBe(false);
-    expect(state.phase).toBe('summary');
+    // Assert
+    expect(state.character.alive).toBe(true);
+    expect(state.phase).toBe('playing');
+    expect(state.character.health).toBeGreaterThanOrEqual(1);
   });
 
-  it('test_all_eight_bosses_are_marked_life_or_death', () => {
+  it('test_old_save_life_or_death_flag_no_longer_blocks_or_kills', () => {
+    // Arrange：舊存檔嘅戰鬥仍帶生死戰標記、未確認
+    initRng(6);
+    const state = createNewLife(6);
+    startCombat(state, { source: 'event', title: '試', foeName: '寨主', foePower: 'boss' });
+    Object.assign(state.pendingCombat!, { lifeOrDeath: true, riskConfirmed: false });
+    const hpBefore = state.pendingCombat!.foe.hp;
+    // Act：直接出手，再模擬落敗
+    playerCombatTurn(state, 'basic_strike');
+    const acted = !state.pendingCombat || state.pendingCombat.foe.hp < hpBefore || state.pendingCombat.turn > 1;
+    if (state.pendingCombat && state.pendingCombat.phase === 'player') {
+      state.pendingCombat.player.hp = 0;
+      playerCombatTurn(state, 'basic_strike');
+    }
+    // Assert
+    expect(acted).toBe(true);
+    expect(state.character.alive).toBe(true);
+  });
+
+  it('test_no_boss_is_marked_life_or_death', () => {
     const cfgs = Object.values(BOSS_FIGHT_CONFIG);
     expect(cfgs.length).toBe(8);
-    expect(cfgs.every((c) => c.lifeOrDeath === true)).toBe(true);
+    expect(cfgs.every((c) => !('lifeOrDeath' in c))).toBe(true);
   });
 });
