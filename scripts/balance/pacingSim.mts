@@ -17,7 +17,7 @@ import { initRng } from '../../core/random';
 import { createNewLife } from '../../core/life/gameState';
 import { startMonth, applyChoice, resolvePendingEvent, lookupEvent } from '../../core/life/eventEngine';
 import { runAutoCombat } from '../../core/life/autoCombat';
-import { resolveCombatDisposition, declineLifeOrDeath } from '../../core/life/combat';
+import { resolveCombatDisposition } from '../../core/life/combat';
 import { tickCultivation, canAttemptBreakthrough, attemptCultivationBreakthrough } from '../../core/life/cultivation';
 import { tickActionPoints } from '../../core/life/actionPoints';
 import { performPracticeAction } from '../../core/life/actions';
@@ -171,7 +171,6 @@ function runEvent(s: LifeGameState, stats: { events: number; wins: number; seen:
     stats.seen.add(ev.id.replace(/_\d+$/, ''));
   }
   if (s.pendingCombat) {
-    if (s.pendingCombat.lifeOrDeath && !s.pendingCombat.riskConfirmed) { declineLifeOrDeath(s); return; }
     const before = s.character.stats.combatsWon;
     runAutoCombat(s);
     if (s.pendingCombat?.phase === 'resolve') resolveCombatDisposition(s, 'release');

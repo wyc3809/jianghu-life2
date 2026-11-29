@@ -648,9 +648,9 @@ export interface PendingCombat {
   foePower?: 'weak' | 'normal' | 'strong' | 'boss';
   /** 首領二階段是否已觸發 */
   bossPhase2?: boolean;
-  /** 明確標示嘅生死戰：輸咗會死；要玩家先確認風險先開打 */
+  /** 已取消（2026-11-29）：舊存檔可能仍有，唔再生效 */
   lifeOrDeath?: boolean;
-  /** 玩家已確認生死風險 */
+  /** 已取消（2026-11-29）：舊存檔可能仍有，唔再生效 */
   riskConfirmed?: boolean;
   /** 玩家最近出招 id 歷史（連招系統用，最多 3 招） */
   moveHistory?: string[];

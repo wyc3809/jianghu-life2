@@ -2,7 +2,7 @@
  * 自動戰鬥（玩家決定 2026-10-07：全部交手都自動）。
  * 每回合輪一門已裝備外功，起手只扣一次內力，已得卷次按序連出；
  * 內力不足先換另一門，全部不足先調息，不追加普攻。整次行動後敵人還手。
- * 生死戰要先確認（needsLifeOrDeathConfirm）先會開打；打完如果要處置敵人，照舊停喺 resolve 畀玩家揀。
+ * 打完如果要處置敵人，照舊停喺 resolve 畀玩家揀（生死戰已於 2026-11-29 取消）。
  * 返回逐招紀錄，畀介面逐招扣血、出特效。
  */
 import type { CombatReplay, CombatReplayHit, LifeGameState } from '@interfaces/lifeEngine';
@@ -10,7 +10,7 @@ import { BASIC_STRIKE } from '@data/skills/catalog';
 import { martialTurnPlan } from './martialTurn';
 import { getInternalMode } from './internalMode';
 import { turnQiRegen } from './combatCore';
-import { needsLifeOrDeathConfirm, playerCombatTurn } from './combat';
+import { playerCombatTurn } from './combat';
 import { autoBattleArt, autoBattleRotation, ownedVolumes } from './volumes';
 
 /** 自動戰鬥最多打幾多回合（防止無限拉鋸；到咗就照常由引擎判） */
@@ -40,7 +40,7 @@ function artInfo(state: LifeGameState): Pick<CombatReplay, 'artId' | 'vols' | 'a
  */
 export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
   const combat = state.pendingCombat;
-  if (!combat || combat.phase !== 'player' || needsLifeOrDeathConfirm(combat)) return null;
+  if (!combat || combat.phase !== 'player') return null;
   const res: AutoCombatResult = {
     title: combat.title,
     playerName: combat.player.name,

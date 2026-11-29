@@ -900,7 +900,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         text: '求醫問藥',
         outcomes: [
           { chance: 0.5, effects: [{ type: 'money', amount: -60 }, { type: 'health', amount: 20 }] },
-          { chance: 0.5, label: '事與願違', effects: [{ type: 'die', reason: '藥石罔效，病逝。' }] },
+          { chance: 0.5, label: '事與願違', effects: [{ type: 'money', amount: -60 }, { type: 'health', amount: -40 }, { type: 'narrate', text: '藥石罔效，你昏沉多日，總算撐了過來，身子卻虛了一大截。' }] },
         ],
       },
       {
@@ -920,7 +920,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         text: '全力一戰',
         outcomes: [
           { chance: 0.55, effects: [{ type: 'reputation', amount: 40 }, { type: 'martial', amount: 5 }] },
-          { chance: 0.45, label: '事與願違', effects: [{ type: 'die', reason: '力竭而亡，江湖扼腕。' }] },
+          { chance: 0.45, label: '事與願違', effects: [{ type: 'health', amount: -60 }, { type: 'reputation', amount: -10 }, { type: 'narrate', text: '你力竭倒地，九死一生，被人抬下擂台。江湖扼腕，你卻還活著。' }] },
         ],
       },
       {

@@ -150,7 +150,7 @@ export function simulateMonthBody(state: LifeGameState): void {
   if (monthBits.length) pushChronicle(state, monthBits);
 
   // 每月傷勢／中毒／流血最多扣到剩 1 血，唔會自己致死（2026-10-25 審計，玩家同意同普通事件一樣）；
-  // 要死只有生死戰同明寫身亡嘅事件
+  // 戰敗唔會死（2026-11-29 取消生死戰）；要死只有明寫身亡嘅事件
   if (c.alive && c.health < 1) c.health = 1;
 }
 

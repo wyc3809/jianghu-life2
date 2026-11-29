@@ -11,7 +11,6 @@ import { syncAchievements } from './achievements';
 import { isStatDeltaLine } from './playerText';
 import { applyNatureDelta, ensureNature } from './nature';
 import { applyPracticeOutcome, type WanderPracticeActionId } from './actions';
-import { recordDeath } from './death';
 
 export interface EffectResult {
   logs: string[];
@@ -232,11 +231,9 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
         break;
       }
       case 'die': {
-        const reason = eff.reason ?? '你撒手人寰。';
-        c.health = 0;
-        died = true;
-        recordDeath(state, reason);
-        logs.push(reason);
+        // 2026-11-29 玩家決定：玩家唔會死。舊資料嘅死亡效果改為九死一生，剩 1 點氣血
+        c.health = 1;
+        logs.push('你命懸一線，九死一生，總算撐了過來。');
         break;
       }
       case 'practice': {
@@ -254,13 +251,9 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
 
   if (c.money < 0) c.money = 0;
   if (c.health <= 0) {
-    died = true;
-    if (!c.flags.death_cause) {
-      recordDeath(state, '氣血歸零，你倒下了。');
-    } else {
-      c.alive = false;
-    }
-    if (!logs.some((l) => /撒手|身亡|離世|倒下|氣血/.test(l))) logs.push('氣血歸零，你倒下了。');
+    // 玩家唔會死（2026-11-29）：氣血最多扣到剩 1
+    c.health = 1;
+    if (!logs.some((l) => /九死一生|命懸一線|倒下/.test(l))) logs.push('你傷重倒下，好不容易才緩過氣來。');
   }
   for (const line of syncAchievements(state)) {
     logs.push(line);

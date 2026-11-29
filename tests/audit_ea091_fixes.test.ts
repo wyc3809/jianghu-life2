@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { initRng } from '../core/random';
 import { createNewLife } from '../core/life/gameState';
-import { applyChoice, lookupEvent } from '../core/life/eventEngine';
+import { applyChoice, fullCatalog, lookupEvent } from '../core/life/eventEngine';
 import { buildArcVisitEvent } from '../core/life/arcs';
 import { emptyAncestry } from '../core/life/ancestry';
 import { grantTestPaidJade, testPaidJadeClaimedToday } from '../core/life/gacha';
@@ -178,10 +178,28 @@ describe('審計：普通事件唔致死、墜崖改重傷', () => {
     expect(s.character.health).toBe(1);
   });
 
-  it('test_explicit_die_effect_still_kills', () => {
+  it('test_explicit_die_effect_no_longer_kills', () => {
+    // 2026-11-29 玩家決定：玩家唔會死；死亡效果改為九死一生、剩 1 點氣血
     const s = freshLife();
     const ev: GameEvent = { id: 'qa_die', title: '試', choices: [{ id: 'a', text: '試', outcomes: [{ effects: [{ type: 'die', reason: '試死。' }] }] }] };
-    expect(applyChoice(s, ev, 'a').died).toBe(true);
+    const r = applyChoice(s, ev, 'a');
+    expect(r.died).toBe(false);
+    expect(r.state.character.alive).toBe(true);
+    expect(r.state.character.health).toBe(1);
+  });
+
+  it('test_event_damage_never_kills', () => {
+    const s = freshLife();
+    const ev: GameEvent = { id: 'qa_hurt', title: '試', choices: [{ id: 'a', text: '試', outcomes: [{ effects: [{ type: 'health', amount: -99999 }] }] }] };
+    const r = applyChoice(s, ev, 'a');
+    expect(r.state.character.alive).toBe(true);
+    expect(r.state.character.health).toBeGreaterThanOrEqual(1);
+    expect(r.state.phase).toBe('playing');
+  });
+
+  it('test_catalog_has_no_die_effects', () => {
+    const effects = fullCatalog().flatMap((ev) => ev.choices.flatMap((c) => c.outcomes.flatMap((o) => o.effects.map((e) => e.type))));
+    expect(effects).not.toContain('die');
   });
 
   it('test_cliff_fall_never_kills_and_is_once', () => {

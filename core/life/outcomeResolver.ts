@@ -110,10 +110,8 @@ export function resolvePackOutcomes(
     logs.unshift(feedback);
   }
 
-  if (c.health <= 0) {
-    c.alive = false;
-    died = true;
-  }
+  // 玩家唔會死（2026-11-29）：氣血最多扣到剩 1
+  if (c.alive && c.health <= 0) c.health = 1;
 
   snapshotRng(state);
   return { logs, deltas, feedback: String(feedback ?? '事已了結。'), died, success };
