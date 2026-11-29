@@ -11,7 +11,7 @@ import { z } from 'zod';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_SHARED_POOL } from '@data/redesign/worldBossParams';
 import { economyDay } from '../life/accountEconomy';
-import { simulateWorldBossFight, worldBossFor, worldBossWeek } from '../life/worldBoss';
+import { simulateWorldBossFight, worldBossFor, worldBossWeek, type WorldBossLogEntry } from '../life/worldBoss';
 import { OnlineError } from './commands';
 
 export interface WorldBossContributor {
@@ -67,6 +67,9 @@ export interface WorldBossChallengeResult {
   bossHp: number;
   heroDown: boolean;
   strikes: number[];
+  /** 對打重播（舊收據冇呢兩欄，前端退回跳字） */
+  heroMaxHp?: number;
+  log?: WorldBossLogEntry[];
   /** 今次出手後全服已討伐成功（自己有份） */
   sharedWin: boolean;
 }
@@ -165,6 +168,8 @@ export class WorldBossService {
         bossHp: fight.bossHp,
         heroDown: fight.heroDown,
         strikes: fight.strikes,
+        heroMaxHp: fight.heroMaxHp,
+        log: fight.log,
         sharedWin: p.defeated,
       };
       const receipt: WorldBossReceipt = { user_id: user, request_id: input.requestId!, input: signature, result };

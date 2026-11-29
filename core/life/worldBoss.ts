@@ -7,7 +7,7 @@
  * - 全服共鬥由伺服器用同一函數計傷害（core/online/worldBoss.ts），結果亦記入本週最高。
  * 亂數由種子衍生；同一存檔、同一週、同一次數結果一致。
  */
-import type { LifeGameState } from '@interfaces/lifeEngine';
+import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_REGIONS, type FoeEntry } from '@data/foes/roster';
 import type { FoeTraitId } from '@data/foes/traits';
 import type { GearRarity } from '@data/equipment/catalog';
@@ -18,6 +18,7 @@ import {
   WORLD_BOSS_FOE_MOVE_SEC,
   WORLD_BOSS_HERO_MOVE_SEC,
   WORLD_BOSS_HP_MUL,
+  WORLD_BOSS_REPLAY_MOVES,
   WORLD_BOSS_SHARED_BONUS,
   WORLD_BOSS_STAGE_BASE,
   WORLD_BOSS_STAGE_PER_TIER,
@@ -83,6 +84,23 @@ export interface WorldBossFightResult {
   crits: number;
   /** 演出用：每一擊嘅傷害（最多 40 個） */
   strikes: number[];
+  /** 主角氣血上限（重播血條用） */
+  heroMaxHp: number;
+  /** 對打重播戰報（頭 WORLD_BOSS_REPLAY_MOVES 招；只供演出，唔影響結果） */
+  log: WorldBossLogEntry[];
+}
+
+/** 重播戰報一招：s＝出手方（p 主角／f 首領）、d＝傷害、c＝暴擊、hp／fhp＝招後雙方氣血 */
+export interface WorldBossLogEntry {
+  s: 'p' | 'f';
+  d: number;
+  c?: 1;
+  hp: number;
+  fhp: number;
+  /** 主角招名、外功同卷數 */
+  m?: string;
+  art?: string;
+  vol?: number;
 }
 
 /** 九十秒挑戰（唔改存檔；seed 決定結果） */
@@ -92,6 +110,8 @@ export function simulateWorldBossFight(state: LifeGameState, weekIndex: number, 
   const rounds = duel.rounds;
   let sec = 0, damage = 0, hits = 0, crits = 0, heroDown = false;
   const strikes: number[] = [];
+  const log: WorldBossLogEntry[] = [];
+  const record = (e: WorldBossLogEntry) => { if (log.length < WORLD_BOSS_REPLAY_MOVES) log.push(e); };
   for (let guard = 0; guard < 5000 && sec < WORLD_BOSS_FIGHT_SEC && duel.foeHp > 0; guard++) {
     if (rounds.phase === 'hero') {
       const move = rounds.beginMove(state.character);
@@ -100,13 +120,76 @@ export function simulateWorldBossFight(state: LifeGameState, weekIndex: number, 
       const hit = duel.heroStrike(move.power);
       damage += hit.dmg; hits++; if (hit.crit) crits++;
       if (strikes.length < 40) strikes.push(hit.dmg);
+      record({ s: 'p', d: hit.dmg, ...(hit.crit ? { c: 1 as const } : {}), hp: duel.heroHp, fhp: duel.foeHp, m: move.moveName, art: move.artId, vol: move.volume });
     } else {
       sec += WORLD_BOSS_FOE_MOVE_SEC;
-      if (duel.foeStrike().heroDown) { heroDown = true; break; }
+      const before = duel.heroHp;
+      const hit = duel.foeStrike();
+      record({ s: 'f', d: hit.heroDown ? before : hit.dmg, hp: hit.heroDown ? 0 : duel.heroHp, fhp: duel.foeHp });
+      if (hit.heroDown) { heroDown = true; break; }
       rounds.commitFoeMove();
     }
   }
-  return { damage, ratio: damage / boss.maxHp, bossHp: boss.maxHp, sec: Math.min(sec, WORLD_BOSS_FIGHT_SEC), heroDown, hits, crits, strikes };
+  return { damage, ratio: damage / boss.maxHp, bossHp: boss.maxHp, sec: Math.min(sec, WORLD_BOSS_FIGHT_SEC), heroDown, hits, crits, strikes, heroMaxHp: sparHeroStats(state).maxHp, log };
+}
+
+/**
+ * 把戰報轉成自動交手重播（InkAutoBattle 播放）。只用已結算數字，唔重新計。
+ * 戰報只得頭幾十招：未完就以「ended」收場，結果卡另外揭曉全場傷害。
+ */
+export function worldBossReplay(
+  fight: Pick<WorldBossFightResult, 'bossHp' | 'heroMaxHp' | 'heroDown' | 'log'>,
+  weekIndex: number,
+  heroName: string,
+): CombatReplay {
+  const def = worldBossFor(weekIndex);
+  const log = fight.log ?? [];
+  const rounds: CombatReplay['rounds'] = [];
+  let round = 1;
+  let prev: WorldBossLogEntry['s'] | null = null;
+  for (const e of log) {
+    if (e.s === 'p' && prev === 'f') round++;
+    prev = e.s;
+    let bucket = rounds.at(-1);
+    if (!bucket || bucket.round !== round) { bucket = { round, hits: [] }; rounds.push(bucket); }
+    bucket.hits.push({
+      side: e.s === 'p' ? 'player' : 'foe',
+      moveName: e.s === 'p' ? e.m ?? '出招' : '出手',
+      ...(e.s === 'p' && e.art ? { skillId: e.art } : {}),
+      ...(e.s === 'p' && e.vol ? { vol: e.vol } : {}),
+      ...(e.c ? { crit: true } : {}),
+      damage: Math.max(0, e.d),
+      playerHp: Math.max(0, e.hp),
+      foeHp: Math.max(0, e.fhp),
+    });
+  }
+  // 七卷格：戰報出現過嘅外功同卷數（按出場次序）
+  const arts: { id: string; vols: number[] }[] = [];
+  for (const e of log) {
+    if (e.s !== 'p' || !e.art) continue;
+    let a = arts.find((x) => x.id === e.art);
+    if (!a) { a = { id: e.art, vols: [] }; arts.push(a); }
+    if (e.vol && !a.vols.includes(e.vol)) a.vols.push(e.vol);
+  }
+  for (const a of arts) a.vols.sort((x, y) => x - y);
+  const heroMax = Math.max(1, fight.heroMaxHp ?? 1);
+  const lastHit = log.at(-1);
+  return {
+    title: `世界首領 · ${def.entry.name}`,
+    playerName: heroName,
+    foeName: def.entry.name,
+    foeTitle: def.entry.title,
+    playerMaxHp: heroMax,
+    foeMaxHp: fight.bossHp,
+    startPlayerHp: heroMax,
+    startFoeHp: fight.bossHp,
+    foeBoss: true,
+    foeTier: 'boss',
+    foeTrait: def.trait,
+    ...(arts.length ? { arts, artId: arts[0]!.id, vols: arts[0]!.vols } : {}),
+    rounds,
+    outcome: fight.heroDown && lastHit?.hp === 0 ? 'lost' : 'ended',
+  };
 }
 
 /** 傷害段（-1＝未入段） */

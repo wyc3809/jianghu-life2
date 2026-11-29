@@ -1842,3 +1842,12 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
   - 已寫好資料表 migration、Edge 函數同部署說明（`docs/online/world-boss.md`）。呢個環境冇部署權限，要玩家自己部署；未部署前自動用單機。
 - **新部位基本裝備圖示**：九件逐件出圖嘅 Codex prompt 喺 `production/prompts/新部位基本裝備圖示-prompt.md`。
 - 數值放 `data/redesign/worldBossParams.ts`、`data/events/realmPack.ts`，全部係候選值。模擬見 `production/balance/forge-ea0123.md`，實畫見 `production/qa/evidence/redesign/world-boss/board.png`。
+
+### 第97項：演武台效能、敵人逐格動作同世界首領對打重播（2026-11-29，EA0.125.0）
+
+- 玩家反映演武台同世界首領「剪影同動作有啲生硬同埋 lag」。診斷同分工見 `production/prompts/演武動作與效能-prompt.md`。
+- **效能**：背景拆層、剪影預縮放、條帶數自動調整、畫布解析度自動升降（上限 2）、氛圍特效降到每秒 30 幀。慢 4 倍 CPU 由 12 幀升到約 40 幀，正常機穩定 60 幀。報告見 `production/qa/evidence/redesign/spar-perf/README.md`。
+- **敵人逐格動作**：待機 4 格、起手 2、出手 2、收招 1、受擊 2；圖未到就照舊切條擺動，唔會報錯。Codex 出圖放入指定路徑即自動生效。
+- **世界首領重播**：模擬時記低頭 28 招戰報（`WORLD_BOSS_REPLAY_MOVES`，候選值），用自動交手畫面重播；只用已結算數字，唔改傷害同獎勵。全服模式由伺服器傳回戰報；舊伺服器冇戰報就退回跳字。
+- 唔改演武玩法、數值同存檔。
+
