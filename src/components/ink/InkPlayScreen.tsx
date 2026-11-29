@@ -69,7 +69,7 @@ import { InkBreakthroughModal } from './InkBreakthroughModal';
 import { InkMomentFx } from './InkMomentFx';
 import { InkPracticePanel, type PracticeView } from './InkPracticePanel';
 import { InkSparStage } from './InkSparStage';
-import { choicePickKey, pickSwipeChoices } from '@core/life/choicePick';
+import { choicePickKey, pickSwipeChoices, swipeSides } from '@core/life/choicePick';
 import { LifeDebugPanel } from '../LifeDebugPanel';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { InkAchievementToast } from './InkAchievementToast';
@@ -481,10 +481,11 @@ export function InkPlayScreen({ state }: Props) {
   }, [combat, tab, setTab]);
 
   // 事件二選一：合資格選項多過兩個就按存檔種子＋年月抽兩個（見 core/life/choicePick.ts）
-  const eligibleChoices = pickSwipeChoices(
+  // 左右：主動向右滑、退避向左（swipeSides）
+  const eligibleChoices = swipeSides(pickSwipeChoices(
     pendingEvent?.choices.filter((ch) => meetsRequirements(state, ch.requirements)) ?? [],
     choicePickKey(state.seed, state.pending?.eventId ?? '', state.pending?.year ?? state.year, state.pending?.month),
-  );
+  ));
   const coachStep = nextCoachStep(c.flags);
   const coach = coachCopy(coachStep);
   const showCoach =

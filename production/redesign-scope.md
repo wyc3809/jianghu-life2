@@ -1875,5 +1875,11 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - 首領戰輸咗同普通戰一樣撤退受傷；移除生死戰確認彈窗同「角色將死亡」提示。舊存檔嘅生死戰標記唔再阻擋或致死。
 - 事件扣血最多剩 1 點氣血；兩件會死嘅事件（求醫問藥、生涯之戰）改為九死一生、重傷生還；死亡效果一律當九死一生處理。
 - 一世只會喺玩家自己歸隱時完結；傳承照舊。
-- 證據：`production/qa/evidence/redesign/no-death/`。多人戰鬥設計稿順延為第 101 項。
+- 證據：`production/qa/evidence/redesign/no-death/`。多人戰鬥設計稿順延為第 102 項。
+
+### 第101項：事件主動選項向右滑（2026-11-29，EA0.125.3）
+
+- 玩家要求「過一月事件，主動事件向右滑，大家都慣咗向右邊滑動」。
+- 事件二選一改為退避／被動放左、主動放右（`core/life/choicePick.ts` 嘅 `swipeSides`）。事件資料慣例主動排前，所以兩個都唔似退避就倒轉原次序；有一個係退避就固定放左。抽選邏輯同結果不變。
+- 截圖：`production/qa/evidence/redesign/swipe-right/event-active-right.png`（摸進去在右、今夜不作在左）。
 
