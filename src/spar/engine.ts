@@ -1,4 +1,5 @@
 import { EnemyFrameBank, fitSprite, pickEnemyFrame } from './enemyFrames';
+import { drawAllies } from './allies';
 /**
  * 切磋演武引擎（v3 側面圍剿版）：極簡骨骼木偶動畫 + canvas 渲染。
  *
@@ -477,6 +478,8 @@ export class SparStage {
   private bgSig = '';
   /** 敵人逐格動作（有圖先用，冇就退回單張剪影＋條帶擺動） */
   private enemyFrames = new EnemyFrameBank();
+  /** 同場俠客名（世界首領同場感；純演出） */
+  private allies: string[] = [];
   private bgOpacity = 1;
   private bgPrev: HTMLImageElement | null = null;
   private bgFade = 1; // 1＝冇過場緊
@@ -678,6 +681,11 @@ export class SparStage {
   }
 
   /** 減少動態：保留「行過去打敵人」核心觀感，關掉震屏／粒子 */
+  /** 同場俠客（第 104 項第一期）：主角身後淡墨剪影輪流出招，唔計傷害 */
+  setAllies(names: readonly string[]) {
+    this.allies = names.slice(0, 3);
+  }
+
   setQuiet(quiet: boolean) {
     this.quiet = quiet;
     this.ambience.setScene(this.ambienceKey, this.cssW, this.cssH, quiet);
@@ -1645,6 +1653,11 @@ export class SparStage {
 
     // 敵影先畫（喺俠客身後）
     for (const e of this.enemies) this.drawEnemy(g, e);
+    if (this.allies.length && this.usesSilhouetteActors) {
+      drawAllies(ctx, this.allies, { idle: this.images.heroIdle, atk: this.images.heroAtk }, {
+        heroX: g.heroX, groundY: g.groundY, k: g.k, t: this.bgT, quiet: this.quiet, font: this.uiFontFamily,
+      });
+    }
     ctx.save();
     if (this.reviewMonochrome) ctx.filter = 'brightness(0)';
     this.drawWarrior(g);

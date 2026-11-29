@@ -10,6 +10,8 @@ import { AppearanceBadge } from './InkAppearance';
 import { InkModal } from './InkModal';
 import { usePrefersReducedMotion } from '../../hooks/useStillMode';
 import './live-world.css';
+import { InkBattleFlow } from './InkBattleFlow';
+import { BATTLE_VS_MS } from '@data/redesign/battleBookendParams';
 const Battle=lazy(()=>import('./InkAutoBattle').then(m=>({default:m.InkAutoBattle})));
 
 /** 同一人物、同一排名；畫面只發指令，不自行算傷害／保護或派獎。 */
@@ -102,6 +104,12 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    {!!snapshot?.liveBattles?.length&&<div className="live-battles"><h3>此刻交鋒</h3>{snapshot.liveBattles.map(b=><button type="button" key={b.id} className="online-frame" onClick={()=>void run(async()=>{const value=await liveRequest<LiveWatch>('watch',{id:b.id});watchId.current=b.id;setWatch(value);})}>{b.names.join(' 對 ')} · 觀戰</button>)}</div>}
   </>}
   {confirm&&<InkModal aria-label="確認同遊交手" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>與{confirm.name}交手？</h3><p>主動出擊會解除自己的戰敗保護。勝負只影響名次，不受傷或掉裝。</p><button type="button" className="ink-btn ink-btn--primary" disabled={pending} onClick={()=>void run(async()=>{await liveCommand('attack',{target:confirm.id});setConfirm(null);})}>確認交手</button><button type="button" className="ink-btn" onClick={()=>setConfirm(null)}>再想想</button></div></InkModal>}
-  {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><Battle key={watch.id} replay={watch.replay} actorLook={watch.look} rewardCoins={0} unified reduceMotion={reduced||motionReduced()} liveClock={{startedAt:watch.startedAt,endsAt:watch.endsAt,offsetMs:offset.current}} notice={<span>同遊交鋒 · 同步演出 · 離開演出不影響戰果</span>} onDone={closeWatch}/></Suspense>}
+  {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><InkBattleFlow key={watch.id}
+    // 同遊有共同開戰時間：對陣頁只用開戰前嘅空檔，唔拖慢同步（第 104 項第一期）
+    vs={{title:'同遊交鋒',durationMs:Math.min(BATTLE_VS_MS,Math.max(0,watch.startedAt-(Date.now()+offset.current))),
+      left:{name:watch.replay.playerName,appearance:watch.replay.playerAppearance},right:{name:watch.replay.foeName,appearance:watch.replay.foeAppearance}}}
+    renderBattle={finish=><Battle replay={watch.replay} actorLook={watch.look} rewardCoins={0} unified reduceMotion={reduced||motionReduced()} liveClock={{startedAt:watch.startedAt,endsAt:watch.endsAt,offsetMs:offset.current}} notice={<span>同遊交鋒 · 同步演出 · 離開演出不影響戰果</span>} onDone={finish}/>}
+    result={{won:null,heading:watch.replay.outcome==='won'?`${watch.replay.playerName} 勝`:watch.replay.outcome==='lost'?`${watch.replay.foeName} 勝`:'不分勝負',lines:[]}}
+    onDone={closeWatch}/></Suspense>}
  </section>;
 }

@@ -51,6 +51,10 @@ type Props = {
   /** 演完（或者撳跳過） */
   onDone: () => void;
   reduceMotion?: boolean;
+  /** 同場俠客名（世界首領同場感；純演出） */
+  allies?: string[];
+  /** 每播一招叫一次（世界首領即時傷害）；唔影響播放 */
+  onHit?: (hit: CombatReplayHit, index: number) => void;
 };
 
 /** 純狀態行動留有閱讀節拍，不播放攻擊或落空聲。 */
@@ -79,7 +83,10 @@ function sceneOf(replay: CombatReplay): string {
  * 出招次序同傷害照自動戰鬥紀錄（core/life/autoCombat.ts）逐招播。
  * 下面主修外功七卷：已得嘅卷亮起，輪到嗰卷發紅；頭頂彈「卷幾・招名」。
  */
-export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = false, season = 'spring', notice, battleBackdropSrc, review, character, rewardCoins = 6, liveClock, actorLook }: Props) {
+export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = false, season = 'spring', notice, battleBackdropSrc, review, character, rewardCoins = 6, liveClock, actorLook, allies, onHit }: Props) {
+  const onHitRef = useRef(onHit);
+  onHitRef.current = onHit;
+  const alliesKey = (allies ?? []).join('|');
   const liveClockRef=useRef(liveClock);liveClockRef.current=liveClock;
   const reviewRef = useRef(import.meta.env.DEV ? review : undefined);
   reviewRef.current = import.meta.env.DEV ? review : undefined;
@@ -149,6 +156,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
     };
     const show = (h: Hit, foeHp = h.foeHp) => {
       lastFoeHp = h.foeHp;
+      onHitRef.current?.(h, i);
       setCur({ hit: h, n: i, foeHp });
       if (missedHit(h)) playInkMiss();
     };
@@ -303,6 +311,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         stage = new SparStage({ canvas, images, rig, enemies, combat, uiFontFamily: unified ? getComputedStyle(canvas).fontFamily : undefined, presentation: unified ? 'battle' : 'stage', battleBackdrop });
         stageRef.current = stage;
         stage.setMartialAssets(martialAssets, supports);
+        if (alliesKey) stage.setAllies(alliesKey.split('|'));
         reviewRef.current?.onStage?.(stage);
         if (import.meta.env.DEV) (window as unknown as { __martialBattleStage?: SparStage }).__martialBattleStage = stage;
         if (unified) stage.setSeason(season);
@@ -347,7 +356,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
     };
     // 一場演出一個引擎：replay 變先重開
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replay, unified, season, battleBackdropSrc, character, rewardCoins]);
+  }, [replay, unified, season, battleBackdropSrc, character, rewardCoins, alliesKey]);
 
   // 素材載唔到：唔好卡住，直接當播完
   useEffect(() => {

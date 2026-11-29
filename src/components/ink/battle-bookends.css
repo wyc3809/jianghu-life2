@@ -1,0 +1,300 @@
+/* 手遊式戰鬥包裝（第 104 項第一期）：對陣頁、結算頁。宣紙底、墨字、朱砂印，冇 SVG。 */
+
+/* ===== 對陣頁 ===== */
+.ink-modal.ink-vs {
+  padding: 0;
+  cursor: pointer;
+  background:
+    url('/ink/art/ui/paper-grain.webp') repeat,
+    radial-gradient(ellipse 80% 60% at 50% 45%, #fbf6ea, #eadfca 70%, #dccdb2);
+  background-blend-mode: soft-light, normal;
+  backdrop-filter: none;
+}
+
+.ink-vs .ink-vs-card {
+  width: min(420px, 100%);
+  padding: 28px 18px 22px;
+  text-align: center;
+  color: #2b241c;
+}
+
+.ink-vs .ink-vs-title {
+  margin: 0 0 22px;
+  font-family: var(--ui-title) !important;
+  font-size: 30px;
+  letter-spacing: 0.18em;
+  color: #241d16;
+  animation: inkVsFade 0.4s ease both;
+}
+
+.ink-vs .ink-vs-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.ink-vs .ink-vs-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  animation: inkVsInLeft 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.ink-vs .ink-vs-side.is-foe {
+  animation-name: inkVsInRight;
+}
+
+.ink-vs .ink-vs-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 118px;
+  height: 118px;
+  margin-bottom: 6px;
+}
+
+.ink-vs .ink-vs-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ink-vs .ink-vs-portrait canvas,
+.ink-vs .ink-vs-figure {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  clip-path: polygon(50% 2%, 98% 50%, 50% 98%, 2% 50%);
+  object-fit: contain;
+  background: #efe6d4;
+}
+
+.ink-vs .ink-vs-figure {
+  object-position: 50% 92%;
+  object-fit: contain;
+}
+
+.ink-vs .ink-vs-side strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ui-title) !important;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.ink-vs .ink-vs-side small {
+  font-size: 12px;
+  color: #6b5d4c;
+}
+
+.ink-vs .ink-vs-rating {
+  font-size: 12px;
+  color: #6b5d4c;
+}
+
+.ink-vs .ink-vs-rating b {
+  margin-left: 2px;
+  font-family: var(--game-ui-font);
+  font-size: 18px;
+  color: var(--cinnabar);
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-vs .ink-vs-seal {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 6px;
+  font-family: var(--ui-title) !important;
+  font-size: 34px;
+  color: #fbf6ea;
+  background: var(--cinnabar);
+  box-shadow: inset 0 0 0 3px rgba(251, 246, 234, 0.55), 0 4px 12px rgba(120, 30, 24, 0.3);
+  transform: rotate(-6deg);
+  animation: inkVsStamp 0.45s 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.ink-vs .ink-vs-hint {
+  margin: 26px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: #8a7c69;
+  animation: inkVsFade 0.4s 0.9s ease both;
+}
+
+@keyframes inkVsInLeft {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes inkVsInRight {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes inkVsStamp {
+  from { opacity: 0; transform: scale(2.2) rotate(-14deg); }
+  to { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+
+@keyframes inkVsFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== 結算頁 ===== */
+.ink-battle-result .ink-bres-card {
+  text-align: center;
+  padding-top: 26px;
+}
+
+.ink-battle-result .ink-bres-seal {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 0 6px;
+  border: 3px solid var(--cinnabar);
+  border-radius: 6px;
+  font-family: var(--ui-title) !important;
+  font-size: 36px;
+  color: var(--cinnabar);
+  transform: rotate(-8deg);
+  animation: inkVsStamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.ink-battle-result .is-lost .ink-bres-seal {
+  border-color: #5b5148;
+  color: #5b5148;
+}
+
+.ink-battle-result .ink-bres-heading {
+  margin: 0 0 6px;
+  font-family: var(--ui-title) !important;
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.ink-battle-result .ink-bres-stars {
+  margin: 0 0 10px;
+  font-size: 30px;
+  letter-spacing: 6px;
+}
+
+.ink-battle-result .ink-bres-stars span {
+  display: inline-block;
+  color: rgba(60, 48, 36, 0.18);
+}
+
+.ink-battle-result .ink-bres-stars span.is-on {
+  color: #c9962e;
+  text-shadow: 0 1px 0 #8a5a14;
+  animation: inkVsStamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.ink-battle-result .ink-bres-lines {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.ink-battle-result .ink-bres-lines li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 12px;
+  border: 1px solid rgba(70, 52, 34, 0.18);
+  background: url('/ink/art/ui/paper-grain.webp') repeat, rgba(250, 246, 238, 0.9);
+  background-blend-mode: soft-light;
+  animation: inkResultFlip 0.4s ease both;
+}
+
+.ink-battle-result .ink-bres-lines li span {
+  color: #5a4c3e;
+  font-size: 14px;
+}
+
+.ink-battle-result .ink-bres-lines li b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-battle-result .ink-bres-lines li.is-gain b { color: var(--cinnabar); }
+.ink-battle-result .ink-bres-lines li.is-loss b { color: #5b5148; }
+
+@keyframes inkResultFlip {
+  from { opacity: 0; transform: rotateX(80deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.ink-battle-result .ink-bres-power {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #5a4c3e;
+}
+
+.ink-battle-result .ink-bres-power p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 4px;
+}
+
+.ink-battle-result .ink-bres-power-bar {
+  height: 8px;
+  background: #5b5148;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ink-battle-result .ink-bres-power-bar i {
+  display: block;
+  height: 100%;
+  background: var(--cinnabar);
+}
+
+.ink-battle-result .ink-bres-tip {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  text-align: left;
+  border-left: 3px solid var(--cinnabar);
+  background: rgba(163, 58, 50, 0.06);
+}
+
+.ink-battle-result .ink-bres-tip strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  color: #8a2f28;
+}
+
+.ink-battle-result .ink-bres-tip p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4a3f33;
+}
+
+.ink-battle-result .ink-bres-go {
+  min-height: 40px;
+  padding: 4px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-vs *,
+  .ink-battle-result * {
+    animation: none !important;
+  }
+}

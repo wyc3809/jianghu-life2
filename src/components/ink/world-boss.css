@@ -45,3 +45,7 @@
 .ink-world-boss-go { min-height: 48px; padding: 6px 24px; border: 1px solid #7d2a24; border-radius: 4px; background: #a33a32; color: #fff8ec; font-family: var(--ui-title) !important; font-size: 20px; letter-spacing: .1em; cursor: pointer; }
 .ink-world-boss-go:disabled { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .ink-world-boss-pops span { animation: none; } }
+
+/* 重播即時戰況（第 104 項第一期） */
+.ink-world-boss-ticker { font-variant-numeric: tabular-nums; }
+.ink-world-boss-ticker b { color: var(--cinnabar); font-size: 1.1em; }
