@@ -3,6 +3,10 @@ import { HUASHAN_ROUND_JADE } from '@data/redesign/martialEconomyParams';
 import { useEffect, useRef, useState } from 'react';
 import type { HuashanBracketState, LifeGameState } from '@interfaces/lifeEngine';
 import { InkAutoBattleView } from './InkAutoBattleView';
+import { InkBattleFlow } from './InkBattleFlow';
+import { battleStars, replayHpLeft } from '@core/life/battleCompare';
+import { combatRating } from '@core/life/combatRating';
+import { appearanceOf } from '@interfaces/appearance';
 import {
   bracketProgressLabel,
   buildBracketTree,
@@ -126,7 +130,23 @@ export function InkHuashanPanel({
             </button>
           )}
 
-          {watching && replay && <InkAutoBattleView replay={replay} onDone={() => setWatching(false)} />}
+          {watching && replay && (
+            <InkBattleFlow
+              vs={{
+                title: replay.title || '華山論劍',
+                left: { name: replay.playerName, appearance: replay.playerAppearance ?? appearanceOf(state.character), rating: combatRating(state) },
+                right: { name: replay.foeName, appearance: replay.foeAppearance },
+              }}
+              renderBattle={(finish) => <InkAutoBattleView replay={replay} onDone={finish} />}
+              result={{
+                won: replay.outcome === 'won' ? true : replay.outcome === 'lost' ? false : null,
+                heading: replay.outcome === 'won' ? '論劍得勝' : replay.outcome === 'lost' ? '論劍落敗' : '論劍收場',
+                stars: battleStars(replay.outcome, replayHpLeft(replay)),
+                lines: [],
+              }}
+              onDone={() => setWatching(false)}
+            />
+          )}
 
           {lastLog && lastLog.length > 0 && (
             <div className="ink-huashan-log">

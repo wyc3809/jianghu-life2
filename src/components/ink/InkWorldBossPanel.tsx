@@ -8,7 +8,7 @@ import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_TRAITS } from '@data/foes/traits';
 import { WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
-import { worldBossReplay, worldBossRewardText, worldBossStatus, type WorldBossLogEntry } from '@core/life/worldBoss';
+import { worldBossReplay, worldBossRewardText, worldBossStatus, worldBossTierIndex, type WorldBossLogEntry } from '@core/life/worldBoss';
 import type { WorldBossOverview } from '@core/online/worldBoss';
 import { SPAR_BACKGROUNDS } from '../../spar/rig';
 import { useLifeStore } from '../../store/lifeStore';
@@ -17,6 +17,10 @@ import { inkArtUrl } from '../../ui/inkAssets';
 import { bossSilhouetteUrl } from '../../ui/inkSilhouettes';
 import { inkCountTo, inkShake, inkStamp, motionReduced } from '../../ui/inkMotion';
 import { InkAutoBattleView } from './InkAutoBattleView';
+import { InkBattleFlow, type BattleResultProps } from './InkBattleFlow';
+import { combatRating } from '@core/life/combatRating';
+import { appearanceOf } from '@interfaces/appearance';
+import { WORLD_BOSS_ALLY_COUNT } from '@data/redesign/battleBookendParams';
 import './world-boss.css';
 
 const pct = (r: number) => `${(Math.round(r * 1000) / 10).toFixed(1)}%`;
@@ -25,6 +29,40 @@ const fmt = (n: number) => Math.round(n).toLocaleString('zh-Hant');
 function countdown(ms: number): string {
   const h = Math.max(0, Math.floor(ms / 3600_000));
   return h >= 24 ? `${Math.floor(h / 24)} 日 ${h % 24} 時` : `${h} 時`;
+}
+
+/** 單機（或全服人數唔夠）時嘅同場 NPC：名牌寫明江湖俠客，唔扮真玩家 */
+const WORLD_BOSS_NPC_ALLIES = ['江湖俠客・青衫', '江湖俠客・斗笠', '江湖俠客・白衣'];
+
+/** 重播期間嘅即時戰況：本次傷害佔比、下一個論功段 */
+function WorldBossTicker({ ratio, best, shared }: { ratio: number; best: number; shared: boolean }) {
+  const next = WORLD_BOSS_TIERS.find((t) => t.minRatio > ratio);
+  const reached = [...WORLD_BOSS_TIERS].reverse().find((t) => t.minRatio <= ratio);
+  return (
+    <span className="ink-world-boss-ticker">
+      本次 <b>{pct(ratio)}</b>
+      {reached && <> · 已達「{reached.name}」</>}
+      {next && <> · 距「{next.name}」尚差 {pct(next.minRatio - ratio)}</>}
+      {best > 0 && <> · 本週最高 {pct(Math.max(best, ratio))}</>}
+      {shared && <> · 全服共鬥</>}
+    </span>
+  );
+}
+
+/** 結算頁：傷害、佔比、今次論功段、新高（只列已結算數字；鍛造台下週先派） */
+function worldBossResult(r: Shown): BattleResultProps {
+  const tier = worldBossTierIndex(r.ratio);
+  return {
+    won: null,
+    heading: r.heroDown ? '你被首領擊退' : '九十息已過，首領退回霧中',
+    lines: [
+      { label: '本次傷害', value: fmt(r.damage), tone: 'gain' },
+      { label: '佔首領氣血', value: pct(r.ratio), tone: 'gain' },
+      { label: '論功段', value: tier >= 0 ? `「${WORLD_BOSS_TIERS[tier]!.name}」` : '未入段', tone: tier >= 0 ? 'gain' : 'plain' },
+      ...(r.newBest ? [{ label: '本週紀錄', value: '新高', tone: 'gain' as const }] : []),
+      ...(r.shared ? [{ label: '全服血池', value: '已計入', tone: 'plain' as const }] : []),
+    ],
+  };
 }
 
 interface Shown {
@@ -56,6 +94,8 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   const [pops, setPops] = useState<{ id: number; n: number }[]>([]);
   // 2026-11-29 演武動作：用演武引擎重播真實擊數；播完（或跳過）先揭曉
   const [replay, setReplay] = useState<{ replay: CombatReplay; result: Shown } | null>(null);
+  /** 重播中即時傷害佔比（只演出；真結果以結算為準） */
+  const [liveRatio, setLiveRatio] = useState(0);
   const bossRef = useRef<HTMLImageElement>(null);
   const totalRef = useRef<HTMLElement>(null);
   const stampRef = useRef<HTMLSpanElement>(null);
@@ -126,10 +166,31 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   };
 
   const sharedReady = shared && shared !== 'loading' ? shared : null;
+  const bossFigureSrc = boss.skin ? inkArtUrl(`spar/sil/enemy-${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name);
+  // 同場俠客：全服模式用本週出過手嘅真實玩家名；唔夠（或單機）補 NPC，名牌寫明江湖俠客
+  const allyNames = [
+    ...(sharedReady?.top ?? []).map((t) => t.name).filter((n) => n && n !== state.character.name),
+    ...WORLD_BOSS_NPC_ALLIES,
+  ].slice(0, WORLD_BOSS_ALLY_COUNT);
   return (
     <section className="ink-world-boss" aria-label="世界首領">
-      {replay && <InkAutoBattleView key={replay.result.damage + ':' + replay.result.ratio} replay={replay.replay}
-        onDone={() => { const r = replay.result; setReplay(null); setShown(r); setFrozen(null); }} />}
+      {replay && (
+        <InkBattleFlow
+          key={replay.result.damage + ':' + replay.result.ratio}
+          vs={{
+            title: '世界首領',
+            left: { name: state.character.name, appearance: appearanceOf(state.character), rating: combatRating(state) },
+            right: { name: replay.replay.foeName, imageSrc: bossFigureSrc, caption: boss.entry.title },
+          }}
+          renderBattle={(finish) => (
+            <InkAutoBattleView replay={replay.replay} onDone={finish} allies={allyNames}
+              onHit={(h) => setLiveRatio(Math.max(0, replay.replay.foeMaxHp - h.foeHp) / Math.max(1, replay.replay.foeMaxHp))}
+              notice={<WorldBossTicker ratio={liveRatio} best={status.bestRatio} shared={Boolean(sharedReady)} />} />
+          )}
+          result={worldBossResult(replay.result)}
+          onDone={() => { const r = replay.result; setReplay(null); setLiveRatio(0); setShown(r); setFrozen(null); }}
+        />
+      )}
       <header className="ink-world-boss-head">
         <h2>世界首領</h2>
         <p>本週首領 · 換週尚餘 {countdown(status.week.endMs - Date.now())}</p>

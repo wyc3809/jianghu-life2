@@ -15,7 +15,7 @@ import { InkIcon } from './InkIcon';
 import { InkFeatureMenu, type InkFeatureEntry } from './InkFeatureMenu';
 import './online.css';
 
-const Battle = lazy(() => import('./InkAutoBattle').then(m => ({ default: m.InkAutoBattle })));
+const BattleFlow = lazy(() => import('./InkOnlineBattleFlow'));
 const LiveWorld=lazy(()=>import('./InkLiveWorld'));
 const GuildWorld=lazy(()=>import('./InkGuildWorld'));
 const SectWar = lazy(() => import('./InkSectWar'));
@@ -206,7 +206,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
         </button>)}
       </div>}
     </>}
-    {replay && me && <Suspense fallback={<p role="status">載入交手演出……</p>}><Battle key={replay.id} replay={replay.replays[me.id]} character={replay.characters[me.id]} rewardCoins={0} unified reduceMotion={reduced}
+    {replay && me && replay.replays[me.id] && <Suspense fallback={<p role="status">載入交手演出……</p>}><BattleFlow key={replay.id} battle={replay} me={me.id} reduceMotion={reduced}
       notice={<span className="online-battle-note">切磋不傷身 · 勝負只論名次</span>} onDone={() => setReplay(null)} /></Suspense>}
   </section>;
   return standalone ? (

@@ -1875,7 +1875,7 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - 首領戰輸咗同普通戰一樣撤退受傷；移除生死戰確認彈窗同「角色將死亡」提示。舊存檔嘅生死戰標記唔再阻擋或致死。
 - 事件扣血最多剩 1 點氣血；兩件會死嘅事件（求醫問藥、生涯之戰）改為九死一生、重傷生還；死亡效果一律當九死一生處理。
 - 一世只會喺玩家自己歸隱時完結；傳承照舊。
-- 證據：`production/qa/evidence/redesign/no-death/`。多人戰鬥設計稿順延為第 104 項。
+- 證據：`production/qa/evidence/redesign/no-death/`。多人戰鬥設計稿順延為第 104 項（第一期已做）。
 
 ### 第101項：事件主動選項向右滑（2026-11-29，EA0.125.3）
 
@@ -1893,4 +1893,12 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - 玩家回報人物詳情彈出時背後圖示向上彈一彈（違反第 90 項）。成因：iOS Safari 嘅 showModal 自動聚焦第一個按鈕並捲入視窗。
 - 新增 `src/ui/stableModal.ts`：打開前記低捲動位置、焦點落彈窗本身（唔捲動）、打開後還原。七個正式彈窗（人物、共用彈窗、門派會武、設定、祖祠、收成、秘笈揭曉）全部改用；彈窗本身唔畫聚焦框，入面按鈕鍵盤操作照舊。
 - Chromium 逐幀量度背後元素冇位移（WebKit 喺呢個環境冇安裝，iPhone 實機待玩家確認）。截圖：`production/qa/evidence/redesign/stable-sheet/person-sheet-open.png`。
+
+### 第104項：多人戰鬥包裝第一期（2026-11-29，EA0.126.0）
+
+- 玩家揀「手遊式戰鬥包裝」同「世界首領同場感」，唔做手動出招。設計見 `design/gdd/multiplayer-season.md`（第二期：段位、仇敵、助陣，要部署伺服器）。
+- **對陣頁**：江湖切磋、同遊交鋒、華山論劍、世界首領開打前顯示雙方頭像、名、戰力同朱砂「對」印，約 2.4 秒（`BATTLE_VS_MS`），輕觸略過；同遊只用開戰前空檔。
+- **結算頁**：勝負印、三星（剩血 ≥60% 三星、≥30% 二星，`BATTLE_STAR_HP`）、只列真實派發（名次升跌、伺服器玉石）、戰力對比條；輸咗按攻擊／氣血／武學卷數最大差距（>10%，`BATTLE_TIP_GAP`）提示去人物頁或修煉。世界首領改列傷害、佔比、論功段、新高。
+- **世界首領同場感**：主角身後三位俠客剪影輪流出招（純演出）；全服模式用本週出過手嘅真實玩家名，唔夠或單機用 NPC，名牌寫明「江湖俠客」；提示欄即時顯示本次傷害佔比同距下一論功段。
+- 數值候選：`data/redesign/battleBookendParams.ts`。證據：`production/qa/evidence/redesign/battle-bookends/`。
 
