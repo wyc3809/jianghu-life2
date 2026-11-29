@@ -11,6 +11,8 @@ export const WORLD_BOSS_FIGHT_SEC = 90;
 /** 主角出招、敵人還擊估算秒數（同演武模擬一致） */
 export const WORLD_BOSS_HERO_MOVE_SEC = 1.6;
 export const WORLD_BOSS_FOE_MOVE_SEC = 1.0;
+/** 對打重播最多播幾招（2026-11-29 演武動作）：約二十秒，其餘直接揭曉；可快進或跳過 */
+export const WORLD_BOSS_REPLAY_MOVES = 28;
 /** 首領強度：當作第幾關首領（按玩家境界）＝ 基數 ＋ 每境 × 境界 */
 export const WORLD_BOSS_STAGE_BASE = 10;
 export const WORLD_BOSS_STAGE_PER_TIER = 5;

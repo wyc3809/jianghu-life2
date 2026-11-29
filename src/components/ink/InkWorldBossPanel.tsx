@@ -4,17 +4,18 @@
  * 兩種模式共用每日三次同每週論功。
  */
 import { useEffect, useRef, useState } from 'react';
-import type { LifeGameState } from '@interfaces/lifeEngine';
+import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_TRAITS } from '@data/foes/traits';
 import { WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
-import { worldBossRewardText, worldBossStatus } from '@core/life/worldBoss';
+import { worldBossReplay, worldBossRewardText, worldBossStatus, type WorldBossLogEntry } from '@core/life/worldBoss';
 import type { WorldBossOverview } from '@core/online/worldBoss';
 import { SPAR_BACKGROUNDS } from '../../spar/rig';
 import { useLifeStore } from '../../store/lifeStore';
 import { worldBossOverview, worldBossSharedChallenge } from '../../cloud/worldBoss';
 import { bossSilhouetteUrl } from '../../ui/inkSilhouettes';
 import { inkCountTo, inkShake, inkStamp, motionReduced } from '../../ui/inkMotion';
+import { InkAutoBattleView } from './InkAutoBattleView';
 import './world-boss.css';
 
 const pct = (r: number) => `${(Math.round(r * 1000) / 10).toFixed(1)}%`;
@@ -32,6 +33,11 @@ interface Shown {
   heroDown: boolean;
   newBest: boolean;
   shared: boolean;
+  /** 對打重播所需（舊伺服器冇就退回跳字） */
+  log?: WorldBossLogEntry[];
+  heroMaxHp?: number;
+  bossHp?: number;
+  week: number;
 }
 
 export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
@@ -47,6 +53,8 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
   const [pops, setPops] = useState<{ id: number; n: number }[]>([]);
+  // 2026-11-29 演武動作：用演武引擎重播真實擊數；播完（或跳過）先揭曉
+  const [replay, setReplay] = useState<{ replay: CombatReplay; result: Shown } | null>(null);
   const bossRef = useRef<HTMLImageElement>(null);
   const totalRef = useRef<HTMLElement>(null);
   const stampRef = useRef<HTMLSpanElement>(null);
@@ -79,6 +87,10 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
     timers.current = [];
     if (motionReduced()) { setPops([]); setShown(r); setFrozen(null); return; }
     setShown(null);
+    if (r.log?.length && r.heroMaxHp && r.bossHp) {
+      setReplay({ replay: worldBossReplay({ log: r.log, heroMaxHp: r.heroMaxHp, bossHp: r.bossHp, heroDown: r.heroDown }, r.week, state.character.name), result: r });
+      return;
+    }
     const list = r.strikes.slice(0, 16);
     list.forEach((n, i) => {
       timers.current.push(window.setTimeout(() => {
@@ -100,12 +112,12 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       if (online) {
         const r = store.worldBossChallenge({ ratio: online.ratio, sharedWin: online.sharedWin });
         setShared(online.overview);
-        if (r.ok) play({ damage: online.damage, ratio: online.ratio, strikes: online.strikes, heroDown: online.heroDown, newBest: r.newBest, shared: true });
+        if (r.ok) play({ damage: online.damage, ratio: online.ratio, strikes: online.strikes, heroDown: online.heroDown, newBest: r.newBest, shared: true, log: online.log, heroMaxHp: online.heroMaxHp, bossHp: online.bossHp, week: online.overview.week });
         else setFrozen(null);
       } else {
         const r = store.worldBossChallenge();
         if (!r.ok) { setFrozen(null); setNotice([r.reason === 'no_tries' ? '今日挑戰次數已用完，明日再來。' : '此刻不宜出戰。']); return; }
-        if (r.result) play({ damage: r.result.damage, ratio: r.ratio, strikes: r.result.strikes, heroDown: r.result.heroDown, newBest: r.newBest, shared: false });
+        if (r.result) play({ damage: r.result.damage, ratio: r.ratio, strikes: r.result.strikes, heroDown: r.result.heroDown, newBest: r.newBest, shared: false, log: r.result.log, heroMaxHp: r.result.heroMaxHp, bossHp: r.result.bossHp, week: live.week.index });
       }
     } finally {
       setBusy(false);
@@ -115,6 +127,8 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   const sharedReady = shared && shared !== 'loading' ? shared : null;
   return (
     <section className="ink-world-boss" aria-label="世界首領">
+      {replay && <InkAutoBattleView key={replay.result.damage + ':' + replay.result.ratio} replay={replay.replay}
+        onDone={() => { const r = replay.result; setReplay(null); setShown(r); setFrozen(null); }} />}
       <header className="ink-world-boss-head">
         <h2>世界首領</h2>
         <p>本週首領 · 換週尚餘 {countdown(status.week.endMs - Date.now())}</p>

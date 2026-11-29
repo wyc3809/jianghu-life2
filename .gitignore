@@ -92,3 +92,6 @@ build/
 
 # 逐衣材質修形的可重建原始JSON；提交同源gzip及製作腳本。
 design/art/independent-animation/rig/animations-*.json
+
+# 本機效能剖析用構建（帶 sourcemap）
+dist-prof/

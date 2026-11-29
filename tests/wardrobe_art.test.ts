@@ -16,5 +16,6 @@ describe('十派制服及免費時裝素材',()=>{
    const [x,y,w,h]=entry.portrait;expect(x).toBeGreaterThanOrEqual(0);expect(y).toBeGreaterThanOrEqual(t);expect(x+w).toBeLessThanOrEqual(512);expect(y+h).toBeLessThanOrEqual(1024);
   }
   expect(hashes.size).toBe(672);
- });
+ // 讀取並雜湊 672 張圖：macOS CI 全套並行時 I/O 會超過預設 5 秒
+ },30_000);
 });

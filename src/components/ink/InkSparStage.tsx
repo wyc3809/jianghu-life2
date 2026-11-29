@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { nextSparDpr } from '../../spar/quality';
 import { createPortal } from 'react-dom';
 import { highlightCoversPage } from '../../ui/highlightVisibility';
 import { watchVisualActivity } from '../../ui/visualActivity';
@@ -111,6 +112,8 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
   const slotRef = useRef<HTMLDivElement | null>(null);
   const homeVisible = useLifeStore(s => (s.state?.tab ?? 'home') === 'home' && s.state?.phase === 'playing' && s.state.character.alive && !s.state.pending && !s.state.pendingCombat && !s.lastResult && !s.combatReplay);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  /** 畫布解析度（2026-11-29 演武效能）：上限 2；慢機自動降到 1.5／1.25，順返再升 */
+  const dprRef = useRef(Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2));
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<SparStage | null>(null);
   const quietRef = useRef(reduceMotion);
@@ -315,10 +318,30 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
       bar.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
     };
 
+    // 自動解析度：每秒睇一次平均每幀時間
+    let perfSum = 0, perfN = 0, perfGood = 0;
+    const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const tuneQuality = (dt: number) => {
+      if (!(dt > 0) || dt > 0.25) return; // 切頁或者背景返嚟嘅長間隔唔計
+      perfSum += dt; perfN++;
+      if (perfSum < 1) return;
+      const avg = perfSum / perfN;
+      perfSum = 0; perfN = 0;
+      const next = nextSparDpr(dprRef.current, avg, perfGood, maxDpr);
+      perfGood = avg < 0.0175 ? perfGood + 1 : 0;
+      if (next !== dprRef.current && stage) {
+        dprRef.current = next;
+        perfGood = 0;
+        const rect = wrap.getBoundingClientRect();
+        stage.resize(rect.width, rect.height || STAGE_HEIGHT, next);
+      }
+    };
+
     const frame = (now: number) => {
       if (!stage) return;
       const dt = last ? (now - last) / 1000 : 0;
       last = now;
+      tuneQuality(dt);
       if (!homeRef.current) {
         stopLoop();
         return;
@@ -386,7 +409,7 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
         if (import.meta.env.DEV) (window as unknown as { __sparStage?: SparStage }).__sparStage = stage;
         stage.setSeason(seasonRef.current);
         const rect = wrap.getBoundingClientRect();
-        stage.resize(rect.width, rect.height || STAGE_HEIGHT, Math.min(window.devicePixelRatio || 1, 2.5));
+        stage.resize(rect.width, rect.height || STAGE_HEIGHT, dprRef.current);
         // 掛上開局嗰刻嘅武器
         const kind = (() => {
           const st = useLifeStore.getState().state;
@@ -420,7 +443,7 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
     const ro = new ResizeObserver(() => {
       if (!stage) return;
       const rect = wrap.getBoundingClientRect();
-      stage.resize(rect.width, rect.height || STAGE_HEIGHT, Math.min(window.devicePixelRatio || 1, 2.5));
+      stage.resize(rect.width, rect.height || STAGE_HEIGHT, dprRef.current);
       if (quietRef.current) stage.render();
     });
     ro.observe(wrap);
@@ -578,7 +601,7 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
     if (stage) {
       stage.setPresentation(bossBattle ? 'battle' : 'stage');
       const rect = wrapRef.current?.getBoundingClientRect();
-      if (rect) stage.resize(rect.width, rect.height || STAGE_HEIGHT, Math.min(window.devicePixelRatio || 1, 2.5));
+      if (rect) stage.resize(rect.width, rect.height || STAGE_HEIGHT, dprRef.current);
       stage.render();
     }
     if (!bossBattle) { enteredKeyRef.current = ''; setEnteredKey(''); }
