@@ -1857,3 +1857,8 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - **世界首領重播**：模擬時記低頭 28 招戰報（`WORLD_BOSS_REPLAY_MOVES`，候選值），用自動交手畫面重播；只用已結算數字，唔改傷害同獎勵。全服模式由伺服器傳回戰報；舊伺服器冇戰報就退回跳字。
 - 唔改演武玩法、數值同存檔。
 
+### 第99項：敵人逐格圖自動對齊原剪影（2026-11-29，EA0.125.1）
+
+- Codex 逐格圖（#214）人物畫細咗約一半，上線後敵人細一半。載入時按 idle-0 同原剪影量人物範圍，自動對齊身高同腳底（`src/spar/enemyFrames.ts` 嘅 `frameFit`），唔使重出圖。
+- 對照：`production/qa/evidence/redesign/spar-frames-fit/`。
+
