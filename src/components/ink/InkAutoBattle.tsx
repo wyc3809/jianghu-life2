@@ -10,7 +10,8 @@ import { canonicalSkillId, getSkillDef } from '@data/skills/catalog';
 import { getGearDef } from '@data/equipment/catalog';
 import { VOLUME_COUNT, VOLUME_NUMERALS, artVolumeMoves, replayArtAt } from '@data/skills/volumes';
 import { SparStage, loadSparImage, loadSparImages, loadSparUiImages, type SparCombatHooks } from '../../spar/engine';
-import { ENEMY_POOL, SPAR_BACKGROUNDS, WEAPON_SPRITES, rigForSect } from '../../spar/rig';
+import { worldBossSkinForName } from '@data/foes/worldBossSkins';
+import { ENEMY_POOL, SPAR_BACKGROUNDS, WEAPON_SPRITES, rigForSect, worldBossEnemy } from '../../spar/rig';
 import { formatSparNumber } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
 import { useLifeStore } from '../../store/lifeStore';
@@ -135,6 +136,9 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
     let supportHold = 0;
     let simulatedTime=0;
     let lastFoeHp = replay.startFoeHp;
+    const mythic = replay.foeBoss ? worldBossSkinForName(replay.foeName) : undefined;
+    const enemies = mythic ? [worldBossEnemy(mythic.id)] : ENEMY_POOL;
+    const look = mythic ? 0 : foeLook(replay.foeName, Boolean(replay.foeBoss));
     let presentingCombo = false;
     const end = (ms: number) => {
       if (ended) return;
@@ -192,7 +196,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
       },
       nextFoe: () => ({
         boss: Boolean(replay.foeBoss),
-        look: foeLook(replay.foeName, Boolean(replay.foeBoss)),
+        look,
         tier: replay.foeTier,
         trait: replay.foeTrait,
         accent: FOE_BY_NAME.get(replay.foeName)?.entry.accent ?? (replay.foeTrait ? FOE_TRAITS[replay.foeTrait].rgb : undefined),
@@ -282,7 +286,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
 
     const unwatchActivity=watchVisualActivity(active=>{visualActive=active;last=0;if(raf)cancelAnimationFrame(raf);raf=0;if(active&&stage&&!cancelled&&!doneRef.current)raf=requestAnimationFrame(frame);});
     const rig = rigForSect(sectId);
-    loadSparImages(rig, ENEMY_POOL,undefined,reviewRef.current?.inspect?'detailed':'silhouette')
+    loadSparImages(rig, enemies,undefined,reviewRef.current?.inspect?'detailed':'silhouette')
       .then(async (images) => {
         images.ui = await loadSparUiImages();
         images.coin = await loadSparImage(COIN_SRC).catch(() => null);
@@ -296,7 +300,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         if(images.wardrobe)await Promise.all([prepareAppearance(images.wardrobe,images.characterAppearance,[...hits.filter(h=>h.side==='player').flatMap(h=>h.skillId?[canonicalSkillId(h.skillId)]:[]),...supports],weaponId?getGearDef(weaponId)?.weaponKind??'fist':'fist'),images.opponentAppearance?prepareAppearance(images.wardrobe,images.opponentAppearance,hits.filter(h=>h.side==='foe').flatMap(h=>h.skillId?[canonicalSkillId(h.skillId)]:[]),images.opponentFamily):Promise.resolve()]);
         const martialAssets = await loadMartialAssets(reviewRef.current?.legacy ? [] : requested,{actor:images.actorStyle!=='silhouette'&&(reviewRef.current?.inspect?.source===true||!images.wardrobe)});
         if (cancelled) return;
-        stage = new SparStage({ canvas, images, rig, enemies: ENEMY_POOL, combat, uiFontFamily: unified ? getComputedStyle(canvas).fontFamily : undefined, presentation: unified ? 'battle' : 'stage', battleBackdrop });
+        stage = new SparStage({ canvas, images, rig, enemies, combat, uiFontFamily: unified ? getComputedStyle(canvas).fontFamily : undefined, presentation: unified ? 'battle' : 'stage', battleBackdrop });
         stageRef.current = stage;
         stage.setMartialAssets(martialAssets, supports);
         reviewRef.current?.onStage?.(stage);

@@ -13,6 +13,7 @@ import type { WorldBossOverview } from '@core/online/worldBoss';
 import { SPAR_BACKGROUNDS } from '../../spar/rig';
 import { useLifeStore } from '../../store/lifeStore';
 import { worldBossOverview, worldBossSharedChallenge } from '../../cloud/worldBoss';
+import { inkArtUrl } from '../../ui/inkAssets';
 import { bossSilhouetteUrl } from '../../ui/inkSilhouettes';
 import { inkCountTo, inkShake, inkStamp, motionReduced } from '../../ui/inkMotion';
 import { InkAutoBattleView } from './InkAutoBattleView';
@@ -137,13 +138,14 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
 
       <div className="ink-world-boss-stage" style={{ backgroundImage: `url(${backdrop.src})` }}>
         <div className="ink-world-boss-veil" aria-hidden="true" />
-        <img ref={bossRef} className="ink-world-boss-figure" src={bossSilhouetteUrl(boss.entry.name)} alt="" draggable={false} />
+        <img ref={bossRef} className={`ink-world-boss-figure${boss.skin ? ' ink-world-boss-figure--mythic' : ''}`}
+          src={boss.skin ? inkArtUrl(`spar/sil/enemy-${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name)} alt="" draggable={false} />
         <div className="ink-world-boss-pops" aria-hidden="true">
           {pops.map((p) => <span key={`${p.id}-${p.n}`} style={{ left: `${28 + ((p.id * 37) % 44)}%`, top: `${22 + ((p.id * 53) % 38)}%` }}>{fmt(p.n)}</span>)}
         </div>
         <div className="ink-world-boss-name">
-          <small>{boss.place} · {boss.entry.title}</small>
-          <strong>{boss.entry.name}</strong>
+          <small>{boss.place} · {(boss.skin ?? boss.entry).title}</small>
+          <strong>{(boss.skin ?? boss.entry).name}</strong>
           <span className="ink-world-boss-trait">{trait.name}：{trait.blurb}</span>
         </div>
       </div>

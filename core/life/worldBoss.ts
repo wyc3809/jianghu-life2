@@ -9,6 +9,7 @@
  */
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_REGIONS, type FoeEntry } from '@data/foes/roster';
+import { worldBossSkinForId, type WorldBossSkin } from '@data/foes/worldBossSkins';
 import type { FoeTraitId } from '@data/foes/traits';
 import type { GearRarity } from '@data/equipment/catalog';
 import {
@@ -52,6 +53,7 @@ export function worldBossWeek(now = Date.now()): WorldBossWeek {
 
 export interface WorldBossDef {
   entry: FoeEntry;
+  skin?: WorldBossSkin;
   trait: FoeTraitId;
   place: string;
   bg: string;
@@ -60,7 +62,7 @@ export interface WorldBossDef {
 /** 本週首領：各區首領輪流（全體玩家相同） */
 export function worldBossFor(weekIndex: number): WorldBossDef {
   const region = FOE_REGIONS[((weekIndex % FOE_REGIONS.length) + FOE_REGIONS.length) % FOE_REGIONS.length]!;
-  return { entry: region.boss, trait: region.trait, place: region.place, bg: region.bg };
+  return { entry: region.boss, skin: worldBossSkinForId(region.boss.id), trait: region.trait, place: region.place, bg: region.bg };
 }
 
 /** 玩家面對嘅首領（按境界縮放） */
@@ -174,11 +176,12 @@ export function worldBossReplay(
   for (const a of arts) a.vols.sort((x, y) => x - y);
   const heroMax = Math.max(1, fight.heroMaxHp ?? 1);
   const lastHit = log.at(-1);
+  const look = def.skin ?? def.entry;
   return {
-    title: `世界首領 · ${def.entry.name}`,
+    title: `世界首領 · ${look.name}`,
     playerName: heroName,
-    foeName: def.entry.name,
-    foeTitle: def.entry.title,
+    foeName: look.name,
+    foeTitle: look.title,
     playerMaxHp: heroMax,
     foeMaxHp: fight.bossHp,
     startPlayerHp: heroMax,

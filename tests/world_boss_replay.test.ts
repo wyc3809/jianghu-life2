@@ -1,7 +1,12 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import { simulateWorldBossFight, worldBossFor, worldBossReplay } from '../core/life/worldBoss';
+import { FOE_REGIONS } from '../data/foes/roster';
+import { worldBossSkinForName } from '../data/foes/worldBossSkins';
+import { ENEMY_FRAME_COUNTS, enemyFrameSrc, type EnemyAction } from '../src/spar/enemyFrames';
+import { worldBossEnemy } from '../src/spar/rig';
 import { WORLD_BOSS_REPLAY_MOVES } from '../data/redesign/worldBossParams';
 import type { LifeGameState } from '../interfaces/lifeEngine';
 
@@ -15,6 +20,30 @@ function fresh(seed: number): LifeGameState {
 }
 
 describe('世界首領對打重播（2026-11-29 演武動作）', () => {
+  it('test_world_boss_skins_keep_each_week_and_resolve_all_replay_frames', () => {
+    const seen = new Set<string>();
+    for (const [week, region] of FOE_REGIONS.entries()) {
+      const boss = worldBossFor(week);
+      expect(boss.entry).toBe(region.boss);
+      expect(boss.trait).toBe(region.trait);
+      expect(worldBossFor(week + FOE_REGIONS.length).skin).toBe(boss.skin);
+      const replay = worldBossReplay({ log: [], bossHp: 100, heroMaxHp: 50, heroDown: false }, week, '測試');
+      expect(replay.foeName).toBe(boss.skin?.name);
+      expect(worldBossSkinForName(replay.foeName)).toBe(boss.skin);
+      const sprite = worldBossEnemy(boss.skin!.id).part.src;
+      expect(existsSync(new URL(`../public${sprite}`, import.meta.url))).toBe(true);
+      for (const [action, count] of Object.entries(ENEMY_FRAME_COUNTS)) {
+        for (let frame = 0; frame < count; frame++) {
+          const url = enemyFrameSrc(sprite, action as EnemyAction, frame);
+          expect(existsSync(new URL(`../public${url}`, import.meta.url))).toBe(true);
+        }
+      }
+      seen.add(boss.skin!.id);
+    }
+    expect(seen.size).toBe(6);
+    expect(worldBossSkinForName(FOE_REGIONS[0]!.boss.name)).toBeUndefined();
+  });
+
   it('test_world_boss_replay_log_matches_settled_numbers', () => {
     // Arrange
     const s = fresh(31);
@@ -59,7 +88,7 @@ describe('世界首領對打重播（2026-11-29 演武動作）', () => {
       if (firstFoe >= 0) expect(sides.slice(firstFoe).every((x) => x === 'foe')).toBe(true);
     }
     expect(replay.rounds.map((r) => r.round)).toEqual(replay.rounds.map((_, i) => i + 1));
-    expect(replay.foeName).toBe(worldBossFor(2950).entry.name);
+    expect(replay.foeName).toBe(worldBossFor(2950).skin?.name);
     expect(replay.foeBoss).toBe(true);
     expect(['ended', 'lost']).toContain(replay.outcome);
     // 七卷格：用過嘅卷都要標為已得
