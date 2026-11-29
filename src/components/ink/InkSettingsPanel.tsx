@@ -5,6 +5,7 @@ import { APP_VERSION_LABEL } from '../../version';
 import { haptic, hapticsSupported, isHapticsEnabled, setHapticsEnabled } from '../../ui/haptics';
 import { InkCloudSection } from './InkCloudSection';
 import { getAudioMix, setAudioMix, playInkTap, type AudioMix } from '../../audio/inkAudio';
+import { showModalStable } from '../../ui/stableModal';
 
 type Props = {
   open: boolean;
@@ -88,7 +89,7 @@ export function InkSettingsPanel({
     if (!open) return;
     const dialog=dialogRef.current!;
     const previous=document.activeElement as HTMLElement|null;
-    dialog.showModal();
+    showModalStable(dialog);
     const stopMotion=inkSurfaceIn(dialog.querySelector<HTMLElement>('.ink-modal-card'),'sheet');
     closeRef.current?.focus();
     return () => { stopMotion(); dialog.close(); previous?.focus({preventScroll:true}); };

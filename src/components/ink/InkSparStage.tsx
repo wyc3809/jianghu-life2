@@ -103,6 +103,27 @@ function useBarMotion(
   }, [pct, resetKey, innerRef, ghostRef]);
 }
 
+/**
+ * 過關／重戰提示：「題目　獎勵甲　獎勵乙」（全形空格分段）。
+ * 題目用書法字，獎勵名同數字分開，數字朱砂色（2026-11-29 玩家要求改成宣紙紙條，唔再黑底白字）。
+ */
+function ClearNoteText({ text }: { text: string }) {
+  const [title, ...rest] = text.split('　');
+  return (
+    <>
+      <b className="ink-spar-clear-title">{title}</b>
+      {rest.map((part) => {
+        const m = /^(.*?)\s*([+＋][\d,]+)$/.exec(part);
+        return (
+          <span key={part} className="ink-spar-clear-item">
+            {m ? <>{m[1]}<em>{m[2]}</em></> : part}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL, background = SPAR_DEFAULT_BACKGROUND, overlay, homePlace, season = 'spring' }: Props) {
   const seasonRef = useRef(season);
   seasonRef.current = season;
@@ -236,7 +257,7 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
       sync();
       if (!r.stageCleared) return false;
       const reward = useLifeStore.getState().sparStageClear(r.clearedStage);
-      setClearNote(`第 ${r.clearedStage} 關 過關　銀兩 +${reward.silver}　修為 +${Math.round(reward.xp)}`);
+      setClearNote(`第 ${r.clearedStage} 關 過關　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
       if (noteTimer) clearTimeout(noteTimer);
       noteTimer = setTimeout(() => setClearNote(null), 2400);
       return true;
@@ -697,12 +718,12 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
           {/* 跨場景過關：獎勵併入題字卡，唔好兩個提示疊埋 */}
           {clearNote && !placeTitle && (
             <p className="ink-spar-clear-note" ref={clearNoteRef}>
-              {clearNote}
+              <ClearNoteText text={clearNote} />
             </p>
           )}
           {placeTitle && (
             <div className="ink-spar-place" key={placeTitle.n} aria-live="polite" ref={placeRef}>
-              {clearNote && <small>{clearNote}</small>}
+              {clearNote && <small className="ink-spar-clear-note ink-spar-clear-note--inline"><ClearNoteText text={clearNote} /></small>}
               <span>入</span>
               <strong>{placeTitle.place}</strong>
               <em>{snap.theme}</em>

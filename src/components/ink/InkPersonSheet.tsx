@@ -3,6 +3,7 @@ import { createContext, useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './person-screen.css';
 import { inkArtUrl } from '../../ui/inkAssets';
+import { showModalStable } from '../../ui/stableModal';
 
 export const InkPersonNativeContext = createContext(false);
 
@@ -11,7 +12,7 @@ export function InkPersonSheet({ title, onClose, children, className = '' }: { t
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!, previous = document.activeElement as HTMLElement | null;
-    dialog.showModal();
+    showModalStable(dialog);
     const stopMotion=inkSurfaceIn(dialog,'sheet');
     return () => { stopMotion(); dialog.close(); previous?.focus({ preventScroll: true }); };
   }, []);

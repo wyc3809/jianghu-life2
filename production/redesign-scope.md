@@ -1875,11 +1875,22 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - 首領戰輸咗同普通戰一樣撤退受傷；移除生死戰確認彈窗同「角色將死亡」提示。舊存檔嘅生死戰標記唔再阻擋或致死。
 - 事件扣血最多剩 1 點氣血；兩件會死嘅事件（求醫問藥、生涯之戰）改為九死一生、重傷生還；死亡效果一律當九死一生處理。
 - 一世只會喺玩家自己歸隱時完結；傳承照舊。
-- 證據：`production/qa/evidence/redesign/no-death/`。多人戰鬥設計稿順延為第 102 項。
+- 證據：`production/qa/evidence/redesign/no-death/`。多人戰鬥設計稿順延為第 104 項。
 
 ### 第101項：事件主動選項向右滑（2026-11-29，EA0.125.3）
 
 - 玩家要求「過一月事件，主動事件向右滑，大家都慣咗向右邊滑動」。
 - 事件二選一改為退避／被動放左、主動放右（`core/life/choicePick.ts` 嘅 `swipeSides`）。事件資料慣例主動排前，所以兩個都唔似退避就倒轉原次序；有一個係退避就固定放左。抽選邏輯同結果不變。
 - 截圖：`production/qa/evidence/redesign/swipe-right/event-active-right.png`（摸進去在右、今夜不作在左）。
+
+### 第102項：演武過關提示改宣紙紙條（2026-11-29，EA0.125.4）
+
+- 玩家指出演武台過關提示（黑底白字橫幅）同其他視覺有落差。改為宣紙紙紋紙條、淡墨邊同朱砂內框；題目用書法字（同場景名一致），獎勵名淡墨、數字朱砂色並加千分位。入場題字卡內嘅過關提示同樣式。
+- 截圖：`production/qa/evidence/redesign/spar-clear-note/paper-slip.png`。
+
+### 第103項：彈窗打開唔再令背後圖示移位（2026-11-29，EA0.125.4）
+
+- 玩家回報人物詳情彈出時背後圖示向上彈一彈（違反第 90 項）。成因：iOS Safari 嘅 showModal 自動聚焦第一個按鈕並捲入視窗。
+- 新增 `src/ui/stableModal.ts`：打開前記低捲動位置、焦點落彈窗本身（唔捲動）、打開後還原。七個正式彈窗（人物、共用彈窗、門派會武、設定、祖祠、收成、秘笈揭曉）全部改用；彈窗本身唔畫聚焦框，入面按鈕鍵盤操作照舊。
+- Chromium 逐幀量度背後元素冇位移（WebKit 喺呢個環境冇安裝，iPhone 實機待玩家確認）。截圖：`production/qa/evidence/redesign/stable-sheet/person-sheet-open.png`。
 

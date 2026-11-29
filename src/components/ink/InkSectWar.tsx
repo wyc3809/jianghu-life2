@@ -26,6 +26,7 @@ import { sectAssetUrl } from "../../prototypes/sectBattle/assets";
 import mapping from "../../sectBattle/assets.json";
 import "../../sectBattle/war.css";
 import { watchVisualActivity } from "../../ui/visualActivity";
+import { showModalStable } from '../../ui/stableModal';
 const Duel = lazy(() =>
   import("./InkAutoBattle").then((m) => ({ default: m.InkAutoBattle })),
 );
@@ -830,7 +831,7 @@ function WarSheet({
   useEffect(() => {
     const prior = document.activeElement as HTMLElement | null,
       d = ref.current!;
-    d.showModal();
+    showModalStable(d);
     return () => {
       d.close();
       prior?.focus({ preventScroll: true });
