@@ -80,3 +80,13 @@ body .scroll-shell--live .ink-panel.ink-live{border:0;background:none;padding:0;
 .live-season-ladder strong{font:400 20px/1.3 var(--ui-title)}
 .live-season-ladder small{font-size:12px;color:#6b5d4c}
 .live-season-ladder em{grid-column:1/-1;font-style:normal;font-size:12px;color:#a33a32}
+.live-season-board{margin:0 0 12px}
+.live-season-board h3{margin:4px 2px 6px;font-size:13px;color:#5a4c3e;font-weight:600}
+.live-season-board ol{list-style:none;margin:0;padding:0;border:1px solid #c9b998;background:#fffdf7}
+.live-season-board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:baseline;padding:7px 10px;border-top:1px solid #ece3d2;font-size:13px}
+.live-season-board li:first-child{border-top:0}
+.live-season-board li span{color:#a33a32;font-weight:700;text-align:center}
+.live-season-board li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-season-board li small{font-size:11.5px;color:#6b5d4c}
+.live-season-board li em{font-style:normal;font-variant-numeric:tabular-nums;color:#2b241c}
+.live-season-board li.is-me{background:#fbefe6}

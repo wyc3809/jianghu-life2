@@ -91,3 +91,13 @@ it('test_revenge_expires_after_window', async () => {
   await f.join(1);
   await expect(f.call(1, 'revenge', { requestId: req(2), target: ids[0] })).rejects.toMatchObject({ status: 409 });
 });
+
+it('test_season_board_orders_points_and_reports_my_rank', async () => {
+  const f = fixture();await f.wild(0);await f.wild(1);await f.wild(2);
+  const w = f.state().payload.world.players;
+  const s0 = await f.call(0, 'world') as OnlineSnapshot;const key = s0.seasonBoard!.key;
+  w[ids[0]]!.season = { key, points: 900, best: 2 };w[ids[1]]!.season = { key, points: 1500, best: 3 };w[ids[2]]!.season = { key, points: 0, best: 0 }; // 本季未有分唔上榜
+  const s = await f.call(0, 'world') as OnlineSnapshot;
+  expect(s.seasonBoard!.top.map((t) => t.id)).toEqual([ids[1], ids[0]]);
+  expect(s.seasonBoard!.myRank).toBe(2);
+});

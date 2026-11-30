@@ -1919,3 +1919,13 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - 頭像框 prompt：`production/prompts/段位頭像框-prompt.md`。
 - 部署：同第 105 項一樣重新部署 `jianghu-world`、`jianghu-live`（段位同仇敵存喺世界狀態，唔使新 migration）。實截：`production/qa/evidence/redesign/season/`。
 
+### 第107項：經濟檢查、排行榜、野外修為、QA 工具、出圖 prompt、iPhone 清單（2026-11-30，EA0.129.0）
+
+- 玩家揀「之後點優化」第 2、4、6、8、9、11 項。
+- **經濟檢查**（`production/balance/economy-ea0128.md`）：模擬器加多人策略（`MP=1`）。發現多人對戰玉石（攻方勝每日最多 3 場 × 120）約每日 390，抽卡翻 2–3 倍，季末獎勵相對冇份量；書頁過剩；鍛造仍以銀兩為瓶頸。建議待玩家決定，今次冇改數值。
+- **本季段位排行**：伺服器快照帶本季前十名（`SEASON_BOARD_SIZE`）同自己名次；段位頁顯示。
+- **野外修為加成**：同遊頁開住、伺服器確認身處野外，在線修為 ×1.5（`WILD_XP_MUL`，前端 `src/cloud/liveBoost.ts`）；離線冇加成。
+- **QA 工具**：`npm run qa:live`（`scripts/qa/live-harness/`），瀏覽器入面行真伺服器邏輯，唔連 Supabase。
+- **Codex prompt**：演武敵人逐格第三批（13 隻）`production/prompts/演武敵人逐格第三批-prompt.md`。
+- **iPhone 驗收清單**：`production/qa/iphone-checklist-ea0129.md`。
+

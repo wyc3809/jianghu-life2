@@ -1,0 +1,51 @@
+// QA 專用：唔會打包入遊戲。
+/** QA：瀏覽器內行真伺服器邏輯（SharedWorldService＋記憶體資料庫），聊天用記憶體，同 SQL 規則一樣按頻道過濾 */
+import { SharedWorldService, type SharedWorld, type SharedRepository, type WorldReceipt } from '../../../core/online/sharedWorld';
+import { createNewLife } from '../../../core/life/gameState';
+import type { OnlineBattle, OnlineSnapshot } from '../../../interfaces/online';
+import { liveRoom } from '../../../data/redesign/liveRoomParams';
+export const ME='00000000-0000-4000-8000-000000000001';
+const others=[['蘇晚晴','emei',11,'road'],['沈雲舟','gaibang',9,'road'],['陸鳴劍','shaolin',11,'road'],['柳無言','wudang',6,'qiandeng'],['白衣客','huashan',12,'inn']] as const;
+const ids=others.map((_,i)=>`00000000-0000-4000-8000-00000000001${i}`);
+let state:SharedWorld={revision:0,payload:{world:{version:1,revision:0,players:{},battles:[]},presence:{}}};
+const receipts=new Map<string,WorldReceipt>(),battles=new Map<string,OnlineBattle>();
+const profiles:Record<string,any>={};
+export function seedMe(c:any){profiles[ME]=structuredClone(c);}
+others.forEach(([name,sect,tier],i)=>{const c=createNewLife({seed:70+i,name,skipCoach:true}).character;c.sectId=sect;c.cultivation={...c.cultivation,tier};c.appearance=createNewLife({seed:200+i*7,skipCoach:true}).character.appearance;profiles[ids[i]]=c;});
+const repo:SharedRepository={profile:async id=>structuredClone(profiles[id]??null),load:async()=>structuredClone(state),receipt:async(u,r)=>structuredClone(receipts.get(u+r)??null),history:async u=>[...battles.values()].filter(b=>b.attacker===u||b.defender===u),confirmed:async()=>[],save:async(next,expected,updates,receipt)=>{if(state.revision!==expected)return false;state=structuredClone(next);updates.forEach(b=>battles.set(b.id,structuredClone(b)));if(receipt)receipts.set(receipt.user_id+receipt.request_id,structuredClone(receipt));return true;}};
+let n=0;const svc=new SharedWorldService(repo,()=>Date.now(),()=>({seed:42,battleId:crypto.randomUUID()}));
+type Msg={id:string;seq:number;sender:string;recipient:string|null;room:string|null;name:string;body:string;created_at:string};
+const msgs:Msg[]=[];let seq=0;
+function post(sender:string,body:string,room:string|null,recipient:string|null=null,agoMin=0){msgs.push({id:crypto.randomUUID(),seq:++seq,sender,recipient,room,name:profiles[sender].name,body,created_at:new Date(Date.now()-agoMin*60000).toISOString()});}
+let ready:Promise<void>|null=null;
+async function boot(){
+  for(const [i,id] of ids.entries()){await svc.execute(id,{action:'liveEnter',clientId:crypto.randomUUID(),data:{name:others[i][0]}});await svc.execute(id,{action:'room',clientId:crypto.randomUUID(),data:{requestId:crypto.randomUUID(),room:others[i][3]}});}
+  // 保持 NPC 在線
+  setInterval(()=>{for(const id of ids)void svc.execute(id,{action:'liveHeartbeat',clientId:'10000000-0000-4000-8000-0000000000'+id.slice(-2),data:{}}).catch(()=>{});},4000);
+  post(ids[0],'山道刀匪刷得快，有人一起打黑風寨主嗎？','road',null,6);
+  post(ids[1],'剛鍛出一把絕品長劍，誰想試試？','road',null,4);
+  post(ids[2],'野外見真章。','road',null,1);
+  post(ids[3],'千燈鎮今晚有燈會。','qiandeng',null,3);
+  post(ids[4],'江湖公頻：明日論劍台見。',null,null,5);
+  post(ids[0],'明日一起打世界首領？',null,ME,2);
+}
+const clientId='20000000-0000-4000-8000-000000000001';
+function room(u:string){return liveRoom((state.payload.world.players[u]?.live as any)?.room).id;}
+function visible(u:string,d:any){const t=d.target??null,r=d.room??null;return msgs.filter(m=>t?((m.sender===u&&m.recipient===t)||(m.sender===t&&m.recipient===u)):(m.recipient===null&&m.room===r)).slice(-100);}
+function check(u:string,r:string|null){if(!r)return;const me=state.payload.world.players[u] as any;if(r.startsWith('sect:')){if(me.character.sectId!==r.slice(5))throw new Error('只有同門才可進入門派頻道。');}else if(r!==room(u))throw new Error('你已離開此地，請重新進入頻道。');}
+import { OnlineApiError } from '../../../src/online/client';
+export async function liveRequest<T>(action:string,data:any={}):Promise<T>{
+  ready??=boot();await ready;
+  if(location.search.includes('legacy')&&data.room&&(action==='view'||action==='messages'||action==='send'))throw new OnlineApiError('Invalid input',400);
+  if(action==='view'){const snapshot=await svc.execute(ME,{action:data.renew?'liveHeartbeat':'world',clientId,data:{}}) as OnlineSnapshot;check(ME,data.room??null);return {snapshot,chat:{messages:visible(ME,data),blocked:[]}} as T;}
+  if(action==='messages'){check(ME,data.room??null);return {messages:visible(ME,data),blocked:[]} as T;}
+  if(action==='send'){check(ME,data.room??null);post(ME,data.body,data.room??null,data.target??null);return {ok:true} as T;}
+  if(action==='block'||action==='report')return {ok:true} as T;
+  if(action==='watch'){const b=[...battles.values()].find(x=>x.id===data.id)!;const c=b.characters[b.attacker];return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[b.attacker],look:{sectId:c.sectId??null,weaponId:c.equipment.weapon??null}} as T;}
+  if(action==='liveEnter'){await svc.execute(ME,{action,clientId,data});
+    if(location.search.includes('season')){const me=state.payload.world.players[ME] as any;const key=new Date(Date.now()+4*3600000).toISOString().slice(0,7);me.season={key,points:812,best:2};me.enemies=[{id:ids[2],name:'陸鳴劍',until:Date.now()+20*3600000,used:false}];state.payload.world.players[ids[0]].season={key,points:1930,best:4} as any;}
+    return await svc.execute(ME,{action:'world',clientId,data:{}}) as T;}
+  return await svc.execute(ME,{action,clientId,data}) as T;
+}
+export async function liveCommand<T>(action:string,data:Record<string,unknown>):Promise<T>{return liveRequest<T>(action,{...data,requestId:crypto.randomUUID()});}
+export async function watchLiveUpdates(_refresh:()=>void):Promise<()=>void>{return()=>{};}

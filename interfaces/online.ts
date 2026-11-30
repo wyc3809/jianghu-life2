@@ -71,6 +71,8 @@ export interface OnlinePeer {
 }
 export interface OnlineSnapshot {
   population?: number;
+  /** 本季段位排行（前 SEASON_BOARD_SIZE 名）同自己名次（未上榜＝null） */
+  seasonBoard?: { top: { id: string; name: string; points: number }[]; myRank: number | null; key: string };
   liveBattles?: {id:string;attacker:string;defender:string;startedAt:number;endsAt:number;names:string[]}[];
   room?: { id: string; invite?: string; waiting: boolean };
   serverNow: number;

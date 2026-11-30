@@ -4,10 +4,10 @@
  * 每月一季（香港凌晨四時換日，同 economyDay）；換季降兩段落到該段最低分，
  * 上季最高段嘅玉石即時計入 jadeEarnedTotal（帳戶高水位收據領取），鍛造台記入 seasonRewards 由前端領。
  */
-import type { OnlinePlayer } from '@interfaces/online';
+import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { economyDay } from '@core/life/accountEconomy';
 import {
-  REVENGE_WINDOW_MS, SEASON_DROP_TIERS, SEASON_LOSS, SEASON_REVENGE_MUL, SEASON_TIERS, SEASON_WIN,
+  REVENGE_WINDOW_MS, SEASON_BOARD_SIZE, SEASON_DROP_TIERS, SEASON_LOSS, SEASON_REVENGE_MUL, SEASON_TIERS, SEASON_WIN,
 } from '@data/redesign/seasonParams';
 
 /** 賽季鍵：'YYYY-MM'（香港凌晨四時換日） */
@@ -72,4 +72,21 @@ export function addEnemy(defender: OnlinePlayer, attacker: OnlinePlayer, at: num
 /** 可復仇嘅仇敵（未用、未過期） */
 export function liveEnemy(p: OnlinePlayer, id: string, now: number) {
   return (p.enemies ?? []).find((e) => e.id === id && !e.used && e.until > now) ?? null;
+}
+
+/**
+ * 本季排行：只計本季有分嘅人，分數高先；同分按名次（rank 細先）。
+ * myRank＝自己喺全部本季玩家入面嘅名次（冇分＝null）。
+ */
+export function seasonBoard(world: OnlineWorld, user: string, now: number) {
+  const key = seasonKey(now);
+  const ranked = Object.values(world.players)
+    .filter((p) => p.season?.key === key && p.season.points > 0)
+    .sort((a, b) => b.season!.points - a.season!.points || a.rank - b.rank);
+  const mine = ranked.findIndex((p) => p.id === user);
+  return {
+    key,
+    top: ranked.slice(0, SEASON_BOARD_SIZE).map((p) => ({ id: p.id, name: p.character.name, points: p.season!.points })),
+    myRank: mine >= 0 ? mine + 1 : null,
+  };
 }

@@ -6,3 +6,4 @@
 - season-2-ladder：段位頁。
 - season-3-enemies：仇敵名單。
 - season-4-revenge：身處安全頻道照樣向野外嘅仇敵復仇。
+- season-5-board：本季排行（前十名同自己名次）（EA0.129.0）。

@@ -31,6 +31,10 @@ import { FORGE_RARITIES, type ForgeHeat } from '../../data/redesign/forgeParams'
 import { settleSparTraining } from '../../core/life/sparTraining';
 import { addCultivationXp } from '../../core/life/cultivation';
 import { addJadePending } from '../../core/life/jadePending';
+import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE, ONLINE_DAILY_WIN_LIMIT } from '../../data/redesign/martialEconomyParams';
+import { applySeasonPoints, ensureSeason, seasonDelta, seasonTierIndex } from '../../core/online/season';
+import { claimSeasonRewards } from '../../core/life/seasonRewards';
+import type { OnlinePlayer } from '../../interfaces/online';
 import { emptyAncestry } from '../../core/life/ancestry';
 import { settleLifeIntoAccount } from '../../core/life/accountSettle';
 import { selectDailyTask, claimDailyTask, claimGrowthGuide, GROWTH_GUIDES } from '../../core/life/accountEconomy';
@@ -85,6 +89,10 @@ function sparFight(s: LifeGameState, stage: number) {
 
 const FORGE_ON = process.env.FORGE !== '0';
 const WB_ON = process.env.WB !== '0';
+/** 多人（第 104–106 項）：MP=1 開。每日 MP_FIGHTS 場對戰、勝率 MP_WIN；對戰玉石按伺服器每日上限；賽季每 30 日換季 */
+const MP_ON = process.env.MP === '1';
+const MP_FIGHTS = Number(process.env.MP_FIGHTS ?? 5);
+const MP_WIN = Number(process.env.MP_WIN ?? 0.6);
 /** 鍛造策略：每台都打；揀戰力最弱嘅部位；錢多先加火；打完比較，較好就換上，換落嘅打造品熔掉 */
 function forgeAll(s: LifeGameState, st: { forges: number; forgeSilver: number }) {
   if (!FORGE_ON) return;
@@ -188,7 +196,8 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
   s.pending = null;
   Object.assign(s.character.flags, { newbie_done: true, coach_done: true, newbie_trial_won: true });
   const meta = emptyAncestry();
-  const stats = { pulls: 0, events: 0, wins: 0, sparSec: 0, wallDays: 0, seen: new Set<string>(), lastFightSec: 0, forges: 0, forgeSilver: 0 };
+  const stats = { pulls: 0, events: 0, wins: 0, sparSec: 0, wallDays: 0, seen: new Set<string>(), lastFightSec: 0, forges: 0, forgeSilver: 0, mpJade: 0, seasonJade: 0, seasonTables: 0 };
+  const mp = { season: { key: 'S0', points: 0, best: 0 }, jadeEarnedTotal: 0 } as unknown as OnlinePlayer;
   const rows: unknown[] = [];
   const onlineSec = prof.minutes * 60 / prof.sessions;
   const gapSec = (86400 - prof.minutes * 60) / prof.sessions;
@@ -211,6 +220,30 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       settle(meta, s);
       for (const g of GROWTH_GUIDES) claimGrowthGuide(meta, s, g.id);
       if (WB_ON) { claimWorldBossReward(s, simNow); if (sess === 0) for (let t = 0; t < 3; t++) challengeWorldBoss(s, simNow); }
+      if (MP_ON && sess === 0) {
+        // 對戰：攻方勝每日最多 ONLINE_DAILY_WIN_LIMIT 場派玉石；守方勝另計（每日約一場）
+        const wins = Math.round(MP_FIGHTS * MP_WIN), losses = MP_FIGHTS - wins;
+        const jade = Math.min(ONLINE_DAILY_WIN_LIMIT, wins) * ONLINE_ATTACK_WIN_JADE + (day % 2 ? ONLINE_DEFEND_WIN_JADE : 0);
+        addJadePending(s, jade); stats.mpJade += jade;
+        // 賽季：同段對手；每 30 日換季
+        const seasonKey = `S${Math.floor((day - 1) / 30)}`;
+        const before = mp.jadeEarnedTotal ?? 0;
+        if (mp.season!.key !== seasonKey) {
+          // 借 ensureSeason 嘅換季邏輯：用一個屬於下一季嘅時間戳唔方便，直接改 key 再結算
+          const real = mp.season!; mp.season = { ...real, key: 'old' };
+          const fakeNow = Date.UTC(2026, (day / 30) | 0, 15);
+          ensureSeason(mp, fakeNow);
+          mp.season!.key = seasonKey;
+          const gained = (mp.jadeEarnedTotal ?? 0) - before;
+          if (gained) { addJadePending(s, gained); stats.seasonJade += gained; }
+          const lines = claimSeasonRewards(s, (mp.seasonRewards ?? []).map((r) => ({ ...r, key: `${seasonKey}-${r.key}` })));
+          stats.seasonTables += lines.filter((l) => l.includes('鍛造台')).length;
+          mp.seasonRewards = [];
+        }
+        const t = seasonTierIndex(mp.season!.points);
+        for (let k = 0; k < wins; k++) applySeasonPoints(mp, seasonDelta(t, t, true));
+        for (let k = 0; k < losses; k++) applySeasonPoints(mp, seasonDelta(t, t, false));
+      }
       spendJadeAndPages(meta, s, stats);
       forgeAll(s, stats);
       if (sess === 0) for (let i = 0; i < 3; i++) performPracticeAction(s, 'train_martial');
@@ -253,7 +286,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       day, tier: c.cultivation.tier, spar: sparSavedStage(s) - 1, rating: combatRating(s),
       martial: c.martial, hp: c.maxHealth, months: c.stats.monthsLived, events: stats.events, wins: stats.wins,
       pulls: stats.pulls, arts: c.skills.length, mainVols: ext[0] ? ownedVolumes(c, ext[0]).length : 0,
-      equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, wb: Math.round(simulateWorldBossFight(s, worldBossWeek(simNow).index, day).ratio * 1000) / 1000, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
+      equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, mpJade: stats.mpJade, seasonJade: stats.seasonJade, seasonTables: stats.seasonTables, seasonTier: seasonTierIndex(mp.season?.points ?? 0), wb: Math.round(simulateWorldBossFight(s, worldBossWeek(simNow).index, day).ratio * 1000) / 1000, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
       sparMinPerDay: Math.round(stats.sparSec / 60 / day), distinct: stats.seen.size, lastFightSec: stats.lastFightSec,
     });
   }
