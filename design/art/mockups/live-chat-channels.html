@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<style>
+@font-face{font-family:'Brush';src:url('/assets/parchment-brush-BNu4jQqD.woff2') format('woff2')}
+:root{--cin:#a33a32;--ink:#2b241c;--jade:#3d6b5c}
+*{box-sizing:border-box}
+body{margin:0;width:390px;height:844px;overflow:hidden;font-family:"Noto Sans CJK TC","Noto Sans TC",sans-serif;color:var(--ink);
+ background:url('/ink/art/ui/paper-grain.webp') repeat,linear-gradient(#f6efe1,#ece1cb);background-blend-mode:soft-light}
+header{position:relative;padding:14px 14px 6px;text-align:center}
+.back{position:absolute;left:12px;top:20px;font-size:14px;color:#5a4c3e}
+h1{margin:0;font-family:Brush;font-weight:400;font-size:30px;letter-spacing:.12em}
+.room{margin:0 10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;
+ background:url('/ink/art/ui/paper-grain.webp'),rgba(250,246,238,.96);background-blend-mode:soft-light;border:1px solid #ac9875;box-shadow:inset 0 0 0 3px rgba(250,246,238,.9),inset 0 0 0 4px rgba(163,58,50,.3)}
+.room.wild{box-shadow:inset 0 0 0 3px rgba(250,246,238,.9),inset 0 0 0 4px rgba(163,58,50,.75)}
+.room strong{font-family:Brush;font-weight:400;font-size:24px;display:flex;align-items:center;gap:6px}
+.wildtag{font-family:"Noto Sans TC",sans-serif;font-size:11px;color:#fff;background:var(--cin);padding:1px 6px;letter-spacing:.05em}
+.safetag{font-family:"Noto Sans TC",sans-serif;font-size:11px;color:#fff;background:var(--jade);padding:1px 6px}
+.room button{grid-row:1/3;grid-column:2;font:inherit;font-size:13px;padding:8px 10px;border:1px solid #8a5a4a;background:#fbf6ea}
+.room small{font-size:12px;color:#5a4c3e}
+.room small b{color:var(--cin)}
+.room .warn{grid-column:1/-1;font-size:11.5px;color:#8a2f28;margin-top:2px}
+.tabs{display:flex;margin:8px 10px 0;border-bottom:1px solid #d4c6aa}
+.tabs span{flex:1;text-align:center;padding:7px 0;font-size:13.5px;color:#7a6b58}
+.tabs span.on{color:var(--cin);font-weight:700;border-bottom:2px solid var(--cin)}
+.tabs em{font-style:normal;display:inline-block;min-width:15px;margin-left:2px;font-size:10px;color:#fff;background:var(--cin);border-radius:8px;line-height:15px}
+.log{margin:0 10px;height:var(--logh,486px);overflow:hidden;padding:8px 2px;display:flex;flex-direction:column;gap:9px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.av{position:relative;width:38px;height:38px;flex:none}
+.av img{position:absolute;inset:0;width:100%;height:100%}
+.av i{position:absolute;inset:6px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.body{max-width:250px}
+.name{font-size:11.5px;color:#6b5d4c;margin-bottom:2px;display:flex;gap:4px;align-items:center}
+.me .name{justify-content:flex-end}
+.name i{font-style:normal;font-size:10.5px;color:#fff;background:var(--jade);padding:0 3px}
+.name i.r{background:var(--cin)}.name i.k{background:#4a4038}
+.name .lv{color:#8a7c69}
+.bub{padding:7px 10px;font-size:13.5px;line-height:1.45;background:#fffdf7;border:1px solid #c9b998;border-radius:2px 10px 10px 10px}
+.me .bub{background:#f4e2d4;border-color:#d2a990;border-radius:10px 2px 10px 10px}
+.sys{align-self:center;max-width:92%;text-align:center;font-size:11.5px;color:#7a6b58;padding:3px 10px;background:rgba(90,76,62,.08);border-radius:10px}
+.sys b{color:var(--cin);font-weight:600}
+.fight{align-self:center;display:flex;gap:8px;align-items:center;padding:6px 10px;font-size:12.5px;background:rgba(163,58,50,.08);border:1px solid rgba(163,58,50,.35)}
+.fight button{font:inherit;font-size:12px;padding:3px 10px;background:var(--cin);color:#fff;border:1px solid #7d2a24}
+.input{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px 14px;background:rgba(246,239,225,.98);border-top:1px solid #d4c6aa}
+.input span{flex:1;padding:8px 10px;font-size:13px;color:#a2937e;background:#fffdf7;border:1px solid #c9b998}
+.input button{font:inherit;font-size:13px;padding:0 14px;background:var(--cin);color:#fff;border:1px solid #7d2a24}
+.input .who{flex:none;background:#fbf6ea;color:var(--ink);border-color:#8a5a4a;padding:0 10px}
+/* 換頻道頁 */
+.sheet{position:absolute;inset:auto 0 0;height:640px;padding:12px 12px 16px;background:#f8f2e5;border-top:1px solid #ac9875;box-shadow:0 -10px 30px rgba(23,29,27,.35)}
+.dim{position:absolute;inset:0;background:rgba(23,29,27,.45)}
+.sheet h2{margin:0 0 4px;text-align:center;font-family:Brush;font-weight:400;font-size:24px}
+.sheet p.note{margin:0 0 10px;text-align:center;font-size:11.5px;color:#6b5d4c}
+.grp{margin:10px 2px 6px;font-size:12px;letter-spacing:.2em;color:#7a6b58}
+.ch{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:9px 12px;margin-bottom:6px;border:1px solid #c9b998;background:#fffdf7}
+.ch strong{font-size:15.5px;display:flex;gap:6px;align-items:center}
+.ch small{font-size:11.5px;color:#6b5d4c}
+.ch small b{color:var(--cin)}
+.ch .go{grid-row:1/3;grid-column:2;font-size:12.5px;color:var(--cin)}
+.ch.cur{border-color:var(--cin);background:#fbefe6}
+.ch.lock{opacity:.5}
+.ch.lock .go{color:#7a6b58}
+</style></head><body>
+<header><span class="back">‹ 返回</span><h1>同遊江湖</h1></header>
+<div class="room wild">
+ <strong>山道<span class="wildtag">野外 · 可開紅</span></strong>
+ <button>換頻道</button>
+ <small>此地 <b>27</b> 人掛機 · 每分鐘 銀兩 <b>+15</b> 修為 <b>+36</b></small>
+ <span class="warn">身處野外：同頻道俠客可以向你出手，你亦可以挑戰他人。離線會自動回到千燈鎮。</span>
+</div>
+<div class="tabs"><span class="on">此地</span><span>江湖</span><span>門派</span><span>私訊<em>2</em></span></div>
+<div class="log">
+ <div class="sys">— 你進入山道（野外），開始掛機練功 —</div>
+ <div class="msg"><span class="av"><img src="/ink/art/badges/slate.webp"><i style="background:url('/ink/art/wardrobe/bamboo-uniform-emei-0.webp') 46.9% 31.3%/230.6% auto no-repeat,#efe6d4"></i></span><div class="body"><div class="name"><i>峨</i>蘇晚晴<span class="lv">化境後期</span></div><div class="bub">山道刀匪刷得快，有人一起打黑風寨主嗎？</div></div></div>
+ <div class="msg"><span class="av"><img src="/ink/art/badges/slate.webp"><i style="background:url('/ink/art/wardrobe/bamboo-uniform-qingyun-5.webp') 45.9% 32.0%/232.7% auto no-repeat,#efe6d4"></i></span><div class="body"><div class="name"><i class="k">丐</i>沈雲舟<span class="lv">凝神中期</span></div><div class="bub">剛鍛出一把絕品長劍，誰想試試？</div></div></div>
+ <div class="sys">傳聞：<b>陸鳴劍</b>於山道擊敗 <b>柳無言</b>，名次升至第 288 名。</div>
+ <div class="msg me"><span class="av"><img src="/ink/art/badges/slate.webp"><i style="background:url('/ink/art/wardrobe/ponytail-fashion-feast.webp') 41.2% 30.8%/229.6% auto no-repeat,#efe6d4"></i></span><div class="body"><div class="name"><span class="lv">化境後期</span>高秋水</div><div class="bub">我在山道掛機，順便練練暗器。</div></div></div>
+ <div class="fight">⚔ <b>陸鳴劍</b> 向你出手！<button>觀戰</button></div>
+ <div class="msg"><span class="av"><img src="/ink/art/badges/slate.webp"><i style="background:url('/ink/art/wardrobe/bamboo-uniform-tiandao-3.webp') 47.4% 31.4%/231.7% auto no-repeat,#efe6d4"></i></span><div class="body"><div class="name"><i class="r">少</i>陸鳴劍<span class="lv">化境初期</span></div><div class="bub">野外見真章。</div></div></div>
+</div>
+<div class="input"><span class="who">此地 ▾</span><span>說點什麼……</span><button>發送</button></div>
+<div class="dim"></div><div class="sheet">
+ <h2>換頻道</h2><p class="note">頻道即江湖地點。標明「野外」的頻道可以開紅，收益 ×1.5。</p>
+ <div class="grp">安全</div>
+ <div class="ch"><strong>千燈鎮<span class="safetag">安全</span></strong><span class="go">前往</span><small>64 人 · 銀兩 +10 修為 +24／分 · 離線回到此處</small></div>
+ <div class="ch"><strong>水鄉市集<span class="safetag">安全</span></strong><span class="go">前往</span><small>31 人 · 銀兩 +10 修為 +24／分</small></div>
+ <div class="ch"><strong>竹林清修<span class="safetag">安全</span></strong><span class="go">前往</span><small>22 人 · 銀兩 +10 修為 +24／分 · 境界三起</small></div>
+ <div class="grp">野外（可開紅）</div>
+ <div class="ch cur"><strong>山道<span class="wildtag">野外</span></strong><span class="go">此處</span><small>27 人 · 銀兩 +15 修為 +36／分</small></div>
+ <div class="ch"><strong>雨夜客棧<span class="wildtag">野外</span></strong><span class="go">前往</span><small>12 人 · 銀兩 +15 修為 +36／分 · 境界五起</small></div>
+ <div class="ch lock"><strong>黑風寨<span class="wildtag">野外</span></strong><span class="go">境界八解鎖</span><small>6 人 · 銀兩 +15 修為 +36／分</small></div>
+</div></body></html>
