@@ -1,6 +1,7 @@
 import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
 import { WILD_SILVER_MUL, liveRoom } from '@data/redesign/liveRoomParams';
+import { addEnemy, applySeasonPoints, ensureSeason, seasonDelta, seasonTierIndex } from './season';
 import { economyDay } from '@core/life/accountEconomy';
 import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE, ONLINE_DAILY_WIN_LIMIT } from '@data/redesign/martialEconomyParams';
 
@@ -30,7 +31,7 @@ export function accrueOnlineRewards(p: OnlinePlayer, now: number): void {
 
 /** 逾期戰鬥只結算一次；較低名次勝出先交換，唔改人生血量／內力或傷勢。 */
 export function settleOnlineWorld(world: OnlineWorld, now: number): void {
-  for (const p of Object.values(world.players)) accrueOnlineRewards(p, now);
+  for (const p of Object.values(world.players)) { accrueOnlineRewards(p, now); ensureSeason(p, now); }
   for (const battle of world.battles) {
     if (battle.settledAt !== null || battle.endsAt > now) continue;
     if (battle.winner) {
@@ -38,6 +39,16 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
       const winner = world.players[battle.winner], loser = world.players[loserId];
       if (winner.rank > loser.rank) [winner.rank, loser.rank] = [loser.rank, winner.rank];
       loser.protectedUntil = battle.endsAt + ONLINE_TEST.protectionMs;
+      // 賽季段位（第 104 項第二期）：按結算時段位計分；復仇贏分 ×1.5
+      ensureSeason(winner, battle.endsAt); ensureSeason(loser, battle.endsAt);
+      const wt = seasonTierIndex(winner.season!.points), lt = seasonTierIndex(loser.season!.points);
+      const revengeWin = Boolean(battle.revenge) && battle.winner === battle.attacker;
+      battle.seasonDelta = {
+        [winner.id]: applySeasonPoints(winner, seasonDelta(wt, lt, true, revengeWin)),
+        [loser.id]: applySeasonPoints(loser, seasonDelta(lt, wt, false)),
+      };
+      // 守方輸咗：攻方入仇敵名單 24 小時
+      if (battle.winner === battle.attacker) addEnemy(loser, winner, battle.endsAt);
       if(battle.mode!=='red') {
       const day = economyDay(battle.endsAt);
       if(!winner.jadeDay || day>winner.jadeDay.day)winner.jadeDay={day,attackWins:0,defendWins:0,opponents:[]};

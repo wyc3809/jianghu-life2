@@ -16,6 +16,10 @@ import { LIVE_ROOMS, LIVE_SAFE_ROOM, SECT_ROOM_PREFIX, WILD_SILVER_MUL, liveRoom
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
 import { CULTIVATION_TIERS } from '@core/life/cultivation';
 import { getSectContent } from '@data/content/packs';
+import { SEASON_DROP_TIERS, SEASON_REVENGE_MUL, SEASON_TIERS } from '@data/redesign/seasonParams';
+import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
+import { seasonKey, seasonTierIndex } from '@core/online/season';
+import type { GearRarity } from '@data/equipment/catalog';
 const Battle=lazy(()=>import('./InkAutoBattle').then(m=>({default:m.InkAutoBattle})));
 
 type Tab='here'|'world'|'sect'|'pm';
@@ -23,6 +27,8 @@ type Channel={target?:string;room?:string};
 const tierName=(t?:number)=>CULTIVATION_TIERS[Math.max(0,Math.min(CULTIVATION_TIERS.length-1,t??0))]?.name??'';
 const sectMark=(id?:string|null)=>id?getSectContent(id)?.name?.slice(0,1)??'':'';
 const roomOf=(p?:{live?:{room?:string}}|null)=>liveRoom(p?.live?.room).id;
+/** 本季尚餘日數（下月一日香港凌晨四時換季） */
+function seasonDaysLeft(now:number){const [y,m]=seasonKey(now).split('-').map(Number);const next=Date.UTC(y!,m!,1)-4*3600_000;return Math.max(0,Math.ceil((next-now)/86400_000));}
 
 /**
  * 同遊江湖聊天室（2026-11-30 第 105 項）：頻道＝江湖地點，入頻道掛機練功；
@@ -37,6 +43,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  const [draft,setDraft]=useState(''),[error,setError]=useState(''),[networkError,setNetworkError]=useState(''),[notice,setNotice]=useState('');
  const [pending,setPending]=useState(false),[connected,setConnected]=useState(false);
  const [confirm,setConfirm]=useState<OnlinePeer|null>(null),[watch,setWatch]=useState<LiveWatch|null>(null),[now,setNow]=useState(Date.now());
+ const [seasonOpen,setSeasonOpen]=useState(false),[enemiesOpen,setEnemiesOpen]=useState(false);
  const [rooms,setRooms]=useState(false),[peersOpen,setPeersOpen]=useState(false),[actor,setActor]=useState<{peer:OnlinePeer;messageId?:string}|null>(null);
  const busy=useRef(false),refreshing=useRef(false),refreshAgain=useRef(false),alive=useRef(true),epoch=useRef(0),offset=useRef(0);
  const joinedRef=useRef(false),renewRequested=useRef(false),entryWanted=useRef(true),nameRef=useRef(name),backRef=useRef(onBack);
@@ -118,6 +125,8 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
   return()=>{disposed=true;stop();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('online',heartbeat);void liveRequest('leave').catch(()=>{});};
  },[joined,refresh]);
  useEffect(()=>{epoch.current++;setChat(previous=>({messages:[],blocked:previous.blocked}));if(joined)void refresh();},[channelKey,joined,refresh]);
+ // 季末獎勵：鍛造台按賽季鍵領一次（玉石已由伺服器入帳）
+ useEffect(()=>{const lines=useLifeStore.getState().seasonRewardClaim(snapshot?.me.seasonRewards);if(lines.length)setNotice(lines.join(' '));},[snapshot?.me.seasonRewards]);
  useEffect(()=>{const el=logRef.current;if(el&&el.scrollHeight-el.scrollTop-el.clientHeight<180)el.scrollTop=el.scrollHeight;},[chat.messages]);
  const run=async(fn:()=>Promise<void>)=>{
   if(busy.current)return;busy.current=true;setPending(true);setError('');setNotice('');
@@ -133,6 +142,8 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  const protection=me?Math.max(0,Math.ceil((me.protectedUntil-now)/1000)):0;
  const canFight=(p:OnlinePeer)=>myRoom.wild&&roomOf(p)===myRoom.id&&p.id!==me?.id&&!me?.busy&&!p.busy&&p.online&&p.protectedUntil<=now;
  const rate=ONLINE_TEST.onlineSilverPerMinute*(myRoom.wild?WILD_SILVER_MUL:1);
+ const season=me?.season,seasonTier=seasonTierIndex(season?.points??0),nextTier=SEASON_TIERS[seasonTier+1];
+ const enemies=(me?.enemies??[]).filter(e=>!e.used&&e.until>now);
  const closeWatch=()=>{if(watch)dismissed.current.add(watch.id);setWatch(null);watchId.current=null;void refresh();};
  const nameById=(id:string)=>peerOf(id)?.name??'俠客';
  // 傳聞：此地正在進行嘅交鋒
@@ -151,6 +162,8 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
      <strong>{myRoom.name}{myRoom.wild?<span className="live-tag is-wild">野外 · 可開紅</span>:<span className="live-tag">安全</span>}</strong>
      <small>此地 <b>{here.length}</b> 人掛機 · 每分鐘銀兩 <b>+{rate}</b>{myRoom.wild?`（×${WILD_SILVER_MUL}）`:''}</small>
      <small>{me!.character.name} · 第 {me!.rank} 名{protection?` · 戰敗保護 ${protection} 秒`:me!.busy?' · 交手中':''}</small>
+     <small className="live-season-line"><button type="button" className="live-season-chip" onClick={()=>setSeasonOpen(true)}><i>段</i>{SEASON_TIERS[seasonTier]!.name} · {season?.points??0} 分</button>
+      {enemies.length>0&&<button type="button" className="live-enemy-chip" onClick={()=>setEnemiesOpen(true)}>仇敵 {enemies.length}</button>}</small>
     </div>
     <div className="live-room-acts">
      <button type="button" className="online-frame" disabled={pending||Boolean(me!.busy)||legacy} onClick={()=>setRooms(true)}>換頻道</button>
@@ -202,6 +215,18 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
     {actor.messageId&&<button type="button" className="online-frame" disabled={pending} onClick={()=>void run(async()=>{await liveCommand('report',{messageId:actor.messageId!,reason:'不當內容'});setActor(null);setNotice('舉報已收妥。');})}>舉報訊息</button>}
    </div>
    {myRoom.wild&&!canFight(actor.peer)&&<p className="live-room-note">{roomOf(actor.peer)!==myRoom.id?'對方不在此地。':actor.peer.protectedUntil>now?'對方正受戰敗保護。':actor.peer.busy||me.busy?'其中一方仍在交手。':!actor.peer.online?'對方已離線。':''}</p>}
+  </InkPersonSheet>}
+  {seasonOpen&&me&&<InkPersonSheet title="賽季段位" onClose={()=>setSeasonOpen(false)}>
+   <p className="live-room-note">本季 {seasonKey(now)} · 尚餘 {seasonDaysLeft(now)} 日 · {season?.points??0} 分{nextTier?`，距「${nextTier.name}」尚差 ${nextTier.min-(season?.points??0)} 分`:''}</p>
+   <div className="live-room-scroll"><ol className="live-season-ladder">{[...SEASON_TIERS].map((t,i)=>({t,i})).reverse().map(({t,i})=><li key={t.name} className={i===seasonTier?'is-current':i<=(season?.best??0)?'is-reached':''}>
+    <strong>{t.name}</strong><small>{t.min} 分起</small><em>玉石 {t.jade}{t.table?` ＋ ${FORGE_RARITY_NAME[t.table as GearRarity]}鍛造台`:''}</em></li>)}</ol>
+   <p className="live-room-note">同遊野外交手、隨機對戰及復仇均計分：勝者加分、敗者扣分，擊敗段位較高的對手得分更多；復仇得勝 ×{SEASON_REVENGE_MUL}。每月換季，按本季最高段位派獎（玉石即時入帳，鍛造台於下次進入同遊時領取），新季降 {SEASON_DROP_TIERS} 段重新爭奪。</p></div>
+  </InkPersonSheet>}
+  {enemiesOpen&&me&&<InkPersonSheet title="仇敵" onClose={()=>setEnemiesOpen(false)}>
+   <p className="live-room-note">被人擊敗後 24 小時內，可向對方指名復仇一次：不論對方身處哪個頻道、是否受戰敗保護、是否在線。復仇得勝，段位分 ×{SEASON_REVENGE_MUL}。</p>
+   <div className="live-peer-list">{enemies.map(e=>{const p=peerOf(e.id);return <article key={e.id} className="live-peer">{p?<AppearanceBadge character={p} size={44}/>:<span/>}<div><strong>{e.name}</strong><small>尚餘 {Math.max(1,Math.ceil((e.until-now)/3600_000))} 小時{p?` · ${SEASON_TIERS[p.seasonTier??0]!.name}`:''}{p?.busy?' · 交手中':''}</small></div>
+    <div className="live-peer-actions"><button type="button" className="online-frame is-hot" disabled={pending||Boolean(me.busy)||Boolean(p?.busy)} onClick={()=>void run(async()=>{await liveCommand('revenge',{target:e.id});setEnemiesOpen(false);})}>復仇</button></div></article>;})}
+    {!enemies.length&&<p className="live-chat-empty">暫無仇敵。</p>}</div>
   </InkPersonSheet>}
   {confirm&&<InkModal aria-label="確認同遊交手" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>與{confirm.name}交手？</h3><p>主動出擊會解除自己的戰敗保護。勝負只影響名次，不受傷或掉裝。</p><button type="button" className="ink-btn ink-btn--primary" disabled={pending} onClick={()=>void run(async()=>{await liveCommand('attack',{target:confirm.id});setConfirm(null);setPeersOpen(false);})}>確認交手</button><button type="button" className="ink-btn" onClick={()=>setConfirm(null)}>再想想</button></div></InkModal>}
   {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><InkBattleFlow key={watch.id}

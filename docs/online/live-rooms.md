@@ -40,3 +40,8 @@
 - 頻道歸屬由伺服器世界狀態（`players.<id>.live.room`）決定；聊天 SQL 再驗一次（此地要身處該地點、門派要同門），唔信客戶端。
 - 換頻道要已加入同遊、唔喺交手中、境界夠；出手要雙方同一個野外頻道，全部喺 CAS 交易入面檢查。
 - 舊客戶端嘅「開紅」指令仍然接受，但唔再有作用。
+
+## 賽季段位同仇敵（EA0.128.0，第 106 項）
+
+同一次部署（`jianghu-world`、`jianghu-live`）就生效，唔使新 migration：段位、季末獎勵同仇敵名單存喺共用世界狀態。規則見 `production/redesign-scope.md` 第 106 項同 `data/redesign/seasonParams.ts`。
+

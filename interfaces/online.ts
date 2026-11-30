@@ -21,6 +21,12 @@ export interface OnlinePlayer {
   /** 同遊：已加入、舊開紅旗（2026-11-30 起改由野外頻道決定）、所在頻道（data/redesign/liveRoomParams.ts） */
   live?: { joined: boolean; red: boolean; room?: string };
   jadeDay?: { day: string; attackWins: number; defendWins: number; opponents: string[] };
+  /** 多人賽季（core/online/season.ts）：本季分數同最高段 */
+  season?: { key: string; points: number; best: number };
+  /** 已結算季末獎勵（玉石已入 jadeEarnedTotal；鍛造台由前端按 key 領一次） */
+  seasonRewards?: { key: string; tier: number; jade: number; table: string | null }[];
+  /** 仇敵名單：守方輸咗入名單 24 小時，可復仇一次 */
+  enemies?: { id: string; name: string; until: number; used: boolean }[];
 }
 export interface OnlineBattle {
   id: string;
@@ -37,6 +43,10 @@ export interface OnlineBattle {
   mode?: 'red';
   hitMs?: number;
   jadeAwards?: Record<OnlineAccountId, number>;
+  /** 復仇戰（贏分 ×1.5，唔受頻道同保護限制） */
+  revenge?: boolean;
+  /** 結算時各人段位分變動 */
+  seasonDelta?: Record<OnlineAccountId, number>;
 }
 export interface OnlineWorld {
   version: 1;
@@ -50,6 +60,8 @@ export interface OnlinePeer {
   /** 門派同境界（聊天室名牌用） */
   sectId?: string | null;
   tier?: number;
+  /** 本季段（0–5） */
+  seasonTier?: number;
   id: OnlineAccountId;
   name: string;
   rank: number;

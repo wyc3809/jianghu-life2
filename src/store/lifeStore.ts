@@ -113,6 +113,8 @@ export interface LifeStore {
   worldBossSharedWin: () => void;
   /** 世界首領：換週後派上週獎勵，回傳提示文字 */
   worldBossClaim: () => string[];
+  /** 多人季末獎勵：領鍛造台（玉石由伺服器入帳），回傳敘事行 */
+  seasonRewardClaim: (rewards: import('@core/life/seasonRewards').SeasonRewardRecord[] | undefined) => string[];
   /** 世界首領挑戰一次（shared＝全服模式由伺服器計好嘅結果） */
   worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean }) =>
     | { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean }

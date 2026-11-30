@@ -82,20 +82,21 @@ export function applyOnlineCommand(world: OnlineWorld, now: number, id: OnlineAc
 
 
 /** 指定目標只供同遊開紅使用；普通隨機挑戰仍由伺服器抽選。 */
-export function startOnlineBattle(world: OnlineWorld, now: number, attacker: string, defender: string, entropy: { seed:number; battleId:string }, red = false) {
+export function startOnlineBattle(world: OnlineWorld, now: number, attacker: string, defender: string, entropy: { seed:number; battleId:string }, red = false, revenge = false) {
   const a=world.players[attacker], b=world.players[defender];
   if(!a||!b||a===b)throw new OnlineError(409,'此刻無法與這位俠客交手。');
   if(a.busy||b.busy)throw new OnlineError(409,'其中一方仍在交戰，請稍後再試。');
-  if(b.protectedUntil>now)throw new OnlineError(409,'對方正受戰敗保護。');
+  // 復仇（第 104 項第二期）：唔受對方戰敗保護同頻道限制
+  if(!revenge&&b.protectedUntil>now)throw new OnlineError(409,'對方正受戰敗保護。');
   // 同遊出手（2026-11-30 第 105 項）：雙方要身處同一個野外頻道，唔再睇開紅掣
-  if(red&&(!a.live?.joined||!b.live?.joined||liveRoom(a.live.room).id!==liveRoom(b.live.room).id||!liveRoom(a.live.room).wild))throw new OnlineError(409,'雙方須身處同一個野外頻道，才可以出手。');
+  if(red&&!revenge&&(!a.live?.joined||!b.live?.joined||liveRoom(a.live.room).id!==liveRoom(b.live.room).id||!liveRoom(a.live.room).wild))throw new OnlineError(409,'雙方須身處同一個野外頻道，才可以出手。');
   const result=simulateOnlineBattle(a.character,b.character,entropy.seed),battleId=entropy.battleId;
   const hitCount=result.forward.rounds.reduce((n,r)=>n+r.hits.length,0);
   const startedAt=red?now+1200:now;
   a.protectedUntil=0;a.busy=b.busy=battleId;
   world.battles.push({id:battleId,attacker,defender,winner:result.winner===0?attacker:result.winner===1?defender:null,
     startedAt,endsAt:startedAt+(red?Math.min(45000,6000+hitCount*1500):ONLINE_TEST.battleMs),settledAt:null,
-    ...(red?{mode:'red' as const,hitMs:1500}:{}),before:{[attacker]:a.rank,[defender]:b.rank},after:null,
+    ...(red?{mode:'red' as const,hitMs:1500}:{}),...(revenge?{revenge:true}:{}),before:{[attacker]:a.rank,[defender]:b.rank},after:null,
     replays:{[attacker]:{...result.forward,title:red?'同遊交鋒':result.forward.title},[defender]:{...result.reverse,title:red?'同遊交鋒':result.reverse.title}},
     characters:{[attacker]:characterForPreset(structuredClone(a.character),'duel'),[defender]:characterForPreset(structuredClone(b.character),'duel')}});
   return {battleId};
