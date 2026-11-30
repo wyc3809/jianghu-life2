@@ -16,6 +16,8 @@ import { LIVE_ROOMS, LIVE_SAFE_ROOM, SECT_ROOM_PREFIX, WILD_SILVER_MUL, liveRoom
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
 import { CULTIVATION_TIERS } from '@core/life/cultivation';
 import { getSectContent } from '@data/content/packs';
+import { clearWildPresence, markWildPresence } from '../../cloud/liveBoost';
+import { WILD_XP_GRACE_MS, WILD_XP_MUL } from '@data/redesign/liveRoomParams';
 import { SEASON_DROP_TIERS, SEASON_REVENGE_MUL, SEASON_TIERS } from '@data/redesign/seasonParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
 import { seasonKey, seasonTierIndex } from '@core/online/season';
@@ -93,6 +95,8 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
     else if(!entering){backRef.current();break;}
     if(generation!==epoch.current){refreshAgain.current=true;continue;}
     joinedRef.current=Boolean(s.me.live?.joined);
+    // 伺服器確認身處野外：續期修為加成；否則即停
+    if(s.me.live?.joined&&liveRoom(s.me.live.room).wild)markWildPresence(Date.now()+WILD_XP_GRACE_MS);else clearWildPresence();
     offset.current=s.serverNow-(sent+Date.now())/2;setSnapshot(previous=>!previous||s.revision>=previous.revision?s:previous);setConnected(true);setNetworkError('');
     if(s.me.live?.joined){
      // 伺服器話我身處嘅地點換咗（例如離線回安全頻道），此地頻道跟住重讀
@@ -111,6 +115,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
   }catch(e){if(alive.current){setConnected(false);setNetworkError(e instanceof Error?e.message:'同遊暫時未能連線。');}}
   finally{refreshing.current=false;}
  },[]);
+ useEffect(()=>()=>clearWildPresence(),[]);
  useEffect(()=>{alive.current=true;void refresh();const timer=setInterval(()=>setNow(Date.now()+offset.current),1000);
   const reconnect=()=>{if(!document.hidden&&!joinedRef.current)void refresh();};
   window.addEventListener('online',reconnect);document.addEventListener('visibilitychange',reconnect);
@@ -160,7 +165,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    <div className={`live-room${myRoom.wild?' is-wild':''}`}>
     <div className="live-room-main">
      <strong>{myRoom.name}{myRoom.wild?<span className="live-tag is-wild">野外 · 可開紅</span>:<span className="live-tag">安全</span>}</strong>
-     <small>此地 <b>{here.length}</b> 人掛機 · 每分鐘銀兩 <b>+{rate}</b>{myRoom.wild?`（×${WILD_SILVER_MUL}）`:''}</small>
+     <small>此地 <b>{here.length}</b> 人掛機 · 每分鐘銀兩 <b>+{rate}</b>{myRoom.wild?<>（×{WILD_SILVER_MUL}）· 修為 <b>×{WILD_XP_MUL}</b></>:''}</small>
      <small>{me!.character.name} · 第 {me!.rank} 名{protection?` · 戰敗保護 ${protection} 秒`:me!.busy?' · 交手中':''}</small>
      <small className="live-season-line"><button type="button" className="live-season-chip" onClick={()=>setSeasonOpen(true)}><i>段</i>{SEASON_TIERS[seasonTier]!.name} · {season?.points??0} 分</button>
       {enemies.length>0&&<button type="button" className="live-enemy-chip" onClick={()=>setEnemiesOpen(true)}>仇敵 {enemies.length}</button>}</small>
@@ -190,7 +195,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    </form>
   </>}
   {rooms&&me&&<InkPersonSheet title="換頻道" onClose={()=>setRooms(false)}>
-   <p className="live-room-note">頻道即江湖地點。標明「野外」的頻道可以開紅，在線銀兩 ×{WILD_SILVER_MUL}；離線會自動回到{liveRoom(LIVE_SAFE_ROOM).name}。</p>
+   <p className="live-room-note">頻道即江湖地點。標明「野外」的頻道可以開紅，在線銀兩 ×{WILD_SILVER_MUL}、修為 ×{WILD_XP_MUL}（同遊頁開著時）；離線會自動回到{liveRoom(LIVE_SAFE_ROOM).name}。</p>
    <div className="live-room-scroll">{[false,true].map(wild=><section key={String(wild)} className="live-room-group"><h3>{wild?'野外（可開紅）':'安全'}</h3>
     {LIVE_ROOMS.filter(r=>r.wild===wild).map(r=>{const count=peers.filter(p=>roomOf(p)===r.id).length,locked=myTier<r.minTier,current=r.id===myRoom.id;
      return <button key={r.id} type="button" className={`live-room-row${current?' is-current':''}`} disabled={pending||current||locked}
@@ -218,7 +223,11 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
   </InkPersonSheet>}
   {seasonOpen&&me&&<InkPersonSheet title="賽季段位" onClose={()=>setSeasonOpen(false)}>
    <p className="live-room-note">本季 {seasonKey(now)} · 尚餘 {seasonDaysLeft(now)} 日 · {season?.points??0} 分{nextTier?`，距「${nextTier.name}」尚差 ${nextTier.min-(season?.points??0)} 分`:''}</p>
-   <div className="live-room-scroll"><ol className="live-season-ladder">{[...SEASON_TIERS].map((t,i)=>({t,i})).reverse().map(({t,i})=><li key={t.name} className={i===seasonTier?'is-current':i<=(season?.best??0)?'is-reached':''}>
+   <div className="live-room-scroll">
+   {snapshot?.seasonBoard&&<section className="live-season-board"><h3>本季排行{snapshot.seasonBoard.myRank?` · 你排第 ${snapshot.seasonBoard.myRank} 名`:' · 你尚未上榜'}</h3>
+    {snapshot.seasonBoard.top.length?<ol>{snapshot.seasonBoard.top.map((t,i)=><li key={t.id} className={t.id===me.id?'is-me':''}><span>{i+1}</span><b>{t.name}</b><small>{SEASON_TIERS[seasonTierIndex(t.points)]!.name}</small><em>{t.points}</em></li>)}</ol>:<p className="live-chat-empty">本季尚未有人得分。</p>}
+   </section>}
+   <ol className="live-season-ladder">{[...SEASON_TIERS].map((t,i)=>({t,i})).reverse().map(({t,i})=><li key={t.name} className={i===seasonTier?'is-current':i<=(season?.best??0)?'is-reached':''}>
     <strong>{t.name}</strong><small>{t.min} 分起</small><em>玉石 {t.jade}{t.table?` ＋ ${FORGE_RARITY_NAME[t.table as GearRarity]}鍛造台`:''}</em></li>)}</ol>
    <p className="live-room-note">同遊野外交手、隨機對戰及復仇均計分：勝者加分、敗者扣分，擊敗段位較高的對手得分更多；復仇得勝 ×{SEASON_REVENGE_MUL}。每月換季，按本季最高段位派獎（玉石即時入帳，鍛造台於下次進入同遊時領取），新季降 {SEASON_DROP_TIERS} 段重新爭奪。</p></div>
   </InkPersonSheet>}

@@ -45,6 +45,7 @@ import { sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
 import { canRetire, retireLife, RETIRE_CAUSE } from '@core/life/retire';
 import { addCultivationXp } from '@core/life/cultivation';
 import type { LifeStore } from '../lifeStore';
+import { wildXpMultiplier } from '../../cloud/liveBoost';
 
 /** 由新一世開局年譜抽出接班相關嘅句（前世、承祧／血脈、銀庫、裝備庫、祖蔭） */
 export function successionLines(lifeLog: string[]): string[] {
@@ -416,7 +417,8 @@ export function createProgressionSlice(
       const { state } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive) return;
       const next = produce(state, (draft) => {
-        tickCultivationCore(draft, deltaSeconds);
+        // 野外掛機：修為 ×WILD_XP_MUL（只限同遊頁開住、伺服器確認身處野外，見 src/cloud/liveBoost.ts）
+        tickCultivationCore(draft, deltaSeconds * wildXpMultiplier());
         tickActionPoints(draft, deltaSeconds);
         accrueIdleSilver(draft, deltaSeconds);
       });

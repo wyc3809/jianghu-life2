@@ -24,6 +24,10 @@ export const LIVE_ROOMS: readonly LiveRoom[] = [
 export const LIVE_SAFE_ROOM = 'qiandeng';
 /** 野外在線銀兩倍數 */
 export const WILD_SILVER_MUL = 1.5;
+/** 野外在線修為倍數（前端：同遊頁開住、伺服器確認身處野外先生效） */
+export const WILD_XP_MUL = 1.5;
+/** 每次心跳確認後加成維持幾耐（毫秒；心跳約 5 秒一次） */
+export const WILD_XP_GRACE_MS = 12_000;
 /** 門派頻道 room 前綴（room＝sect:<門派 id>，只限同門） */
 export const SECT_ROOM_PREFIX = 'sect:';
 

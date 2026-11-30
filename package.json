@@ -1,7 +1,7 @@
 {
   "name": "jianghu-engine",
   "private": true,
-  "version": "0.128.0-ea",
+  "version": "0.129.0-ea",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -23,7 +23,8 @@
     "ios:open": "cap open ios",
     "ios:verify": "node scripts/ios/verify-package.mjs",
     "ios:package": "npm run ios:sync && npm run ios:verify && python3 scripts/ios/package_source.py",
-    "ios:release-check": "node scripts/ios/release-check.mjs"
+    "ios:release-check": "node scripts/ios/release-check.mjs",
+    "qa:live": "vite --config scripts/qa/live-harness/vite.config.ts"
   },
   "dependencies": {
     "@capacitor/core": "8.5.3",

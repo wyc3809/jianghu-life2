@@ -8,7 +8,7 @@ import { createOnlineFixture } from './fixtures';
 import { settleOnlineWorld } from './rules';
 import type { LifeCharacter } from '@interfaces/lifeEngine';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, liveRoom } from '@data/redesign/liveRoomParams';
-import { liveEnemy, seasonTierIndex } from './season';
+import { liveEnemy, seasonBoard, seasonTierIndex } from './season';
 
 export interface SharedWorld {
   revision: number;
@@ -156,7 +156,7 @@ export class SharedWorldService {
 
 /** 只回傳自己戰報／收據及其他玩家可公開嘅身份與排名。 */
 export function sharedSnapshot(world: OnlineWorld, user: string, now: number, battles: OnlineBattle[], confirmedRequests: string[]): OnlineSnapshot {
-  return structuredClone({ serverNow: now, revision: world.revision, me: world.players[user], population: Object.keys(world.players).length,
+  return structuredClone({ serverNow: now, revision: world.revision, me: world.players[user], population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now),
     peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), live:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
     liveBattles: world.battles.filter(b=>b.mode==='red').map(b=>({id:b.id,attacker:b.attacker,defender:b.defender,startedAt:b.startedAt,endsAt:b.endsAt,names:[b.characters[b.attacker].name,b.characters[b.defender].name]})),
     battles: [...world.battles.filter(b=>b.attacker===user||b.defender===user),...battles].filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i), confirmedRequests, params: { protectionMs: ONLINE_TEST.protectionMs, onlineSilverPerMinute: ONLINE_TEST.onlineSilverPerMinute, offlineSilverPerMinute: ONLINE_TEST.offlineSilverPerMinute, offlineCapMs: ONLINE_TEST.offlineCapMs },

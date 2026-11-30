@@ -24,3 +24,5 @@ export const SEASON_REVENGE_MUL = 1.5;
 export const SEASON_DROP_TIERS = 2;
 /** 仇敵名單保留時間 */
 export const REVENGE_WINDOW_MS = 24 * 3600_000;
+/** 段位排行榜顯示幾多名 */
+export const SEASON_BOARD_SIZE = 10;
