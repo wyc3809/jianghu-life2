@@ -18,12 +18,13 @@ import { applySectWarSeat } from '@core/life/sectWarHonor';
 import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, type WorldBossFightResult } from '@core/life/worldBoss';
 import { WORLD_BOSS_SHARED_BONUS } from '@data/redesign/worldBossParams';
 import { forgeItem, markForgeSeen, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
+import { claimSeasonRewards } from '@core/life/seasonRewards';
 
 export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
   return {
     worldBossSharedWin: () => {
       const { state } = get();
@@ -33,6 +34,17 @@ export function createCharacterSlice(
       if (!changed) return;
       save(next);
       set({ state: next });
+    },
+
+    seasonRewardClaim: (rewards) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !rewards?.length) return [];
+      let lines: string[] = [];
+      const next = produce(state, (draft) => { lines = claimSeasonRewards(draft, rewards); });
+      if (!lines.length) return [];
+      save(next);
+      set({ state: next });
+      return lines;
     },
 
     worldBossClaim: () => {

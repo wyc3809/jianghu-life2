@@ -1910,3 +1910,12 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 - 介面：頻道卡、換頻道、此地名單、聊天分頁、頭像訊息、點人動作（私訊／切磋／屏蔽／舉報）、此地交鋒傳聞同觀戰。伺服器未更新時自動退回江湖公頻。
 - 要玩家部署：見 `docs/online/live-rooms.md`。示意圖：`design/art/mockups/live-chat-*.png`；實截（瀏覽器內行真伺服器邏輯）：`production/qa/evidence/redesign/live-rooms/`。
 
+### 第106項：多人第二期：賽季段位、仇敵復仇、頭像框 prompt（2026-11-30，EA0.128.0）
+
+- 玩家揀：賽季段位、仇敵復仇（唔受頻道限制）、頭像框 Codex prompt；助陣留待之後。
+- **賽季段位**（`core/online/season.ts`、`data/redesign/seasonParams.ts`）：每月一季（香港凌晨四時換日），六段（初出茅廬 0、小有名氣 300、一方豪俠 700、名震江湖 1200、一代宗師 1800、武林至尊 2500）。同遊野外、隨機對戰、復仇結算時計分：贏 30＋5×（對方段−我段），夾 15–50；輸 20＋3×（我段−對方段），夾 10–35，最低段最多扣 10，分數唔低過 0；復仇贏 ×1.5。換季按本季最高段派獎：玉石即計入帳戶（伺服器 jadeEarnedTotal），鍛造台由前端按賽季鍵領一次；新季降兩段落到該段最低分。
+- **仇敵復仇**：守方輸咗，攻方入仇敵名單 24 小時（再輸刷新）；可指名復仇一次，唔理頻道、在線同對方戰敗保護。
+- 介面：同遊頻道卡加段位同仇敵；段位頁（各段門檻同獎勵、本季尚餘日數）、仇敵名單同復仇；隨機對戰結算顯示段位分。
+- 頭像框 prompt：`production/prompts/段位頭像框-prompt.md`。
+- 部署：同第 105 項一樣重新部署 `jianghu-world`、`jianghu-live`（段位同仇敵存喺世界狀態，唔使新 migration）。實截：`production/qa/evidence/redesign/season/`。
+

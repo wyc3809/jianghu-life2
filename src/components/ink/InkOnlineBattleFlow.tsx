@@ -28,6 +28,8 @@ export default function InkOnlineBattleFlow({ battle, me, reduceMotion, notice, 
           ? { label: '江湖名次', value: `第 ${before} → 第 ${after} 名`, tone: 'loss' }
           : { label: '江湖名次', value: `第 ${after} 名（不變）`, tone: 'plain' });
     }
+    const season = battle.seasonDelta?.[me];
+    if (season) lines.push({ label: '段位分', value: `${season > 0 ? '+' : ''}${season}`, tone: season > 0 ? 'gain' : 'loss' });
     const jade = battle.jadeAwards?.[me];
     if (jade) lines.push({ label: '免費玉石', value: `+${jade}`, tone: 'gain' });
     return {
