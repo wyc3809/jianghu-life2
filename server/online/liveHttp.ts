@@ -7,13 +7,15 @@ import type { OnlineBattle, OnlineSnapshot } from '../../interfaces/online';
 
 type Config={url:string;anonKey:string;serviceKey:string};
 const uuid=z.string().uuid();
+/** 頻道：地點 id 或 sect:<門派>（第 105 項）；歸屬由資料庫按世界狀態再驗 */
+const room=z.string().regex(/^(sect:[A-Za-z0-9_-]{1,40}|[a-z]{1,20})$/);
 const request=z.object({action:z.enum(['send','messages','block','report','watch','view']),data:z.unknown(),clientId:uuid}).strict();
 const schemas={
- send:z.object({requestId:uuid,body:z.string().trim().min(1).max(300),target:uuid.optional()}).strict(),
- messages:z.object({target:uuid.optional(),after:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()}).strict(),
+ send:z.object({requestId:uuid,body:z.string().trim().min(1).max(300),target:uuid.optional(),room:room.optional()}).strict().refine(d=>!(d.target&&d.room),'私訊不屬任何頻道。'),
+ messages:z.object({target:uuid.optional(),room:room.optional(),after:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()}).strict(),
  block:z.object({target:uuid,blocked:z.boolean()}).strict(),
  report:z.object({requestId:uuid,messageId:uuid,reason:z.string().trim().min(1).max(200)}).strict(),
- view:z.object({target:uuid.optional(),renew:z.boolean().optional()}).strict(),
+ view:z.object({target:uuid.optional(),room:room.optional(),renew:z.boolean().optional()}).strict(),
  watch:z.object({id:uuid}).strict(),
 };
 export function createLiveHandler(config:Config,fetcher:typeof fetch=fetch){
@@ -29,7 +31,7 @@ export function createLiveHandler(config:Config,fetcher:typeof fetch=fetch){
     try{snapshot=await world.execute(user,{action:parsed.renew?'liveHeartbeat':'world',clientId:input.clientId,data:{}}) as OnlineSnapshot;}
     catch(e){if(!(parsed.renew&&e instanceof OnlineError&&e.status===409))throw e;snapshot=await world.execute(user,{action:'world',clientId:input.clientId,data:{}}) as OnlineSnapshot;}
     if(!snapshot.me.live?.joined)return {snapshot,chat:{messages:[],blocked:[]}};
-    const response=await fetcher(`${config.url}/rest/v1/rpc/jianghu_live_social`,{method:'POST',headers,body:JSON.stringify({p_user:user,p_action:'messages',p_data:parsed.target?{target:parsed.target}:{}}),signal:AbortSignal.timeout(8000)});
+    const response=await fetcher(`${config.url}/rest/v1/rpc/jianghu_live_social`,{method:'POST',headers,body:JSON.stringify({p_user:user,p_action:'messages',p_data:parsed.target?{target:parsed.target}:parsed.room?{room:parsed.room}:{}}),signal:AbortSignal.timeout(8000)});
     if(!response.ok)throw new OnlineError(response.status>=500?503:409,'對話暫時未能補讀，請稍後再試。');
     return {snapshot,chat:await response.json()};
    }

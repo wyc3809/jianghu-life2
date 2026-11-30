@@ -32,3 +32,13 @@ it('test_live_http_發言限頻_轉429並保持其他錯誤不洩漏',async()=>{
  expect(response.status).toBe(429);expect(await response.json()).toEqual({error:'請稍候再發言。'});
  const denied=await f.call('view',{target,user});expect(denied.status).toBe(400);
 });
+it('test_live_http_頻道訊息_room傳入資料庫並拒絕私訊夾頻道',async()=>{
+ const snapshot={me:{live:{joined:true,room:'road'}},revision:3};vi.spyOn(SharedWorldService.prototype,'execute').mockResolvedValue(snapshot);
+ const f=fixture({messages:[],blocked:[]});
+ const view=await f.call('view',{room:'road'});expect(view.status).toBe(200);
+ expect(f.calls[1].body).toEqual({p_user:user,p_action:'messages',p_data:{room:'road'}});
+ const sent=await f.call('send',{requestId:target,body:'山道見',room:'sect:emei'});expect(sent.status).toBe(200);
+ expect(f.calls.at(-1)!.body).toEqual({p_user:user,p_action:'send',p_data:{requestId:target,body:'山道見',room:'sect:emei'}});
+ expect((await f.call('send',{requestId:target,body:'私',target,room:'road'})).status).toBe(400);
+ expect((await f.call('messages',{room:'Bad Room!'})).status).toBe(400);
+});
