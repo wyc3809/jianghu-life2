@@ -1,5 +1,6 @@
 import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
+import { WILD_SILVER_MUL, liveRoom } from '@data/redesign/liveRoomParams';
 import { economyDay } from '@core/life/accountEconomy';
 import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE, ONLINE_DAILY_WIN_LIMIT } from '@data/redesign/martialEconomyParams';
 
@@ -15,7 +16,9 @@ export function accrueOnlineRewards(p: OnlinePlayer, now: number): void {
   const onlineMs = Math.max(0, Math.min(now, p.onlineUntil) - p.rewardAt);
   const offlineMs = now - p.rewardAt - onlineMs;
   const allowed = Math.min(offlineMs, Math.max(0, ONLINE_TEST.offlineCapMs - p.offlineAccruedMs));
-  p.onlineRemainder += onlineMs * ONLINE_TEST.onlineSilverPerMinute;
+  // 同遊身處野外頻道：在線銀兩 ×WILD_SILVER_MUL（2026-11-30 第 105 項）；離線部分照舊
+  const wildMul = p.live?.joined && liveRoom(p.live.room).wild ? WILD_SILVER_MUL : 1;
+  p.onlineRemainder += onlineMs * ONLINE_TEST.onlineSilverPerMinute * wildMul;
   p.offlineRemainder += allowed * ONLINE_TEST.offlineSilverPerMinute;
   p.pendingOnline += Math.floor(p.onlineRemainder / 60_000);
   p.pendingOffline += Math.floor(p.offlineRemainder / 60_000);

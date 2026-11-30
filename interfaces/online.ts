@@ -18,7 +18,8 @@ export interface OnlinePlayer {
   silver: number;
   /** 服務端累計已派免費玉石，帳戶以來源高水位收據接收。 */
   jadeEarnedTotal?: number;
-  live?: { joined: boolean; red: boolean };
+  /** 同遊：已加入、舊開紅旗（2026-11-30 起改由野外頻道決定）、所在頻道（data/redesign/liveRoomParams.ts） */
+  live?: { joined: boolean; red: boolean; room?: string };
   jadeDay?: { day: string; attackWins: number; defendWins: number; opponents: string[] };
 }
 export interface OnlineBattle {
@@ -44,8 +45,11 @@ export interface OnlineWorld {
   battles: OnlineBattle[];
 }
 export interface OnlinePeer {
-  live?: { joined:boolean; red:boolean };
+  live?: { joined:boolean; red:boolean; room?: string };
   appearance?: CharacterAppearance;
+  /** 門派同境界（聊天室名牌用） */
+  sectId?: string | null;
+  tier?: number;
   id: OnlineAccountId;
   name: string;
   rank: number;

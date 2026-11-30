@@ -8,6 +8,7 @@ import { SAME_RANK_MATCH_WEIGHT } from '@data/redesign/martialEconomyParams';
 import { jianghuRankTier } from '@core/life/jianghuRank';
 import { characterForPreset, ensureCombatPreset } from '@core/life/loadoutPresets';
 import { economyDay } from '@core/life/accountEconomy';
+import { liveRoom } from '@data/redesign/liveRoomParams';
 
 const requestId = z.string().min(8).max(100).regex(/^[a-zA-Z0-9_-]+$/);
 // 舊客戶端會帶target；只接受作相容輸入，排程及收據一律移除。
@@ -86,7 +87,8 @@ export function startOnlineBattle(world: OnlineWorld, now: number, attacker: str
   if(!a||!b||a===b)throw new OnlineError(409,'此刻無法與這位俠客交手。');
   if(a.busy||b.busy)throw new OnlineError(409,'其中一方仍在交戰，請稍後再試。');
   if(b.protectedUntil>now)throw new OnlineError(409,'對方正受戰敗保護。');
-  if(red&&(!a.live?.joined||!b.live?.joined||!a.live.red))throw new OnlineError(409,'雙方須已加入同遊，並由出手者開紅。');
+  // 同遊出手（2026-11-30 第 105 項）：雙方要身處同一個野外頻道，唔再睇開紅掣
+  if(red&&(!a.live?.joined||!b.live?.joined||liveRoom(a.live.room).id!==liveRoom(b.live.room).id||!liveRoom(a.live.room).wild))throw new OnlineError(409,'雙方須身處同一個野外頻道，才可以出手。');
   const result=simulateOnlineBattle(a.character,b.character,entropy.seed),battleId=entropy.battleId;
   const hitCount=result.forward.rounds.reduce((n,r)=>n+r.hits.length,0);
   const startedAt=red?now+1200:now;
