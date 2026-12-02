@@ -8,6 +8,7 @@ import { appearanceBodyFrame, appearanceComposition } from '../../appearance/pos
 import { spineAppearanceBounds } from '../../appearance/spine/frames';
 import { InkPersonSheet } from './InkPersonSheet';
 import { inkArtUrl } from '../../ui/inkAssets';
+import { SEASON_TIERS } from '@data/redesign/seasonParams';
 import './appearance.css';
 import { loadManhuaFigure, drawManhuaFigure } from '../../appearance/manhua/figures';
 import { SECT_UNIFORM_GROUPS,uniformsForSect,FREE_FASHIONS,costumeLabel } from '@data/wardrobe';
@@ -53,9 +54,19 @@ export function AppearanceCanvas({ appearance, mode='figure', pose='idle', class
 }
 
 /** 頭像保留原有器物菱形牌章；真正人物外觀由同一資料繪畫。 */
-export function AppearanceBadge({ character,size=60,className='' }:{character:{appearance?:unknown;gender?:string}&CostumeIdentity;size?:number;className?:string}) {
-  return <span className={`ink-appearance-badge ${className}`} style={{width:size,height:size}} aria-hidden="true">
-    <img src={inkArtUrl('art/badges/slate.webp')} alt=""/><AppearanceCanvas appearance={appearanceOf(character)} mode="portrait"/>
+export function AppearanceBadge({ character, size = 60, className = '', seasonTier }: {
+  character: { appearance?: unknown; gender?: string } & CostumeIdentity;
+  size?: number;
+  className?: string;
+  seasonTier?: number;
+}) {
+  const frame = seasonTier != null && SEASON_TIERS[seasonTier]
+    ? inkArtUrl(`art/badges/season-${seasonTier}.webp`)
+    : null;
+  return <span className={`ink-appearance-badge ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+    <img src={inkArtUrl('art/badges/slate.webp')} alt="" />
+    <AppearanceCanvas appearance={appearanceOf(character)} mode="portrait" />
+    {frame && <img src={frame} alt="" decoding="async" />}
   </span>;
 }
 

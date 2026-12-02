@@ -184,7 +184,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
     {tab==='pm'&&!pm&&<div className="live-pm-pick"><p className="live-chat-empty">選一位俠客傳書：</p>{peers.filter(p=>p.id!==me!.id).map(p=><button key={p.id} type="button" className="online-frame" onClick={()=>openPm(p.id)}>{p.name}</button>)}{peers.length<=1&&<p className="live-chat-empty">暫無其他俠客入席。</p>}</div>}
     {channel&&!chat.messages.length&&<p className="live-chat-empty">{tab==='pm'?'尚無往來書信。':'茶香正暖，向同道打個招呼。'}</p>}
     {chat.messages.map(m=>{const self=m.sender===me!.id,peer=peerOf(m.sender);return <article key={m.id} className={`live-msg${self?' is-self':''}`}>
-     <button type="button" className="live-av" aria-label={`${m.name}的動作`} disabled={self||!peer} onClick={()=>peer&&setActor({peer,messageId:m.id})}><AppearanceBadge character={peer??me!.character} size={40}/></button>
+     <button type="button" className="live-av" aria-label={`${m.name}的動作`} disabled={self||!peer} onClick={()=>peer&&setActor({peer,messageId:m.id})}><AppearanceBadge character={peer??me!.character} size={40} seasonTier={self?seasonTier:peer?.seasonTier}/></button>
      <div className="live-msg-body"><header>{peer?.sectId&&<i className="live-sect">{sectMark(peer.sectId)}</i>}<b>{m.name}</b><span>{tierName(peer?.tier)}</span><time dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false})}</time></header><p>{m.body}</p></div>
     </article>;})}
     {tab==='here'&&fights.map(b=><p key={b.id} className="live-fight"><span>⚔ <b>{b.names[0]}</b> 向 <b>{b.names[1]}</b> 出手</span><button type="button" className="ink-btn" disabled={pending} onClick={()=>void run(async()=>{const value=await liveRequest<LiveWatch>('watch',{id:b.id});watchId.current=b.id;setWatch(value);})}>觀戰</button></p>)}
@@ -207,7 +207,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    </section>)}</div>
   </InkPersonSheet>}
   {peersOpen&&me&&<InkPersonSheet title={`${myRoom.name} · ${here.length} 人`} onClose={()=>setPeersOpen(false)}>
-   <div className="live-peer-list">{here.filter(p=>p.id!==me.id).map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><small>{tierName(p.tier)} · 第 {p.rank} 名 · {p.online?'在線':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
+   <div className="live-peer-list">{here.filter(p=>p.id!==me.id).map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><small>{tierName(p.tier)} · 第 {p.rank} 名 · {p.online?'在線':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
     <div className="live-peer-actions"><button type="button" className="online-frame" onClick={()=>openPm(p.id)}>私訊</button>{myRoom.wild&&<button type="button" className="online-frame is-hot" disabled={pending||!canFight(p)} onClick={()=>setConfirm(p)}>切磋</button>}</div></article>)}
     {here.length<=1&&<p className="live-chat-empty">此地暫無其他俠客。</p>}</div>
   </InkPersonSheet>}
@@ -233,7 +233,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
   </InkPersonSheet>}
   {enemiesOpen&&me&&<InkPersonSheet title="仇敵" onClose={()=>setEnemiesOpen(false)}>
    <p className="live-room-note">被人擊敗後 24 小時內，可向對方指名復仇一次：不論對方身處哪個頻道、是否受戰敗保護、是否在線。復仇得勝，段位分 ×{SEASON_REVENGE_MUL}。</p>
-   <div className="live-peer-list">{enemies.map(e=>{const p=peerOf(e.id);return <article key={e.id} className="live-peer">{p?<AppearanceBadge character={p} size={44}/>:<span/>}<div><strong>{e.name}</strong><small>尚餘 {Math.max(1,Math.ceil((e.until-now)/3600_000))} 小時{p?` · ${SEASON_TIERS[p.seasonTier??0]!.name}`:''}{p?.busy?' · 交手中':''}</small></div>
+   <div className="live-peer-list">{enemies.map(e=>{const p=peerOf(e.id);return <article key={e.id} className="live-peer">{p?<AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/>:<span/>}<div><strong>{e.name}</strong><small>尚餘 {Math.max(1,Math.ceil((e.until-now)/3600_000))} 小時{p?` · ${SEASON_TIERS[p.seasonTier??0]!.name}`:''}{p?.busy?' · 交手中':''}</small></div>
     <div className="live-peer-actions"><button type="button" className="online-frame is-hot" disabled={pending||Boolean(me.busy)||Boolean(p?.busy)} onClick={()=>void run(async()=>{await liveCommand('revenge',{target:e.id});setEnemiesOpen(false);})}>復仇</button></div></article>;})}
     {!enemies.length&&<p className="live-chat-empty">暫無仇敵。</p>}</div>
   </InkPersonSheet>}
