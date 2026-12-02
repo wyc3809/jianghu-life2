@@ -292,3 +292,331 @@ Create SIX separate coherent game-animation key poses of the SAME ONE original C
 ```text
 Draw an exact six-key-pose animation atlas with ONE wuxia dual hook-blade assassin. The supplied cut-out establishes the original clothing, proportions and weapon design. Preserve the same low triangular angular douli hat with two short ties flowing behind toward the right, the same pointed woven straw shoulder cape, broad legs with wrapped boots, dark waist sash, two matching curved hook sabres with a visible hook at each blade tip and narrow tied handles. Each of the two blades is gripped firmly in one of the two hands in every cell, no extra blade or magic effect. Keep the SAME exact character throughout, with matching silhouette detail and camera scale. Body not broken at neck, sleeve shoulders, or hips. Style: completely opaque solid near-black water-ink silhouette, subtle character expressed solely by a crisply articulated exterior silhouette, no interior lines or red rim. Output highest resolution available, aspect ratio 3:2 landscape, EXACT 3 columns and 2 rows of equal square cells. True transparent alpha backdrop, no checkerboard. Nothing but six separate whole characters, no text, no numbers, no frames, no guides, no scenery, no floor line, no cast shadow or residual smoke. Within each cell keep body and both weapons inside with big clear gutters, no overlap. Maintain a locked camera and equal scale across all six drawings. Plant boots on same floor line at roughly 86% cell height, feet group centered around 50% cell width. EVERY silhouette looks towards LEFT, with nose and chest LEFT, back and hat ties to the RIGHT. TOP-LEFT: match original low running-ready stance, two hooked blades held separated and low. TOP-CENTER: anticipation, clearly raise both blades diagonally in preparation, lean shoulders slightly right while hat brim remains leftward. TOP-RIGHT: long attack reach to the LEFT, lead blade and wrist fully extended left, rear blade raised behind the body, left knee loaded, rear foot stable. BOTTOM-LEFT: distinct later follow-through; lead hand pulls the first hook downward and slightly across to LEFT, rear hand sweeps second hook behind shoulder; same clothes and stance. BOTTOM-CENTER: settling recovery, torso and arms return closer to original low stance, distinct silhouette of each of the two hooked blades. BOTTOM-RIGHT: flinch back toward RIGHT reacting to an invisible strike from LEFT with back lean, forearms drawn inward protectively, LEFT-facing head and one planted foot. No reflected or alternate characters.
 ```
+
+## 第三批 · 十三隻敵人
+
+第三批有 143 張 616×788 透明 WebP。每條對照板由左至右係原剪影，再跟 11 格動作，用同一條腳底線。共用黑墨同約兩像素朱砂邊；六個主要姿勢出稿，呼吸、起手同受擊回穩加細幅變化。
+
+待機第一格以原位圖輪廓定位。雙鉤客同影子原圖分別沿用刀客同鐵面，今次改為雙鉤同蒙面長袍，並對齊原取景範圍。影子同雙鉤客沿用各自原圖嘅實際腳底高度，令舊圖切入新圖唔會跳高或跌低。
+
+| 敵人 | 動作對照板 |
+| --- | --- |
+| 開山力士 | [`road_brute-sheet.webp`](road_brute-sheet.webp) |
+| 寨中刀頭 | [`road_captain-sheet.webp`](road_captain-sheet.webp) |
+| 影門血衛 | [`bamboo_bloodguard-sheet.webp`](bamboo_bloodguard-sheet.webp) |
+| 影門血姬 | [`bamboo_bloodmaid-sheet.webp`](bamboo_bloodmaid-sheet.webp) |
+| 分影刺客 | [`inn_twin-sheet.webp`](inn_twin-sheet.webp) |
+| 鐵骨僧兵 | [`gate_ironbone-sheet.webp`](gate_ironbone-sheet.webp) |
+| 金剛護法 | [`gate_vajra-sheet.webp`](gate_vajra-sheet.webp) |
+| 黑風狂刀 | [`peak_berserk-sheet.webp`](peak_berserk-sheet.webp) |
+| 黑風先鋒 | [`peak_vanguard-sheet.webp`](peak_vanguard-sheet.webp) |
+| 鐵衫打手 | [`town_bruiser-sheet.webp`](town_bruiser-sheet.webp) |
+| 惡霸護院 | [`town_guard-sheet.webp`](town_guard-sheet.webp) |
+| 雙鉤客 | [`gouke-sheet.webp`](gouke-sheet.webp) |
+| 影子 | [`shadow-sheet.webp`](shadow-sheet.webp) |
+
+### 開山力士 · `road_brute`
+
+- [待機 0 · `enemy-road_brute-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-idle-0.webp)
+- [待機 1 · `enemy-road_brute-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-idle-1.webp)
+- [待機 2 · `enemy-road_brute-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-idle-2.webp)
+- [待機 3 · `enemy-road_brute-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-idle-3.webp)
+- [起手 0 · `enemy-road_brute-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-windup-0.webp)
+- [起手 1 · `enemy-road_brute-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-windup-1.webp)
+- [出手 0 · `enemy-road_brute-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-strike-0.webp)
+- [出手 1 · `enemy-road_brute-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-strike-1.webp)
+- [收招 0 · `enemy-road_brute-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-recover-0.webp)
+- [受擊 0 · `enemy-road_brute-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-hit-0.webp)
+- [受擊 1 · `enemy-road_brute-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_brute-hit-1.webp)
+
+```text
+The ROAD BRUTE, exactly as reference. Sturdy wide silhouette with little round high topknot, clearly leftward angular nose, a ragged shoulder cape and split battle skirt, wind-ruffled hair along neck and torn robe panels streaming to RIGHT, chunky boot heels. The unmistakable prop is ONE big two-headed fantasy axe, one long straight shaft and paired opposing deep crescent axe faces, always attached to the character's two hands. Entire blade remains visible in all frames. Avoid adding helmet, cape drapery or changing the blade design/count. His high stance from the reference is the visual anchor, grounded with right boot rather than stepping out of range.
+
+Create a refined 2D game-art stage choreography sprite atlas in flat solid ink, exactly six clean full-body poses of ONE wuxia character, based closely on the attached ORIGINAL reference. Keep its exact distinctive silhouette, size, clothes, weapon and hair. Reference background exists just to reveal the silhouette. The delivered sheet must be a true TRANSPARENT alpha PNG, landscape 3:2, exactly THREE equal square cells horizontally × TWO rows. No drawn grids, no captions, no letters, no floor line, cast shadows, background, clouds, strokes, splashes, speed marks, smear, colored marks, outlines, muzzle effects or optional elements. A opaque flat near-black silhouette with controlled antialiased outer edge. Always full body, all weapons and hands fully visible. Exactly three subjects per row, whole body parts in their own cells and ample continuous transparent separation around them. Pose cell x-centers at 1/6, 1/2, and 5/6 of the atlas width, y-centers 1/4 and 3/4, with an implicit baseline at 88% of each cell height. Keep equivalent body height between frames and keep planted rear foot exactly at its implied coordinate, x≈58% of the cell; do not shrink body for wider poses, instead leave horizontal clearance and let the wide pose lower slightly. Not a close-up. Same fixed camera, three-quarter side orientation. Every pose looks LEFT. Hair and loose cloth trail toward the RIGHT and remain connected. Silhouette anatomy simple and legible, two simultaneous planted feet or one rear planted foot with one raised toe in each frame.
+
+In precise pose order:
+TOP LEFT idle combat guard, matches reference expression, normal shoulders, lightly flexed knees, props in guard.
+TOP CENTER distinct high loaded anticipation: weight rocked back right, weapon/fists lifted in guard, one foot planted, head left, visible triangular negative space under elbows; no actual contact.
+TOP RIGHT furthest LEFT extension of same theatrical gesture, extended attached lead arms/prop to LEFT, widened left stance, shoulder extends without changing size; still clear daylight around the LEFT tip and right cape.
+BOTTOM LEFT separate low LEFT follow-through: torso leans and weapon arm sweeps lower past horizon; distinct knee bend; retain identical props, all remain attached, keep cape tail and foot separate.
+BOTTOM CENTER returning toward guard: rises slightly and pulls weapon back, pose relaxed relative to follow-through and anticipatory guard.
+BOTTOM RIGHT stagger recoil toward RIGHT while still facing LEFT, head raised with one planted rear boot, front toe can lift. Keep props and costume attached; no air, sparks, impacts or any effects.
+```
+
+### 寨中刀頭 · `road_captain`
+
+- [待機 0 · `enemy-road_captain-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-idle-0.webp)
+- [待機 1 · `enemy-road_captain-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-idle-1.webp)
+- [待機 2 · `enemy-road_captain-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-idle-2.webp)
+- [待機 3 · `enemy-road_captain-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-idle-3.webp)
+- [起手 0 · `enemy-road_captain-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-windup-0.webp)
+- [起手 1 · `enemy-road_captain-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-windup-1.webp)
+- [出手 0 · `enemy-road_captain-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-strike-0.webp)
+- [出手 1 · `enemy-road_captain-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-strike-1.webp)
+- [收招 0 · `enemy-road_captain-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-recover-0.webp)
+- [受擊 0 · `enemy-road_captain-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-hit-0.webp)
+- [受擊 1 · `enemy-road_captain-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-road_captain-hit-1.webp)
+
+```text
+The ROAD CAPTAIN, exactly as reference. Leaner agile military wanderer with round tied-up topknot and two long tied cloth ribbons streaming to the RIGHT. Keep his cape's especially distinctive wide ripped split end and short flaring layered skirt. One long substantial, slightly curved single-edged dao saber with small crossguard, held in ONE hand throughout, other hand is free for counterbalance. Same hilt/curvature/blade width all six panels. Preserve foot shape, hair bun, ribbon count, outfit and body proportions. No shoulder pins, armor, hat, other prop or extra blades.
+
+Create a refined 2D game-art stage choreography sprite atlas in flat solid ink, exactly six clean full-body poses of ONE wuxia character, based closely on the attached ORIGINAL reference. Keep its exact distinctive silhouette, size, clothes, weapon and hair. Reference background exists just to reveal the silhouette. The delivered sheet must be a true TRANSPARENT alpha PNG, landscape 3:2, exactly THREE equal square cells horizontally × TWO rows. No drawn grids, no captions, no letters, no floor line, cast shadows, background, clouds, strokes, splashes, speed marks, smear, colored marks, outlines, muzzle effects or optional elements. A opaque flat near-black silhouette with controlled antialiased outer edge. Always full body, all weapons and hands fully visible. Exactly three subjects per row, whole body parts in their own cells and ample continuous transparent separation around them. Pose cell x-centers at 1/6, 1/2, and 5/6 of the atlas width, y-centers 1/4 and 3/4, with an implicit baseline at 88% of each cell height. Keep equivalent body height between frames and keep planted rear foot exactly at its implied coordinate, x≈58% of the cell; do not shrink body for wider poses, instead leave horizontal clearance and let the wide pose lower slightly. Not a close-up. Same fixed camera, three-quarter side orientation. Every pose looks LEFT. Hair and loose cloth trail toward the RIGHT and remain connected. Silhouette anatomy simple and legible, two simultaneous planted feet or one rear planted foot with one raised toe in each frame.
+
+In precise pose order:
+TOP LEFT idle combat guard, matches reference expression, normal shoulders, lightly flexed knees, props in guard.
+TOP CENTER distinct high loaded anticipation: weight rocked back right, weapon/fists lifted in guard, one foot planted, head left, visible triangular negative space under elbows; no actual contact.
+TOP RIGHT furthest LEFT extension of same theatrical gesture, extended attached lead arms/prop to LEFT, widened left stance, shoulder extends without changing size; still clear daylight around the LEFT tip and right cape.
+BOTTOM LEFT separate low LEFT follow-through: torso leans and weapon arm sweeps lower past horizon; distinct knee bend; retain identical props, all remain attached, keep cape tail and foot separate.
+BOTTOM CENTER returning toward guard: rises slightly and pulls weapon back, pose relaxed relative to follow-through and anticipatory guard.
+BOTTOM RIGHT stagger recoil toward RIGHT while still facing LEFT, head raised with one planted rear boot, front toe can lift. Keep props and costume attached; no air, sparks, impacts or any effects.
+```
+
+### 影門血衛 · `bamboo_bloodguard`
+
+- [待機 0 · `enemy-bamboo_bloodguard-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-idle-0.webp)
+- [待機 1 · `enemy-bamboo_bloodguard-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-idle-1.webp)
+- [待機 2 · `enemy-bamboo_bloodguard-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-idle-2.webp)
+- [待機 3 · `enemy-bamboo_bloodguard-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-idle-3.webp)
+- [起手 0 · `enemy-bamboo_bloodguard-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-windup-0.webp)
+- [起手 1 · `enemy-bamboo_bloodguard-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-windup-1.webp)
+- [出手 0 · `enemy-bamboo_bloodguard-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-strike-0.webp)
+- [出手 1 · `enemy-bamboo_bloodguard-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-strike-1.webp)
+- [收招 0 · `enemy-bamboo_bloodguard-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-recover-0.webp)
+- [受擊 0 · `enemy-bamboo_bloodguard-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-hit-0.webp)
+- [受擊 1 · `enemy-bamboo_bloodguard-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodguard-hit-1.webp)
+
+```text
+The BAMBOO BLOODGUARD from reference. Distinct tall slim body, round-topped low broad pointed bamboo hat with long soft streamers flowing RIGHT, sleeves, a low sash and bushy long torn travel coat with separated pointed strips, lightweight boots, strong bent-knee stance. Preserve the one single long two-handed crescent glaive, a straight long shaft with a large thin upward-curved sickle-like blade and narrow flared base like reference. Blade same length/shape/count and shaft straight in every panel, two hands visibly attached. Clearly different from a trident or mace; no added props, helmet, spikes or flying fabric fragments.
+
+Create a refined 2D game-art stage choreography sprite atlas in flat solid ink, exactly six clean full-body poses of ONE wuxia character, based closely on the attached ORIGINAL reference. Keep its exact distinctive silhouette, size, clothes, weapon and hair. Reference background exists just to reveal the silhouette. The delivered sheet must be a true TRANSPARENT alpha PNG, landscape 3:2, exactly THREE equal square cells horizontally × TWO rows. No drawn grids, no captions, no letters, no floor line, cast shadows, background, clouds, strokes, splashes, speed marks, smear, colored marks, outlines, muzzle effects or optional elements. A opaque flat near-black silhouette with controlled antialiased outer edge. Always full body, all weapons and hands fully visible. Exactly three subjects per row, whole body parts in their own cells and ample continuous transparent separation around them. Pose cell x-centers at 1/6, 1/2, and 5/6 of the atlas width, y-centers 1/4 and 3/4, with an implicit baseline at 88% of each cell height. Keep equivalent body height between frames and keep planted rear foot exactly at its implied coordinate, x≈58% of the cell; do not shrink body for wider poses, instead leave horizontal clearance and let the wide pose lower slightly. Not a close-up. Same fixed camera, three-quarter side orientation. Every pose looks LEFT. Hair and loose cloth trail toward the RIGHT and remain connected. Silhouette anatomy simple and legible, two simultaneous planted feet or one rear planted foot with one raised toe in each frame.
+
+In precise pose order:
+TOP LEFT idle combat guard, matches reference expression, normal shoulders, lightly flexed knees, props in guard.
+TOP CENTER distinct high loaded anticipation: weight rocked back right, weapon/fists lifted in guard, one foot planted, head left, visible triangular negative space under elbows; no actual contact.
+TOP RIGHT furthest LEFT extension of same theatrical gesture, extended attached lead arms/prop to LEFT, widened left stance, shoulder extends without changing size; still clear daylight around the LEFT tip and right cape.
+BOTTOM LEFT separate low LEFT follow-through: torso leans and weapon arm sweeps lower past horizon; distinct knee bend; retain identical props, all remain attached, keep cape tail and foot separate.
+BOTTOM CENTER returning toward guard: rises slightly and pulls weapon back, pose relaxed relative to follow-through and anticipatory guard.
+BOTTOM RIGHT stagger recoil toward RIGHT while still facing LEFT, head raised with one planted rear boot, front toe can lift. Keep props and costume attached; no air, sparks, impacts or any effects.
+```
+
+### 影門血姬 · `bamboo_bloodmaid`
+
+- [待機 0 · `enemy-bamboo_bloodmaid-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-idle-0.webp)
+- [待機 1 · `enemy-bamboo_bloodmaid-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-idle-1.webp)
+- [待機 2 · `enemy-bamboo_bloodmaid-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-idle-2.webp)
+- [待機 3 · `enemy-bamboo_bloodmaid-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-idle-3.webp)
+- [起手 0 · `enemy-bamboo_bloodmaid-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-windup-0.webp)
+- [起手 1 · `enemy-bamboo_bloodmaid-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-windup-1.webp)
+- [出手 0 · `enemy-bamboo_bloodmaid-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-strike-0.webp)
+- [出手 1 · `enemy-bamboo_bloodmaid-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-strike-1.webp)
+- [收招 0 · `enemy-bamboo_bloodmaid-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-recover-0.webp)
+- [受擊 0 · `enemy-bamboo_bloodmaid-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-hit-0.webp)
+- [受擊 1 · `enemy-bamboo_bloodmaid-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-bamboo_bloodmaid-hit-1.webp)
+
+```text
+The BAMBOO BLOODMAID from reference. Recognizable slim tall feminine martial artist in exact same narrow high topknot, angled nose and left-facing bangs, long tied hair of two flowing main strands unfurling RIGHT, wide airy sleeves with clear cutouts and flowing split ribbonlike skirt panels; lower legs and both light shoes visible separately from the halter ribbons. Both props present always: two small matching straight pointed daggers with short guard, one in each hand (same exact silhouette and length). Left/front hand exercises the gesture, other keeps second dagger close for balance. Do not add bow, long sword, cape, headdress or any extra hand or prop.
+
+Create a refined 2D game-art stage choreography sprite atlas in flat solid ink, exactly six clean full-body poses of ONE wuxia character, based closely on the attached ORIGINAL reference. Keep its exact distinctive silhouette, size, clothes, weapon and hair. Reference background exists just to reveal the silhouette. The delivered sheet must be a true TRANSPARENT alpha PNG, landscape 3:2, exactly THREE equal square cells horizontally × TWO rows. No drawn grids, no captions, no letters, no floor line, cast shadows, background, clouds, strokes, splashes, speed marks, smear, colored marks, outlines, muzzle effects or optional elements. A opaque flat near-black silhouette with controlled antialiased outer edge. Always full body, all weapons and hands fully visible. Exactly three subjects per row, whole body parts in their own cells and ample continuous transparent separation around them. Pose cell x-centers at 1/6, 1/2, and 5/6 of the atlas width, y-centers 1/4 and 3/4, with an implicit baseline at 88% of each cell height. Keep equivalent body height between frames and keep planted rear foot exactly at its implied coordinate, x≈58% of the cell; do not shrink body for wider poses, instead leave horizontal clearance and let the wide pose lower slightly. Not a close-up. Same fixed camera, three-quarter side orientation. Every pose looks LEFT. Hair and loose cloth trail toward the RIGHT and remain connected. Silhouette anatomy simple and legible, two simultaneous planted feet or one rear planted foot with one raised toe in each frame.
+
+In precise pose order:
+TOP LEFT idle combat guard, matches reference expression, normal shoulders, lightly flexed knees, props in guard.
+TOP CENTER distinct high loaded anticipation: weight rocked back right, weapon/fists lifted in guard, one foot planted, head left, visible triangular negative space under elbows; no actual contact.
+TOP RIGHT furthest LEFT extension of same theatrical gesture, extended attached lead arms/prop to LEFT, widened left stance, shoulder extends without changing size; still clear daylight around the LEFT tip and right cape.
+BOTTOM LEFT separate low LEFT follow-through: torso leans and weapon arm sweeps lower past horizon; distinct knee bend; retain identical props, all remain attached, keep cape tail and foot separate.
+BOTTOM CENTER returning toward guard: rises slightly and pulls weapon back, pose relaxed relative to follow-through and anticipatory guard.
+BOTTOM RIGHT stagger recoil toward RIGHT while still facing LEFT, head raised with one planted rear boot, front toe can lift. Keep props and costume attached; no air, sparks, impacts or any effects.
+```
+
+### 分影刺客 · `inn_twin`
+
+- [待機 0 · `enemy-inn_twin-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-idle-0.webp)
+- [待機 1 · `enemy-inn_twin-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-idle-1.webp)
+- [待機 2 · `enemy-inn_twin-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-idle-2.webp)
+- [待機 3 · `enemy-inn_twin-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-idle-3.webp)
+- [起手 0 · `enemy-inn_twin-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-windup-0.webp)
+- [起手 1 · `enemy-inn_twin-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-windup-1.webp)
+- [出手 0 · `enemy-inn_twin-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-strike-0.webp)
+- [出手 1 · `enemy-inn_twin-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-strike-1.webp)
+- [收招 0 · `enemy-inn_twin-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-recover-0.webp)
+- [受擊 0 · `enemy-inn_twin-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-hit-0.webp)
+- [受擊 1 · `enemy-inn_twin-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-inn_twin-hit-1.webp)
+
+```text
+Make an authentic traditional-Chinese ink silhouette movement-reference sheet for a harmless solo stage choreography dance, not a scene. Use the attached game's existing silhouette as the same exact identity, costume, cloth details, stage prop proportions and ink-cut look in all six panels. Closely trace its distinctive profile in the first idle panel except when grounding the feet. Use incredibly readable dark outline shapes and disciplined negative spaces; the cloth edges can be subtly combed but solid. Absolutely flat near-black ink body and clothes plus wooden theatrical prop, only black shapes without any colored edges, eyes, shading, inner gray pile, or highlights. Exact landscape 3:2 layout, 3 equal-width columns and 2 equal-height rows, six equal square cells with no drawn grid. Each cell has one all-black fully in-frame adult full body of the same character in the same costume proportions and same size as the first panel, from same profile-side camera; in every single frame the face/head direction must be LEFT. Keep whole props, fabric edges, head and feet away from cell boundaries by 8% or more, generous gutters behind and between poses. Keep the boot contact points near a consistent invisible baseline inside each cell. True transparent alpha around all silhouettes. No floor, scenery, background color, background paper, ground line or shadows, no letters or text, no framing or effects. Exactly one person and one attached stage prop in each square. Sequence left to right then top to bottom: upper-left, neutral ready rehearsal pose matching attached profile and costume; upper-middle, clear lifted theatrical anticipation pose, shoulders turn slightly right as arm lifts the prop high, looking LEFT; upper-right, arms and prop and leading foot extend maximally to LEFT with a clearly different change of stance; lower-left, sharply lower waist/arms and prop follow through diagonally down-left, following the same pose direction and holding the same prop; lower-middle, arms draw close and body recovers toward first stance, keeping feet and prop distinct; lower-right, upper body recoils back toward RIGHT in theatrical balance with the head still clearly pointing LEFT and one planted boot, keeping securely held prop drawn close. No interaction and no other people. No opaque marking near feet. Specific identity requirements: A slim, traditionally clothed Chinese opera heroine with a low, broad angular douli hat, her very distinctive very high ponytail sweeping to the right, two separate ribbon streamers swept to the right, a compact close-fitting split tunic, slim leggings and pointed boots. Her ONE small pointed wooden dance prop with a disk hilt is shown in the reference behind her right hand; no second prop. In the first panel echo the distinctive pointed rear leg and raised bent front knee while maintaining one visibly planted boot. Keep same skirt tabs and hat outline. In maximal forward pose, show an extended arm and a particularly low forward curve, ponytail remains lower than row boundary. Fit all six silhouettes evenly, with invisible margins, and preserve all identifying costume edges. True transparent alpha.
+```
+
+### 鐵骨僧兵 · `gate_ironbone`
+
+- [待機 0 · `enemy-gate_ironbone-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-idle-0.webp)
+- [待機 1 · `enemy-gate_ironbone-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-idle-1.webp)
+- [待機 2 · `enemy-gate_ironbone-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-idle-2.webp)
+- [待機 3 · `enemy-gate_ironbone-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-idle-3.webp)
+- [起手 0 · `enemy-gate_ironbone-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-windup-0.webp)
+- [起手 1 · `enemy-gate_ironbone-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-windup-1.webp)
+- [出手 0 · `enemy-gate_ironbone-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-strike-0.webp)
+- [出手 1 · `enemy-gate_ironbone-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-strike-1.webp)
+- [收招 0 · `enemy-gate_ironbone-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-recover-0.webp)
+- [受擊 0 · `enemy-gate_ironbone-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-hit-0.webp)
+- [受擊 1 · `enemy-gate_ironbone-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_ironbone-hit-1.webp)
+
+```text
+Make an authentic traditional-Chinese ink silhouette movement-reference sheet for a harmless solo stage choreography dance, not a scene. Use the attached game's existing silhouette as the same exact identity, costume, cloth details, stage prop proportions and ink-cut look in all six panels. Closely trace its distinctive profile in the first idle panel except when grounding the feet. Use incredibly readable dark outline shapes and disciplined negative spaces; the cloth edges can be subtly combed but solid. Absolutely flat near-black ink body and clothes plus wooden theatrical prop, only black shapes without any colored edges, eyes, shading, inner gray pile, or highlights. Exact landscape 3:2 layout, 3 equal-width columns and 2 equal-height rows, six equal square cells with no drawn grid. Each cell has one all-black fully in-frame adult full body of the same character in the same costume proportions and same size as the first panel, from same profile-side camera; in every single frame the face/head direction must be LEFT. Keep whole props, fabric edges, head and feet away from cell boundaries by 8% or more, generous gutters behind and between poses. Keep the boot contact points near a consistent invisible baseline inside each cell. True transparent alpha around all silhouettes. No floor, scenery, background color, background paper, ground line or shadows, no letters or text, no framing or effects. Exactly one person and one attached stage prop in each square. Sequence left to right then top to bottom: upper-left, neutral ready rehearsal pose matching attached profile and costume; upper-middle, clear lifted theatrical anticipation pose, shoulders turn slightly right as arm lifts the prop high, looking LEFT; upper-right, arms and prop and leading foot extend maximally to LEFT with a clearly different change of stance; lower-left, sharply lower waist/arms and prop follow through diagonally down-left, following the same pose direction and holding the same prop; lower-middle, arms draw close and body recovers toward first stance, keeping feet and prop distinct; lower-right, upper body recoils back toward RIGHT in theatrical balance with the head still clearly pointing LEFT and one planted boot, keeping securely held prop drawn close. No interaction and no other people. No opaque marking near feet. Specific identity requirements: Lean tall traditional Chinese opera sage, shallow wide conical douli hat with small round ornament atop it, a distinctly narrow neck and shoulders, fine-long cloth ties blown RIGHT behind the neck, draping split long coat in 3 long panels and a wide-legged stance. Preserve one plain very long wood staff with a single rounded end on both extremities (not two props, no spear point). In primary pose hold the staff low across the body with its left end angled up, as supplied reference. In high pose a diagonal behind and above the head, and in forward one the pole extends LEFT without the right end leaving its cell. Keep both hands attached where appropriate. Fit all six silhouettes evenly, with invisible margins, and preserve all identifying costume edges. True transparent alpha.
+```
+
+### 金剛護法 · `gate_vajra`
+
+- [待機 0 · `enemy-gate_vajra-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-idle-0.webp)
+- [待機 1 · `enemy-gate_vajra-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-idle-1.webp)
+- [待機 2 · `enemy-gate_vajra-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-idle-2.webp)
+- [待機 3 · `enemy-gate_vajra-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-idle-3.webp)
+- [起手 0 · `enemy-gate_vajra-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-windup-0.webp)
+- [起手 1 · `enemy-gate_vajra-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-windup-1.webp)
+- [出手 0 · `enemy-gate_vajra-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-strike-0.webp)
+- [出手 1 · `enemy-gate_vajra-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-strike-1.webp)
+- [收招 0 · `enemy-gate_vajra-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-recover-0.webp)
+- [受擊 0 · `enemy-gate_vajra-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-hit-0.webp)
+- [受擊 1 · `enemy-gate_vajra-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gate_vajra-hit-1.webp)
+
+```text
+Make an authentic traditional-Chinese ink silhouette movement-reference sheet for a harmless solo stage choreography dance, not a scene. Use the attached game's existing silhouette as the same exact identity, costume, cloth details, stage prop proportions and ink-cut look in all six panels. Closely trace its distinctive profile in the first idle panel except when grounding the feet. Use incredibly readable dark outline shapes and disciplined negative spaces; the cloth edges can be subtly combed but solid. Absolutely flat near-black ink body and clothes plus wooden theatrical prop, only black shapes without any colored edges, eyes, shading, inner gray pile, or highlights. Exact landscape 3:2 layout, 3 equal-width columns and 2 equal-height rows, six equal square cells with no drawn grid. Each cell has one all-black fully in-frame adult full body of the same character in the same costume proportions and same size as the first panel, from same profile-side camera; in every single frame the face/head direction must be LEFT. Keep whole props, fabric edges, head and feet away from cell boundaries by 8% or more, generous gutters behind and between poses. Keep the boot contact points near a consistent invisible baseline inside each cell. True transparent alpha around all silhouettes. No floor, scenery, background color, background paper, ground line or shadows, no letters or text, no framing or effects. Exactly one person and one attached stage prop in each square. Sequence left to right then top to bottom: upper-left, neutral ready rehearsal pose matching attached profile and costume; upper-middle, clear lifted theatrical anticipation pose, shoulders turn slightly right as arm lifts the prop high, looking LEFT; upper-right, arms and prop and leading foot extend maximally to LEFT with a clearly different change of stance; lower-left, sharply lower waist/arms and prop follow through diagonally down-left, following the same pose direction and holding the same prop; lower-middle, arms draw close and body recovers toward first stance, keeping feet and prop distinct; lower-right, upper body recoils back toward RIGHT in theatrical balance with the head still clearly pointing LEFT and one planted boot, keeping securely held prop drawn close. No interaction and no other people. No opaque marking near feet. Specific identity requirements: The exact seated-looking but standing traditional bald muscular Chinese opera monk from the supplied reference: strong rounded hairless head, bare rounded shoulder line, prominent string of beads around one shoulder, close-fitting trousers, flat boots and a broad stiff layered waist sash with ragged long tassels flowing right. Preserve the single unusual elongated ceremonial vajra stage scepter held in front: tall straight shaft, small ornamental openwork flame loop toward short end, very large openwork flame leaf lattice ornament, like a rounded sculpted finial, at the other end. Make both end finials distinct and the same size and relative positions in all poses. In idle, the elaborate large finial points down while the other small end is elevated like the reference, keeping its bottom tip level with planted feet. In extensions rotate the single long prop with unified length; fit the complete finials in each cell. Fit all six silhouettes evenly, with invisible margins, and preserve all identifying costume edges. True transparent alpha.
+```
+
+### 黑風狂刀 · `peak_berserk`
+
+- [待機 0 · `enemy-peak_berserk-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-idle-0.webp)
+- [待機 1 · `enemy-peak_berserk-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-idle-1.webp)
+- [待機 2 · `enemy-peak_berserk-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-idle-2.webp)
+- [待機 3 · `enemy-peak_berserk-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-idle-3.webp)
+- [起手 0 · `enemy-peak_berserk-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-windup-0.webp)
+- [起手 1 · `enemy-peak_berserk-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-windup-1.webp)
+- [出手 0 · `enemy-peak_berserk-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-strike-0.webp)
+- [出手 1 · `enemy-peak_berserk-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-strike-1.webp)
+- [收招 0 · `enemy-peak_berserk-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-recover-0.webp)
+- [受擊 0 · `enemy-peak_berserk-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-hit-0.webp)
+- [受擊 1 · `enemy-peak_berserk-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_berserk-hit-1.webp)
+
+```text
+Make an authentic traditional-Chinese ink silhouette movement-reference sheet for a harmless solo stage choreography dance, not a scene. Use the attached game's existing silhouette as the same exact identity, costume, cloth details, stage prop proportions and ink-cut look in all six panels. Closely trace its distinctive profile in the first idle panel except when grounding the feet. Use incredibly readable dark outline shapes and disciplined negative spaces; the cloth edges can be subtly combed but solid. Absolutely flat near-black ink body and clothes plus wooden theatrical prop, only black shapes without any colored edges, eyes, shading, inner gray pile, or highlights. Exact landscape 3:2 layout, 3 equal-width columns and 2 equal-height rows, six equal square cells with no drawn grid. Each cell has one all-black fully in-frame adult full body of the same character in the same costume proportions and same size as the first panel, from same profile-side camera; in every single frame the face/head direction must be LEFT. Keep whole props, fabric edges, head and feet away from cell boundaries by 8% or more, generous gutters behind and between poses. Keep the boot contact points near a consistent invisible baseline inside each cell. True transparent alpha around all silhouettes. No floor, scenery, background color, background paper, ground line or shadows, no letters or text, no framing or effects. Exactly one person and one attached stage prop in each square. Sequence left to right then top to bottom: upper-left, neutral ready rehearsal pose matching attached profile and costume; upper-middle, clear lifted theatrical anticipation pose, shoulders turn slightly right as arm lifts the prop high, looking LEFT; upper-right, arms and prop and leading foot extend maximally to LEFT with a clearly different change of stance; lower-left, sharply lower waist/arms and prop follow through diagonally down-left, following the same pose direction and holding the same prop; lower-middle, arms draw close and body recovers toward first stance, keeping feet and prop distinct; lower-right, upper body recoils back toward RIGHT in theatrical balance with the head still clearly pointing LEFT and one planted boot, keeping securely held prop drawn close. No interaction and no other people. No opaque marking near feet. Specific identity requirements: The exact low, broad, heavy-set traditional Chinese opera figure in the attached reference: very low jagged broad downward-pointed douli straw hat with ragged shallow edge, rough jagged flowing robes, many long pointed torn streamers extending to the right behind him and oversized sweeping taper. Holds one large curved leaf-shaped wooden stage prop with a cloth ribbon tied by a ring at hilt, originally held high behind the character pointing diagonally up and right in the ready position like the supplied silhouette. Preserve that characteristic profile, fit the full curved prop and hilt ring, maintain the wide deeply bent leg stance. Holds same one prop securely all six panels, not a new design. Fit all six silhouettes evenly, with invisible margins, and preserve all identifying costume edges. True transparent alpha.
+```
+
+### 黑風先鋒 · `peak_vanguard`
+
+- [待機 0 · `enemy-peak_vanguard-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-idle-0.webp)
+- [待機 1 · `enemy-peak_vanguard-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-idle-1.webp)
+- [待機 2 · `enemy-peak_vanguard-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-idle-2.webp)
+- [待機 3 · `enemy-peak_vanguard-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-idle-3.webp)
+- [起手 0 · `enemy-peak_vanguard-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-windup-0.webp)
+- [起手 1 · `enemy-peak_vanguard-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-windup-1.webp)
+- [出手 0 · `enemy-peak_vanguard-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-strike-0.webp)
+- [出手 1 · `enemy-peak_vanguard-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-strike-1.webp)
+- [收招 0 · `enemy-peak_vanguard-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-recover-0.webp)
+- [受擊 0 · `enemy-peak_vanguard-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-hit-0.webp)
+- [受擊 1 · `enemy-peak_vanguard-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-peak_vanguard-hit-1.webp)
+
+```text
+Make an authentic traditional-Chinese ink silhouette movement-reference sheet for a harmless solo stage choreography dance, not a scene. Use the attached game's existing silhouette as the same exact identity, costume, cloth details, stage prop proportions and ink-cut look in all six panels. Closely trace its distinctive profile in the first idle panel except when grounding the feet. Use incredibly readable dark outline shapes and disciplined negative spaces; the cloth edges can be subtly combed but solid. Absolutely flat near-black ink body and clothes plus wooden theatrical prop, only black shapes without any colored edges, eyes, shading, inner gray pile, or highlights. Exact landscape 3:2 layout, 3 equal-width columns and 2 equal-height rows, six equal square cells with no drawn grid. Each cell has one all-black fully in-frame adult full body of the same character in the same costume proportions and same size as the first panel, from same profile-side camera; in every single frame the face/head direction must be LEFT. Keep whole props, fabric edges, head and feet away from cell boundaries by 8% or more, generous gutters behind and between poses. Keep the boot contact points near a consistent invisible baseline inside each cell. True transparent alpha around all silhouettes. No floor, scenery, background color, background paper, ground line or shadows, no letters or text, no framing or effects. Exactly one person and one attached stage prop in each square. Sequence left to right then top to bottom: upper-left, neutral ready rehearsal pose matching attached profile and costume; upper-middle, clear lifted theatrical anticipation pose, shoulders turn slightly right as arm lifts the prop high, looking LEFT; upper-right, arms and prop and leading foot extend maximally to LEFT with a clearly different change of stance; lower-left, sharply lower waist/arms and prop follow through diagonally down-left, following the same pose direction and holding the same prop; lower-middle, arms draw close and body recovers toward first stance, keeping feet and prop distinct; lower-right, upper body recoils back toward RIGHT in theatrical balance with the head still clearly pointing LEFT and one planted boot, keeping securely held prop drawn close. No interaction and no other people. No opaque marking near feet. Specific identity requirements: The exact strong traditional Chinese opera vanguard silhouette from the provided reference: wide low guarding stance and powerful legs, distinct wolf-headed traditional costume hood and protruding pointed animal-muzzle silhouette, a high sweeping loose cloth crest or tied ponytail, wind-blown fur-shoulder mantle with rugged jagged edge, long split robe and two very long skinny strips trailing to the right. One long straight wooden theatrical staff with a pointed decorative finial and tasselled junction clearly visible in the original. Keep its length and tassel spot consistent; hold it laterally in the reference first pose and keep it in two hands as appropriate. No extra props or limbs. All views left like the reference; hood must not become a hat or horns. Fit all six silhouettes evenly, with invisible margins, and preserve all identifying costume edges. True transparent alpha.
+```
+
+### 鐵衫打手 · `town_bruiser`
+
+- [待機 0 · `enemy-town_bruiser-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-idle-0.webp)
+- [待機 1 · `enemy-town_bruiser-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-idle-1.webp)
+- [待機 2 · `enemy-town_bruiser-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-idle-2.webp)
+- [待機 3 · `enemy-town_bruiser-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-idle-3.webp)
+- [起手 0 · `enemy-town_bruiser-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-windup-0.webp)
+- [起手 1 · `enemy-town_bruiser-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-windup-1.webp)
+- [出手 0 · `enemy-town_bruiser-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-strike-0.webp)
+- [出手 1 · `enemy-town_bruiser-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-strike-1.webp)
+- [收招 0 · `enemy-town_bruiser-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-recover-0.webp)
+- [受擊 0 · `enemy-town_bruiser-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-hit-0.webp)
+- [受擊 1 · `enemy-town_bruiser-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_bruiser-hit-1.webp)
+
+```text
+Create a game animation sprite-atlas of six clear key poses of this ONE original wuxia fighter. The 3×2 array is exactly three equal square columns by two equal square rows, a 3:2 landscape canvas. One whole figure per cell, carefully leave strong transparent gutters between both rows and across all columns including outer margins. Use the same camera and body scale in every cell; clear feet and weapons fully inside every cell, two feet roughly along a common placement line near 88% of each cell height, stance midpoint at cell center. The character ALWAYS faces LEFT in side-profile three-quarter view with nose and sternum directed LEFT and the back and billowing fabric toward RIGHT. The identity, body height, head/leg/shoulder ratios, clothing, belt, ties, weapon number and shape must stay absolutely consistent while only the pose changes. Solid opaque almost-black silhouette rendered in restrained Chinese ink, with a clean alpha anti-aliased edge and distinctive angular exterior. No eye highlights, inner shading, accent lines, cast shadows, ground, effects, streaks, cell outlines, text, lettering, numbering, or scenery. TRUE cut-out transparent alpha everywhere around the six silhouettes, no painted white background or imitated checkerboard. Order poses exactly as follows.
+TOP LEFT: Ready, weight balanced and weapon(s) held naturally, always face LEFT.
+TOP CENTER: High charge anticipation, clear gathering of arms and rising weapon(s), lean back a little toward RIGHT, planted knees bend, face LEFT.
+TOP RIGHT: The moment of full reach, clear main hand and actual weapon silhouette going as far LEFT as possible with torso lunging a little LEFT and rear boot planted.
+BOTTOM LEFT: Meaningfully distinct follow-through lower toward LEFT, shoulder past strike line, relative weapon(s) lowered and torso compressing, rear boot planted; no collision with the neighbouring cell.
+BOTTOM CENTER: Recovery, hands and weapon(s) retract closer to body, weight settling back toward ready.
+BOTTOM RIGHT: A recoil toward the RIGHT from an imagined off-screen impact coming from LEFT, body rocks back while one foot remains planted. Head still faces to LEFT, keep exactly the same held equipment.
+
+Design lock from attached cutout: tall narrow-waisted street bruiser with an angular wide straw hat, distinct long loose ponytail streaming behind toward the right, split torn ankle-length hard cloth coat, thick cuffs and soft wrapped boots. One single right-hand curved saber, the same thickness, shape and size in every panel. The forward off-hand has no other blade; a brief visibly distinct short chain bracelet with two or three chunky dangling links hangs from that wrist and remains attached in all the drawings. Keep the same coat layers, mid-calf tail splits and head/cuff silhouette throughout. Do not add another blade or make him a hooded thief. The primary attack is a long saber forehand and lower carry-through.
+```
+
+### 惡霸護院 · `town_guard`
+
+- [待機 0 · `enemy-town_guard-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-idle-0.webp)
+- [待機 1 · `enemy-town_guard-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-idle-1.webp)
+- [待機 2 · `enemy-town_guard-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-idle-2.webp)
+- [待機 3 · `enemy-town_guard-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-idle-3.webp)
+- [起手 0 · `enemy-town_guard-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-windup-0.webp)
+- [起手 1 · `enemy-town_guard-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-windup-1.webp)
+- [出手 0 · `enemy-town_guard-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-strike-0.webp)
+- [出手 1 · `enemy-town_guard-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-strike-1.webp)
+- [收招 0 · `enemy-town_guard-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-recover-0.webp)
+- [受擊 0 · `enemy-town_guard-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-hit-0.webp)
+- [受擊 1 · `enemy-town_guard-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-town_guard-hit-1.webp)
+
+```text
+Create a game animation sprite-atlas of six clear key poses of this ONE original wuxia fighter. The 3×2 array is exactly three equal square columns by two equal square rows, a 3:2 landscape canvas. One whole figure per cell, carefully leave strong transparent gutters between both rows and across all columns including outer margins. Use the same camera and body scale in every cell; clear feet and weapons fully inside every cell, two feet roughly along a common placement line near 88% of each cell height, stance midpoint at cell center. The character ALWAYS faces LEFT in side-profile three-quarter view with nose and sternum directed LEFT and the back and billowing fabric toward RIGHT. The identity, body height, head/leg/shoulder ratios, clothing, belt, ties, weapon number and shape must stay absolutely consistent while only the pose changes. Solid opaque almost-black silhouette rendered in restrained Chinese ink, with a clean alpha anti-aliased edge and distinctive angular exterior. No eye highlights, inner shading, accent lines, cast shadows, ground, effects, streaks, cell outlines, text, lettering, numbering, or scenery. TRUE cut-out transparent alpha everywhere around the six silhouettes, no painted white background or imitated checkerboard. Order poses exactly as follows.
+TOP LEFT: Ready, weight balanced and weapon(s) held naturally, always face LEFT.
+TOP CENTER: High charge anticipation, clear gathering of arms and rising weapon(s), lean back a little toward RIGHT, planted knees bend, face LEFT.
+TOP RIGHT: The moment of full reach, clear main hand and actual weapon silhouette going as far LEFT as possible with torso lunging a little LEFT and rear boot planted.
+BOTTOM LEFT: Meaningfully distinct follow-through lower toward LEFT, shoulder past strike line, relative weapon(s) lowered and torso compressing, rear boot planted; no collision with the neighbouring cell.
+BOTTOM CENTER: Recovery, hands and weapon(s) retract closer to body, weight settling back toward ready.
+BOTTOM RIGHT: A recoil toward the RIGHT from an imagined off-screen impact coming from LEFT, body rocks back while one foot remains planted. Head still faces to LEFT, keep exactly the same held equipment.
+
+Design lock from attached cutout: broad-shouldered stout street strongman with shaven neck, one recognizably round elevated topknot and two narrow neck ties flowing behind to the right, split waistcloth, broad tucked pants and simple wrapped boots. Carries exactly one short heavy knobbly baton with blunt tip and slim braided wrist tassel, same shape and length throughout. Off-hand empty. This is a short handled baton, not a sword or spear. Physically keep the exact same baton gripped through all key poses. Use solid body masses and strong clear stance, no change of hat or clothing identity. Primary attack is a sweeping forehand baton extension, then a visibly lower through-pass.
+```
+
+### 雙鉤客 · `gouke`
+
+- [待機 0 · `enemy-gouke-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-idle-0.webp)
+- [待機 1 · `enemy-gouke-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-idle-1.webp)
+- [待機 2 · `enemy-gouke-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-idle-2.webp)
+- [待機 3 · `enemy-gouke-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-idle-3.webp)
+- [起手 0 · `enemy-gouke-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-windup-0.webp)
+- [起手 1 · `enemy-gouke-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-windup-1.webp)
+- [出手 0 · `enemy-gouke-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-strike-0.webp)
+- [出手 1 · `enemy-gouke-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-strike-1.webp)
+- [收招 0 · `enemy-gouke-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-recover-0.webp)
+- [受擊 0 · `enemy-gouke-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-hit-0.webp)
+- [受擊 1 · `enemy-gouke-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-gouke-hit-1.webp)
+
+```text
+Create a game animation sprite-atlas of six clear key poses of this ONE original wuxia fighter. The 3×2 array is exactly three equal square columns by two equal square rows, a 3:2 landscape canvas. One whole figure per cell, carefully leave strong transparent gutters between both rows and across all columns including outer margins. Use the same camera and body scale in every cell; clear feet and weapons fully inside every cell, two feet roughly along a common placement line near 88% of each cell height, stance midpoint at cell center. The character ALWAYS faces LEFT in side-profile three-quarter view with nose and sternum directed LEFT and the back and billowing fabric toward RIGHT. The identity, body height, head/leg/shoulder ratios, clothing, belt, ties, weapon number and shape must stay absolutely consistent while only the pose changes. Solid opaque almost-black silhouette rendered in restrained Chinese ink, with a clean alpha anti-aliased edge and distinctive angular exterior. No eye highlights, inner shading, accent lines, cast shadows, ground, effects, streaks, cell outlines, text, lettering, numbering, or scenery. TRUE cut-out transparent alpha everywhere around the six silhouettes, no painted white background or imitated checkerboard. Order poses exactly as follows.
+TOP LEFT: Ready, weight balanced and weapon(s) held naturally, always face LEFT.
+TOP CENTER: High charge anticipation, clear gathering of arms and rising weapon(s), lean back a little toward RIGHT, planted knees bend, face LEFT.
+TOP RIGHT: The moment of full reach, clear main hand and actual weapon silhouette going as far LEFT as possible with torso lunging a little LEFT and rear boot planted.
+BOTTOM LEFT: Meaningfully distinct follow-through lower toward LEFT, shoulder past strike line, relative weapon(s) lowered and torso compressing, rear boot planted; no collision with the neighbouring cell.
+BOTTOM CENTER: Recovery, hands and weapon(s) retract closer to body, weight settling back toward ready.
+BOTTOM RIGHT: A recoil toward the RIGHT from an imagined off-screen impact coming from LEFT, body rocks back while one foot remains planted. Head still faces to LEFT, keep exactly the same held equipment.
+
+Design lock: this is the Twin Hooks Traveller, distinct from masked inn assassins. Clean articulated outline of a broad and low angular square conical hat, one prominent corner pointed left, shaggy long tattered cloak with distinct broad leaf-shaped splits trailing right, long wrapped sleeves, flat short boots, a relatively tall standing stance. Then there are exactly two matching long Chinese hook swords, one per hand. Each long blade is a slender straight shaft ending in a small clearly recognizable inward curved pointed hook, its hilt plain and without elaborate decorations. Keep the exact two straight-shaft hooks, the same cape lengths, shape of his hat, head size, footwear and clothing identity through all poses. On main attack the lead hook and forearm reach decisively LEFT and the second hook remains readily recognizable above or behind his body. Base this character's proportions and cloak on the cutout reference, but draw the two hook swords specified here instead of the existing generic single saber. Empty transparent holes around waist, weapons and hands, no highlights or internal light-colored geometry.
+```
+
+### 影子 · `shadow`
+
+- [待機 0 · `enemy-shadow-idle-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-idle-0.webp)
+- [待機 1 · `enemy-shadow-idle-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-idle-1.webp)
+- [待機 2 · `enemy-shadow-idle-2.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-idle-2.webp)
+- [待機 3 · `enemy-shadow-idle-3.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-idle-3.webp)
+- [起手 0 · `enemy-shadow-windup-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-windup-0.webp)
+- [起手 1 · `enemy-shadow-windup-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-windup-1.webp)
+- [出手 0 · `enemy-shadow-strike-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-strike-0.webp)
+- [出手 1 · `enemy-shadow-strike-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-strike-1.webp)
+- [收招 0 · `enemy-shadow-recover-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-recover-0.webp)
+- [受擊 0 · `enemy-shadow-hit-0.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-hit-0.webp)
+- [受擊 1 · `enemy-shadow-hit-1.webp`](../../../../../public/ink/spar/sil/frames/enemy-shadow-hit-1.webp)
+
+```text
+Create a game animation sprite-atlas of six clear key poses of this ONE original wuxia fighter. The 3×2 array is exactly three equal square columns by two equal square rows, a 3:2 landscape canvas. One whole figure per cell, carefully leave strong transparent gutters between both rows and across all columns including outer margins. Use the same camera and body scale in every cell; clear feet and weapons fully inside every cell, two feet roughly along a common placement line near 88% of each cell height, stance midpoint at cell center. The character ALWAYS faces LEFT in side-profile three-quarter view with nose and sternum directed LEFT and the back and billowing fabric toward RIGHT. The identity, body height, head/leg/shoulder ratios, clothing, belt, ties, weapon number and shape must stay absolutely consistent while only the pose changes. Solid opaque almost-black silhouette rendered in restrained Chinese ink, with a clean alpha anti-aliased edge and distinctive angular exterior. No eye highlights, inner shading, accent lines, cast shadows, ground, effects, streaks, cell outlines, text, lettering, numbering, or scenery. TRUE cut-out transparent alpha everywhere around the six silhouettes, no painted white background or imitated checkerboard. Order poses exactly as follows.
+TOP LEFT: Ready, weight balanced and weapon(s) held naturally, always face LEFT.
+TOP CENTER: High charge anticipation, clear gathering of arms and rising weapon(s), lean back a little toward RIGHT, planted knees bend, face LEFT.
+TOP RIGHT: The moment of full reach, clear main hand and actual weapon silhouette going as far LEFT as possible with torso lunging a little LEFT and rear boot planted.
+BOTTOM LEFT: Meaningfully distinct follow-through lower toward LEFT, shoulder past strike line, relative weapon(s) lowered and torso compressing, rear boot planted; no collision with the neighbouring cell.
+BOTTOM CENTER: Recovery, hands and weapon(s) retract closer to body, weight settling back toward ready.
+BOTTOM RIGHT: A recoil toward the RIGHT from an imagined off-screen impact coming from LEFT, body rocks back while one foot remains planted. Head still faces to LEFT, keep exactly the same held equipment.
+
+Design lock: the Shadow is a new unique slim masked wuxia assassin, completely different from a hammer brawler. Taut featureless close hood and lower face mask, a slim and elegant upright torso, one trailing ankle-length split long cloak, oversized pair of long bell-shaped sleeves smoothly connected to the cloth torso, tight slim calves with wrapped ankle boots. The assassin conceals bare hands inside sleeves. There are ZERO weapons or props in any key pose; don't add any knife, pole, bare skin line, or glowing eye. Preserve exact hood, mask, cloak hem and body proportions throughout. In windup the two joined sleeves rise and gather at the chest. In strike the lead bell sleeve extends straight left, trailing sleeve folded by ribs. In follow-through the extended bell sleeve sweeps visibly lower. In recovery and recoil both sleeves draw in and obscure the hands. Body and clothes have enough separated contour to understand pose, with a distinctly eerie quiet silhouette.
+```
