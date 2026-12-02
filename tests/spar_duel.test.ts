@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_POOL } from '../src/spar/rig';
+import { enemyFrameSrc } from '../src/spar/enemyFrames';
 import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import {
@@ -242,6 +243,14 @@ describe('spar scenes & themes (場景／出場有規律)', () => {
     expect(brute.attackTempo).toBeLessThan(1);
     const town = minions(2);
     expect(new Set(town.map(f => ENEMY_POOL[f.look]!.part.src)).size).toBe(2);
+  });
+
+  it('普通雙鉤敵人跟雙刃影衛分開載入逐格圖', () => {
+    const hooker = sparStageFoes(2).find(foe => foe.id === 'town_collector')!;
+    const blades = Array.from({ length: 10 }, (_, i) => sparStageFoes(31 + i))
+      .flat().find(foe => foe.id === 'inn_blades')!;
+    expect(enemyFrameSrc(ENEMY_POOL[hooker.look]!.part.src, 'idle', 0)).toMatch(/\/enemy-gouke-idle-0\.webp$/);
+    expect(enemyFrameSrc(ENEMY_POOL[blades.look]!.part.src, 'idle', 0)).toMatch(/\/enemy-inn_blades-idle-0\.webp$/);
   });
 
   it('test_snapshot_carries_scene', () => {
