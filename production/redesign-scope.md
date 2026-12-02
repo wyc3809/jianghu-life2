@@ -1935,3 +1935,5 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 玩家已確認，EA0.130.0 上線。六款頭像框跟同遊江湖現有賽季段位，顯示於聊天、此地俠客同仇敵名單。三張事件插圖更新雨夜客棧、山道同庭院；春冬演武換上明亮石台場景。十三隻敵人各十一格，由現有演武逐格載入流程播放。畫面隨原有事件同季節切換，賽季規則、戰鬥同存檔照常。
 
 對照見 `production/qa/evidence/redesign/season-frames/`、`production/qa/evidence/redesign/event-arena-art/` 同 `production/qa/evidence/redesign/spar-frames/`。雨夜燈籠同雨絲循環留作獨立預覽。
+
+EA0.130.1 補接普通雙鉤敵人嘅專屬剪影同逐格圖。雙刃影衛沿用自己嗰套，日常出場從相同待機姿勢起步。
