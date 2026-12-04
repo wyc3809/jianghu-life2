@@ -82,3 +82,86 @@
 
 @media (prefers-reduced-motion: reduce) { .ink-forge-tap { animation: none; } }
 [data-ink-motion='reduce'] .ink-forge-tap { animation: none; }
+
+/* 成品揭曉以原鍛造場景及成品透明圖為底，光只畫喺器物遮罩內。 */
+.ink-forge-reveal {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(148px, 26dvh, 225px);
+  flex: none;
+  overflow: hidden;
+  background: #f7ecd2 var(--forge-reveal-scene) center 61% / cover no-repeat;
+  --forge-light-angle: 44deg;
+  --forge-light-alpha: .8;
+  --forge-halo-alpha: .42;
+}
+.ink-forge-reveal[data-kind='spear'],
+.ink-forge-reveal[data-kind='staff'] { --forge-light-angle: 58deg; }
+.ink-forge-reveal[data-kind='bow'],
+.ink-forge-reveal[data-kind='whip'] { --forge-light-angle: 110deg; }
+.ink-forge-reveal[data-kind='hidden'] { --forge-light-angle: 12deg; }
+.ink-forge-reveal[data-slot='armor'] { --forge-light-angle: 178deg; }
+.ink-forge-reveal[data-slot='accessory'] { --forge-light-angle: 90deg; }
+.ink-forge-reveal[data-slot='head'] { --forge-light-angle: 113deg; }
+.ink-forge-reveal[data-slot='cloak'] { --forge-light-angle: 153deg; }
+.ink-forge-reveal[data-slot='feet'] { --forge-light-angle: 20deg; }
+.ink-forge-reveal[data-rarity='mythic'] { --forge-light-alpha: .92; --forge-halo-alpha: .56; }
+.ink-forge-reveal[data-rarity='divine'] { --forge-light-alpha: 1; --forge-halo-alpha: .68; }
+.ink-forge-reveal-piece {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: clamp(94px, 18dvh, 160px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.ink-forge-reveal-art,
+.ink-forge-reveal-gold {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ink-forge-reveal-art {
+  filter: drop-shadow(0 2px 2px #3f2d1c55);
+}
+.ink-forge-reveal.is-ready .ink-forge-reveal-art { animation: ink-forge-product 1080ms ease-out both; }
+.ink-forge-reveal-halo {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  object-fit: contain;
+  opacity: var(--forge-halo-alpha);
+  visibility: hidden;
+}
+.ink-forge-reveal.is-ready .ink-forge-reveal-halo { visibility: visible; animation: ink-forge-product-halo 1080ms ease-out both; }
+.ink-forge-reveal-gold {
+  pointer-events: none;
+  mask: var(--forge-piece) center / contain no-repeat;
+  background: linear-gradient(var(--forge-light-angle), transparent 42%, #e1a43e 48%, #ffedba 50%, #e1a43e 53%, transparent 59%) 0 100% / 240% 240% no-repeat;
+  opacity: 0;
+}
+.ink-forge-reveal.is-ready .ink-forge-reveal-gold { animation: ink-forge-product-light 1080ms linear both; }
+@keyframes ink-forge-product {
+  0% { opacity: 0; filter: brightness(.22) saturate(.6); }
+  18%, 27% { opacity: 1; filter: brightness(.22) saturate(.6); }
+  83%, 100% { opacity: 1; filter: drop-shadow(0 2px 2px #3f2d1c55); }
+}
+@keyframes ink-forge-product-light {
+  0%, 22% { opacity: 0; background-position: 0 100%; }
+  35%, 60% { opacity: var(--forge-light-alpha); }
+  83%, 100% { opacity: 0; background-position: 100% 0; }
+}
+@keyframes ink-forge-product-halo {
+  0%, 63% { opacity: 0; }
+  100% { opacity: var(--forge-halo-alpha); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-forge-reveal.is-ready :is(.ink-forge-reveal-art, .ink-forge-reveal-gold, .ink-forge-reveal-halo) { animation: none; }
+  .ink-forge-reveal-gold { opacity: 0; }
+}
+html[data-ink-motion='reduce'] .ink-forge-reveal.is-ready :is(.ink-forge-reveal-art, .ink-forge-reveal-gold, .ink-forge-reveal-halo) { animation: none; }
+html[data-ink-motion='reduce'] .ink-forge-reveal-gold { opacity: 0; }

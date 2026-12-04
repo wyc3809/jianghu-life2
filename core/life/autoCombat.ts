@@ -5,7 +5,7 @@
  * 打完如果要處置敵人，照舊停喺 resolve 畀玩家揀（生死戰已於 2026-11-29 取消）。
  * 返回逐招紀錄，畀介面逐招扣血、出特效。
  */
-import type { CombatReplay, CombatReplayHit, LifeGameState } from '@interfaces/lifeEngine';
+import type { CombatFoeCue, CombatReplay, CombatReplayHit, LifeGameState } from '@interfaces/lifeEngine';
 import { BASIC_STRIKE } from '@data/skills/catalog';
 import { martialTurnPlan } from './martialTurn';
 import { getInternalMode } from './internalMode';
@@ -74,7 +74,7 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
       const last = i === plan.length - 1;
       const foeBefore = combat.foe.hp;
       const turnBefore=combat.turn;
-      let own={playerHp:combat.player.hp,foeHp:combat.foe.hp,skipped:false};
+      let own: { playerHp: number; foeHp: number; skipped: boolean; foeCue?: CombatFoeCue } = { playerHp: combat.player.hp, foeHp: combat.foe.hp, skipped: false };
       const lines = playerCombatTurn(state, p.move.id, {
         chained: i > 0,
         skipEnemy: !last,
@@ -98,6 +98,7 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
         playerHp: Math.max(0, own.playerHp),
         foeHp: foeHpAfterPlayer,
         ...(onPlayer.length ? { traitFx: onPlayer } : {}),
+        ...(own.foeCue ? { foeCue: own.foeCue } : {}),
       });
       if (enemyActed) {
         hits.push({

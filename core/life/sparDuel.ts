@@ -1,7 +1,7 @@
 import { SparRounds } from './sparRounds';
 import { sumInternalPassives, sumEvasionBonus, type CombatMoveDef } from '@data/skills/catalog';
-import type { CombatFighterState } from '@interfaces/lifeEngine';
-import { applyOnHitEffects, applyControl, consumeStun, tickStatus } from './combatCore';
+import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
+import { appliedFoeCue, foeCueState, applyOnHitEffects, applyControl, consumeStun, tickStatus } from './combatCore';
 import { BOSS_CONTROL_RESISTANCE, SPAR_FOE_DEFENSE } from '@data/redesign/martialEconomyParams';
 import { equippedMartialArts } from './martialLoadout';
 import {
@@ -334,6 +334,7 @@ export interface SparHeroHit {
   killed: boolean;
   /** 打低嘅係首領（＝過關） */
   bossKilled: boolean;
+  foeCue?: CombatFoeCue;
   /** 敵人特性觸發（鐵布衫卸力、金剛反震） */
   fx: TraitFx[];
   /** 反震：主角扣幾多血 */
@@ -342,6 +343,7 @@ export interface SparHeroHit {
 
 export interface SparFoeHit {
   foeKilled?: boolean;
+  foeCue?: CombatFoeCue;
   dmg: number;
   heroDown: boolean;
   /** 敵人特性觸發（蓄力、狂怒、噬血、連擊） */
@@ -470,6 +472,7 @@ export class SparDuel {
   heroStrike(power = 1, move?: CombatMoveDef, artId?: string): SparHeroHit {
     const foe = this.foe;
     if (!foe || this.foeHp <= 0) return { dmg:0,crit:false,heal:0,killed:false,bossKilled:false,fx:[],reflect:0 };
+    const before = foe.boss && move ? foeCueState(this.foeEffects) : undefined;
     if (artId) this.usedArtIds.add(artId);
     if (this.heroStatusRound !== this.rounds.round) {
       this.heroEffects.hp=this.heroHp;this.heroEffects.maxHp=this.hero.maxHp;
@@ -502,21 +505,24 @@ export class SparDuel {
     }
     if(this.rounds.phase==='foe')this.heroEffects.stunProtected=false;
     const killed=this.foeHp<=0;
-    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect};
+    const foeCue = !killed && total > 0 ? appliedFoeCue(before, this.foeEffects) : undefined;
+    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(foeCue ? { foeCue } : {})};
   }
 
   /** 敵人一擊：主角減傷後扣血；蓄力／狂怒加倍、噬血回血、分影多打一擊 */
   foeStrike(): SparFoeHit {
     const foe = this.foe;
     if (!foe || this.foeHp <= 0 || this.heroHp <= 0) return { dmg: 0, heroDown: false, fx: [], foeHeal: 0 };
+    const beforeTick = this.foeHp;
     this.foeEffects.hp=this.foeHp;this.foeEffects.maxHp=foe.maxHp;
     tickStatus(this.foeEffects);this.foeHp=Math.max(0,this.foeEffects.hp);
+    const status = foe.boss && this.foeHp < beforeTick ? { foeCue: 'bleed' as const } : {};
     if(this.foeHp<=0)return {dmg:0,heroDown:false,fx:[],foeHeal:0,foeKilled:true};
-    if(consumeStun(this.foeEffects))return {dmg:0,heroDown:false,fx:[],foeHeal:0};
+    if(consumeStun(this.foeEffects))return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};
     this.foeEffects.stunProtected=false;
     const evade=(this.hero.evasion??0)+this.foeEffects.blind;
     this.foeEffects.blind*=.35;
-    if(evade>0 && this.rand()<Math.min(.85,evade))return {dmg:0,heroDown:false,fx:[],foeHeal:0};
+    if(evade>0 && this.rand()<Math.min(.85,evade))return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};
     const atk = traitAttackMult(this.traits, this.foeHp / Math.max(1, foe.maxHp));
     const spread = 0.85 + this.rand() * 0.3;
     let dmg = Math.max(1, Math.round(foe.atk * atk.mult * spread * (1 - this.hero.guard)));
@@ -534,7 +540,7 @@ export class SparDuel {
     this.foeHp=Math.max(0,this.foeHp-reflected);
     const foeHeal = Math.min(after.heal, foe.maxHp - this.foeHp);
     this.foeHp += foeHeal;
-    return { dmg, heroDown, fx, foeHeal, foeKilled:this.foeHp<=0 };
+    return { dmg, heroDown, fx, foeHeal, foeKilled:this.foeHp<=0, ...status };
   }
 
   /** 今關已打咗幾多秒（現實時間，由演武畫面餵入；過關或敗退歸零） */

@@ -58,6 +58,12 @@ type Props = {
 };
 
 /** 純狀態行動留有閱讀節拍，不播放攻擊或落空聲。 */
+const bossStatusCue = (h: CombatReplayHit) => {
+  if (h.side !== 'foe') return undefined;
+  if (h.moveName === '穴道受制') return 'stagger';
+  if (h.moveName === '流血') return 'bleed';
+  return undefined;
+};
 const passiveAction = (hit: {moveName:string}) => /^(調息|穴道受制|流血)$/.test(hit.moveName);
 const missedHit = (hit: CombatReplayHit) =>
   hit.damage <= 0 && !passiveAction(hit) && !hit.traitFx?.some(fx => fx.kind === 'guard');
@@ -160,6 +166,17 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
       setCur({ hit: h, n: i, foeHp });
       if (missedHit(h)) playInkMiss();
     };
+    const showPassive = (stage: SparStage, hit: Hit) => {
+      i++;
+      show(hit);
+      supportHold = .9;
+      if (hit.foeHp <= 0) stage.foeFellFromStatus();
+      else {
+        const cue = bossStatusCue(hit);
+        if (cue) stage.showFoeStatus(cue);
+      }
+      if (i >= hits.length) end(900);
+    };
     const combat: SparCombatHooks = {
       heroMayAttack: () => !ended && supportHold<=0 && hits[i]?.side === 'player' && !passiveAction(hits[i]),
       // 第 25 項：今回合用邊套外功就播嗰套專屬動畫
@@ -188,7 +205,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
             finishTurn();
           }
         } : undefined;
-        return { dmg: h.damage, crit: h.damage > 0 && h.crit === true, heal: 0, killed, fx, reflect, onBeat };
+        return { dmg: h.damage, crit: h.damage > 0 && h.crit === true, heal: 0, killed, fx, reflect, onBeat, foeCue: h.foeCue };
       },
       foeStrike: () => {
         const h = hits[i];
@@ -260,9 +277,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         supportHold=Math.max(0,supportHold-step);
         const pending=hits[i];
         if(!ended&&pending&&passiveAction(pending)&&supportHold<=0&&!stage!.heroAttackActive&&!stage!.foeAttackActive){
-          i++;show(pending);supportHold=.9;
-          if(pending.foeHp<=0)stage!.foeFellFromStatus();
-          if(i>=hits.length)end(900);
+          showPassive(stage!, pending);
         }
         stage!.update(step);
       };
@@ -277,9 +292,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         supportHold = Math.max(0,supportHold-dt*speedRef.current);
         const pending=hits[i];
         if(!ended && pending && passiveAction(pending) && supportHold<=0 && !stage.heroAttackActive && !stage.foeAttackActive) {
-          i++;show(pending);supportHold=.9;
-          if(pending.foeHp<=0)stage.foeFellFromStatus();
-          if(i>=hits.length)end(900);
+          showPassive(stage, pending);
         }
         // 兩倍播放推相同小步，唔因dt夾值令加速冇效或改命中結算。
         if (unified) {
