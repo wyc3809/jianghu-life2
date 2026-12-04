@@ -187,3 +187,70 @@
 }
 html[data-ink-motion='reduce'] .ink-forge-reveal.is-ready :is(.ink-forge-reveal-art, .ink-forge-reveal-gold, .ink-forge-reveal-halo) { animation: none; }
 html[data-ink-motion='reduce'] .ink-forge-reveal-gold { opacity: 0; }
+
+/* 開爐前先見爐房。隨火候變化嘅只係爐口暖光及三粒火星。 */
+.ink-forge-prep {
+  position: relative;
+  isolation: isolate;
+  height: clamp(112px, 17dvh, 164px);
+  flex: none;
+  margin-inline: 4px;
+  overflow: hidden;
+  background-color: #e8d4ac;
+  background-size: cover;
+  background-position: center 68%;
+  border: 1px solid #c3ad8b;
+  --forge-heat-glow: .32;
+}
+.ink-forge-prep[data-heat='strong'] { --forge-heat-glow: .62; }
+.ink-forge-prep[data-heat='fierce'] { --forge-heat-glow: .9; }
+.ink-forge-prep-ember {
+  position: absolute;
+  inset: 26% 0 0 auto;
+  width: 39%;
+  opacity: var(--forge-heat-glow);
+  pointer-events: none;
+  background: radial-gradient(ellipse at 92% 75%, #f5a74f95, transparent 57%);
+}
+.ink-forge-prep-ember > img {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: 75%;
+  top: 70%;
+  animation: ink-forge-prep-ember 2.6s ease-out infinite;
+}
+.ink-forge-prep-ember > img:nth-child(2) { left: 88%; animation-delay: .8s; }
+.ink-forge-prep-ember > img:nth-child(3) { left: 67%; animation-delay: 1.5s; }
+.ink-forge-prep-table {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 10px 0 2px;
+  background: #fff5e0ed;
+  color: #472d21;
+  font-size: 14px;
+}
+.ink-forge-prep-table img { animation: ink-forge-prep-seal .24s ease-out both; }
+@keyframes ink-forge-prep-ember {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  24% { opacity: 1; }
+  75% { opacity: 0; transform: translate(-13px, -29px); }
+}
+@keyframes ink-forge-prep-seal {
+  from { transform: translateY(-4px); opacity: .55; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.ink-forge-pick .ink-forge-go:not(:disabled) {
+  background: var(--ui-brush) center / 100% 100% no-repeat, #9b392f !important;
+  border-color: #8e3c2f !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-forge-prep img { animation: none; }
+  .ink-forge-prep-ember img { opacity: 0; }
+}
+html[data-ink-motion='reduce'] .ink-forge-prep img { animation: none; }
+html[data-ink-motion='reduce'] .ink-forge-prep-ember img { opacity: 0; }
