@@ -28,8 +28,8 @@ function actionHint(act: PracticeAction, state: LifeGameState): string {
   return act.hint;
 }
 
-function RowIcon({ icon, label }: { icon?: InkAiAssetId; label: string }) {
-  return <InkBadge src={motifBadgeIconUrl(icon)} label={label} size={64} className="ink-row-badge" />;
+function RowIcon({ icon }: { icon?: InkAiAssetId }) {
+  return <InkBadge src={motifBadgeIconUrl(icon)} size={42} />;
 }
 
 type Props = {
@@ -40,6 +40,26 @@ type Props = {
   busy: boolean;
   onPractice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string }) => void;
 };
+
+const trainingActions = PRACTICE_ACTIONS.filter(({ id }) => id.startsWith('train_') || id === 'temper_body');
+const leisureActions = PRACTICE_ACTIONS.filter(action => !trainingActions.includes(action));
+
+function PracticeRows({ actions, state, busy, onPractice }: Pick<Props, 'state' | 'busy' | 'onPractice'> & { actions: PracticeAction[] }) {
+  return <div className="ink-practice-lines">
+    {actions.map(act => {
+      const hint = actionHint(act, state);
+      return (
+        <button key={act.id} type="button" className="ink-practice-choice"
+          aria-label={`${act.label}：${hint}`}
+          disabled={busy || Boolean(practiceBlockReason(state, act.id))}
+          onClick={() => onPractice(act.id)}>
+          <RowIcon icon={PRACTICE_ICON[act.id]} />
+          <span className="ink-practice-btn-text"><strong>{act.label}</strong><span>{hint}</span></span>
+        </button>
+      );
+    })}
+  </div>;
+}
 
 /** 共用拜師同門務。江湖地圖同修煉用同一套條件、操作同職位資料。 */
 export function InkSectMembership({ state, busy, onPractice, onAffiliationChange }: Pick<Props, 'state' | 'busy' | 'onPractice'> & {
@@ -118,60 +138,28 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
     <section key="practice" className="ink-panel ink-practice ink-tab-pane">
       {view === 'main' && (
         <>
-          <h3>修煉</h3>
-          <p className="ink-note">
-            本月尚可修煉 {practiceLeft}／3 次。
-          </p>
-          <div className="ink-practice-grid">
-            <button
-              type="button"
-              className="ink-practice-btn ink-practice-btn--sect ink-practice-btn--icon"
-              aria-label="門派"
-              disabled={busy}
-              onClick={() => {
-                onView('sect');
-              }}
-            >
-              <RowIcon icon="motif-mountain-gate" label="門派" />
-              <span className="ink-practice-btn-text">
-                <strong>門派</strong>
-                <span>{sect ? `${sect.name} · 進入門中` : '尚未入派 · 擇門拜師'}</span>
-              </span>
-            </button>
-            <button
-              type="button"
-              className="ink-practice-btn ink-practice-btn--sect ink-practice-btn--icon"
-              aria-label="修習雅藝"
-              disabled={busy}
-              onClick={() => {
-                onView('arts');
-              }}
-            >
-              <RowIcon icon="motif-scroll" label="修習雅藝" />
-              <span className="ink-practice-btn-text">
-                <strong>修習雅藝</strong>
-                <span>琴棋書畫、佛道邪學，各憑機緣</span>
-              </span>
-            </button>
-            {PRACTICE_ACTIONS.map((act) => (
-              <button
-                key={act.id}
-                type="button"
-                className="ink-practice-btn ink-practice-btn--icon"
-                aria-label={`${act.label}：${actionHint(act, state)}`}
-                disabled={busy || Boolean(practiceBlockReason(state,act.id))}
-                onClick={() => {
-                  onPractice(act.id);
-                }}
-              >
-                <RowIcon icon={PRACTICE_ICON[act.id]} label={act.label} />
-                <span className="ink-practice-btn-text">
-                  <strong>{act.label}</strong>
-                  <span>{actionHint(act, state)}</span>
-                </span>
-              </button>
-            ))}
+          <div className="ink-practice-title">
+            <h3>修煉</h3>
+            <p>本月餘 <strong>{practiceLeft}／3</strong> 次</p>
           </div>
+          <section className="ink-practice-group" aria-label="武學與體魄">
+            <h4>武學與體魄</h4>
+            <PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} />
+          </section>
+          <div className="ink-practice-links">
+            <button type="button" className="ink-practice-choice" aria-label="門派" disabled={busy} onClick={() => onView('sect')}>
+              <RowIcon icon="motif-mountain-gate" />
+              <span className="ink-practice-btn-text"><strong>門派</strong><span>{sect ? sect.name : '擇門拜師'}</span></span>
+            </button>
+            <button type="button" className="ink-practice-choice" aria-label="修習雅藝" disabled={busy} onClick={() => onView('arts')}>
+              <RowIcon icon="motif-scroll" />
+              <span className="ink-practice-btn-text"><strong>修習雅藝</strong><span>琴棋書畫、佛道邪學</span></span>
+            </button>
+          </div>
+          <section className="ink-practice-group" aria-label="閒暇">
+            <h4>閒暇</h4>
+            <PracticeRows actions={leisureActions} state={state} busy={busy} onPractice={onPractice} />
+          </section>
           {practiceLeft <= 0 && (
             <p className="ink-note ink-note--warn">本月修煉已盡，過月後可再修行。</p>
           )}

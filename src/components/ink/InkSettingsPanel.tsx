@@ -37,7 +37,10 @@ function AudioChannelRow({
   return (
     <div className={`ink-audio-row${on ? '' : ' is-off'}`}>
       <div className="ink-audio-row-head">
-        <span className="ink-audio-row-label">{label}</span>
+        <div>
+          <span className="ink-audio-row-label">{label}</span>
+          {hint && <p className="ink-audio-row-hint">{hint}</p>}
+        </div>
         <button
           type="button"
           className={`ink-audio-switch${on ? ' is-on' : ''}`}
@@ -62,7 +65,6 @@ function AudioChannelRow({
         />
         <span className="ink-audio-row-num">{level}</span>
       </div>
-      {hint && <p className="ink-audio-row-hint">{hint}</p>}
     </div>
   );
 }
