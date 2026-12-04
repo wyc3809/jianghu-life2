@@ -813,12 +813,15 @@ export class SparStage {
 
   /** 生命週期待機圖實測身高204／設計218；敵人跟同一人物身高，唔跟畫布高度。 */
   private enemyVisualHeight(e: EnemyInst): number {
-    return !this.usesSilhouetteActors && this.images.heroAppearance ? this.heroVisualHeight() * 204 / 218 : SILHOUETTE_DESIGN_H * this.enemyKe(e);
+    return !this.usesSilhouetteActors && this.images.heroAppearance ? this.heroVisualHeight() * 204 / 218 : SILHOUETTE_DESIGN_H * this.enemyDrawScale(e);
   }
 
   /** 原圖留白／腳底校準；只供繪圖，enemyKe仍處理原有企位與時間。 */
   private enemyFigure(e: EnemyInst): { k: number; dy: number; footOffset: number; downK: number } {
-    if (this.usesSilhouetteActors || !this.images.heroAppearance) return { k: this.enemyKe(e), dy: e.def.part.dy, footOffset: 0, downK: this.enemyKe(e) };
+    if (this.usesSilhouetteActors || !this.images.heroAppearance) {
+      const scale = this.enemyDrawScale(e);
+      return { k: scale, dy: e.def.part.dy, footOffset: 0, downK: scale };
+    }
     const key = e.def.part.src.split('/').pop()?.replace(/^enemy-|\.webp$/g, '') ?? '';
     const metric = (foeFigureMetrics as Record<string, { sourceHeight: number; bodyHeight: number; footY: number; downBodyHeight: number }>)[key];
     const height = this.enemyVisualHeight(e);
@@ -1639,6 +1642,10 @@ export class SparStage {
   private enemyKe(e: EnemyInst) {
     const g = this.geom();
     return g.k * 1.0 * (e.def.scale ?? 1) * e.scaleMul;
+  }
+
+  private enemyDrawScale(e: EnemyInst) {
+    return this.enemyKe(e) * (e.def.visualScale ?? 1);
   }
 
   /** 敵人前緣伸出（css px）——剪影袍身約 90du 半寬 */
