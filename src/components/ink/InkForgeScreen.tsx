@@ -97,63 +97,72 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
     <InkPersonSheet title="鍛造台" onClose={onClose} className="ink-forge-sheet">
       {view === 'pick' && (
         <div className="ink-forge-pick">
-          <section aria-label="鍛造台">
-            <h3>鍛造台</h3>
-            <div className="ink-forge-tables" role="radiogroup" aria-label="選擇鍛造台">
-              {FORGE_RARITIES.map((r) => {
-                const n = forgeTableCount(state, r);
-                return (
-                  <button key={r} type="button" role="radio" aria-checked={table === r} disabled={n <= 0}
-                    className={`ink-forge-table ink-forge-table--${r}`} onClick={() => setTable(r)}>
-                    <img src={forgeArt(`table-${r}`)} alt="" width={64} height={64} draggable={false} />
-                    <span className={RARITY_COLOR_CLASS[r]}>{FORGE_RARITY_NAME[r]}</span>
-                    <small>×{n}</small>
+          <div className="ink-forge-options">
+            <section aria-label="鍛造台">
+              <h3>選台</h3>
+              <div className="ink-forge-tables" role="radiogroup" aria-label="選擇鍛造台">
+                {FORGE_RARITIES.map((r) => {
+                  const n = forgeTableCount(state, r);
+                  return (
+                    <button key={r} type="button" role="radio" aria-checked={table === r} disabled={n <= 0}
+                      className={`ink-forge-table ink-forge-table--${r}`} onClick={() => setTable(r)}>
+                      <img src={forgeArt(`table-${r}`)} alt="" width={64} height={64} draggable={false} />
+                      <span className="ink-forge-table-caption">
+                        <strong>{FORGE_RARITY_NAME[r]}</strong>
+                        <small>×{n}</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            <section aria-label="部位">
+              <h3>部位</h3>
+              <div className="ink-forge-chips" role="radiogroup" aria-label="選擇部位">
+                {GEAR_SLOT_META.map((s) => (
+                  <button key={s.id} type="button" role="radio" aria-checked={slot === s.id} onClick={() => setSlot(s.id)}>
+                    <img src={equipmentArtUrl(undefined, s.id)} alt="" width={24} height={24} />
+                    {s.label}
                   </button>
-                );
-              })}
-            </div>
-          </section>
-          <section aria-label="部位">
-            <h3>部位</h3>
-            <div className="ink-forge-chips" role="radiogroup" aria-label="選擇部位">
-              {GEAR_SLOT_META.map((s) => (
-                <button key={s.id} type="button" role="radio" aria-checked={slot === s.id} onClick={() => setSlot(s.id)}>{s.label}</button>
-              ))}
-            </div>
-            {slot === 'weapon' && (
-              <div className="ink-forge-chips ink-forge-chips--kind" role="radiogroup" aria-label="兵器種類">
-                {WEAPON_KINDS.map((k) => (
-                  <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{WEAPON_KIND_LABEL[k]}</button>
                 ))}
               </div>
-            )}
-          </section>
-          <section aria-label="火候">
-            <h3>火候</h3>
-            <div className="ink-forge-heats" role="radiogroup" aria-label="選擇火候">
-              {HEATS.map((h) => {
-                const cost = table ? forgeCost(state, table, h) : 0;
-                const chance = Math.round((FORGE_UPGRADE_CHANCE + FORGE_HEAT[h].upgradeBonus) * 100);
-                return (
-                  <button key={h} type="button" role="radio" aria-checked={heat === h} disabled={!table || c.money < cost} onClick={() => setHeat(h)}>
-                    <strong>{FORGE_HEAT[h].name}</strong>
-                    <span>銀兩 {cost.toLocaleString('zh-Hant')}</span>
-                    <small>每敲升品 {chance}%</small>
-                  </button>
-                );
-              })}
+              {slot === 'weapon' && (
+                <div className="ink-forge-chips ink-forge-chips--kind" role="radiogroup" aria-label="兵器種類">
+                  {WEAPON_KINDS.map((k) => (
+                    <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{WEAPON_KIND_LABEL[k]}</button>
+                  ))}
+                </div>
+              )}
+            </section>
+            <section aria-label="火候">
+              <h3>火候</h3>
+              <div className="ink-forge-heats" role="radiogroup" aria-label="選擇火候">
+                {HEATS.map((h) => {
+                  const cost = table ? forgeCost(state, table, h) : 0;
+                  const chance = Math.round((FORGE_UPGRADE_CHANCE + FORGE_HEAT[h].upgradeBonus) * 100);
+                  return (
+                    <button key={h} type="button" role="radio" aria-checked={heat === h} disabled={!table || c.money < cost} onClick={() => setHeat(h)}>
+                      <strong>{FORGE_HEAT[h].name}</strong>
+                      <span>銀兩 {cost.toLocaleString('zh-Hant')}</span>
+                      <small>每敲升品 {chance}%</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            <p className="ink-forge-hint">
+              {table ? `${FORGE_RARITY_NAME[table]}鍛造台敲 ${FORGE_STRIKES[table]} 下起，升品之後順延；每件最多升兩品。` : '奇遇、境界大突破、演武首領同擊敗強敵，都有機會得到鍛造台。'}
+            </p>
+          </div>
+          <div className="ink-forge-pick-foot">
+            <p className="ink-forge-wallet">現有銀兩 <strong>{c.money.toLocaleString('zh-Hant')}</strong></p>
+            {(notice || (table && blocked)) && <p className="ink-forge-notice" role="status">{notice || BLOCK_TEXT[blocked!]}</p>}
+            <div className="ink-forge-actions">
+              <button type="button" className="ink-forge-bag-link" onClick={() => setView('bag')}>
+                行囊（{c.forgedGear?.length ?? 0}／{FORGE_BAG_LIMIT}）
+              </button>
+              <button type="button" className="ink-forge-go" disabled={Boolean(blocked)} onClick={start}>開爐鍛造</button>
             </div>
-          </section>
-          <p className="ink-forge-hint">
-            {table ? `${FORGE_RARITY_NAME[table]}鍛造台敲 ${FORGE_STRIKES[table]} 下起，升品之後順延；每件最多升兩品。` : '奇遇、境界大突破、演武首領同擊敗強敵，都有機會得到鍛造台。'}
-            現有銀兩 {c.money.toLocaleString('zh-Hant')}。
-          </p>
-          {(notice || (table && blocked)) && <p className="ink-forge-notice" role="status">{notice || BLOCK_TEXT[blocked!]}</p>}
-          <div className="ink-forge-actions">
-            <button type="button" className="ink-forge-bag-link" onClick={() => setView('bag')}>
-              行囊（{c.forgedGear?.length ?? 0}／{FORGE_BAG_LIMIT}）
-            </button>
-            <button type="button" className="ink-forge-go" disabled={Boolean(blocked)} onClick={start}>開爐鍛造</button>
           </div>
         </div>
       )}
