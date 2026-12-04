@@ -472,3 +472,55 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: #e9eee4; bord
 .ink-settings-dialog .ink-account-row :is(dt,dd) { font-size: 14px; color: #574d43; }
 .ink-settings-dialog .ink-account-row dd.is-warn { color: #8c3128; }
 .ink-settings-dialog .ink-settings-foot { margin-top: 6px; padding-top: 8px; }
+
+/* 庭院題頭、段數印記同三款可撳嘅修煉牌。 */
+.ink-practice-title {
+  align-items: flex-end;
+  min-height: 110px;
+  padding: 8px;
+  background-color: #ebe4cc;
+  background-size: cover;
+  background-position: center 55%;
+}
+.ink-practice-title h3,
+.ink-practice-quota { background: #fff8e9ed; padding: 4px 8px; }
+.ink-practice-marks { display: flex; gap: 7px; justify-content: flex-end; margin: 4px 2px 2px; }
+.ink-practice-marks > i { width: 7px; height: 7px; border: 1px solid #9c7866; transform: rotate(45deg); }
+.ink-practice-marks > .is-full { background-color: #a34338; border-color: #a34338; }
+.ink-practice-group--training .ink-practice-lines {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px;
+  border: 0;
+  background: none;
+}
+.ink-practice-group--training .ink-practice-choice {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 4px;
+  padding: 6px 4px;
+  background: var(--ui-fiber) center / 384px repeat, #fff8e9;
+  border: 1px solid #c4b18e;
+  border-bottom: 3px solid #967853;
+}
+.ink-practice-group--training .ink-practice-choice:active:not(:disabled) {
+  border-bottom-color: #a34338;
+  background: #f1dfc6;
+}
+.ink-practice-group--training .ink-practice-choice .ink-practice-btn-text { flex: none; gap: 3px; }
+.ink-practice-group--training .ink-practice-choice strong { font-size: 16px; }
+.ink-practice-group--training .ink-practice-choice .ink-practice-btn-text > span { font-size: 13px; }
+
+.ink-settings-dialog .ink-audio-row-slider input[type='range']::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #315a4b 0 var(--vol, 50%), #ddd1bb var(--vol, 50%) 100%);
+}
+.ink-settings-dialog .ink-audio-row-slider input[type='range']::-moz-range-track {
+  background: linear-gradient(90deg, #315a4b 0 var(--vol, 50%), #ddd1bb var(--vol, 50%) 100%);
+}
+.ink-settings-dialog .ink-audio-row-slider input[type='range']::-webkit-slider-thumb {
+  border-color: #fff3d8;
+  box-shadow: 0 0 0 1px #9b6949;
+}

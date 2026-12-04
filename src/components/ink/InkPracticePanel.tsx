@@ -4,6 +4,7 @@ import { natureGateHint } from '@core/life/nature';
 import { describeSectProgress } from '@core/life/sectStanding';
 import { artProficiency, ART_MASTERY_THRESHOLD } from '@core/life/arts';
 import type { InkAiAssetId } from '../../ui/inkAiCatalog';
+import { inkArtUrl } from '../../ui/inkAssets';
 import { motifBadgeIconUrl } from '../../ui/inkIcons';
 import { InkBadge } from './InkBadge';
 
@@ -138,11 +139,16 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
     <section key="practice" className="ink-panel ink-practice ink-tab-pane">
       {view === 'main' && (
         <>
-          <div className="ink-practice-title">
+          <div className="ink-practice-title" style={{ backgroundImage: `url(${inkArtUrl('ai/banners/banner-courtyard.webp')})` }}>
             <h3>修煉</h3>
-            <p>本月餘 <strong>{practiceLeft}／3</strong> 次</p>
+            <div className="ink-practice-quota">
+              <p>本月餘 <strong>{practiceLeft}／3</strong> 次</p>
+              <div className="ink-practice-marks" aria-hidden="true">
+                {[0, 1, 2].map(index => <i key={index} className={index < practiceLeft ? 'is-full' : undefined} />)}
+              </div>
+            </div>
           </div>
-          <section className="ink-practice-group" aria-label="武學與體魄">
+          <section className="ink-practice-group ink-practice-group--training" aria-label="武學與體魄">
             <h4>武學與體魄</h4>
             <PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} />
           </section>

@@ -97,6 +97,20 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
     <InkPersonSheet title="鍛造台" onClose={onClose} className="ink-forge-sheet">
       {view === 'pick' && (
         <div className="ink-forge-pick">
+          <div className="ink-forge-prep" data-heat={heat} aria-hidden="true"
+            style={{ backgroundImage: `url(${forgeArt('scene')})` }}>
+            <div className="ink-forge-prep-ember" key={heat}>
+              <img src={forgeArt('ember')} alt="" />
+              <img src={forgeArt('ember')} alt="" />
+              <img src={forgeArt('ember')} alt="" />
+            </div>
+            {table && (
+              <div className="ink-forge-prep-table">
+                <img key={table} src={forgeArt(`table-${table}`)} alt="" width={44} height={44} />
+                <strong>{FORGE_RARITY_NAME[table]} · {FORGE_HEAT[heat].name}</strong>
+              </div>
+            )}
+          </div>
           <div className="ink-forge-options">
             <section aria-label="鍛造台">
               <h3>選台</h3>
