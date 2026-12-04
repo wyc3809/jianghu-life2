@@ -7,10 +7,25 @@ import {
   type CombatMoveDef,
   isRecoverySupportMove,
 } from '@data/skills/catalog';
-import type { CombatFighterState } from '@interfaces/lifeEngine';
+import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
 import { NATURAL_QI_REGEN_RATIO } from '@data/redesign/martialEconomyParams';
 
 export type CombatFighter = CombatFighterState;
+
+type FoeCueState = Pick<CombatFighter, 'stun' | 'defenseMod' | 'bleedTurns' | 'bleedDamage'>;
+export function foeCueState({ stun, defenseMod, bleedTurns, bleedDamage }: CombatFighter): FoeCueState {
+  return { stun, defenseMod, bleedTurns, bleedDamage };
+}
+
+export function appliedFoeCue(before: FoeCueState | undefined, after: FoeCueState): CombatFoeCue | undefined {
+  if (!before) return undefined;
+  if (after.defenseMod < before.defenseMod) return 'break';
+  if (after.stun > before.stun) return 'stagger';
+  if (after.bleedDamage > 0 && (after.bleedTurns > before.bleedTurns || after.bleedDamage > before.bleedDamage)) {
+    return 'bleed';
+  }
+  return undefined;
+}
 
 export function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));

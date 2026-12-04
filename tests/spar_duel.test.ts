@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ENEMY_POOL } from '../src/spar/rig';
 import { enemyFrameSrc } from '../src/spar/enemyFrames';
 import { createNewLife } from '../core/life/gameState';
+import { BASIC_STRIKE } from '../data/skills/catalog';
 import { initRng } from '../core/random';
 import {
   SparDuel,
@@ -23,6 +24,19 @@ function seq(values: number[]) {
 const HERO: SparHeroStats = { maxHp: 1000, atk: 100, critRate: 0.2, critMul: 2, lifesteal: 0.1, killHeal: 0.12, guard: 0 };
 
 describe('spar duel (演武台對打)', () => {
+  it('首領墨痕只跟已生效嘅流血、破防同氣血變化', () => {
+    const boss = { ...sparStageFoes(1).at(-1)!, maxHp: 10_000 };
+    const d = new SparDuel({ ...HERO, atk: 20 }, 1, seq([.8, .5]), [boss]);
+    expect(d.heroStrike(1, BASIC_STRIKE).foeCue).toBeUndefined();
+    const wound = { ...BASIC_STRIKE, bleedChance: 1, bleedDamage: 9, bleedTurns: 2 };
+    expect(d.heroStrike(1, wound).foeCue).toBe('bleed');
+    expect(d.heroStrike(1, wound).foeCue).toBeUndefined();
+    const hp = d.foeHp;
+    expect(d.foeStrike().foeCue).toBe('bleed');
+    expect(d.foeHp).toBe(hp - 9);
+    expect(d.heroStrike(1, { ...BASIC_STRIKE, defenseBreak: 8 }).foeCue).toBe('break');
+  });
+
   it('test_stage_has_minions_then_boss_and_grows', () => {
     const s1 = sparStageFoes(1);
     expect(s1).toHaveLength(sparMinionCount(1) + sparEliteCount(1) + 1);

@@ -65,7 +65,7 @@ import poseAnchors from '../fx/art/poseAnchors.json';
 import foeFigureMetrics from './foeFigureMetrics.json';
 import { playInkBlade, playInkHit, playInkTap, playInkSeal, playInkGuard, playInkCrit } from '../audio/inkAudio';
 import { FOE_TRAITS } from '@data/foes/traits';
-import type { CombatTraitFx } from '@interfaces/lifeEngine';
+import type { CombatFoeCue, CombatTraitFx } from '@interfaces/lifeEngine';
 
 const DEG = Math.PI / 180;
 const INK = '22,19,15';
@@ -305,6 +305,7 @@ interface EnemyInst {
   accent: string | null; // 衣帶點綴色
   enragedShown: boolean; // 狂怒字已彈過（只彈一次）
   hitT: number; // 受擊後退計時（大＝冇受擊）
+  bossCue?: { kind: CombatFoeCue; age: number };
   atkTimer: number; // 距離下一次出手
   attackTempo: number; // 造型、接觸同收勢使用同一時鐘
   lungeT: number | null; // 撲擊動作計時
@@ -365,12 +366,12 @@ export interface SparStageImages {
 export interface SparCombatHooks {
   /** 主角劍鋒到肉 */
   heroStrike(beatCount?: number): {
-    dmg: number; crit: boolean; heal: number; killed: boolean; fx?: CombatTraitFx[]; reflect?: number;
+    dmg: number; crit: boolean; heal: number; killed: boolean; fx?: CombatTraitFx[]; reflect?: number; foeCue?: CombatFoeCue;
     /** 只用於把已結算嘅戰報傷害逐拍顯示。 */
     onBeat?: (damage: number, last: boolean) => void;
   };
   /** 敵人撲擊到肉 */
-  foeStrike(): { dmg: number; heroDown: boolean; foeKilled?: boolean; fx?: CombatTraitFx[]; foeHeal?: number };
+  foeStrike(): { dmg: number; heroDown: boolean; foeKilled?: boolean; fx?: CombatTraitFx[]; foeHeal?: number; foeCue?: CombatFoeCue };
   /**
    * 下一個出場敵人：係咪首領、用邊款剪影（ENEMY_POOL 索引，按關卡主題）；
    * tier／trait／accent 係第 20 項敵人圖鑑（精英金邊、首領朱砂邊、特性光環、衣帶色）
@@ -438,6 +439,12 @@ export interface SparStageOptions {
 /** 敵人撲擊節奏（秒） */
 const LUNGE_DUR = 0.55;
 const LUNGE_HIT_AT = 0.3;
+const BOSS_CUE_SECONDS = .54;
+const BOSS_CUE_INK: Record<CombatFoeCue, string> = {
+  bleed: '169,61,46',
+  stagger: '160,111,59',
+  break: '75,132,112',
+};
 const HERO_DOWN_DUR = 1.6;
 
 /** 揮擊殘影壽命（秒）同取樣間隔 */
@@ -905,6 +912,10 @@ export class SparStage {
     for (const e of this.enemies) {
       e.bob += dt;
       e.hitT += dt;
+      if (e.bossCue) {
+        e.bossCue.age += dt;
+        if (e.bossCue.age >= BOSS_CUE_SECONDS) e.bossCue = undefined;
+      }
       if (this.combat && e.state === 'hold') this.updateLunge(e, dt);
       if (e.state === 'spawn') {
         e.t += dt;
@@ -1091,6 +1102,19 @@ export class SparStage {
     }
   }
 
+  private applyBossHitCue(foe: EnemyInst, hit: ReturnType<SparCombatHooks['heroStrike']>) {
+    if (!foe.boss || hit.dmg <= 0 || hit.killed) return;
+    const guarded = hit.fx?.some(f => f.kind === 'guard');
+    const cue = hit.foeCue ?? (hit.crit && !guarded ? 'stagger' : undefined);
+    if (cue) foe.bossCue = { kind: cue, age: 0 };
+  }
+
+  /** 只播戰鬥已判定嘅狀態，不改行動或血量。 */
+  showFoeStatus(kind: CombatFoeCue): void {
+    const foe = this.enemies.find(enemy => enemy.state === 'hold' && enemy.boss);
+    if (foe) foe.bossCue = { kind, age: 0 };
+  }
+
   /** 狀態傷害擊倒，沿用現有死亡及換人流程，不額外出招。 */
   foeFellFromStatus(): void {
     const enemy=this.enemies.find(e=>e.state!=='dead');
@@ -1102,6 +1126,7 @@ export class SparStage {
   private foeHits(e: EnemyInst) {
     if (!this.combat || this.heroDownT !== null) return;
     const r = this.combat.foeStrike();
+    if (e.boss && r.foeCue && !r.foeKilled) e.bossCue = { kind: r.foeCue, age: 0 };
     if(r.foeKilled){e.state='dead';e.t=0;e.lungeT=null;this.pendingDefeat=true;this.attackT=null;}
     // 只跟真正受擊／落空做運氣或閃步，唔製造護盾、閃避或新攻擊。
     const support = this.supportIds.find(id => martialPoseFor(id)?.family === (r.dmg > 0 ? 'internal' : 'step'));
@@ -1333,6 +1358,7 @@ export class SparStage {
     const guard = info.index === 0 && (r.fx?.some(f => f.kind === 'guard') ?? false);
     const part = this.artDamage[info.index] ?? 0;
     r.onBeat?.(part, info.last);
+    if (info.last) this.applyBossHitCue(target, r);
     if (part > 0 || guard) {
       const anchors = this.artAnchors();
       const critical = r.crit && info.last;
@@ -1510,6 +1536,7 @@ export class SparStage {
         this.poseResult = r;
         this.identityImpact(this.martialId, r.dmg, r.crit, r.killed);
         const guard = r.fx?.some(f => f.kind === 'guard') ?? false;
+        this.applyBossHitCue(target, r);
         if (r.dmg > 0 || guard) {
           this.enemyContact(target, target.x, g.groundY - this.enemyVisualHeight(target) * .60, r.crit ? 1 : .44, guard);
           this.playHeroContact(guard, r.crit);
@@ -1835,6 +1862,12 @@ export class SparStage {
         sy -= 0.08 * p;
         if (e.hitT < 0.06) alpha = 0.55;
       }
+    }
+    if (e.bossCue && e.lungeT === null && !this.quiet) {
+      const age = e.bossCue.age;
+      const settle = Math.min(1, age / .10) * (1 - age / BOSS_CUE_SECONDS);
+      rot += (e.bossCue.kind === 'break' ? -10 : 12) * settle;
+      x += 38 * settle;
     }
     // 撲擊：後縮蓄勢 → 撲前 → 收勢（du，向左＝負）
     if (e.lungeT !== null) {
@@ -2229,7 +2262,9 @@ export class SparStage {
     const enemyImg = this.images.enemies[idx] ?? this.images.enemies[0];
     if (!enemyImg) return;
     // 逐格動作：起手、出手、收招、受擊、待機；冇圖就用原本剪影
-    const frame = pickEnemyFrame(e, LUNGE_HIT_AT);
+    const staggered = !this.quiet && e.lungeT === null && e.bossCue
+      && e.bossCue.age >= .075 && e.bossCue.age < .38;
+    const frame = staggered ? { action: 'hit' as const, n: 1 } : pickEnemyFrame(e, LUNGE_HIT_AT);
     const frameImg = this.enemyFrames.get(e.def.part.src, frame.action, frame.n);
     const bodyImg: CanvasImageSource = frameImg ?? enemyImg;
 
@@ -2256,6 +2291,7 @@ export class SparStage {
     // 特性／蓄勢提示用AI位圖，保留原有特性語意，唔畫粗線圈／火舌。
     const isCurrent = this.enemies[0] === e;
     const charging = isCurrent && e.tier !== 'minion' && (this.combat?.foeCharging?.() ?? false);
+    if (this.art && e.boss) this.drawBossTell(e, footX, footY, charging);
     const enraged = isCurrent && e.tier !== 'minion' && (this.combat?.foeEnraged?.() ?? false);
     if (this.art && e.tier !== 'minion') {
       const radius = (e.boss ? 30 : 21) * this.motionHeight / 218;
@@ -2302,6 +2338,42 @@ export class SparStage {
         ctx.globalAlpha *= .5;
         ctx.drawImage(this.art.impact, eye.x * ke - size / 2, (eye.y + figure.footOffset) * ke - size / 2, size, size);
       }
+    }
+    ctx.restore();
+    if (this.art && e.bossCue) this.drawBossStatus(e, footX, footY);
+  }
+
+  private drawBossTell(e: EnemyInst, x: number, y: number, charging: boolean) {
+    if (!this.art || e.lungeT === null || e.lungeT >= LUNGE_HIT_AT - .10) return;
+    const { ctx } = this;
+    const progress = e.lungeT / (LUNGE_HIT_AT - .10);
+    const height = this.enemyVisualHeight(e);
+    const beast = e.def.hasCollapseFrames === false;
+    const size = height * (charging ? .85 : .64) * (beast ? .82 : 1);
+    const color = charging ? '170,102,43' : '185,141,72';
+    ctx.save();
+    ctx.translate(x + height * .09, y - height * (beast ? .58 : .84));
+    ctx.rotate(this.quiet ? -.28 : -.48 + progress * .24);
+    ctx.globalAlpha = this.quiet ? .42 : Math.sin(Math.PI * progress) * (charging ? .85 : .62);
+    ctx.drawImage(solidSilhouette(this.art.slash, color), -size * .55, -size * .55, size, size);
+    ctx.restore();
+  }
+
+  private drawBossStatus(e: EnemyInst, x: number, y: number) {
+    if (!this.art || !e.bossCue) return;
+    const { ctx } = this;
+    const { kind, age } = e.bossCue;
+    const p = age / BOSS_CUE_SECONDS;
+    const height = this.enemyVisualHeight(e);
+    const size = height * (kind === 'break' ? .30 : .22);
+    ctx.save();
+    ctx.translate(x - height * .06, y - height * (kind === 'stagger' ? .73 : .52));
+    ctx.globalAlpha = this.quiet ? .56 : Math.min(1, age / .065) * (1 - p) * .92;
+    const ink = solidSilhouette(this.art.impact, BOSS_CUE_INK[kind]);
+    ctx.drawImage(ink, -size / 2, -size / 2, size, size);
+    if (kind === 'bleed' && !this.quiet) {
+      ctx.globalAlpha *= .65;
+      ctx.drawImage(ink, size * .24, size * (.38 + p), size * .33, size * .33);
     }
     ctx.restore();
   }

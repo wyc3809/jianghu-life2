@@ -37,9 +37,11 @@ import { syncRngFromState, snapshotRng } from './gameState';
 import { pushChronicle } from './chronicle';
 import { tryGainSectStanding } from './sectStanding';
 import { getRng } from '@core/random';
-import type { LifeGameState, CombatFighterState, PendingCombat as PendingCombatState } from '@interfaces/lifeEngine';
+import type { CombatFoeCue, LifeGameState, CombatFighterState, PendingCombat as PendingCombatState } from '@interfaces/lifeEngine';
 import {
   clamp,
+  appliedFoeCue,
+  foeCueState,
   tickStatus,
   tickRegen,
   turnQiRegen,
@@ -694,7 +696,7 @@ export interface TurnChainOpts {
   /** 共用整門排程提供零後續耗內與30%調息，不受外部輸入控制。 */
   moveOverride?: CombatMoveDef;
   /** 真實我方行動落點，於敵方狀態及還擊前記錄。 */
-  onPlayerResolved?: (hp: { playerHp: number; foeHp: number; skipped: boolean }) => void;
+  onPlayerResolved?: (hp: { playerHp: number; foeHp: number; skipped: boolean; foeCue?: CombatFoeCue }) => void;
 }
 
 function foeTraitStateOf(combat: PendingCombatState): FoeTraitState {
@@ -728,6 +730,8 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
   if (!state.pendingCombat || state.pendingCombat.phase !== 'player') {
     return ['此刻並無交手。'];
   }
+  const beforeCue = chain.onPlayerResolved && state.pendingCombat.foePower === 'boss'
+    ? foeCueState(state.pendingCombat.foe) : undefined;
   syncRngFromState(state);
   const rng = getRng();
   const combat = state.pendingCombat;
@@ -973,7 +977,12 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
     }
   }
 
-  chain.onPlayerResolved?.({playerHp:combat.player.hp,foeHp:combat.foe.hp,skipped:playerSkipped});
+  chain.onPlayerResolved?.({
+    playerHp: combat.player.hp,
+    foeHp: combat.foe.hp,
+    skipped: playerSkipped,
+    foeCue: !playerSkipped && combat.foe.hp > 0 ? appliedFoeCue(beforeCue, combat.foe) : undefined,
+  });
   if (
     combat.foe.hp > 0 &&
     !combat.foeSurrendered &&

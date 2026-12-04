@@ -1937,3 +1937,8 @@ world Edge v5、live Edge v2及migration 20261115090053已部署，verify_jwt與
 對照見 `production/qa/evidence/redesign/season-frames/`、`production/qa/evidence/redesign/event-arena-art/` 同 `production/qa/evidence/redesign/spar-frames/`。雨夜燈籠同雨絲循環留作獨立預覽。
 
 EA0.130.1 補接普通雙鉤敵人嘅專屬剪影同逐格圖。雙刃影衛沿用自己嗰套，日常出場從相同待機姿勢起步。
+
+
+### 第109項：首領起手同高品鍛造揭曉（2026-12-04）
+
+玩家確認分鏡後擴展至所有演武、事件及六款神獸首領，同六欄珍品至神品鍛造成品。由首領既有起手姿勢配暖金墨弧；真流血用朱砂墨、失衡或實際降防用局部墨跡同收勢。冇額外出手、命中或傷害。鍛造用已結算嘅成品位圖、鐵匠鋪同品階墨環，依部位走光。減少動態顯示定鏡，操作即時可用。

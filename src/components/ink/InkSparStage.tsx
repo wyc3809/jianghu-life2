@@ -293,7 +293,21 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
             return { boss: f?.boss ?? false, look: f?.look, tier: f?.tier, trait: f?.trait, accent: f?.accent, attackTempo: f?.attackTempo };
           },
           heroMayAttack: () => { if(duel.rounds.phase!=='hero'||stage?.foeAttackActive)return false; if(duel.skipStunnedHero()){setCallout('穴道受制');sync();return false;}return true; },
-          foeMayAttack: () => {if(duel.rounds.phase!=='foe'||stage?.heroAttackActive)return false;if(duel.skipStunnedFoe()){duel.rounds.commitFoeMove();setCallout('對手穴道受制');if(duel.foeHp<=0){useLifeStore.getState().sparFoeDefeated([...duel.usedArtIds]);stage?.foeFellFromStatus();}sync();return false;}return true;},
+          foeMayAttack: () => {
+            if (duel.rounds.phase !== 'foe' || stage?.heroAttackActive) return false;
+            if (!duel.skipStunnedFoe()) return true;
+            duel.rounds.commitFoeMove();
+            if (duel.foeHp <= 0) {
+              useLifeStore.getState().sparFoeDefeated([...duel.usedArtIds]);
+              stage?.foeFellFromStatus();
+            } else if (duel.foe?.boss) {
+              stage?.showFoeStatus('stagger');
+            } else {
+              setCallout('對手穴道受制');
+            }
+            sync();
+            return false;
+          },
           // 一回合完整使出已學卷次，再輪到敵人。
           nextArt: () => {
             const st = useLifeStore.getState().state;

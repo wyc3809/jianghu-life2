@@ -383,6 +383,9 @@ export interface CombatTraitFx {
   value: number;
 }
 
+/** 只供演出：已經由戰鬥結算套用嘅敵方狀態。 */
+export type CombatFoeCue = 'bleed' | 'stagger' | 'break';
+
 export interface CombatReplayHit {
   side: 'player' | 'foe';
   moveName: string;
@@ -396,6 +399,7 @@ export interface CombatReplayHit {
   foeHp: number;
   /** 今招觸發嘅敵人特性（鐵布衫、反震、蓄力、狂怒、噬血、連擊） */
   traitFx?: CombatTraitFx[];
+  foeCue?: CombatFoeCue;
 }
 
 export interface CombatReplay {
