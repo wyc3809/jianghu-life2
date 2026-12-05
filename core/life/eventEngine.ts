@@ -54,7 +54,7 @@ import {
   resolveArcVisitLater,
   resolveArcVisitSever,
 } from './arcs';
-import { partitionStoryAndDeltas, sanitizePlayerLines } from './playerText';
+import { gearAcquisitionLine, partitionStoryAndDeltas, sanitizePlayerLines } from './playerText';
 import { quietMonthLine, scrubAiSlop } from './sceneCopy';
 import {
   applyEventPatches,
@@ -423,8 +423,9 @@ function applyChoiceInner(
         if (gearId) {
           const name = grantGear(state, gearId);
           if (name) {
-            logs.push(`行囊多了一件：「${name}」。`);
-            deltas.push(`裝備＋${name}`);
+            const line = gearAcquisitionLine(name);
+            logs.push(line);
+            deltas.push(line);
           }
         }
       }
@@ -466,8 +467,9 @@ function applyChoiceInner(
         if (gearId) {
           const name = grantGear(state, gearId);
           if (name) {
-            logs.push(`行囊多了一件：「${name}」。`);
-            deltas.push(`裝備＋${name}`);
+            const line = gearAcquisitionLine(name);
+            logs.push(line);
+            deltas.push(line);
           }
         }
       }

@@ -391,15 +391,15 @@ export function InkPlayScreen({ state }: Props) {
   const resultStoryRef = useRef<HTMLDivElement | null>(null);
   const resultStory = useMemo(() => {
     const paras: { text: string; learn: boolean }[] = [];
-    const notices: ResultNotice[] = [];
+    const notices = new Map<string, ResultNotice>();
     for (const raw of (lastResult?.feedback ?? '').split(/\n\n+/)) {
       const learn = isLearnSkillStoryLine(raw) || isRankUpStoryLine(raw);
       const split = splitFeedback(raw.replace(LEARN_SKILL_MARKER, '').replace(RANK_UP_MARKER, ''));
-      notices.push(...split.notices);
+      for (const notice of split.notices) notices.set(`${notice.label}:${notice.text}`, notice);
       for (const text of split.story) paras.push({ text, learn });
     }
     const chars = paras.reduce((n, p) => n + p.text.length, 0);
-    return { paras, notices, long: chars > RESULT_STORY_CLAMP_CHARS };
+    return { paras, notices: [...notices.values()], long: chars > RESULT_STORY_CLAMP_CHARS };
   }, [lastResult]);
   useEffect(() => {
     const el = resultStoryRef.current;
