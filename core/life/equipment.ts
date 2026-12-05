@@ -4,6 +4,7 @@ import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { GEAR_CATALOG, GEAR_SLOTS, blankEquipment, getGearDef, type GearCombatBonus, type GearDef, type GearSlot } from '@data/equipment/catalog';
 import { torsoHpFactor } from './injuryMath';
 import { pushMoment } from './moments';
+import { NEWBIE_TRIAL } from '@data/redesign/newbie';
 
 /** 沿用整裝披掛的品階排序，只讀已持有物品。 */
 export function bestOwnedGear(c: LifeCharacter, slot: GearSlot): GearDef | undefined {
@@ -47,12 +48,30 @@ export function displayGearName(idOrName: string): string {
   return '舊兵刃';
 }
 
+/** 舊檔可能只記得首次換裝前嘅攻擊，或者仍然裝備緊試煉獎勵。 */
+export function newbieEquipmentDone(c: LifeCharacter): boolean {
+  const flags = c.flags;
+  return Boolean(flags.newbie_trial_won && (
+    flags.newbie_done || flags.newbie_equipped ||
+    typeof flags.newbie_weapon_attack_before === 'number' ||
+    c.equipment?.weapon === NEWBIE_TRIAL.rewardGearId
+  ));
+}
+
 export function equipGear(state: LifeGameState, gearId: string): string {
   const def = getGearDef(gearId);
   if (!def) return '無此裝備。';
   const c = state.character;
   ensureGear(c);
   if (!c.gear.includes(gearId)) return '你尚未擁有此物。';
+  const previous = c.equipment[def.slot];
+  if (def.slot === 'weapon' && c.flags.newbie_trial_won) {
+    const equippedReward = gearId === NEWBIE_TRIAL.rewardGearId;
+    if (equippedReward && !newbieEquipmentDone(c)) {
+      c.flags.newbie_weapon_attack_before = getGearDef(previous ?? '')?.attack ?? 0;
+    }
+    if (equippedReward || newbieEquipmentDone(c)) c.flags.newbie_equipped = true;
+  }
   c.equipment[def.slot] = gearId;
   recomputeCapBonuses(c);
   return `已裝備「${def.name}」。`;

@@ -3,7 +3,9 @@ import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import { currentGoal, ensureNewbieReward, newbieActive, startNewbieTrial } from '../core/life/goals';
 import { playerCombatTurn, resolveCombatDisposition } from '../core/life/combat';
-import { equipGear } from '../core/life/equipment';
+import { equipGear, resolveGearCompare } from '../core/life/equipment';
+import { GROWTH_GUIDES } from '../core/life/accountEconomy';
+import { newbieGuide } from '../core/life/newbieGuide';
 import { startMonth } from '../core/life/eventEngine';
 import { NEWBIE_TRIAL } from '../data/redesign/newbie';
 import { currentCultivationTier } from '../core/life/cultivation';
@@ -33,10 +35,39 @@ describe('home goal + newbie flow (agreed-design §2 §5)', () => {
     expect(g.kicker).toContain('3／3');
     expect(g.id).toBe('cultivate');
 
-    s.pending = null;
-    startMonth(s);
-    expect(newbieActive(s)).toBe(false);
-    expect(currentGoal(s).kicker).toBe('當前目標');
+    equipGear(s, 'old-sword');
+    const saved = JSON.parse(JSON.stringify(s)) as typeof s;
+    expect(saved.character.equipment.weapon).toBe('old-sword');
+    expect(currentGoal(saved).id).toBe('cultivate');
+    expect(newbieGuide(saved)?.step).toBe('ready');
+    expect(GROWTH_GUIDES.find(guide => guide.id === 'equip')?.done(saved)).toBe(true);
+    saved.pending = null;
+    startMonth(saved);
+    expect(newbieActive(saved)).toBe(false);
+    expect(currentGoal(saved).kicker).toBe('當前目標');
+  });
+
+  it('test_legacy_equip_evidence_and_comparison_do_not_reopen_newbie_swap', () => {
+    const legacy = createNewLife({ seed: 24 });
+    legacy.character.flags.newbie_trial_won = true;
+    legacy.character.flags.newbie_weapon_attack_before = 0;
+    expect(currentGoal(legacy).id).not.toBe('newbie_equip');
+    expect(newbieGuide(legacy)?.step).toBe('ready');
+
+    const compare = createNewLife({ seed: 25 });
+    compare.character.flags.newbie_trial_won = true;
+    ensureNewbieReward(compare);
+    compare.pendingGearCompare = { gearId: NEWBIE_TRIAL.rewardGearId };
+    expect(resolveGearCompare(compare, 'equip')).toContain('已裝備');
+    expect(equipGear(compare, 'old-sword')).toContain('已裝備');
+    expect(currentGoal(compare).id).not.toBe('newbie_equip');
+
+    const wearing = createNewLife({ seed: 26 });
+    wearing.character.flags.newbie_trial_won = true;
+    wearing.character.equipment.weapon = NEWBIE_TRIAL.rewardGearId;
+    expect(equipGear(wearing, 'old-sword')).toContain('已裝備');
+    expect(wearing.character.flags.newbie_equipped).toBe(true);
+    expect(currentGoal(wearing).id).not.toBe('newbie_equip');
   });
 
   it('test_newbie_reward_kept_when_foe_stunned_for_all_seeds', () => {
