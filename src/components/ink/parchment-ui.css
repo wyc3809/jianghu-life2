@@ -416,7 +416,7 @@ body .ink-moment :is(.ink-moment__kicker,.ink-moment__sub,.ink-moment__hint) {
 .ink-practice-choice:hover:not(:disabled) { background-color: #ede5d3; }
 .ink-practice-choice:active:not(:disabled) { background-color: #e7dbc4; }
 .ink-practice-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.ink-practice-links > button { background: #e9eee4; border: 1px solid #abb8a5; min-width: 0; }
+.ink-practice-links > button { border: 1px solid transparent; min-width: 0; }
 
 .ink-settings-dialog .ink-settings-head { margin-bottom: 8px; }
 .ink-settings-dialog .ink-settings-content { padding-inline: 2px; }
@@ -460,7 +460,7 @@ body .ink-settings-dialog .ink-settings-toggle {
   background: #fffaf0;
   color: #362f27;
 }
-body .ink-settings-dialog .ink-settings-toggle.is-on { background: #e9eee4; border-color: #abb8a5; color: #304d43; }
+body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; border-color: transparent; color: var(--ui-feedback-jade); }
 .ink-settings-dialog .ink-account-row :is(dt,dd) { font-size: 14px; color: #574d43; }
 .ink-settings-dialog .ink-account-row dd.is-warn { color: #8c3128; }
 .ink-settings-dialog .ink-settings-foot { margin-top: 6px; padding-top: 8px; }
@@ -531,18 +531,31 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: #e9eee4; bord
   line-height: 1.45;
   white-space: nowrap;
 }
-.ink-stat-change[data-direction='up'] { position: relative; isolation: isolate; color: var(--ui-feedback-jade); }
-.ink-stat-change[data-direction='up']::before {
+.ink-stat-change[data-direction='up'] { color: var(--ui-feedback-jade); }
+.ink-stat-change[data-direction='down'] { color: var(--ui-feedback-red); background: #8a2f2817; }
+
+/* B 款乾筆淡掃：宣紙紋理和文字在原位，筆刷只做底色。 */
+:is(.ink-stat-change[data-direction='up'], .ink-world-boss-tiers [aria-current='step'],
+    .ink-practice-links > button, .ink-settings-dialog .ink-settings-toggle.is-on,
+    .ink-result .ink-delta-chip--up, .live-tag:not(.is-wild), .live-sect) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.ink-stat-change[data-direction='up'], .ink-world-boss-tiers [aria-current='step'],
+    .ink-practice-links > button, .ink-settings-dialog .ink-settings-toggle.is-on,
+    .ink-result .ink-delta-chip--up, .live-tag:not(.is-wild), .live-sect)::before {
   content: '';
   position: absolute;
-  inset: 0 -3px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #54826762;
+  background: var(--ui-jade-dry-ink, #54826745);
   -webkit-mask: var(--ui-caption) center/100% 100% no-repeat;
   mask: var(--ui-caption) center/100% 100% no-repeat;
 }
-.ink-stat-change[data-direction='down'] { color: var(--ui-feedback-red); background: #8a2f2817; }
+.ink-stat-change[data-direction='up']::before { inset-inline: -3px; }
+:is(.ink-stat-change[data-direction='up'], .live-tag:not(.is-wild), .live-sect) { --ui-jade-dry-ink: #54826762; }
+body .ink-result .ink-delta-chip--up { border-color: transparent; background: transparent; }
 
 body .ink-equipment-stat-ledger {
   grid-column: 1 / -1;
