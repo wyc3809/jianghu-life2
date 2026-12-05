@@ -181,6 +181,29 @@ export function inkStamp(target: El, delay = 0): JSAnimation | null {
   });
 }
 
+/** 裝備結果：小印先落，數字短促回彈，所有動作限制在屬性行內。 */
+export function inkEquipmentRowsIn(container: HTMLElement | null): () => void {
+  if (!container?.querySelector('[data-stat-stamp]') || motionReduced() || document.hidden) return () => {};
+  const selector = (part: string) => container.querySelectorAll<HTMLElement>(`[data-stat-${part}]`);
+  const animations = [
+    animate(selector('stamp'), {
+      opacity: [0, 1], y: [-8, 0], scale: [1.22, 1], rotate: [-6, 0],
+      delay: stagger(110), duration: 215, ease: 'outCubic',
+    }),
+    animate(selector('label'), {
+      opacity: [0, 1], x: [-4, 0],
+      delay: stagger(110, { start: 38 }), duration: 180, ease: 'outCubic',
+    }),
+    animate(selector('value'), {
+      opacity: [0, 1], scale: [.91, 1], y: [3, 0],
+      delay: stagger(110, { start: 70 }), duration: 245, ease: 'outBack(1.8)',
+    }),
+  ];
+  const stop = () => animations.forEach((animation) => animation.revert());
+  const unwatch = watchVisualActivity((active) => { if (!active) stop(); }, { reduced: true });
+  return () => { unwatch(); stop(); };
+}
+
 /** 數字由 from 滾到 to（format 自定，例如 k/m 簡寫） */
 export function inkCountTo(
   target: El,

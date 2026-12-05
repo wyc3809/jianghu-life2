@@ -11,3 +11,74 @@
 .ink-forge-score .is-down { color: #8a2f28; }
 .ink-equipment-result-stats { display: grid; justify-items: center; width: 100%; min-width: 0; }
 .ink-forge-rarity { display: inline-block; font-family: var(--ui-title); font-size: 34px; font-weight: 400; letter-spacing: .3em; text-shadow: 0 1px 0 #fff8ec; }
+
+.ink-equipment-result-stats[data-revealed='false'] { visibility: hidden; }
+.ink-equipment-stat-lines {
+  display: grid;
+  width: min(100%, 320px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.ink-equipment-stat-row,
+.ink-equipment-stat-note {
+  min-height: 42px;
+  border-bottom: 1px solid #c0a57668;
+  padding: 4px 9px;
+  color: #292824;
+}
+.ink-equipment-stat-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+}
+.ink-equipment-stat-row[data-tone='red']:first-child {
+  background: linear-gradient(90deg, #a847331b, #b65a3809 74%, transparent);
+}
+.ink-equipment-stat-stamp {
+  display: block;
+  height: 32px;
+  transform-origin: center;
+}
+.ink-equipment-stat-label {
+  font: 400 17px/1.25 var(--ui-title);
+  letter-spacing: .045em;
+}
+.ink-equipment-stat-label[data-stat-label='內力'] { font-family: 'Jianghu Wuxia Titles', var(--game-ui-font); }
+.ink-equipment-stat-value {
+  position: relative;
+  isolation: isolate;
+  color: #292824;
+  font: 700 22px/1.15 Georgia, var(--game-ui-font);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  transform-origin: right center;
+}
+.ink-equipment-stat-row[data-tone='red']:first-child .ink-equipment-stat-value { color: #872e26; }
+.ink-equipment-stat-row[data-tone='red']:first-child .ink-equipment-stat-value::before {
+  content: '';
+  position: absolute;
+  inset: 44% -6px -3px -7px;
+  z-index: -1;
+  opacity: .21;
+  background: var(--ui-brush) center/100% 100% no-repeat;
+}
+.ink-equipment-stat-note {
+  display: flex;
+  align-items: center;
+  color: var(--ui-reading-muted, #665b4d);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ink-equipment-result-stats .ink-forge-score { margin-top: 8px; }
+.ink-equipment-result-stats .ink-forge-score :is(.is-up, .is-down) {
+  padding: 2px 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ink-equipment-result-stats .ink-forge-score .is-up { background: #28674e1a; }
+.ink-equipment-result-stats .ink-forge-score .is-down { background: #8a2f2817; }

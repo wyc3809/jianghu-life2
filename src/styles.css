@@ -3147,7 +3147,7 @@ body .ink-gear-compare-card { display:flex; flex-direction:column; overflow:hidd
   color: var(--ink-mid);
 }
 .ink-gear-compare-current summary { cursor: pointer; }
-.ink-gear-compare-current .ink-forge-lines { margin: 6px auto 0; }
+.ink-gear-compare-current .ink-equipment-stat-lines { margin: 6px auto 0; }
 
 .ink-note--warn {
   color: var(--cinnabar);

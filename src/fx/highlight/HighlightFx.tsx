@@ -552,7 +552,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
               <div className={styles.panelBody}>
                 <p className={styles.panelName}>{panelCard.name}</p>
                 <p className={styles.panelGrade}>{panelCard.identityLabel ?? GRADES[panelCard.grade].name}</p>
-                {panelCard.equipmentResult && <InkEquipmentResultStats result={panelCard.equipmentResult} />}
+                {panelCard.equipmentResult && <InkEquipmentResultStats result={panelCard.equipmentResult} revealed={statsFinal} />}
                 {panelCard.blurb && <p className={styles.blurb}>{panelCard.blurb}</p>}
                 {panelCard.stats?.map((s) => (
                   <div key={s.label} className={styles.stat} data-stat>
