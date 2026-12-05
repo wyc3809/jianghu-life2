@@ -7,8 +7,6 @@
 .ink-forge-result .ink-forge-rarity { font-size: 20px; letter-spacing: .2em; }
 .ink-forge-score { margin: 4px 0 0; font-size: 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; justify-content: center; }
 .ink-forge-score strong { font-size: 22px; color: #8a2f28; font-variant-numeric: tabular-nums; }
-.ink-forge-score .is-up { color: #3d5c4f; }
-.ink-forge-score .is-down { color: #8a2f28; }
 .ink-equipment-result-stats { display: grid; justify-items: center; width: 100%; min-width: 0; }
 .ink-forge-rarity { display: inline-block; font-family: var(--ui-title); font-size: 34px; font-weight: 400; letter-spacing: .3em; text-shadow: 0 1px 0 #fff8ec; }
 
@@ -51,7 +49,8 @@
   position: relative;
   isolation: isolate;
   color: #292824;
-  font: 700 22px/1.15 Georgia, var(--game-ui-font);
+  font-size: 22px;
+  line-height: 1.15;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
@@ -75,10 +74,3 @@
   overflow-wrap: anywhere;
 }
 .ink-equipment-result-stats .ink-forge-score { margin-top: 8px; }
-.ink-equipment-result-stats .ink-forge-score :is(.is-up, .is-down) {
-  padding: 2px 7px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.ink-equipment-result-stats .ink-forge-score .is-up { background: #28674e1a; }
-.ink-equipment-result-stats .ink-forge-score .is-down { background: #8a2f2817; }

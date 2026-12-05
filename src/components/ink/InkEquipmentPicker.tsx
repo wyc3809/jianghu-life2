@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getGearDef, rarityLabel, type GearDef, type GearRarity, type GearSlot } from '@data/equipment/catalog';
 import { displayGearName, listGearAffixes, formatAffixDisplay } from '@data/equipment/affixes';
 import { previewEquipDelta } from '@core/life/equipment';
 import { EQUIPMENT_LABEL, EQUIPMENT_RARITIES, equipmentArtUrl, equipmentCandidates, equipmentPiecePower, equipmentStatRows, type EquipmentSort } from '../../ui/personEquipment';
 import { inkArtUrl } from '../../ui/inkAssets';
+import { inkPopIn } from '../../ui/inkMotion';
 import { InkPersonSheet } from './InkPersonSheet';
 import { newbieGuide } from '@core/life/newbieGuide';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
@@ -32,6 +33,12 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const changed = valid && selectedId !== currentId;
   const preview = valid ? previewEquipDelta(c, selectedId!) : null;
   const rows = equipmentStatRows(current, selected);
+  const comparison = useRef<HTMLTableSectionElement>(null);
+  useLayoutEffect(() => {
+    const changedValues = comparison.current?.querySelectorAll('[data-changed]');
+    const reveal = inkPopIn(changedValues, { step: 38, y: 3 });
+    return () => { reveal?.revert(); };
+  }, [selectedId, currentId]);
   const chooseFilter = (value: string) => {
     if (chooser === 'rarity') setRarity(value as GearRarity | 'all'); else setSort(value as EquipmentSort);
     setChooser(null); setDetails(false); grid.current?.scrollTo({ top: 0 });
@@ -45,7 +52,6 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
           aria-label={candidate ? '查看選中裝備詳情' : '查看目前裝備詳情'} onClick={() => {setDetailTarget(candidate?'selected':'current');setDetails(true);setChooser(null);grid.current?.scrollTo({top:0});}}>
           {def ? displayGearName(def) : candidate ? '尚未選擇' : '空置'}
         </button>
-        <dl className="ink-equipment-stat-deltas">{rows.map(row => <div key={row.label}><dt>{row.label}</dt><dd>{candidate ? row.after : row.before}{candidate && row.delta !== 0 && <span className={row.delta < 0 ? 'is-down' : 'is-up'}>{row.delta > 0 ? '+' : '−'}{Math.abs(row.delta)}</span>}</dd></div>)}</dl>
       </div>
     </div>
   </div>;
@@ -77,8 +83,22 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
       </>}
     </div>
     <section className="ink-equipment-compare" aria-label="換裝比較">
-      {compareColumn(current,false)}<img className="ink-equipment-arrow" src={inkArtUrl('art/parchment-ui/icon-arrow.webp')} alt="更換為" width="34" height="34" />{compareColumn(selected,true)}
-      <span className="ink-visually-hidden">{rows.map(row=>`${row.label} ${row.before} → ${row.after}`).join('，')}</span>
+      {compareColumn(current, false)}
+      <img className="ink-equipment-arrow" src={inkArtUrl('art/parchment-ui/icon-arrow.webp')} alt="" width="34" height="34" />
+      {compareColumn(selected, true)}
+      {rows.length > 0 && <table className="ink-equipment-stat-ledger" aria-label="裝備屬性比較">
+        <thead><tr><th scope="col">屬性</th><th scope="col">目前</th><th scope="col">選中</th><th scope="col">升跌</th></tr></thead>
+        <tbody ref={comparison}>
+          {rows.map(({ label, before, after, delta }) => <tr key={label}>
+            <th scope="row">{label}</th>
+            <td className="ink-stat-number">{before}</td>
+            <td className="ink-stat-number">{selected ? after : '—'}</td>
+            <td>{selected && delta !== 0
+              ? <span className="ink-stat-change" data-direction={delta > 0 ? 'up' : 'down'} data-changed>{delta > 0 ? '+' : '−'}{Math.abs(delta)}</span>
+              : '—'}</td>
+          </tr>)}
+        </tbody>
+      </table>}
     </section>
     {error && <p className="ink-equipment-error" role="alert">{error}</p>}
     <button type="button" className="ink-equipment-confirm" disabled={busy || !changed} onClick={() => {
