@@ -6,11 +6,36 @@ import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import { getEventById, fullCatalog } from '../core/life/eventEngine';
 import { meetsRequirements } from '../core/life/requirements';
+import { createEventSlice } from '../src/store/slices/eventSlice';
+import type { LifeStore } from '../src/store/lifeStore';
+
+function practiceStore() {
+  let store = { state: createNewLife(10) } as LifeStore;
+  const actions = createEventSlice((patch) => { store = { ...store, ...patch }; }, () => store, () => {});
+  return { practice: actions.practice, result: () => store.lastResult };
+}
 
 describe('雅藝系統：琴棋書畫佛道邪學', () => {
   it('exposes all 7 arts', () => {
     const ids = ART_DEFS.map((a) => a.id);
     expect(ids).toEqual(['guqin', 'weiqi', 'poetry', 'painting', 'buddhism', 'daoism', 'darkArts']);
+  });
+
+  it.each(ART_DEFS)('shows the Chinese practice result label for $name', ({ id, name }) => {
+    const store = practiceStore();
+    store.practice('study_art', { artId: id });
+    expect(store.result()?.choiceText).toBe(`修習${name}`);
+  });
+
+  it('uses Chinese labels for an unrecognised art and other actions that leaked raw ids', () => {
+    const store = practiceStore();
+    store.practice('study_art', { artId: 'old_art' });
+    expect(store.result()?.choiceText).toBe('修習雅藝');
+    expect(store.result()?.feedback).toBe('你尚未選定要修習的雅藝。');
+    store.practice('sect_donate');
+    expect(store.result()?.choiceText).toBe('捐獻山門');
+    store.practice('heal_full');
+    expect(store.result()?.choiceText).toBe('名醫療傷');
   });
 
   it('increments proficiency each time studied', () => {
