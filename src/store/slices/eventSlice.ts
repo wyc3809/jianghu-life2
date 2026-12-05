@@ -7,7 +7,8 @@ import {
   resolvePendingEvent,
 } from '@core/life/eventEngine';
 import { meetsRequirements } from '@core/life/requirements';
-import { performPracticeAction, PRACTICE_ACTIONS, type PracticeActionId } from '@core/life/actions';
+import { performPracticeAction, PRACTICE_ACTIONS, SECT_INNER_ACTIONS, type PracticeActionId } from '@core/life/actions';
+import { getArtDef } from '@core/life/arts';
 import { buildLifeSummary } from '@core/life/summary';
 import {
   displayChoiceText,
@@ -23,6 +24,29 @@ import { resolveArcVisitLater } from '@core/life/arcs';
 import { EVENT_ACTION_POINT_COST, hasEnoughActionPoints, spendActionPoints } from '@core/life/actionPoints';
 import { track } from '../../telemetry/events';
 import type { LifeStore } from '../lifeStore';
+
+const EXTRA_PRACTICE_LABELS: Partial<Record<PracticeActionId, string>> = {
+  join_sect: '拜入門派',
+  sect_leave: '離開門派',
+  equip_best: '整裝披掛',
+  forge: '鍛造兵器',
+  seek_master: '尋訪高人',
+  designate_heir: '立嗣傳家',
+  heal: '醫館調養',
+  heal_full: '名醫療傷',
+  forge_fine: '精工鑄器',
+};
+
+function practiceResultLabel(actionId: PracticeActionId, artId?: string): string {
+  if (actionId === 'study_art') {
+    const art = artId ? getArtDef(artId) : undefined;
+    return art ? `修習${art.name}` : '修習雅藝';
+  }
+  return PRACTICE_ACTIONS.find((action) => action.id === actionId)?.label
+    ?? SECT_INNER_ACTIONS.find((action) => action.id === actionId)?.label
+    ?? EXTRA_PRACTICE_LABELS[actionId]
+    ?? '修煉';
+}
 
 export function createEventSlice(
   set: (partial: Partial<LifeStore>) => void,
@@ -86,7 +110,7 @@ export function createEventSlice(
           : {
               title: event.title,
               choiceText: displayChoiceText(choice?.text, choiceId),
-              feedback: sanitizePlayerLine(resultFeedback) || resultFeedback,
+              feedback: sanitizePlayerLine(resultFeedback) || '事畢。',
               deltas: sanitizePlayerLines(resultDeltas),
               learnBeforeText,
             },
@@ -135,28 +159,6 @@ export function createEventSlice(
         }
       });
       if (next !== state) void save(next);
-      const label =
-        PRACTICE_ACTIONS.find((a) => a.id === actionId)?.label ??
-        ({
-          join_sect: '拜入門派',
-          sect_duty: '門派差事',
-          sect_ask_elder: '請教長老',
-          sect_spar: '師門比武',
-          sect_guard: '守護山門',
-          sect_meditate: '靜室修煉',
-          sect_leave: '離開門派',
-          equip_best: '整裝披掛',
-          train_martial: '苦練外功',
-          train_internal: '打坐運功',
-          temper_body: '淬體強身',
-          forge: '鍛造兵器',
-          seek_master: '尋訪高人',
-          seek_child: '求子添丁',
-          designate_heir: '立嗣傳家',
-          sect_namecard: '名帖往來',
-          sect_politics: '山門站隊',
-        } as Record<string, string>)[actionId] ??
-        actionId;
       const startedCombat = Boolean(next.pendingCombat);
       const parted = partitionStoryAndDeltas(logs);
       set({
@@ -176,7 +178,7 @@ export function createEventSlice(
           ? null
           : {
               title: '修煉',
-              choiceText: label,
+              choiceText: practiceResultLabel(actionId, opts?.artId),
               feedback: parted.story || sanitizePlayerLine(logs[0] ?? '事畢。'),
               deltas: parted.deltas,
             },
