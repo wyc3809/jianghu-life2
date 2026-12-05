@@ -15,8 +15,8 @@ import { SECT_UNIFORM_GROUPS,uniformsForSect,FREE_FASHIONS,costumeLabel } from '
 import { canWearCostume,type CostumeIdentity } from '@interfaces/costumes';
 
 /** 靜態頭像／全身立繪同樣由角色造型組合，沒有獨立的預設男俠圖。 */
-export function AppearanceCanvas({ appearance, mode='figure', pose='idle', className='', label='人物造型' }: {
-  appearance: CharacterAppearance; mode?:'figure'|'portrait';pose?:AppearancePose;className?:string;label?:string;
+export function AppearanceCanvas({ appearance, mode='figure', pose='idle', className='', label='人物造型', centerFace=false }: {
+  appearance: CharacterAppearance; mode?:'figure'|'portrait';pose?:AppearancePose;className?:string;label?:string;centerFace?:boolean;
 }) {
   const ref=useRef<HTMLCanvasElement>(null),key=appearanceKey(appearance);
   const [failed,setFailed]=useState(false);
@@ -28,7 +28,7 @@ export function AppearanceCanvas({ appearance, mode='figure', pose='idle', class
         const box=target.getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height),dpr=Math.min(2,devicePixelRatio||1);
         target.width=Math.round(w*dpr);target.height=Math.round(h*dpr);
         const ctx=target.getContext('2d')!;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-        drawManhuaFigure(ctx,illustration,appearance,w,h,mode==='portrait');target.dataset.artStyle='manhua';target.dataset.renderedAppearance=key;setFailed(false);return;
+        drawManhuaFigure(ctx,illustration,appearance,w,h,mode==='portrait',centerFace);target.dataset.artStyle='manhua';target.dataset.renderedAppearance=key;setFailed(false);return;
       }
       const assets=await loadAppearanceAssets();
       await assets.spine?.prepare(appearance,pose==='seated'?'seated':'idle');if(cancelled)return;
@@ -49,23 +49,24 @@ export function AppearanceCanvas({ appearance, mode='figure', pose='idle', class
     }catch{if(!cancelled)setFailed(true);}};
     void paint();const observer=new ResizeObserver(()=>void paint());observer.observe(target);
     return()=>{cancelled=true;observer.disconnect();};
-  },[key,mode,pose]);
+  },[key,mode,pose,centerFace]);
   return <canvas ref={ref} className={`ink-appearance-canvas ${className}`} aria-label={failed?'人物造型暫未載入':label} role="img" data-appearance={key}/>;
 }
 
 /** 頭像保留原有器物菱形牌章；真正人物外觀由同一資料繪畫。 */
-export function AppearanceBadge({ character, size = 60, className = '', seasonTier }: {
+export function AppearanceBadge({ character, size = 60, className = '', seasonTier, centerFace = false }: {
   character: { appearance?: unknown; gender?: string } & CostumeIdentity;
   size?: number;
   className?: string;
   seasonTier?: number;
+  centerFace?: boolean;
 }) {
   const frame = seasonTier != null && SEASON_TIERS[seasonTier]
     ? inkArtUrl(`art/badges/season-${seasonTier}.webp`)
     : null;
   return <span className={`ink-appearance-badge ${className}`} style={{ width: size, height: size }} aria-hidden="true">
     <img src={inkArtUrl('art/badges/slate.webp')} alt="" />
-    <AppearanceCanvas appearance={appearanceOf(character)} mode="portrait" />
+    <AppearanceCanvas appearance={appearanceOf(character)} mode="portrait" centerFace={centerFace} />
     {frame && <img src={frame} alt="" decoding="async" />}
   </span>;
 }

@@ -54,9 +54,17 @@ export function loadManhuaFigure(value:unknown):Promise<CanvasImageSource>{
 }
 
 /** 完整圖等比例顯示；頭像只裁上半幅，不對頭身分件或改變雙腳比例。 */
-export function drawManhuaFigure(ctx:CanvasRenderingContext2D,image:CanvasImageSource,value:unknown,w:number,h:number,portrait:boolean):void{
+export function drawManhuaFigure(ctx:CanvasRenderingContext2D,image:CanvasImageSource,value:unknown,w:number,h:number,portrait:boolean,diamond = false):void{
   const a=readAppearance(value),spec=specFor(a);
-  if(portrait){const [x,y,cw,ch]=spec.portrait;const size=Math.min(w,h);ctx.drawImage(image,x,y,cw,ch,(w-size)/2,(h-size)/2,size,size);return;}
+  if (portrait) {
+    const [x, y, cw, ch] = spec.portrait;
+    const size = Math.min(w, h);
+    // 方形頭像有上半身；菱形牌章以面部為中心，避免斜邊切走臉。
+    const sx = diamond ? x + cw * .13 : x;
+    const sy = diamond ? Math.max(0, y - ch * .12) : y;
+    ctx.drawImage(image, sx, sy, cw, ch, (w - size) / 2, (h - size) / 2, size, size);
+    return;
+  }
   const [left,top,right,bottom]=spec.bounds;
   const scale=Math.min(w*.94/(right-left),h*.9/(bottom-top));
   ctx.drawImage(image,w*.5-(left+right)*.5*scale,h*.95-bottom*scale,catalog.width*scale,catalog.height*scale);

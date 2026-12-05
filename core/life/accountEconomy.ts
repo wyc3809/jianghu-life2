@@ -1,7 +1,7 @@
 import type { AncestryMeta, AccountEconomy } from '@interfaces/ancestry';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { DAILY_TASK_JADE, DAILY_TASK_LIMIT, GUIDE_STEP_JADE, GUIDE_MAJOR_JADE, BREAKTHROUGH_FIRST_JADE, BREAKTHROUGH_JADE_STEP, LEGACY_TIER_RECEIPTS } from '@data/redesign/martialEconomyParams';
-import { NEWBIE_TRIAL } from '@data/redesign/newbie';
+import { newbieEquipmentDone } from './equipment';
 import { ownedVolumes } from './volumes';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
 
@@ -74,7 +74,7 @@ export function claimDailyTask(meta:AncestryMeta,id:string):boolean {
 
 export const GROWTH_GUIDES = [
   {id:'trial',name:'初試身手',detail:'完成新手試煉',major:false,done:(s:LifeGameState)=>Boolean(s.character.flags.newbie_trial_won)},
-  {id:'equip',name:'整裝出發',detail:'裝備試煉所得兵器',major:false,done:(s:LifeGameState)=>Boolean(s.character.flags.newbie_trial_won)&&s.character.equipment.weapon===NEWBIE_TRIAL.rewardGearId},
+  {id:'equip',name:'整裝出發',detail:'裝備試煉所得兵器',major:false,done:(s:LifeGameState)=>newbieEquipmentDone(s.character)},
   {id:'support',name:'內外兼修',detail:'裝備內功及身法',major:false,done:(s:LifeGameState)=>Object.values(supportMartialSlots(s.character)).every(Boolean)},
   {id:'duel_set',name:'整備對戰',detail:'在人物頁保存對戰配搭',major:false,done:(s:LifeGameState)=>Boolean(s.character.flags.duel_loadout_saved)},
   {id:'volumes3',name:'三式成章',detail:'任一外功學得三卷',major:true,done:(s:LifeGameState)=>s.character.skills.some(id=>ownedVolumes(s.character,id).length>=3)},

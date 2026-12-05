@@ -13,6 +13,7 @@ import {
   canAttemptBreakthrough,
   currentCultivationTier, nextCultivationLevel, isMinorBreakthrough } from './cultivation';
 import { startCombat } from './combat';
+import { newbieEquipmentDone } from './equipment';
 
 export type GoalAction = 'trial' | 'equip' | 'breakthrough';
 
@@ -49,7 +50,7 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
         actionLabel: '應戰',
       };
     }
-    if (c.equipment[reward.slot] !== reward.id) {
+    if (!newbieEquipmentDone(c)) {
       const curId = c.equipment[reward.slot];
       const cur = curId ? getGearDef(curId) : undefined;
       const from = cur?.attack ?? 0;
@@ -124,7 +125,5 @@ export function ensureNewbieReward(state: LifeGameState): boolean {
 /** 換好裝之後第一次過月：新手完成（之後目標標「當前目標」） */
 export function settleNewbie(state: LifeGameState): void {
   const c = state.character;
-  if (!newbieActive(state) || !c.flags.newbie_trial_won) return;
-  const reward = getGearDef(NEWBIE_TRIAL.rewardGearId);
-  if (reward && c.equipment[reward.slot] === reward.id) c.flags.newbie_done = true;
+  if (newbieActive(state) && newbieEquipmentDone(c)) c.flags.newbie_done = true;
 }

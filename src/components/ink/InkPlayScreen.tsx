@@ -634,7 +634,7 @@ export function InkPlayScreen({ state }: Props) {
               setPersonView('main');
             }}
           >
-            <AppearanceBadge character={c} size={60} className="ink-hud-person-badge" />
+            <AppearanceBadge character={c} size={60} className="ink-hud-person-badge" centerFace />
           </button>
           <div className="ink-identity">
             <h2 className="ink-name">
