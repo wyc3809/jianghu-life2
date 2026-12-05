@@ -1,7 +1,7 @@
 {
   "name": "jianghu-engine",
   "private": true,
-  "version": "0.131.8-ea",
+  "version": "0.131.9-ea",
   "type": "module",
   "scripts": {
     "dev": "vite",
