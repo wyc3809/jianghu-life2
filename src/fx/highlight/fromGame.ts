@@ -8,7 +8,7 @@ import { VOLUME_NUMERALS } from '@data/skills/volumes';
 import type { LifeGameState, LifeMoment } from '@interfaces/lifeEngine';
 import type { BreakthroughResult } from '@core/life/cultivation';
 import { getGearDef, rarityLabel, type GearDef, type GearRarity } from '@data/equipment/catalog';
-import { equipmentArtUrl } from '../../ui/equipmentArt';
+import { equipmentArtUrl, equipmentResult } from '../../ui/personEquipment';
 import { jianghuPrestige } from '@core/life/jianghuPrestige';
 import { MARTIAL_RANKS } from '@core/life/martialRanks';
 import { getSkillDef } from '@data/skills/catalog';
@@ -41,25 +41,9 @@ function gearPattern(def: GearDef): CardPattern {
   return def.slot === 'weapon' ? 'blade' : def.slot === 'armor' || def.slot === 'cloak' ? 'guard' : 'charm';
 }
 
-function gearStats(def: GearDef, equipped: GearDef | undefined): RewardStat[] {
-  const rows: [string, keyof GearDef][] = [
-    ['攻擊', 'attack'],
-    ['防禦', 'defense'],
-    ['氣血上限', 'maxHpBonus'],
-    ['內力上限', 'maxQiBonus'],
-    ['武學', 'martialBonus'],
-  ];
-  return rows
-    .filter(([, k]) => typeof def[k] === 'number' && (def[k] as number) !== 0)
-    .map(([label, k]) => ({ label, from: (equipped?.[k] as number | undefined) ?? 0, to: def[k] as number }))
-    .slice(0, 3);
-}
-
 function lootConfig(state: LifeGameState, gearId: string): HighlightConfig | null {
   const def = getGearDef(gearId);
   if (!def) return null;
-  const equippedId = state.character.equipment?.[def.slot];
-  const equipped = equippedId && equippedId !== gearId ? getGearDef(equippedId) : undefined;
   const g = RARITY_GRADE[def.rarity];
   return {
     subject: 'chest',
@@ -73,12 +57,11 @@ function lootConfig(state: LifeGameState, gearId: string): HighlightConfig | nul
         id: def.id,
         icon: gearIcon(def),
         equipmentArt: equipmentArtUrl(def),
+        equipmentResult: equipmentResult(state.character, def),
         pattern: gearPattern(def),
         name: def.name,
         grade: g,
         isNew: g >= 2,
-        blurb: def.special ? `${def.special.name}：${def.special.description}` : def.description,
-        stats: gearStats(def, equipped),
       },
     ],
   };

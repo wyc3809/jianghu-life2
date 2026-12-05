@@ -1001,3 +1001,17 @@
 .root[data-subject='token'] .beams { display:none; }
 .root[data-subject='token'] .title,.root[data-subject='token'] .title span,.root[data-subject='token'] .claim { font-family:var(--ui-title)!important; }
 .root[data-subject='token'][data-phase='settle'] .seal { filter:none; }
+
+.root[data-equipment] .reveal {
+  max-height: 68dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 6px;
+}
+.root[data-equipment] .reveal > * { flex-shrink: 0; }
+.root[data-equipment] .panel {
+  box-sizing: border-box;
+  display: block;
+  text-align: center;
+}
+.root[data-equipment] .panel .art { margin: 0 auto; }

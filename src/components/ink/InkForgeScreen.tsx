@@ -8,7 +8,7 @@
  * 動畫經 animejs（同 src/ui/inkMotion.ts 一樣受減少動態設定控制），全部可以跳過。
  */
 import { animate } from 'animejs';
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import {
   GEAR_SLOT_META,
@@ -41,7 +41,8 @@ import { formatGearCombatLine, formatGearSpecialLine, formatGearStatLine } from 
 import { useLifeStore } from '../../store/lifeStore';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { inkCountTo, inkPopIn, inkShake, inkStamp, motionReduced } from '../../ui/inkMotion';
-import { equipmentArtUrl, equipmentPiecePower } from '../../ui/personEquipment';
+import { equipmentArtUrl, equipmentResult } from '../../ui/personEquipment';
+import { InkEquipmentResultStats } from './InkEquipmentResultStats';
 import { InkPersonSheet } from './InkPersonSheet';
 import './forge-screen.css';
 
@@ -319,9 +320,10 @@ function ForgeDone({ state, onAgain, onClose }: { state: LifeGameState; onAgain:
   const def = getGearDef(rec.itemId);
   const scoreRef = useRef<HTMLElement>(null);
   const [notice, setNotice] = useState('');
-  const current = def ? getGearDef(c.equipment[def.slot] ?? '') : undefined;
-  const power = useMemo(() => (def ? equipmentPiecePower(c, def) : 0), [c, def]);
-  const currentPower = useMemo(() => (current ? equipmentPiecePower(c, current) : 0), [c, current]);
+  const finalLines = rec.strikes.at(-1)?.lines;
+  const savedLines = finalLines?.length ? [...finalLines, ...(rec.special ? [rec.special] : [])] : undefined;
+  const result = def ? equipmentResult(c, def, savedLines) : null;
+  const power = result?.power ?? 0;
   const nameRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -329,29 +331,21 @@ function ForgeDone({ state, onAgain, onClose }: { state: LifeGameState; onAgain:
     inkCountTo(scoreRef.current, 0, power, (n) => Math.round(n).toLocaleString('zh-Hant'));
   }, [power]);
 
-  if (!def) {
+  if (!def || !result) {
     return <div className="ink-forge-done"><p>此件已熔煉。</p><div className="ink-forge-actions"><button type="button" onClick={onAgain}>再鍛一件</button></div></div>;
   }
   const equipped = isForgedEquipped(state, def.id);
-  // 同敲擊時同一套字眼（攻擊、內力…），再加絕技
-  const finalLines = rec.itemId === def.id ? rec.strikes.at(-1)?.lines ?? [] : [];
-  const doneLines = finalLines.length ? [...finalLines, ...(rec.special ? [rec.special] : [])] : gearLines(def);
-  const slotLabel = GEAR_SLOT_META.find((s) => s.id === def.slot)?.label ?? '';
-  const delta = power - currentPower;
   const reveal = FORGE_RARITIES.indexOf(def.rarity) >= FORGE_RARITIES.indexOf('rare');
   return (
     <div className="ink-forge-done">
       <div className="ink-forge-result">
         {!reveal && <img src={forgeArt(`burst-${def.rarity}`)} alt="" className="ink-forge-result-ring" draggable={false} />}
-        <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{RARITY_SHORT[def.rarity]}品 · {slotLabel}</p>
+        <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{RARITY_SHORT[def.rarity]}品 · {result.slotLabel}</p>
         <h3 ref={nameRef} className={RARITY_COLOR_CLASS[def.rarity]}>{def.name}</h3>
         {reveal ? <ForgeReveal key={def.id} def={def} /> : (
           <img className="ink-forge-result-icon" src={equipmentArtUrl(def, def.slot)} alt="" width={96} height={96} draggable={false} />
         )}
-        <ul className="ink-forge-lines">{doneLines.map((line) => <li key={line}>{line}</li>)}</ul>
-        <p className="ink-forge-score">裝備評分 <strong ref={scoreRef}>{power.toLocaleString('zh-Hant')}</strong>
-          <span className={delta >= 0 ? 'is-up' : 'is-down'}>{current ? `較現有${delta >= 0 ? '＋' : '－'}${Math.abs(delta).toLocaleString('zh-Hant')}` : `${slotLabel}欄空置`}</span>
-        </p>
+        <InkEquipmentResultStats result={result} scoreRef={scoreRef} />
       </div>
       {notice && <p className="ink-forge-notice" role="status">{notice}</p>}
       <div className="ink-forge-actions ink-forge-actions--three">

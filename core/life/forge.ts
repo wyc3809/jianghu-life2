@@ -205,9 +205,25 @@ function lineValue(spec: LineSpec, rarity: GearRarity): number {
   return Math.max(1, Math.round(raw));
 }
 
+function statText(key: ForgeStatKey, value: number): string {
+  const amount = PCT_KEYS.includes(key) ? `${Math.round(Math.abs(value) * 100)}%` : Math.abs(value);
+  return `${STAT_LABEL[key]}${value < 0 ? '－' : '＋'}${amount}`;
+}
+
 function lineText(spec: LineSpec, rarity: GearRarity): string {
-  const v = lineValue(spec, rarity);
-  return PCT_KEYS.includes(spec.key) ? `${STAT_LABEL[spec.key]}＋${Math.round(v * 100)}%` : `${STAT_LABEL[spec.key]}＋${v}`;
+  return statText(spec.key, lineValue(spec, rarity));
+}
+
+/** 完成鍛造及獲得裝備共用字眼，每項實際屬性獨立一行。 */
+export function forgeEquipmentLines(def: GearDef): string[] {
+  const values: Partial<Record<ForgeStatKey, number>> = { ...def, ...def.combat };
+  const lines: string[] = [];
+  for (const key of Object.keys(STAT_LABEL) as ForgeStatKey[]) {
+    const value = values[key];
+    if (value) lines.push(statText(key, value));
+  }
+  if (def.special) lines.push(describeSpecial(def.special));
+  return lines;
 }
 
 /** 底材名（部位或兵器種類） */
