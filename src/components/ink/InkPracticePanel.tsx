@@ -200,16 +200,14 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
               <button
                 key={a.id}
                 type="button"
-                className="ink-practice-btn"
+                className="ink-practice-btn ink-art-study"
                 disabled={busy}
                 onClick={() => {
                   onPractice('study_art', { artId: a.id });
                 }}
               >
-                <strong>{a.name}</strong>
-                <span>
-                  {a.hint} · 熟練度 {artProficiency(state, a.id)}
-                </span>
+                <span className="ink-art-study-copy"><strong>{a.name}</strong><span>{a.hint}</span></span>
+                <span className="ink-art-study-proficiency"><small>熟練度</small><b className="ink-stat-number">{artProficiency(state, a.id)}</b></span>
               </button>
             ))}
           </div>

@@ -39,7 +39,7 @@ export function InkEquipmentStatLines({ lines, animate = false }: { lines: reado
             <InkBadge tone={mark.tone} src={inkIconUrl(mark.icon, 32)} size={32} />
           </span>
           <span className="ink-equipment-stat-label" data-stat-label={label}>{label}</span>
-          <strong className="ink-equipment-stat-value" data-stat-value>{stat[2]}</strong>
+          <strong className="ink-equipment-stat-value ink-stat-number" data-stat-value>{stat[2]}</strong>
         </li>
       ) : (
         <li key={`${index}-${line}`} className="ink-equipment-stat-note" data-stat-label>{line}</li>
@@ -57,7 +57,7 @@ export function InkEquipmentResultStats({ result, scoreRef, revealed = true }: {
   return <div className="ink-equipment-result-stats" data-revealed={revealed}>
     <InkEquipmentStatLines lines={result.lines} animate={revealed} />
     <p className="ink-forge-score">裝備評分 <strong ref={scoreRef}>{power.toLocaleString('zh-Hant')}</strong>
-      <span className={delta === null ? undefined : delta < 0 ? 'is-down' : 'is-up'}>
+      <span className={delta === null ? undefined : 'ink-stat-change'} data-direction={delta === null ? undefined : delta < 0 ? 'down' : 'up'}>
         {delta === null ? `${slotLabel}欄空置` : `較現有${delta >= 0 ? '＋' : '－'}${Math.abs(delta).toLocaleString('zh-Hant')}`}
       </span>
     </p>

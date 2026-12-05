@@ -219,17 +219,27 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
         </div>
       )}
 
-      <div className="ink-world-boss-card">
-        <p>本週最高 <strong>{pct(status.bestRatio)}</strong>{status.tierIndex >= 0 && <> · 「{WORLD_BOSS_TIERS[status.tierIndex]!.name}」</>}</p>
-        <p>下週論功：{worldBossRewardText(status.tierIndex)}</p>
-        <ol className="ink-world-boss-tiers">
-          {WORLD_BOSS_TIERS.map((t, i) => (
-            <li key={t.name} className={i === status.tierIndex ? 'is-current' : i < status.tierIndex ? 'is-passed' : ''}>
-              <b>{t.name}</b><span>≥ {pct(t.minRatio)}</span><small>{t.tables.map((r) => FORGE_RARITY_NAME[r]).join('＋')}</small>
-            </li>
-          ))}
+      <section className="ink-world-boss-card ink-world-boss-merit" aria-label="本週論功">
+        <div className="ink-world-boss-best">
+          <h3>本週最高</h3><strong className="ink-stat-number">{pct(status.bestRatio)}</strong>
+        </div>
+        <p className="ink-world-boss-prize">下週論功 · {worldBossRewardText(status.tierIndex)}</p>
+        <ol className="ink-world-boss-tiers" role="list" aria-label="論功門檻">
+          {WORLD_BOSS_TIERS.map((tier, index) => {
+            const current = index === status.tierIndex;
+            const next = index === status.tierIndex + 1;
+            return <li key={tier.name} aria-current={current ? 'step' : undefined} data-next={next || undefined}>
+              <div className="ink-world-boss-tier-name">
+                <b>{tier.name}</b>
+                {current && <span className="ink-stat-change" data-direction="up">目前</span>}
+                {next && <span className="ink-world-boss-tier-next">下一檔</span>}
+              </div>
+              <small>{tier.tables.map((rarity) => FORGE_RARITY_NAME[rarity]).join('＋')}</small>
+              <span className="ink-stat-number">≥ {pct(tier.minRatio)}</span>
+            </li>;
+          })}
         </ol>
-      </div>
+      </section>
 
       <div className="ink-world-boss-card ink-world-boss-shared">
         {shared === 'loading' && <p>正在探聽全服戰況……</p>}
