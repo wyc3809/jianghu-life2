@@ -7461,22 +7461,19 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 .ink-result-notice {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 8px 2px 2px;
-  border: 1px solid rgba(163, 58, 50, 0.35);
-  border-radius: 2px;
+  gap: 7px;
+  padding: 2px 6px 2px 0;
   font-size: 0.8rem;
   color: var(--ink);
-  background: rgba(250, 246, 238, 0.85);
+  overflow-wrap: anywhere;
 }
 
 .ink-result-notice b {
-  padding: 1px 5px;
-  border-radius: 1px;
+  flex: none;
+  padding: 2px 6px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--paper-bright);
-  background: var(--cinnabar);
+  color: var(--ui-feedback-red);
 }
 
 /* 此番消長：一排細標籤（加＝墨、減＝朱砂） */
@@ -7497,32 +7494,24 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 
 .ink-delta-chip {
   display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 3px 9px;
-  border: 1px solid rgba(26, 26, 26, 0.16);
-  border-radius: 2px;
-  font-size: 0.86rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 5px;
+  max-width: 100%;
+  padding: 4px 10px;
+  font-size: .875rem;
   color: var(--ink);
-  background: rgba(250, 246, 238, 0.9);
   animation: inkPopupFade var(--motion-base) var(--ease-ink) calc(var(--i, 0) * 45ms) both;
 }
 
+.ink-delta-chip-label, .ink-delta-chip-note { min-width: 0; overflow-wrap: anywhere; }
 .ink-delta-chip-value {
+  font-family: Georgia, var(--game-ui-font);
+  font-size: .95rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.ink-delta-chip--up .ink-delta-chip-value {
-  color: #3d5c4f;
-}
-
-.ink-delta-chip--down {
-  border-color: rgba(163, 58, 50, 0.35);
-}
-
-.ink-delta-chip--down .ink-delta-chip-value {
-  color: var(--cinnabar);
+  white-space: nowrap;
 }
 
 .ink-delta-chip-note {
@@ -7533,14 +7522,8 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 .ink-delta-chip--note,
 .ink-delta-chip--learn {
   flex-basis: 100%;
-  justify-content: center;
-  font-size: 0.82rem;
+  text-align: center;
   color: var(--ink-mid);
-}
-
-.ink-delta-chip--learn {
-  color: var(--cinnabar);
-  border-color: rgba(163, 58, 50, 0.4);
 }
 
 /* ===== 成就動畫（InkAchievementToast）：頂部紙籤跌落 → 印壓 → 逐字寫 → 金光掃 → 收起 ===== */
@@ -9611,11 +9594,8 @@ html[data-ink-motion='reduce'] .ink-hud-rating-gain { animation: none; }
   filter: drop-shadow(0 2px 2px rgba(46, 38, 34, 0.22));
 }
 
-.ink-delta-chip {
-  align-items: center;
-}
-
 .ink-delta-chip .ink-icon {
+  flex: none;
   margin: -2px 0 -2px -4px;
 }
 
