@@ -51,8 +51,19 @@
 .ink-world-boss-tiers small { font-size: 12px; line-height: 1.3; color: var(--ui-reading-muted); }
 .ink-world-boss-tiers .ink-stat-number { font-size: 16px; text-align: right; white-space: nowrap; }
 .ink-world-boss-tiers [aria-current='step'] {
-  background: linear-gradient(90deg, #28674e23, #28674e05);
+  position: relative;
+  isolation: isolate;
   color: var(--ui-feedback-jade);
+}
+.ink-world-boss-tiers [aria-current='step']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #54826745;
+  -webkit-mask: var(--ui-caption) center/100% 100% no-repeat;
+  mask: var(--ui-caption) center/100% 100% no-repeat;
 }
 .ink-world-boss-shared p { display: flex; justify-content: space-between; gap: 8px; }
 .ink-world-boss-shared .ink-world-boss-mine { display: block; font-size: 13px; color: #5a5648; }

@@ -531,7 +531,17 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: #e9eee4; bord
   line-height: 1.45;
   white-space: nowrap;
 }
-.ink-stat-change[data-direction='up'] { color: var(--ui-feedback-jade); background: #28674e1a; }
+.ink-stat-change[data-direction='up'] { position: relative; isolation: isolate; color: var(--ui-feedback-jade); }
+.ink-stat-change[data-direction='up']::before {
+  content: '';
+  position: absolute;
+  inset: 0 -3px;
+  z-index: -1;
+  pointer-events: none;
+  background: #54826762;
+  -webkit-mask: var(--ui-caption) center/100% 100% no-repeat;
+  mask: var(--ui-caption) center/100% 100% no-repeat;
+}
 .ink-stat-change[data-direction='down'] { color: var(--ui-feedback-red); background: #8a2f2817; }
 
 body .ink-equipment-stat-ledger {
