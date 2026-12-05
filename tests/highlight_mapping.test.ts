@@ -3,7 +3,8 @@ import { breakthroughHighlight, momentHighlight } from '../src/fx/highlight/from
 import { GRADES } from '../src/fx/highlight/grades';
 import { createNewLife } from '../core/life/gameState';
 import { grantGear } from '../core/life/equipment';
-import { GEAR_CATALOG } from '../data/equipment/catalog';
+import { GEAR_CATALOG, getGearDef } from '../data/equipment/catalog';
+import { equipmentPiecePower, equipmentResult } from '../src/ui/personEquipment';
 import { initRng } from '../core/random';
 
 function fresh() {
@@ -38,6 +39,24 @@ describe('highlight fx mapping (高光時刻)', () => {
       (rank) => momentHighlight(state, { kind: 'rank', name: '驚鴻劍', rank, rankName: 'x' })!.targetGrade,
     );
     expect(grades).toEqual([2, 3, 5]);
+  });
+
+  it('shows the same equipment lines and score comparison as forge results', () => {
+    const state = fresh();
+    const reward = GEAR_CATALOG.find((g) => g.slot === 'weapon' && g.special && g.combat?.bleedChance)!;
+    const current = getGearDef(state.character.equipment.weapon!)!;
+    const model = equipmentResult(state.character, reward);
+    const card = momentHighlight(state, { kind: 'loot', gearId: reward.id })!.rewards[0];
+
+    expect(card.equipmentResult).toEqual(model);
+    expect(model.lines).toContain(`攻擊＋${reward.attack}`);
+    expect(model.lines).toContain(`流血＋${Math.round(reward.combat!.bleedChance! * 100)}%`);
+    expect(model.lines.at(-1)).toContain(`絕技·${reward.special!.name}`);
+    expect(model.delta).toBe(model.power - equipmentPiecePower(state.character, current));
+    expect(card.stats).toBeUndefined();
+
+    state.character.equipment.weapon = null;
+    expect(equipmentResult(state.character, reward).delta).toBeNull();
   });
 
   it('test_highlight_titles_and_injuries_keep_ink_effect', () => {

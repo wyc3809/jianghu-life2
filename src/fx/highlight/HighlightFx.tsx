@@ -19,6 +19,7 @@ import { gachaRewardImageUrl } from './codexAppearance';
 import { preloadCodexTextures } from './scene/codexTextures';
 import { preloadChestTextures } from './scene/chestMaterials';
 import { preloadTokenTexture } from './scene/tokenMaterials';
+import { InkEquipmentResultStats } from '../../components/ink/InkEquipmentResultStats';
 import { holdHighlightVisibility } from '../../ui/highlightVisibility';
 
 /** 霞鶩文楷 TC（繁體毛筆楷書，同朱砂印同一字型） */
@@ -205,9 +206,8 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
   useLayoutEffect(() => {
     if (!revealed) return;
     const d = director.current;
-    const host = cardsRef.current;
-    if (!d || !host) return;
-    const cards = Array.from(host.querySelectorAll<HTMLElement>('[data-card]'));
+    if (!d) return;
+    const cards = Array.from(cardsRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
     if (reduce || rootRef.current?.dataset.skipped === '1') {
       gsap.set(cards, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
       gsap.set(panelRef.current, { opacity: 1 });
@@ -443,6 +443,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
       tabIndex={-1}
       data-subject={config.subject}
       data-phase={phase}
+      data-equipment={panelCard?.equipmentResult ? "" : undefined}
       data-quick-action={renderRewardAction ? '1' : undefined}
       data-top={topGrade ? '1' : undefined}
       data-reduce={reduce ? '1' : undefined}
@@ -551,6 +552,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
               <div className={styles.panelBody}>
                 <p className={styles.panelName}>{panelCard.name}</p>
                 <p className={styles.panelGrade}>{panelCard.identityLabel ?? GRADES[panelCard.grade].name}</p>
+                {panelCard.equipmentResult && <InkEquipmentResultStats result={panelCard.equipmentResult} />}
                 {panelCard.blurb && <p className={styles.blurb}>{panelCard.blurb}</p>}
                 {panelCard.stats?.map((s) => (
                   <div key={s.label} className={styles.stat} data-stat>
@@ -568,7 +570,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
               </div>
             </div>
           )}
-          <div ref={cardsRef} className={styles.cards}>
+          {!(panelCard?.equipmentResult && config.rewards.length === 1) && <div ref={cardsRef} className={styles.cards}>
             {config.rewards.map((card, i) => (
               <button
                 key={card.id}
@@ -603,7 +605,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
                 )}
               </button>
             ))}
-          </div>
+          </div>}
           {renderRewardAction && panelCard ? (
             <div className={styles.claimActions}>
               {renderRewardAction(panelCard, phase === 'settle')}

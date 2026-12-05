@@ -2,10 +2,10 @@ import { InkModal } from './InkModal';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getGearDef, rarityLabel, RARITY_COLOR_CLASS } from '@data/equipment/catalog';
-import { SLOT_LABEL, displayGearName } from '@data/equipment/affixes';
-import { formatGearFullSummary } from '@data/equipment/catalog';
-import { previewEquipDelta } from '@core/life/equipment';
-import { equipmentArtUrl } from '../../ui/equipmentArt';
+import { displayGearName } from '@data/equipment/affixes';
+import { forgeEquipmentLines } from '@core/life/forge';
+import { equipmentArtUrl, equipmentResult } from '../../ui/personEquipment';
+import { InkEquipmentResultStats, InkEquipmentStatLines } from './InkEquipmentResultStats';
 
 type Props = {
   state: LifeGameState;
@@ -15,15 +15,12 @@ type Props = {
 };
 
 export function InkGearCompareModal({ state, onEquip, onKeep, onCompare }: Props) {
-  const gearId = state.pendingGearCompare?.gearId;
-  if (!gearId) return null;
-  const def = getGearDef(gearId);
+  const def = getGearDef(state.pendingGearCompare?.gearId ?? '');
   if (!def) return null;
 
   const c = state.character;
-  const equippedId = c.equipment?.[def.slot] ?? null;
-  const equippedDef = equippedId ? getGearDef(equippedId) : undefined;
-  const preview = previewEquipDelta(c, gearId);
+  const equippedDef = getGearDef(c.equipment?.[def.slot] ?? '');
+  const result = equipmentResult(c, def);
 
   return createPortal(
     <InkModal className="ink-modal" aria-label="獲得新裝備" onDismiss={onKeep}>
@@ -33,42 +30,18 @@ export function InkGearCompareModal({ state, onEquip, onKeep, onCompare }: Props
         </header>
 
         <div className="ink-gear-compare-body">
-        <p className="ink-gear-compare-slot">{SLOT_LABEL[def.slot]}</p>
-
-        <div className="ink-gear-compare-cols">
-          <div className="ink-gear-compare-col">
-            <p className="ink-gear-compare-label">現有</p>
-            {equippedDef ? (
-              <>
-                <img className="ink-gear-compare-art" src={equipmentArtUrl(equippedDef)} alt={`${displayGearName(equippedDef)}立繪`} width="80" height="80"/>
-                <strong className={`ink-gear-name ${RARITY_COLOR_CLASS[equippedDef.rarity]}`}>
-                  {displayGearName(equippedDef)}
-                </strong>
-                <p className="ink-gear-meta">{rarityLabel[equippedDef.rarity]}</p>
-                <p className="ink-gear-compare-summary">{formatGearFullSummary(equippedDef)}</p>
-              </>
-            ) : (
-              <p className="ink-gear-empty">此槽尚空</p>
-            )}
+          <div className="ink-forge-result">
+            <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{rarityLabel[def.rarity]} · {result.slotLabel}</p>
+            <h3 className={RARITY_COLOR_CLASS[def.rarity]}>{displayGearName(def)}</h3>
+            <img className="ink-forge-result-icon" src={equipmentArtUrl(def)} alt="" width={96} height={96} />
+            <InkEquipmentResultStats result={result} />
           </div>
-          <div className="ink-gear-compare-col">
-            <p className="ink-gear-compare-label">新獲</p>
-            <img className="ink-gear-compare-art" src={equipmentArtUrl(def)} alt={`${displayGearName(def)}立繪`} width="80" height="80"/>
-            <strong className={`ink-gear-name ${RARITY_COLOR_CLASS[def.rarity]}`}>
-              {displayGearName(def)}
-            </strong>
-            <p className="ink-gear-meta">{rarityLabel[def.rarity]}</p>
-            <p className="ink-gear-compare-summary">{formatGearFullSummary(def)}</p>
-          </div>
+          {equippedDef && <details className="ink-gear-compare-current">
+            <summary>現有裝備 · {displayGearName(equippedDef)}</summary>
+            <InkEquipmentStatLines lines={forgeEquipmentLines(equippedDef)} />
+          </details>}
         </div>
 
-        {preview && (
-          <p className={`ink-gear-compare-delta${preview.powerDelta < 0 ? ' ink-gear-compare-delta--down' : ''}`}>
-            {preview.summary}
-          </p>
-        )}
-
-        </div>
         <div className="ink-cta-stack">
           <button type="button" className="ink-btn ink-btn--primary" onClick={onCompare ?? onEquip}>
             {onCompare ? '前往人物換裝' : '換上'}

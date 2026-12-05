@@ -67,9 +67,6 @@
 .ink-forge-canvas { position: absolute; top: 0; left: 50%; width: max(100cqw, 80cqh); aspect-ratio: 1080 / 1350; transform: translateX(-50%); background: center / cover no-repeat; }
 .ink-forge-panel { position: absolute; inset: 0 0 auto; height: 47%; padding: 14px 16px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; text-align: center; }
 .ink-forge-progress { margin: 0; font-size: 14px; letter-spacing: .15em; color: #6d6450; }
-.ink-forge-rarity { display: inline-block; font-family: var(--ui-title); font-size: 34px; font-weight: 400; letter-spacing: .3em; text-shadow: 0 1px 0 #fff8ec; }
-.ink-forge-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: min(300px, 92cqw); }
-.ink-forge-lines li { padding: 3px 12px; background: #fff9ecde; border-left: 3px solid #b38a3e; font-size: 15px; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
 .ink-forge-tap { margin: 8px 0 0; font-family: var(--ui-title); font-size: 20px; color: #8a2f28; animation: ink-forge-pulse 1.6s ease-in-out infinite; }
 @keyframes ink-forge-pulse { 50% { opacity: .45; } }
 .ink-forge-stage { position: absolute; inset: 47% 0 0; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
@@ -83,16 +80,7 @@
 .ink-forge-strike > .ink-forge-actions { margin-top: 2px; }
 
 /* 完成 */
-.ink-forge-result { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; background: #fbf6ea; border: 1px solid #d8cba9; border-radius: 6px; overflow: hidden; text-align: center; }
 .ink-forge-result-ring { position: absolute; top: -10%; left: 50%; width: 120%; max-width: 420px; transform: translateX(-50%); opacity: .55; pointer-events: none; }
-.ink-forge-result > *:not(.ink-forge-result-ring) { position: relative; }
-.ink-forge-result-icon { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 3px 3px #0002); }
-.ink-forge-result h3 { margin: 0; font-family: var(--font-title); font-size: 26px; letter-spacing: .08em; }
-.ink-forge-result .ink-forge-rarity { font-size: 20px; letter-spacing: .2em; }
-.ink-forge-score { margin: 4px 0 0; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
-.ink-forge-score strong { font-size: 22px; color: #8a2f28; font-variant-numeric: tabular-nums; }
-.ink-forge-score .is-up { color: #3d5c4f; }
-.ink-forge-score .is-down { color: #8a2f28; }
 
 /* 行囊 */
 .ink-forge-bag ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }

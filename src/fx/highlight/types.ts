@@ -1,3 +1,4 @@
+import type { EquipmentResult } from '../../ui/personEquipment';
 /**
  * 高光時刻（3D 結算演出）設定型別。
  * 三個主體：寶箱（裝備掉落）、令牌（武學）、丹爐（境界突破）；六級品階色（grades.ts）。
@@ -39,6 +40,7 @@ export interface RewardCard {
   icon: IconKind;
   /** 真裝備漫畫圖；展示欄位，不更動獎勵身份、數值或存檔。 */
   equipmentArt?: string;
+  equipmentResult?: EquipmentResult;
   pattern: CardPattern;
   name: string;
   /** 卡面品階（決定框同鑲嵌件） */

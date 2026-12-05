@@ -1,0 +1,13 @@
+.ink-forge-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 300px; }
+.ink-forge-lines li { padding: 3px 12px; background: #fff9ecde; border-left: 3px solid #b38a3e; font-size: 15px; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
+.ink-forge-result { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; background: #fbf6ea; border: 1px solid #d8cba9; border-radius: 6px; overflow: hidden; text-align: center; }
+.ink-forge-result > *:not(.ink-forge-result-ring) { position: relative; }
+.ink-forge-result-icon { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 3px 3px #0002); }
+.ink-forge-result h3 { margin: 0; font-family: var(--font-title); font-size: 26px; letter-spacing: .08em; }
+.ink-forge-result .ink-forge-rarity { font-size: 20px; letter-spacing: .2em; }
+.ink-forge-score { margin: 4px 0 0; font-size: 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; justify-content: center; }
+.ink-forge-score strong { font-size: 22px; color: #8a2f28; font-variant-numeric: tabular-nums; }
+.ink-forge-score .is-up { color: #3d5c4f; }
+.ink-forge-score .is-down { color: #8a2f28; }
+.ink-equipment-result-stats { display: grid; justify-items: center; width: 100%; min-width: 0; }
+.ink-forge-rarity { display: inline-block; font-family: var(--ui-title); font-size: 34px; font-weight: 400; letter-spacing: .3em; text-shadow: 0 1px 0 #fff8ec; }

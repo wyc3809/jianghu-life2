@@ -1,6 +1,7 @@
 import type { LifeCharacter } from '@interfaces/lifeEngine';
 import { GEAR_SLOTS, GEAR_SLOT_META, blankEquipment, getGearDef, type GearDef, type GearRarity, type GearSlot } from '@data/equipment/catalog';
 import { combatPowerScore, previewEquipDelta } from '@core/life/equipment';
+import { forgeEquipmentLines } from '@core/life/forge';
 export { equipmentArtUrl } from './equipmentArt';
 
 export const EQUIPMENT_SLOTS: readonly GearSlot[] = GEAR_SLOTS;
@@ -12,6 +13,19 @@ export type EquipmentSort = 'power' | 'rarity' | 'name';
 export function equipmentPiecePower(c: LifeCharacter, def: GearDef): number {
   return combatPowerScore({ ...c, gear: [...(c.gear ?? [])], equipment: { ...blankEquipment(), [def.slot]: def.id } });
 }
+
+export function equipmentResult(c: LifeCharacter, def: GearDef, savedLines?: readonly string[]) {
+  const current = getGearDef(c.equipment?.[def.slot] ?? '');
+  const power = equipmentPiecePower(c, def);
+  return {
+    lines: savedLines?.length ? savedLines : forgeEquipmentLines(def),
+    power,
+    delta: current ? power - equipmentPiecePower(c, current) : null,
+    slotLabel: EQUIPMENT_LABEL[def.slot],
+  };
+}
+
+export type EquipmentResult = ReturnType<typeof equipmentResult>;
 
 /** 只列真持有且類型相符的裝備；篩選與排序不回寫人物或存檔。 */
 export function equipmentCandidates(c: LifeCharacter, slot: GearSlot, rarity: GearRarity | 'all', sort: EquipmentSort): GearDef[] {
