@@ -152,6 +152,10 @@ export function sanitizePlayerLine(line: string): string {
 const NATURE_MARK = /^([俠邪狂惡])([+＋\-－↑↓]+)$/;
 const NUMERIC_DELTA = /^(.+?)([＋+]|[－-])(\d+)$/;
 
+export function gearAcquisitionLine(name: string): string {
+  return `獲得裝備：「${name}」`;
+}
+
 function formatMergedNumeric(label: string, total: number): string {
   if (!total) return '';
   if (total > 0) return `${label}＋${total}`;
@@ -206,9 +210,11 @@ export function mergeDeltaLines(lines: string[]): string[] {
       continue;
     }
 
-    if (!seenOther.has(line)) {
-      seenOther.add(line);
-      other.push(line);
+    const gear = /^(?:裝備[＋+]|獲得裝備[：:])\s*(.+)$/u.exec(line);
+    const display = gear ? gearAcquisitionLine(gear[1]!.trim().replace(/^「(.+)」$/u, '$1')) : line;
+    if (!seenOther.has(display)) {
+      seenOther.add(display);
+      other.push(display);
     }
   }
 

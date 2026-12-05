@@ -8,7 +8,7 @@ import { addCondition } from './monthly';
 import { addInjury, cureCrippled } from './injuries';
 import { applyLearnMartialArt } from './flavor';
 import { syncAchievements } from './achievements';
-import { isStatDeltaLine } from './playerText';
+import { gearAcquisitionLine, isStatDeltaLine } from './playerText';
 import { applyNatureDelta, ensureNature } from './nature';
 import { applyPracticeOutcome, type WanderPracticeActionId } from './actions';
 
@@ -135,8 +135,9 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
       case 'grantGear': {
         const name = grantGear(state, eff.gearId);
         if (name) {
-          logs.push(`獲得裝備：「${name}」`);
-          deltas.push(`裝備＋${name}`);
+          const line = gearAcquisitionLine(name);
+          logs.push(line);
+          deltas.push(line);
         }
         break;
       }

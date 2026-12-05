@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDelta, splitFeedback } from '../src/ui/resultFormat';
+import { sanitizePlayerLines } from '../core/life/playerText';
 
 describe('result formatting (事件結果排版)', () => {
   it('test_result_split_moves_system_notices_out_of_story', () => {
@@ -42,5 +43,12 @@ describe('result formatting (事件結果排版)', () => {
       note: '殺敵所得',
     });
     expect(parseDelta('獲得裝備：墨雨劍（絕品）').tone).toBe('note');
+  });
+
+  it('shows each piece of gear once and preserves numeric changes', () => {
+    expect(sanitizePlayerLines([
+      '裝備＋精鋼刀', '獲得裝備：「精鋼刀」', '獲得裝備：精鋼刀',
+      '裝備＋青雲靴', '裝備＋青雲靴', '氣血-5', '氣血-5', '傷勢', '傷勢',
+    ])).toEqual(['氣血-10', '獲得裝備：「精鋼刀」', '獲得裝備：「青雲靴」', '傷勢']);
   });
 });
