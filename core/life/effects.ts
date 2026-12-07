@@ -133,7 +133,7 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
         break;
       }
       case 'grantGear': {
-        const name = grantGear(state, eff.gearId);
+        const name = grantGear(state, eff.gearId, { newOnly: true });
         if (name) {
           const line = gearAcquisitionLine(name);
           logs.push(line);

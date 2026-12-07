@@ -22,7 +22,7 @@ export function ensureGear(c: LifeCharacter): void {
   if (!c.equipment) c.equipment = emptyEquipment();
 }
 
-export function grantGear(state: LifeGameState, gearId: string): string | null {
+export function grantGear(state: LifeGameState, gearId: string, options?: { newOnly?: boolean }): string | null {
   const def = getGearDef(gearId);
   if (!def) return null;
   const c = state.character;
@@ -34,7 +34,7 @@ export function grantGear(state: LifeGameState, gearId: string): string | null {
     // 高光時刻（寶箱）：新裝備入手
     pushMoment(state, { kind: 'loot', gearId });
   }
-  return def.name;
+  return options?.newOnly && !isNew ? null : def.name;
 }
 
 /** 文案用：id → 中文名；已是中文則原樣回傳 */

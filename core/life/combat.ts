@@ -558,7 +558,7 @@ function finishCombatWin(state: LifeGameState, dispositionLabel?: CombatFoeDispo
     lines.push(...learned.achievements);
   }
   if (r.gearId) {
-    const gearName = grantGear(state, r.gearId);
+    const gearName = grantGear(state, r.gearId, { newOnly: true });
     if (gearName) lines.push(`戰利品：「${gearName}」`);
   }
   if (combat.source === 'spar' && c.sectId) {
