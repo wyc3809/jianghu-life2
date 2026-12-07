@@ -31,7 +31,7 @@ import {
 } from '@core/life/foundedSect';
 import { extractLegacy } from '@core/life/legacy';
 import { loadAncestry } from '../ancestryMeta';
-import { sanitizePlayerLine, sanitizePlayerLines } from '@core/life/playerText';
+import { partitionStoryAndDeltas, sanitizePlayerLine, sanitizePlayerLines } from '@core/life/playerText';
 import {
   applyOfflineCultivation,
   attemptCultivationBreakthrough,
@@ -314,6 +314,7 @@ export function createProgressionSlice(
       });
       const won = /晉級|冠軍|告捷/.test(logs.join(''));
       const lost = /止步|敗北/.test(logs.join(''));
+      const recap = partitionStoryAndDeltas(logs.slice(-6));
       void save(next);
       set({
         state: next,
@@ -322,10 +323,8 @@ export function createProgressionSlice(
         lastResult: {
           title: '華山論劍',
           choiceText: '赴戰',
-          feedback: sanitizePlayerLine(logs.slice(-6).join('\n')),
-          deltas: sanitizePlayerLines(
-            logs.filter((l) => /^名望|^銀兩|^武學|冠軍|四強/.test(l)),
-          ),
+          feedback: recap.story || '交手結束。',
+          deltas: recap.deltas,
         },
       });
     },

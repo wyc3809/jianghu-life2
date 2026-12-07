@@ -421,7 +421,7 @@ function applyChoiceInner(
       if (rng.chance(0.22)) {
         const gearId = rollAdventureGear(rng);
         if (gearId) {
-          const name = grantGear(state, gearId);
+          const name = grantGear(state, gearId, { newOnly: true });
           if (name) {
             const line = gearAcquisitionLine(name);
             logs.push(line);
@@ -465,7 +465,7 @@ function applyChoiceInner(
       if (rng.chance(0.22)) {
         const gearId = rollAdventureGear(rng);
         if (gearId) {
-          const name = grantGear(state, gearId);
+          const name = grantGear(state, gearId, { newOnly: true });
           if (name) {
             const line = gearAcquisitionLine(name);
             logs.push(line);

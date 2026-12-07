@@ -46,6 +46,12 @@ export function splitFeedback(feedback: string): { story: string[]; notices: Res
   return { story, notices };
 }
 
+/** 已由結果記事或成就橫額顯示的同一條訊息，不再列入變化。 */
+export function visibleResultDeltas(lines: readonly string[], notices: readonly ResultNotice[]): string[] {
+  const shown = new Set(notices.map(({ label, text }) => `${label}·${text}`));
+  return [...new Set(lines)].filter((line) => !shown.has(line));
+}
+
 /** up＝好（墨綠）、down＝唔好（朱砂） */
 export type DeltaTone = 'up' | 'down' | 'flat' | 'note';
 

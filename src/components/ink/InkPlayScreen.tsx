@@ -74,7 +74,7 @@ import { LifeDebugPanel } from '../LifeDebugPanel';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { InkAchievementToast } from './InkAchievementToast';
 import { flyInkDots } from '../../ui/hudFlyer';
-import { parseDelta, splitFeedback, type ResultNotice } from '../../ui/resultFormat';
+import { parseDelta, splitFeedback, visibleResultDeltas, type ResultNotice } from '../../ui/resultFormat';
 
 /** 經過超過幾多字就先摺起（約四行） */
 const RESULT_STORY_CLAMP_CHARS = 72;
@@ -447,6 +447,7 @@ export function InkPlayScreen({ state }: Props) {
     [resultStory],
   );
   const resultNotices = useMemo(() => resultStory.notices.filter((n) => n.label !== '成就'), [resultStory]);
+  const resultDeltas = useMemo(() => visibleResultDeltas(lastResult?.deltas ?? [], resultStory.notices), [lastResult, resultStory]);
 
   const showVitalsBars = !combat && !eventFocus && (tab === 'home' || tab === 'person');
   const resultKind = lastResult?.title === '修煉' ? 'practice' : 'month';
@@ -926,11 +927,11 @@ export function InkPlayScreen({ state }: Props) {
             <InkAchievementToast key={lastResult.feedback} names={achievementNames} inline />
             <div
               className={`ink-modal-card ink-result ink-result--staged${
-                lastResult.deltas.some(isLearnSkillDeltaLine) ? ' ink-result--learn-skill' : ''
+                resultDeltas.some(isLearnSkillDeltaLine) ? ' ink-result--learn-skill' : ''
               }${
-                lastResult.deltas.length > 0 && !resultDeltasReady ? ' ink-result--await-deltas' : ''
+                resultDeltas.length > 0 && !resultDeltasReady ? ' ink-result--await-deltas' : ''
               }${
-                lastResult.deltas.length > 0 && resultDeltasReady ? ' ink-result--deltas-open' : ''
+                resultDeltas.length > 0 && resultDeltasReady ? ' ink-result--deltas-open' : ''
               }`}
             >
               <img
@@ -940,7 +941,7 @@ export function InkPlayScreen({ state }: Props) {
                 aria-hidden
                 decoding="async"
               />
-              {(resultDeltasReady || lastResult.deltas.length === 0) && (
+              {(resultDeltasReady || resultDeltas.length === 0) && (
                 <InkResultSeal
                   text={
                     isRankUpStoryLine(lastResult.feedback)
@@ -949,7 +950,7 @@ export function InkPlayScreen({ state }: Props) {
                         ? '修'
                         : lastResult.title === '整裝'
                           ? '裝'
-                          : lastResult.deltas.some(isLearnSkillDeltaLine)
+                          : resultDeltas.some(isLearnSkillDeltaLine)
                             ? '武'
                             : '定'
                   }
@@ -985,13 +986,13 @@ export function InkPlayScreen({ state }: Props) {
                   ))}
                 </ul>
               )}
-              {lastResult.deltas.length > 0 && resultDeltasReady && (
+              {resultDeltas.length > 0 && resultDeltasReady && (
                 <div className="ink-result-deltas">
                   <p className="ink-result-delta-label">
-                    {lastResult.deltas.some(isLearnSkillDeltaLine) ? '新學武學' : '變化'}
+                    {resultDeltas.some(isLearnSkillDeltaLine) ? '新學武學' : '變化'}
                   </p>
                   <ul className="ink-delta-chips" aria-label="變化">
-                    {lastResult.deltas.map((d, i) => {
+                    {resultDeltas.map((d, i) => {
                       if (isLearnSkillDeltaLine(d)) {
                         return (
                           <li key={`${i}-${d}`} className="ink-delta-chip ink-delta-chip--learn" style={{ ['--i' as string]: i }}>
@@ -1024,14 +1025,14 @@ export function InkPlayScreen({ state }: Props) {
                 className="ink-btn ink-btn--primary ink-btn--ack"
                 ref={resultAckRef}
                 onClick={() => {
-                  if (lastResult.deltas.length > 0 && !resultDeltasReady) {
+                  if (resultDeltas.length > 0 && !resultDeltasReady) {
                     setResultDeltasReady(true);
                     return;
                   }
                   clearResult();
                 }}
               >
-                {lastResult.deltas.length > 0 && !resultDeltasReady
+                {resultDeltas.length > 0 && !resultDeltasReady
                   ? '查看變化'
                   : '繼續'}
               </button>

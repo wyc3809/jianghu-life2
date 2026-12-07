@@ -69,7 +69,7 @@ export function createCombatSlice(
               feedback: sanitizePlayerLine(
                 endedParted?.story ||
                   logs.find((l) => /戰勝|敗於|力竭|逃離/.test(l)) ||
-                  logs[logs.length - 1] ||
+                  (!endedParted?.deltas.length ? logs.at(-1) : undefined) ||
                   '交手結束。',
               ),
               deltas: sanitizePlayerLines(endedParted?.deltas ?? []),
@@ -155,7 +155,7 @@ export function createCombatSlice(
         lastResult: {
           title: state.pendingCombat.title,
           choiceText: labels[disposition],
-          feedback: sanitizePlayerLine(resolveParted.story || logs.join('\n\n')),
+          feedback: resolveParted.story || '交手結束。',
           deltas: sanitizePlayerLines(resolveParted.deltas),
           learnBeforeText,
         },

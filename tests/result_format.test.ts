@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDelta, splitFeedback } from '../src/ui/resultFormat';
+import { parseDelta, splitFeedback, visibleResultDeltas } from '../src/ui/resultFormat';
 import { sanitizePlayerLines } from '../core/life/playerText';
 
 describe('result formatting (事件結果排版)', () => {
@@ -50,5 +50,27 @@ describe('result formatting (事件結果排版)', () => {
       '裝備＋精鋼刀', '獲得裝備：「精鋼刀」', '獲得裝備：精鋼刀',
       '裝備＋青雲靴', '裝備＋青雲靴', '氣血-5', '氣血-5', '傷勢', '傷勢',
     ])).toEqual(['氣血-10', '獲得裝備：「精鋼刀」', '獲得裝備：「青雲靴」', '傷勢']);
+  });
+});
+
+describe('deduplicating reward presentation', () => {
+  it('keeps achievements missing from the notice area and keeps unrelated gains', () => {
+    expect(visibleResultDeltas(
+      ['成就·初勝', '成就·初勝', '成就·悟道', '銀兩＋5', '銀兩＋5'],
+      [{ label: '成就', text: '初勝' }],
+    )).toEqual(['成就·悟道', '銀兩＋5']);
+  });
+
+  it('does not describe a gear already owned as a new event reward', async () => {
+    const { createNewLife } = await import('../core/life/gameState');
+    const { applyEffects } = await import('../core/life/effects');
+    const state = createNewLife({ seed: 2 });
+    const result = applyEffects(state, [
+      { type: 'grantGear', gearId: 'iron-blade' },
+      { type: 'grantGear', gearId: 'iron-blade' },
+      { type: 'grantGear', gearId: 'old-sword' },
+    ]);
+    expect(result.deltas.filter((line) => line.startsWith('獲得裝備'))).toEqual(['獲得裝備：「精鋼刀」']);
+    expect(state.character.gear.filter((id) => id === 'iron-blade')).toHaveLength(1);
   });
 });
