@@ -31,7 +31,7 @@ import {
 } from '@core/life/foundedSect';
 import { extractLegacy } from '@core/life/legacy';
 import { loadAncestry } from '../ancestryMeta';
-import { partitionStoryAndDeltas, sanitizePlayerLine, sanitizePlayerLines } from '@core/life/playerText';
+import { partitionStoryAndDeltas, sanitizePlayerLine } from '@core/life/playerText';
 import {
   applyOfflineCultivation,
   attemptCultivationBreakthrough,
