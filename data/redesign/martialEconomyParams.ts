@@ -61,4 +61,4 @@ export const EVENT_FOE_DIFFICULTY = {
   boss: { base: 1.05, perTier: 0.06 },
 } as const;
 /** 日常有效修煉候選；整裝、飲酒及失敗操作不計。 */
-export const DAILY_TRAINING_ACTIONS: readonly string[] = ['train_martial','train_internal','temper_body','sect_ask_elder','sect_guard','sect_meditate'];
+export const DAILY_TRAINING_ACTIONS: readonly string[] = ['train_martial','train_internal','train_qinggong','temper_body','sect_ask_elder','sect_guard','sect_meditate'];

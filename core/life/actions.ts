@@ -25,11 +25,14 @@ import { defaultNature, meetsNatureGate, natureGateHint } from './nature';
 import { ensureMasterBond } from './bonds';
 import { rollRandomFragment } from './manualFragments';
 import { designateHeir, listChildNames, seekChild } from './family';
+import { martialSlots, supportMartialSlots } from './martialLoadout';
+import { practiceQuotaFor, practiceQuotaBlock, spendPractice } from './practiceQuota';
 import { ART_DEFS, applyStudyArt, meetsTaohuaCultureGate, TAOHUA_CULTURE_THRESHOLD } from './arts';
 
 export type PracticeActionId =
   | 'train_martial'
   | 'train_internal'
+  | 'train_qinggong'
   | 'temper_body'
   | 'forge'
   | 'seek_master'
@@ -69,6 +72,7 @@ export interface PracticeAction {
 export const PRACTICE_ACTIONS: PracticeAction[] = [
   { id: 'train_martial', label: '苦練外功', hint: '武學＋1~3，磨礪已學外功招式' },
   { id: 'train_internal', label: '打坐運功', hint: '內力上限提升，溫養內功心法' },
+  { id: 'train_qinggong', label: '演練身法', hint: '演練已裝備的身法，磨礪步法' },
   { id: 'temper_body', label: '淬體強身', hint: '氣血上限提升' },
   // 「打聽傳聞」（風聲加成）已按玩家要求刪除（2026-10-09）
   { id: 'drink_wine', label: '把酒買醉', hint: '傷氣血；飲得夠多，另有奇遇' },
@@ -84,7 +88,7 @@ export const SECT_INNER_ACTIONS: PracticeAction[] = [
   { id: 'sect_meditate', label: '靜室修煉', hint: '門中心法，閉目調息' },
   { id: 'sect_namecard', label: '名帖往來', hint: '接待外派，交好或交惡' },
   { id: 'sect_politics', label: '山門站隊', hint: '門中風波，選邊或調解' },
-  { id: 'sect_donate', label: '捐獻山門', hint: '費銀隨地位升，必得晉升；每月一次' },
+  { id: 'sect_donate', label: '捐獻山門', hint: '費銀隨地位升，必得晉升；每日一次' },
 ];
 
 export { SECT_DEFS, ART_DEFS };
@@ -117,11 +121,11 @@ const RARITY_RANK: Record<GearRarity, number> = {
   divine: 6,
 };
 
-/** 執行一項修煉／機緣結果（不扣本月修煉次數；不寫年譜） */
+/** 執行一項修煉／機緣結果（不扣每日次數；不寫年譜） */
 export function applyPracticeOutcome(
   state: LifeGameState,
   actionId: PracticeActionId,
-  opts?: { sectId?: string; artId?: string },
+  opts?: { sectId?: string; artId?: string; focusEquipped?: boolean },
 ): string[] {
   if (!LEGACY_FEATURES_ENABLED && actionId === 'designate_heir') return [];
   syncRngFromState(state);
@@ -142,7 +146,8 @@ export function applyPracticeOutcome(
       const externals = c.skills.filter((id) => getSkillDef(id)?.kind === 'external');
       const pool = externals.length ? externals : c.skills;
       if (pool.length) {
-        const adv = tryAdvanceSkill(state, rng.pick(pool), 'practice');
+        const target = opts?.focusEquipped ? martialSlots(c).find((id) => id !== null) : null;
+        const adv = tryAdvanceSkill(state, target ?? rng.pick(pool), 'practice');
         if (adv) logs.push(adv);
         else logs.push('外功招式仍有滯澀，尚未突破階位。');
       }
@@ -161,7 +166,8 @@ export function applyPracticeOutcome(
       logs.push(`內息＋${qiGain}`);
       logs.push(`內力上限＋${cap}`);
       const internals = c.skills.filter((id) => getSkillDef(id)?.kind === 'internal');
-      const breath = internals[0] ?? c.skills.find((s) => /breath|吐納/i.test(s));
+      const equipped = opts?.focusEquipped ? supportMartialSlots(c).internal : null;
+      const breath = equipped ?? internals[0] ?? c.skills.find((s) => /breath|吐納/i.test(s));
       if (breath) {
         const adv = tryAdvanceSkill(state, breath, 'practice');
         if (adv) logs.push(adv);
@@ -170,6 +176,15 @@ export function applyPracticeOutcome(
         logs.push('氣息逆行，險些走火。');
         addCondition(state, 'internal');
       }
+      break;
+    }
+    case 'train_qinggong': {
+      const skill = supportMartialSlots(c).qinggong;
+      if (!skill) break;
+      const adv = tryAdvanceSkill(state, skill, 'practice');
+      c.flags.footwork_practice_actions = Number(c.flags.footwork_practice_actions ?? 0) + 1;
+      logs.push(`你循着樁影練習「${getSkillDef(skill)?.name ?? '身法'}」，腳步漸穩。`);
+      if (adv) logs.push(adv);
       break;
     }
     case 'temper_body': {
@@ -543,11 +558,6 @@ export function applyPracticeOutcome(
         logs.push('你尚未拜入門派。');
         break;
       }
-      const month = c.stats.monthsLived;
-      if (Number(c.flags.sect_donate_month ?? -1) === month) {
-        logs.push('本月已捐過，山門不收重禮。');
-        break;
-      }
       const cost = sectDonateCost(c);
       if (c.money < cost) {
         logs.push(`捐獻要${cost}兩，你錢袋不夠。`);
@@ -559,7 +569,6 @@ export function applyPracticeOutcome(
         break;
       }
       c.money -= cost;
-      c.flags.sect_donate_month = month;
       logs.push(`你捐出${cost}兩修繕山門。`, stand);
       break;
     }
@@ -603,18 +612,20 @@ export function applyPracticeOutcome(
 }
 
 /** 確定不合資格的操作先攔截，不扣次數、不推進RNG；合法隨機嘗試照常結算。 */
-export function practiceBlockReason(state: LifeGameState, actionId: PracticeActionId, opts?: {sectId?:string;artId?:string}): string | null {
+export function practiceBlockReason(state: LifeGameState, actionId: PracticeActionId, opts?: {sectId?:string;artId?:string}, now = Date.now()): string | null {
   const c=state.character;
   if (!LEGACY_FEATURES_ENABLED && actionId === 'designate_heir') return '此項已暫停。';
   if (!c.alive || state.phase !== 'playing') return '你已無法行動。';
   if (state.pending) return '眼前尚有未決之事，先作抉擇。';
   if (state.pendingCombat) return '交手未了，豈能分心。';
-  if ((state.practiceActionsLeft ?? 0) <= 0) return '本月修煉次數已盡，且回鎮居翻過一頁再來。';
+  const quota = practiceQuotaFor(actionId);
+  const quotaBlock = quota && practiceQuotaBlock(state, quota, now);
+  if (quotaBlock) return quotaBlock;
+  if (actionId === 'train_qinggong' && !supportMartialSlots(c).qinggong) return '先到人物頁裝備一門身法。';
   const cost = actionId === 'heal' ? 15 : actionId === 'heal_full' ? fullHealCost(c) : actionId === 'forge_fine' ? fineForgeCost(state) : actionId === 'forge' ? 40 : actionId === 'seek_child' ? 20 : 0;
   if (cost && c.money < cost) return `此項需銀${cost}兩，尚欠${cost-c.money}兩。`;
   if (actionId.startsWith('sect_') && (!c.sectId || (actionId !== 'sect_leave' && !state.sects[c.sectId]))) return '你尚未拜入有效門派。';
   if (actionId === 'sect_donate') {
-    if (Number(c.flags.sect_donate_month ?? -1) === c.stats.monthsLived) return '本月已捐過，山門不收重禮。';
     if ((c.sectStanding ?? 0) >= MAX_SECT_STANDING) return '你在門中已位極人臣，無須再捐。';
     const fee=sectDonateCost(c);if(c.money<fee)return `捐獻要${fee}兩，尚欠${fee-c.money}兩。`;
   }
@@ -641,17 +652,18 @@ export function practiceBlockReason(state: LifeGameState, actionId: PracticeActi
 function performPracticeActionInner(
   state: LifeGameState,
   actionId: PracticeActionId,
-  opts?: { sectId?: string; artId?: string },
+  opts: { sectId?: string; artId?: string } | undefined,
+  now: number,
 ): string[] {
-  const blocked=practiceBlockReason(state,actionId,opts);
+  const blocked=practiceBlockReason(state,actionId,opts,now);
   if(blocked)return [blocked];
 
-  state.practiceActionsLeft = Math.max(0, (state.practiceActionsLeft ?? 3) - 1);
+  const quota = practiceQuotaFor(actionId);
   const progress = () => { const c=state.character;return JSON.stringify([c.actionPoints,c.martial,c.qi,c.maxQi,c.maxHealth,c.attributes,c.skills,c.skillProgress,c.skillRanks]); };
   const before=progress();
-  const logs = applyPracticeOutcome(state, actionId, opts);
+  const logs = applyPracticeOutcome(state, actionId, { ...opts, focusEquipped: true });
   if (DAILY_TRAINING_ACTIONS.includes(actionId) && before!==progress()) state.character.flags.practice_actions = Number(state.character.flags.practice_actions ?? 0)+1;
-  logs.push(`本月尚餘修煉 ${state.practiceActionsLeft} 次。`);
+  if (quota) logs.push(spendPractice(state, quota, now));
   pushChronicle(state, logs);
   snapshotRng(state);
   return logs;
@@ -668,8 +680,9 @@ export function performPracticeAction(
   state: LifeGameState,
   actionId: PracticeActionId,
   opts?: { sectId?: string; artId?: string },
+  now = Date.now(),
 ): string[] {
   const before = state.character.martial;
-  const logs = performPracticeActionInner(state, actionId, opts);
+  const logs = performPracticeActionInner(state, actionId, opts, now);
   return rewriteMartialGainText(logs, enforceMartialCap(state, before));
 }

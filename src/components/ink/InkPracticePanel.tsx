@@ -1,3 +1,6 @@
+import { PRACTICE_DAILY_LIMITS, PRACTICE_RESET_LABEL, practiceRemaining } from '@core/life/practiceQuota';
+import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
+import { getSkillDef } from '@data/skills/catalog';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { PRACTICE_ACTIONS, SECT_INNER_ACTIONS, SECT_DEFS, ART_DEFS, practiceBlockReason, sectDonateCost, type PracticeAction, type PracticeActionId } from '@core/life/actions';
 import { natureGateHint } from '@core/life/nature';
@@ -24,9 +27,13 @@ function actionHint(act: PracticeAction, state: LifeGameState): string {
   const blocked=practiceBlockReason(state,act.id);
   if(blocked)return blocked;
   if (act.id === 'sect_donate') {
-    return Number(c.flags.sect_donate_month ?? -1) === c.stats.monthsLived ? '本月已捐' : `費銀${sectDonateCost(c)}兩，必得晉升；每月一次`;
+    return `費銀${sectDonateCost(c)}兩，必得晉升；每日一次`;
   }
-  return act.hint;
+  const focused = act.id === 'train_martial' ? martialSlots(c).find((id) => id !== null)
+    : act.id === 'train_internal' ? supportMartialSlots(c).internal
+    : act.id === 'train_qinggong' ? supportMartialSlots(c).qinggong : null;
+  const skill = focused && getSkillDef(focused);
+  return skill ? `主練「${skill.name}」` : act.hint;
 }
 
 function RowIcon({ icon }: { icon?: InkAiAssetId }) {
@@ -37,7 +44,6 @@ type Props = {
   state: LifeGameState;
   view: PracticeView;
   onView: (v: PracticeView) => void;
-  practiceLeft: number;
   busy: boolean;
   onPractice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string }) => void;
 };
@@ -93,6 +99,7 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
     </>
   ) : (
     <>
+      <p className="ink-note">今日門務餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect} 次 · {PRACTICE_RESET_LABEL}重置</p>
       <p className="ink-note">完成門派差事、比武或靜修可提升門派地位，逐步解鎖四套門派武學。</p>
       <ul className="ink-skill-list ink-sect-progress">
         {describeSectProgress(state).map((line) => (
@@ -131,9 +138,10 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
   );
 }
 
-export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPractice }: Props) {
+export function InkPracticePanel({ state, view, onView, busy, onPractice }: Props) {
   const c = state.character;
   const sect = c.sectId ? state.sects[c.sectId] : null;
+  const practiceLeft = practiceRemaining(state, 'training');
 
   return (
     <section key="practice" className="ink-panel ink-practice ink-tab-pane">
@@ -142,7 +150,8 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
           <div className="ink-practice-title" style={{ backgroundImage: `url(${inkArtUrl('ai/banners/banner-courtyard.webp')})` }}>
             <h3>修煉</h3>
             <div className="ink-practice-quota">
-              <p>本月餘 <strong>{practiceLeft}／3</strong> 次</p>
+              <p>今日習武餘 <strong>{practiceLeft}／{PRACTICE_DAILY_LIMITS.training}</strong> 次</p>
+              <small>{PRACTICE_RESET_LABEL}重置</small>
               <div className="ink-practice-marks" aria-hidden="true">
                 {[0, 1, 2].map(index => <i key={index} className={index < practiceLeft ? 'is-full' : undefined} />)}
               </div>
@@ -163,12 +172,9 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
             </button>
           </div>
           <section className="ink-practice-group" aria-label="閒暇">
-            <h4>閒暇</h4>
+            <h4>閒暇 <small>今日餘 {practiceRemaining(state, 'leisure')}／{PRACTICE_DAILY_LIMITS.leisure}</small></h4>
             <PracticeRows actions={leisureActions} state={state} busy={busy} onPractice={onPractice} />
           </section>
-          {practiceLeft <= 0 && (
-            <p className="ink-note ink-note--warn">本月修煉已盡，過月後可再修行。</p>
-          )}
         </>
       )}
 
@@ -192,6 +198,7 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
               返回
             </button>
           </div>
+          <p className="ink-note">今日雅藝餘 {practiceRemaining(state, 'arts')}／{PRACTICE_DAILY_LIMITS.arts} 次 · {PRACTICE_RESET_LABEL}重置</p>
           <p className="ink-note">
             琴棋書畫、佛道邪學可提供不同加成；熟練度達 {ART_MASTERY_THRESHOLD} 可悟對應武功。
           </p>
@@ -201,7 +208,7 @@ export function InkPracticePanel({ state, view, onView, practiceLeft, busy, onPr
                 key={a.id}
                 type="button"
                 className="ink-practice-btn ink-art-study"
-                disabled={busy}
+                disabled={busy || Boolean(practiceBlockReason(state, 'study_art', { artId: a.id }))}
                 onClick={() => {
                   onPractice('study_art', { artId: a.id });
                 }}

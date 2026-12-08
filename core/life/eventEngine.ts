@@ -3,6 +3,7 @@ import { REALM_EVENT_MONTH_CHANCE, REALM_PACK_EVENTS } from '@data/events/realmP
 import { rollEventForgeDrop } from './forge';
 import type { EventChoice, GameEvent, LifeGameState } from '@interfaces/lifeEngine';
 import { gameEventSchema } from '@interfaces/lifeEngine';
+import { adaptLanternStory, LANTERN_STORY_EVENTS, nextLanternStoryId } from './lanternStory';
 import { applyEffects } from './effects';
 import { meetsRequirements } from './requirements';
 import {
@@ -160,6 +161,7 @@ export function rawCatalog(): GameEvent[] {
       ...ENRICHED_CATALOG,
       ...RANDOM_PACK_EVENTS,
       ...REALM_PACK_EVENTS,
+      ...LANTERN_STORY_EVENTS,
     ];
     rawCatalogById = new Map(rawCachedCatalog.map((e) => [e.id, e]));
   }
@@ -229,6 +231,7 @@ export function resolvePendingEvent(state: LifeGameState): GameEvent | null {
     raw = lookupEvent(id) ?? getEventById(fullCatalog(), id) ?? lookupArcEvent(state, id);
   }
   if (!raw) return null;
+  raw = adaptLanternStory(state, raw);
   const authored = lookupEventBody(raw.id) ?? raw.body;
   const body = decorateEventBody(state, authored);
   if (body === (raw.body ?? '').trim()) return raw;
@@ -369,6 +372,7 @@ function applyChoiceInner(
       bossCfg?.foeName ??
       (/assassin|殺手/.test(event.id + event.title)
         ? '蒙面殺手'
+        : event.id === 'lantern_story_watch' ? '守倉刀客'
         : /bandit|賊|山/.test(event.id + event.title)
           ? '山賊'
           : /rival|宿敵/.test(event.id + event.title)
@@ -378,7 +382,7 @@ function applyChoiceInner(
       source: 'event',
       title: tags.includes('boss') ? `首領·${event.title}` : event.title,
       foeName,
-      foePower: bossCfg?.foePower ?? (state.character.martial > 60 ? 'strong' : 'normal'),
+      foePower: bossCfg?.foePower ?? (event.id === 'lantern_story_watch' ? 'weak' : state.character.martial > 60 ? 'strong' : 'normal'),
       rewardOnWin:
         bossCfg?.rewardOnWin ??
         { money: 8, reputation: 2, martial: 2 },
@@ -617,7 +621,6 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     state.character.stats.yearsLived += 1;
   }
   state.character.stats.monthsLived += 1;
-  state.practiceActionsLeft = 3;
 
   simulateMonthBody(state);
 
@@ -669,6 +672,15 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     }
   }
 
+  // 鎮上支線由抉擇決定下一幕，唔入隨機事件池。
+  if (!event) {
+    const lanternId = nextLanternStoryId(state);
+    if (lanternId) {
+      event = lookupEvent(lanternId) ?? null;
+      if (event) kind = 'story';
+    }
+  }
+
   // 首領：優先於路遇；機率適中，配合線性戰鬥難度
   if (!event && shouldTriggerBossCheck(state)) {
     if (rng.chance(0.38)) {
@@ -712,13 +724,6 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     }
   }
 
-  // 靜月：無大事時約兩成月份只寫一行淡墨，唔硬塞機緣
-  if (!event && rng.chance(0.22)) {
-    pushChronicle(state, [quietMonthLine(state.year, state.month, seasonLabel(state.month))]);
-    snapshotRng(state);
-    return state;
-  }
-
   // 境界事件包（2026-11-28）：每月約兩成機會由本境界事件抽；用衍生亂數，唔郁全域 RNG 序列
   if (!event) {
     const realmPool = listEligibleEvents(livePool(REALM_PACK_EVENTS), state);
@@ -739,6 +744,13 @@ function startMonthInner(state: LifeGameState): LifeGameState {
       event = weightedPick(state, wanderPool);
       kind = 'ordinary';
     }
+  }
+
+  // 先檢定首領、奇遇同境界事件。剩低冇要事嘅月份留一行年譜。
+  if (!event && rng.chance(0.4)) {
+    pushChronicle(state, [quietMonthLine(state.year, state.month, seasonLabel(state.month))]);
+    snapshotRng(state);
+    return state;
   }
 
   if (!event) {

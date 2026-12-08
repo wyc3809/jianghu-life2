@@ -22,6 +22,8 @@ import { newlyLearnedMoments } from '@core/life/moments';
 import { pushChronicle } from '@core/life/chronicle';
 import { resolveArcVisitLater } from '@core/life/arcs';
 import { EVENT_ACTION_POINT_COST, hasEnoughActionPoints, spendActionPoints } from '@core/life/actionPoints';
+import { deferLanternStory } from '@core/life/lanternStory';
+import { practiceQuotaFor } from '@core/life/practiceQuota';
 import { track } from '../../telemetry/events';
 import type { LifeStore } from '../lifeStore';
 
@@ -130,7 +132,7 @@ export function createEventSlice(
             ? resolveArcVisitLater(draft)
             : [];
         draft.pending = null;
-        feedback = arcDelay[0] ?? (label ? `你${label}，此事輕輕揭過。` : '你選擇暫避鋒芒，此事輕輕揭過。');
+        feedback = eventId.startsWith('lantern_story_') ? deferLanternStory(draft) : arcDelay[0] ?? (label ? `你${label}，此事輕輕揭過。` : '你選擇暫避鋒芒，此事輕輕揭過。');
         pushChronicle(draft, [`「${title}」`, feedback]);
       });
       void save(next);
@@ -152,7 +154,7 @@ export function createEventSlice(
       let logs: string[] = [];
       const next = produce(state, (draft) => {
         logs = performPracticeAction(draft, actionId, opts);
-        if (draft.practiceActionsLeft !== state.practiceActionsLeft) draft.character.flags.coach_practiced = true;
+        if (practiceQuotaFor(actionId) === 'training' && logs.length > 1) draft.character.flags.coach_practiced = true;
         if (!draft.character.alive) {
           draft.phase = 'summary';
           draft.summaryText = buildLifeSummary(draft);

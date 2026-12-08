@@ -264,7 +264,7 @@ describe('審計 B4：銀兩用途', () => {
     expect(s.character.money).toBe(10_000 - cost);
   });
 
-  it('test_sect_donate_promotes_once_per_month', async () => {
+  it('test_sect_donate_promotes_once_per_real_day', async () => {
     const { performPracticeAction, sectDonateCost } = await import('../core/life/actions');
     const s = freshLife();
     s.character.sectId = Object.keys(s.sects)[0] ?? 'sect_qa';

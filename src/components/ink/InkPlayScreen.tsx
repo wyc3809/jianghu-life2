@@ -292,9 +292,7 @@ export function InkPlayScreen({ state }: Props) {
     if (autoReady && !combatReplay) combatAuto();
   }, [autoReady, combatReplay, combat?.id, combat?.turn, combatAuto]);
 
-  const practiceLeft = state.practiceActionsLeft ?? 3;
   const busy = Boolean(state.pending) || Boolean(combat) || hasResult || !c.alive;
-  const practiceBusy = busy || practiceLeft <= 0;
   const onHomeTab = tab === 'home';
   const enoughActionPoints = hasEnoughActionPoints(state);
   const canAdvanceMonthGlobal =
@@ -840,7 +838,7 @@ export function InkPlayScreen({ state }: Props) {
             {jianghuView === 'huashan' && <InkHuashanPanel state={state} onStart={huashanStart} onFight={huashanFight}
               onDismissReport={huashanDismissReport} onCloseTournament={huashanClose} />}
             {jianghuView === 'worldBoss' && <InkWorldBossPanel state={state} />}
-            {jianghuView === 'sect' && <InkJianghuSectPanel state={state} busy={practiceBusy} onPractice={practice}
+            {jianghuView === 'sect' && <InkJianghuSectPanel state={state} busy={busy} onPractice={practice}
               onFound={foundSect} onRecruit={recruitDisciple} onTeach={teachDisciple}
               onWar={InkSectWar ? () => setJianghuView('sectWar') : undefined} />}
           </div>}
@@ -874,8 +872,7 @@ export function InkPlayScreen({ state }: Props) {
           state={state}
           view={practiceView}
           onView={setPracticeView}
-          practiceLeft={practiceLeft}
-          busy={practiceBusy}
+          busy={busy}
           onPractice={practice}
         />
       )}

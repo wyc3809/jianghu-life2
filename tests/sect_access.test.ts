@@ -25,7 +25,7 @@ describe('十派入口與原入派條件',()=>{
     const state=eligibleLife();initRng(107);
     expect(practiceBlockReason(state,'join_sect',{sectId:sect.id})).toBeNull();
     for(let attempt=0;attempt<12&&!state.character.sectId;attempt++){
-      state.practiceActionsLeft=3;performPracticeAction(state,'join_sect',{sectId:sect.id});
+      performPracticeAction(state,'join_sect',{sectId:sect.id},attempt * 86_400_000);
     }
     expect(state.character.sectId).toBe(sect.id);
     expect(state.character.sectStanding).toBe(0);
