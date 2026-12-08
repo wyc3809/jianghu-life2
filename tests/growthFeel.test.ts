@@ -1,3 +1,4 @@
+import { practiceRemaining } from '../core/life/practiceQuota';
 import { describe, expect, it } from 'vitest';
 import { PRACTICE_ACTIONS, performPracticeAction } from '../core/life/actions';
 import { tryAdvanceSkill } from '../core/life/flavor';
@@ -18,10 +19,10 @@ describe('growth feel: practice menu access without a sect', () => {
     initRng(1);
     const state = createNewLife(1);
     const before = state.character.martial;
-    const before_left = state.practiceActionsLeft;
+    const beforeLeft = practiceRemaining(state, 'training');
     const logs = performPracticeAction(state, 'train_martial');
     expect(state.character.martial).toBeGreaterThan(before);
-    expect(state.practiceActionsLeft).toBe((before_left ?? 3) - 1);
+    expect(practiceRemaining(state, 'training')).toBe(beforeLeft - 1);
     expect(logs.some((l) => /武學＋/.test(l))).toBe(true);
   });
 

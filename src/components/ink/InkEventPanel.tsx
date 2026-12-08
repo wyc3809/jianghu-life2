@@ -224,7 +224,7 @@ export function InkEventPanel({
         {eventBannerSrc && <InkEventBanner src={eventBannerSrc} />}
         <p className="ink-event-year">
           {state.year}年{month}月
-          {state.pending?.kind === 'special' ? ' · 奇遇' : ''}
+          {state.pending?.kind === 'special' ? ' · 奇遇' : pendingEvent.tags?.includes('town_lantern') ? ' · 千燈鎮' : ''}
         </p>
         <h3 ref={titleRef}>{pendingEvent.title}</h3>
         {eventBodyParas.map((para, i) => (
@@ -265,6 +265,12 @@ export function InkEventPanel({
               </button>
             ))}
           </div>
+        )}
+        {pendingEvent.tags?.includes('town_lantern') && (
+          <button type="button" className="ink-btn ink-btn--quiet" disabled={!choicesReady || Boolean(swipe.flying)}
+            onClick={() => onDismiss('改日再查')}>
+            改日再查
+          </button>
         )}
         {eligibleChoices.length === 0 && (
           <button type="button" className="ink-choice" onClick={() => onDismiss()}>

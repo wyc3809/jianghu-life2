@@ -459,7 +459,7 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; 
 .ink-settings-dialog .ink-account-row dd.is-warn { color: #8c3128; }
 .ink-settings-dialog .ink-settings-foot { margin-top: 6px; padding-top: 8px; }
 
-/* 庭院題頭、段數印記同三款可撳嘅修煉牌。 */
+/* 庭院題頭、每日印記同四款修煉牌。 */
 .ink-practice-title {
   align-items: flex-end;
   min-height: 110px;
@@ -470,12 +470,13 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; 
 }
 .ink-practice-title h3,
 .ink-practice-quota { background: #fff8e9ed; padding: 4px 8px; }
+.ink-practice-quota > small { display: block; color: #675345; font-size: 11px; }
 .ink-practice-marks { display: flex; gap: 7px; justify-content: flex-end; margin: 4px 2px 2px; }
 .ink-practice-marks > i { width: 7px; height: 7px; border: 1px solid #9c7866; transform: rotate(45deg); }
 .ink-practice-marks > .is-full { background-color: #a34338; border-color: #a34338; }
 .ink-practice-group--training .ink-practice-lines {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 5px;
   border: 0;
   background: none;

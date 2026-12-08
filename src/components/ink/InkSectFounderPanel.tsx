@@ -7,6 +7,7 @@ import {
   FOUND_SECT_COST,
   RECRUIT_COST,
 } from '@core/life/foundedSect';
+import { practiceRemaining } from '@core/life/practiceQuota';
 import { rankName } from '@core/life/martialRanks';
 
 type Props = {
@@ -63,7 +64,7 @@ export function InkSectFounderPanel({ state, onFound, onRecruit, onTeach }: Prop
       {sect && (
         <>
           <p className="ink-note">
-            <strong>{sect.name}</strong>　開山於{sect.foundedYear}年　門派聲望 {sect.fame} · 本月修煉餘 {state.practiceActionsLeft ?? 0} 次
+            <strong>{sect.name}</strong>　開山於{sect.foundedYear}年　門派聲望 {sect.fame} · 今日門務餘 {practiceRemaining(state, 'sect')} 次
           </p>
           <button
             type="button"
@@ -92,7 +93,7 @@ export function InkSectFounderPanel({ state, onFound, onRecruit, onTeach }: Prop
                       disabled={!canTeachDisciple(state,d.id).ok}
                       onClick={() => onTeach(d.id)}
                     >
-                      親自指點 · 修煉1次
+                      親自指點 · 門務 1 次
                     </button>
                   )}
                 </li>
