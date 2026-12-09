@@ -1313,7 +1313,7 @@ describe('life event engine', () => {
       monthsLeft: 0,
     };
     const bond = resolveArcVisitGo(state, 'bond');
-    expect(bond.some((l) => /認了/.test(l))).toBe(true);
+    expect(bond).toContain('你們互留了可以捎信的住處。');
     expect(state.character.flags.arc_bond_arc_lu_ink).toBe(true);
   });
 
@@ -1372,11 +1372,13 @@ describe('life event engine', () => {
       monthsLeft: 0,
     };
     const ev = buildArcVisitEvent(state)!;
-    expect(ev.body).toMatch(/還記得上回/);
+    expect(ev.body).toContain('上回長風讓你半招');
     expect(ev.body).toMatch(/讓你半招/);
     expect(ev.body).toMatch(/馬步|根基不穩/);
     expect(ev.body).not.toMatch(/路人看你/);
-    expect(ev.choices[0]?.text).toBe('推門進去');
+    const visit = ev.choices[0]!;
+    expect(visit.text).toBe('照線站馬步');
+    expect(visit.outcomes[0].effects).toContainEqual({ type: 'narrate', text: expect.stringContaining('你站到腿顫') });
   });
 
   it('relationship memory names the year instead of 因緣際會', async () => {

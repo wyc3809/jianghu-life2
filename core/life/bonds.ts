@@ -80,13 +80,14 @@ function buildMasterChoiceEvent(master: string, bond: number): GameEvent {
   return {
     id: 'play_master_fork',
     title: '師門心結',
-    body: `${master}召你至後山。燈影下，他似有話要說——是傳你不傳之秘，還是責你心性有虧？`,
+    body: `${master}叫你到後山。兩張蒲團已鋪好，他用茶碗壓住一本沒寫題簽的冊子。「坐下。你今早收功，有一處不對。」`,
     tags: ['story', 'master', 'bond'],
     weight: 0,
     choices: [
       {
         id: 'dual',
-        text: '跪求雙修心法',
+        text: '請師父同練心法',
+        mechanicsText: '跪求雙修心法',
         outcomes: [
           {
             id: 'dual_ok',
@@ -94,7 +95,7 @@ function buildMasterChoiceEvent(master: string, bond: number): GameEvent {
             effects: [
               {
                 type: 'narrate',
-                text: `${master}沉默半晌，終將掌心內息渡來。你與師門羈絆更深。`,
+                text: `${master}把另一張蒲團拉近。「你的手放我掌上。等我收息，你再續。」你跟到末一趟才沒有斷氣。`,
               },
               { type: 'flag', key: 'master_dual_done', value: true },
               { type: 'flag', key: 'master_bond', value: Math.min(100, bond + 25) },
@@ -109,7 +110,7 @@ function buildMasterChoiceEvent(master: string, bond: number): GameEvent {
             effects: [
               {
                 type: 'narrate',
-                text: `${master}搖頭：「火候未到。」你退下，心中又愧又急。`,
+                text: `${master}把那本冊子合上。「你連今早那口氣都收急了。這本今日先不看。」他也把另一張蒲團收回去。`,
               },
               { type: 'flag', key: 'master_bond', value: Math.max(0, bond - 5) },
             ],
@@ -126,7 +127,7 @@ function buildMasterChoiceEvent(master: string, bond: number): GameEvent {
             effects: [
               {
                 type: 'narrate',
-                text: `你對${master}一揖，轉身下山。師門之路，從此兩斷。`,
+                text: `你把門牌擱在茶碗旁。下山走到門房，值守拿舊簿出來，等你親手劃走名字。`,
               },
               { type: 'flag', key: 'master_severed', value: true },
               { type: 'reputation', amount: -4 },
@@ -143,7 +144,7 @@ function buildMasterChoiceEvent(master: string, bond: number): GameEvent {
             id: 'wait_ok',
             weight: 1,
             effects: [
-              { type: 'narrate', text: '你退下靜室，把話吞回腹中。師恩如山，不敢輕動。' },
+              { type: 'narrate', text: '你把茶續了，等師父把今早那口氣的事說完。告退前，他叫你明日用同一式再來給他看。' },
               { type: 'flag', key: 'master_bond', value: Math.min(100, bond + 3) },
             ],
           },
@@ -157,7 +158,7 @@ function buildLoverChoiceEvent(loverId: string, loverName: string, affinity: num
   return {
     id: 'play_lover_fork',
     title: '枕邊風雨',
-    body: `${loverName}望著窗外夜色，忽然問你：若江湖與我只能擇一，你會如何？`,
+    body: `${loverName}把你搭在椅背的外衣取下來。「衣裳都補好了。你下次走這條路，肯不肯在出門前跟我說？」`,
     tags: ['story', 'romance', 'bond'],
     weight: 0,
     choices: [
@@ -171,7 +172,7 @@ function buildLoverChoiceEvent(loverId: string, loverName: string, affinity: num
             effects: [
               {
                 type: 'narrate',
-                text: `${loverName}眼中有光。你們約下「同生共死」四字，心緒皆定。`,
+                text: `${loverName}把外衣還你。你們約定下回出門先留一封信，遇上要緊的事，就一起去。`,
               },
               { type: 'flag', key: 'lover_dual_done', value: true },
               { type: 'relationship', npcId: loverId, delta: 15 },
@@ -185,7 +186,7 @@ function buildLoverChoiceEvent(loverId: string, loverName: string, affinity: num
             effects: [
               {
                 type: 'narrate',
-                text: `${loverName}笑了笑，似信非信。你們仍並肩，卻多了一層薄霧。`,
+                text: `${loverName}將衣裳摺好。「先答應我一件就夠。到了那裡，把信捎回來。」`,
               },
               { type: 'relationship', npcId: loverId, delta: 5 },
             ],
@@ -202,7 +203,7 @@ function buildLoverChoiceEvent(loverId: string, loverName: string, affinity: num
             effects: [
               {
                 type: 'narrate',
-                text: `${loverName}沉默良久，終將定情物推還。從此花開兩岸。`,
+                text: `${loverName}解下隨身的定情物，放在摺好的外衣上。「東西帶着。往後出門，不用回來交代了。」`,
               },
               { type: 'flag', key: 'lover_severed', value: true },
               { type: 'flag', key: 'loverId_clear', value: true },
@@ -222,7 +223,7 @@ function buildLoverChoiceEvent(loverId: string, loverName: string, affinity: num
             effects: [
               {
                 type: 'narrate',
-                text: '你扯開話題。燈花爆了一聲，誰也沒再追問。',
+                text: '你問今晚要不要添炭。${loverName}說夠了，把外衣留在椅背，先回了裡屋。',
               },
               { type: 'relationship', npcId: loverId, delta: -3 },
             ],

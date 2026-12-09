@@ -59,10 +59,11 @@ import { gearAcquisitionLine, partitionStoryAndDeltas, sanitizePlayerLines } fro
 import { quietMonthLine, scrubAiSlop } from './sceneCopy';
 import {
   applyEventPatches,
+  getEventPatch,
   loadEventOverrides,
   subscribeEventOverrides,
 } from './eventOverrides';
-import { getChoiceResultNarrate } from './resultNarrate';
+import { getChoiceResultNarrate, previewEventOutcome } from './resultNarrate';
 import { applyBondSideEffects, pickBondEvent } from './bonds';
 import { rollRandomFragment } from './manualFragments';
 import {
@@ -232,7 +233,7 @@ export function resolvePendingEvent(state: LifeGameState): GameEvent | null {
   }
   if (!raw) return null;
   raw = adaptLanternStory(state, raw);
-  const authored = lookupEventBody(raw.id) ?? raw.body;
+  const authored = getEventPatch(raw.id)?.body ?? lookupEventBody(raw.id) ?? raw.body;
   const body = decorateEventBody(state, authored);
   if (body === (raw.body ?? '').trim()) return raw;
   return { ...raw, body };
@@ -401,7 +402,7 @@ function applyChoiceInner(
       deltas.push(...pathLines);
     }
     const authoredPrelude = tags.includes('town_lantern') ? getChoiceResultNarrate(event, choiceId) : undefined;
-    const prelude = authoredPrelude ?? `你選擇「${choice.text}」。對方已擋在眼前，刀柄熱了一層汗。`;
+    const prelude = choice.combatIntro ?? authoredPrelude ?? `${foeName}擋住去路，你站定接招。`;
     logs.unshift(prelude);
     const feedback = buildStoryFeedback(logs, prelude);
     pushChronicle(state, [`「${event.title}」——${choice.text}`, feedback, ...deltas]);
@@ -435,19 +436,20 @@ function applyChoiceInner(
         }
       }
     }
-    const resultNarrate = getChoiceResultNarrate(event, choiceId);
-    feedback = resultNarrate?.trim() || buildStoryFeedback(logs, resolved.feedback);
+    const editedResult = resolved.success ? getEventPatch(event.id)?.choices?.[choiceId]?.narrate?.trim() : undefined;
+    if (editedResult) logs = logs.map(line => line === resolved.feedback ? editedResult : line);
+    feedback = editedResult || resolved.feedback;
   } else {
     const outcome = pickOutcomeForChoice(state, choice.outcomes);
     const rng = getRng();
     const isIll = outcome.id?.endsWith('_ill') || outcome.label === '事與願違';
-    const isMixed = outcome.id?.endsWith('_mixed') || outcome.label === '波折';
+    const isMainResult = outcome === previewEventOutcome(choice) && !isIll && outcome.label !== '波折' && !outcome.id?.endsWith('_mixed');
     // 結果正文要跟實際抽中嘅分支走：順遂先同編修器「結果敘事」對齊；波折／事與願違
     // 本身已帶貼題敘事（socialMixed／illExtras／negativeFactory 等），唔應該被永遠
     // 正面嘅「順遂」文字蓋過——否則故事講好結果，數值卻扣血扣銀，兜唔攏。
-    const resultNarrate = isIll || isMixed ? undefined : getChoiceResultNarrate(event, choiceId);
+    const resultNarrate = isMainResult ? getChoiceResultNarrate(event, choiceId) : undefined;
     const effectsForApply =
-      isIll || isMixed
+      !isMainResult
         ? outcome.effects
         : resultNarrate
           ? outcome.effects.map((e, i, arr) => {
@@ -511,11 +513,11 @@ function applyChoiceInner(
   // 故人短弧：相見／結緣落拍；絕交斷緣；改日只延遲
   if (tags.includes('arc') || event.id.startsWith('arc_visit_')) {
     let arcLines: string[] = [];
-    if (choiceId === 'sever' || /疏遠|斷了|絕交|拱手一別|就此淡了/.test(choice.text)) {
+    if (choiceId === 'sever' || /疏遠|斷了|絕交|拱手一別|就此淡了/.test(mechanicsText)) {
       arcLines = resolveArcVisitSever(state);
-    } else if (choiceId === 'later' || /改日|他日|稍後|離開|不往|巷口停/.test(choice.text)) {
+    } else if (choiceId === 'later' || /改日|他日|稍後|離開|不往|巷口停/.test(mechanicsText)) {
       arcLines = resolveArcVisitLater(state);
-    } else if (choiceId === 'bond' || /深結|以心相交|猶豫說開/.test(choice.text)) {
+    } else if (choiceId === 'bond' || /深結|以心相交|猶豫說開/.test(mechanicsText)) {
       arcLines = resolveArcVisitGo(state, 'bond');
     } else {
       arcLines = resolveArcVisitGo(state, 'go');

@@ -9,7 +9,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_snake_blood',
     title: '蛇谷飲血',
-    body: '谷中巨蛇盤石，血氣腥甜。老人說：飲其血可通經脈，亦可能毒發暴斃。',
+    body: '石上盤着一條蛇，頸下有道新傷。老人拿碗接了血。「這血走經脈。喝多了，毒也走經脈。」',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 7,
     requirements: { minAge: 16, once: true, minAttrs: { genGu: 35 } },
@@ -29,7 +29,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_snake_blood', value: true },
               {
                 type: 'narrate',
-                text: '蛇血入喉如火。你跪地嘔吐，又強行把那股熱逼進經脈。三日後毒焰漸退，丹田卻多了一汪沉沉的力——旁人說你眼底多了點陰冷的光。',
+                text: '你接過碗，一口喝完。胃裡先絞起來，接着兩臂發熱。老人把你按回石上，叫你趁這時運氣。',
               },
             ],
           },
@@ -46,7 +46,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: -6 },
               {
                 type: 'narrate',
-                text: '你不敢狂飲，只把蛇血抹在舊傷上。皮肉燒得發紫，卻也硬生生封了口。內息略厚，遠不及傳說那般翻天。',
+                text: '你用布角沾血，點在舊傷上。皮肉一緊，傷口收住了，四周卻腫了起來。',
               },
             ],
           },
@@ -60,7 +60,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你看著蛇瞳裡自己的影子，終究退了。谷風一過，腥氣散去——有些便宜，命不夠長便拿不到。',
+                text: '你把那碗蛇血推回去。老人也沒再勸，端着它沿石徑往谷裡走。',
               },
             ],
           },
@@ -71,7 +71,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_cliff_cave',
     title: '絕壁殘譜',
-    body: '山道坍塌，你墜落崖縫，竟見石壁刻滿拳腳圖形，旁有枯坐白骨。',
+    body: '落石封了來路。你摸着崖縫往裡走，摸到一排拳腳圖。盡頭坐着一副白骨，膝上還放着墨石。',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 6,
     requirements: { minAge: 15, once: true },
@@ -89,7 +89,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_cliff_cave', value: true },
               {
                 type: 'narrate',
-                text: '白骨無言，石圖卻活。你摹到指裂，才摸着藤蔓爬出。崖上風大，你一招一式卻穩了——像把整座山背在身上。',
+                text: '你照石圖練了幾天。最後一式須把後腳橫過來，在窄縫裡才有地方轉身。',
               },
             ],
           },
@@ -105,7 +105,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 8 },
               {
                 type: 'narrate',
-                text: '洞陰太重，你只拓了半幅圖便攀出去。紙上墨跡未乾，日後慢慢拆——至少這次沒把命留在崖底。',
+                text: '你拓了半幅拳圖，循藤摸上崖。鎮上刻碑人看過拓紙，出了八兩借去摹一份。',
               },
             ],
           },
@@ -120,7 +120,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: -8 },
               {
                 type: 'narrate',
-                text: '你疑心白骨是前人警戒，連滾帶爬逃出縫隙。膝蓋破了，心却定了：有些譜，不是這一世的。',
+                text: '你忙着退回崖口，膝頭擦過石尖。到了平路，才敢停下裹傷。',
               },
             ],
           },
@@ -131,7 +131,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_cold_pool',
     title: '寒潭吐納',
-    body: '山後寒潭終年不凍不溫，潭邊石床涼如積雪。有人說在此調息可清火毒。',
+    body: '潭邊有張石床，四角結霜。一個採藥人從那兒下來，甩着手說：「我坐過一晚。別把靴子也泡了。」',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 6,
     requirements: { minAge: 17, once: true, minAttrs: { wuXing: 30 } },
@@ -150,7 +150,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_cold_pool', value: true },
               {
                 type: 'narrate',
-                text: '寒意刺骨，你牙關打顫仍把息壓入丹田。出潭那天，呵出的氣白得像雪——內息清了，人也瘦了一圈。',
+                text: '你每天入潭，到指節能在水下伸直才上岸。四十九日過去，氣息沉下來，兩膝卻隔幾步就要歇一歇。',
               },
             ],
           },
@@ -167,7 +167,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 3 },
               {
                 type: 'narrate',
-                text: '石床冰得你睡不着，卻也逼得心猿安靜。天明起身，火氣退了半分，算是小補。',
+                text: '石床冷得翻不了身。你索性坐到天亮，起身時胸口的悶熱已經退了。',
               },
             ],
           },
@@ -181,7 +181,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你摸了摸潭水，縮回手。寒意還在指尖，潭面復平，像從未有人來過。',
+                text: '你探了探水，指節立刻發僵。採藥人正收繩，你便跟他一同下山。',
               },
             ],
           },
@@ -192,7 +192,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_ancient_tomb',
     title: '古墓寒玉',
-    body: '墓道盡頭一床寒玉，旁有女聲殘響似的風。石匣裡壓着薄薄一冊。',
+    body: '墓道有風，寒玉床四周一點灰也沒留住。床腳的石匣掀開一角，露出一冊薄書。',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 5,
     requirements: { minAge: 18, once: true, maxNature: { e: 60 } },
@@ -210,7 +210,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_ancient_tomb', value: true },
               {
                 type: 'narrate',
-                text: '寒玉滲進脊骨，冊上字卻越看越熱。你練到腳步無聲，墓燈才滅——出墓時，陽光刺眼，像另一個世界。',
+                text: '冊裡只畫落腳處。你躺在床上背熟，落地繞石匣一圈，竟能避開滿地碎瓦。',
               },
             ],
           },
@@ -226,7 +226,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 3 },
               {
                 type: 'narrate',
-                text: '你不敢久留，抱匣而出。匣中並非金銀，是半卷圖譜與一枚舊玉——賣得了錢，也賣不掉那陣寒意。',
+                text: '匣裡有半卷圖譜和一枚舊玉。玉鋪收了玉，你把還能看懂的那幾頁留下。',
               },
             ],
           },
@@ -241,7 +241,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 1 } },
               {
                 type: 'narrate',
-                text: '你把冊子壓回原處，退出墓道。有些東西屬於長眠的人；你把敬意留下，把命帶走。',
+                text: '你把冊子壓回匣底，推好石蓋。墓道漏風，出去前你又把鬆了的門石塞緊。',
               },
             ],
           },
@@ -252,7 +252,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_nine_yin_scraps',
     title: '玄陰殘頁',
-    body: '破廟香灰裡夾着幾頁帛書，字跡顛倒難辨，隱有「玄陰」二字。',
+    body: '有人把帛書藏在香灰底下。殘頁倒着摺，翻過來才看見「玄陰」兩字。',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 5,
     requirements: { minAge: 18, once: true, minAttrs: { wuXing: 45 } },
@@ -271,7 +271,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_nine_yin', value: true },
               {
                 type: 'narrate',
-                text: '你把帛書倒着讀，經脈逆走得眼前發黑。撐過那一關，指尖竟生涼意——功成一半，人卻像被掏空過。',
+                text: '你循倒寫的路數行氣，手指一寸寸冷下去。練到第二頁，已能聚住那股寒氣，胸口卻泛起痛來。',
               },
             ],
           },
@@ -287,7 +287,7 @@ const RAW: GameEvent[] = [
               { type: 'reputation', amount: -2 },
               {
                 type: 'narrate',
-                text: '書商接過帛書，眼睛亮了一下，銀子卻給得很爽快。你口袋沉了，夜裡却總夢見有人在廟裡哭。',
+                text: '書商一摸帛就開價。到晚飯時他已把書攤在櫃上，逢人便說是你帶進鎮的。',
               },
             ],
           },
@@ -302,7 +302,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 1 } },
               {
                 type: 'narrate',
-                text: '火舌捲走帛書。灰裡再無「玄陰」。你鬆了口氣，也像丟了一扇不該開的門。',
+                text: '你借廟前那點火燒了殘頁。帛捲到最後，還認得出一個「陰」字。',
               },
             ],
           },
@@ -313,7 +313,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_nine_yang',
     title: '純陽殘息',
-    body: '谷底温泉汽霧裡，石壁有人用指寫下「純陽」二字，旁有坐化老僧。',
+    body: '老僧背靠石壁，袍角都乾了。旁邊的溫泉日夜冒氣，壁上尚有他指寫的「純陽」兩字。',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 5,
     requirements: { minAge: 18, once: true, minNature: { xia: 8 }, maxNature: { e: 45 } },
@@ -332,7 +332,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_nine_yang', value: true },
               {
                 type: 'narrate',
-                text: '温泉熱氣與石壁涼意同時進體。你睜眼時，舊傷竟暖了——像有人把太陽塞進了你胸口。',
+                text: '你背抵石壁吐納。第一遍只暖了胸口，到第四遍，早年跌傷的肩也能轉動了。',
               },
             ],
           },
@@ -350,7 +350,7 @@ const RAW: GameEvent[] = [
               { type: 'reputation', amount: 3 },
               {
                 type: 'narrate',
-                text: '你堆石為墳，再對壁吐納。功法只得皮毛，心裡却踏實：先做人，再習武。',
+                text: '你撿石替老僧起了個墳。採蕨人見你忙到傍晚，留下兩捆柴，讓你在泉邊多坐一會。',
               },
             ],
           },
@@ -364,7 +364,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你對老僧合十，退出谷口。温泉聲遠遠跟上來，像一句沒說完的叮囑。',
+                text: '你把老僧的袍角拉平，照原路上山。泉汽太濃，走到坡頂才看清鞋上沾的泥。',
               },
             ],
           },
@@ -375,7 +375,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_toad_pool',
     title: '蟾池奇功',
-    body: '荒池多蟾，石碑歪斜寫着「以毒攻毒」。池心沉着半塊鐵牌。',
+    body: '池沿的石碑已經歪了，上刻「以毒攻毒」。水底露出半面鐵牌，幾隻蟾蹲在碑腳。',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 4,
     requirements: { minAge: 17, once: true, minNature: { xie: 5 } },
@@ -395,7 +395,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_toad', value: true },
               {
                 type: 'narrate',
-                text: '你伏地鼓息，喉間發奇聲。蟾群竟不避你。練罷嘴角發麻，掌緣却多了股陰勁——旁人說你笑起來有點不像好人。',
+                text: '你伏到與蟾齊高，照碑文鼓息。掌外緣漸能發勁，嘴角到夜裡還是麻的。',
               },
             ],
           },
@@ -411,7 +411,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 2 },
               {
                 type: 'narrate',
-                text: '鐵牌鏽蝕，背面卻有穴道圖。你沒練那邪功，圖還能賣給大夫換銀。',
+                text: '你用枝條挑起鐵牌。刮掉鏽才見背面的穴道圖，城裡的大夫出銀把它買去。',
               },
             ],
           },
@@ -426,7 +426,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 1 } },
               {
                 type: 'narrate',
-                text: '你啐一口，繞道而行。池聲閣閣，像在嘲笑你膽小——你寧願被笑。',
+                text: '池沿沒有乾石可踩。你沿著碑背走了一圈，從原來那條小路退回去。',
               },
             ],
           },
@@ -437,7 +437,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_jade_bee',
     title: '玉蜂漿',
-    body: '山坳蜂巢色白如玉，老人說蜜能療傷，亦能令經脈驟漲。',
+    body: '山坳的蜂巢白得扎眼。老人拿布裹好手，剜出一塊蜜給你看：「跌傷了，吃一點便夠。」',
     tags: ['special', 'martial', 'jinyong'],
     weight: 5,
     requirements: { minAge: 14, once: true },
@@ -455,7 +455,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_jade_bee', value: true },
               {
                 type: 'narrate',
-                text: '蜜甜入喉，傷口癢得想笑。你躺了一個時辰，氣血竟活潑起來——臂上舊疤也淡了。',
+                text: '你含了半口蜜。舊疤先癢，等那股熱退了，手肘能屈得比早上更深。',
               },
             ],
           },
@@ -472,7 +472,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: 8 },
               {
                 type: 'narrate',
-                text: '你把蜜煉成膏。鎮裡跌打師傅出了高價，也留了一盒給你自己——口袋裡那盒比銀子更燙手。',
+                text: '你熬成一小鍋膏。跌打師傅付了銀，刮回一勺到瓷盒裡，教你薄薄抹在傷處。',
               },
             ],
           },
@@ -486,7 +486,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '蜂翼如雨。你退到林外，只帶走一點甜香——有時不拿，也是一種本事。',
+                text: '蜂群追到樹邊。你伏低身讓牠們過去，才找路回到山腳。',
               },
             ],
           },
@@ -497,7 +497,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_beggar_chicken',
     title: '叫化贈雞',
-    body: '橋洞老叫化烤着泥封雞，見你飢餓，招手：「吃完，聽我說兩句。」',
+    body: '橋底有人敲裂雞上的泥殼。老乞丐掰下一隻腿：「給你。吃完把胳膊抬起來，我看你怎麼用力。」',
     tags: ['ordinary', 'martial', 'jinyong', 'story'],
     weight: 14,
     requirements: { minAge: 12, maxAge: 55 },
@@ -515,7 +515,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'met_beggar_chef', value: true },
               {
                 type: 'narrate',
-                text: '雞香穿透泥殼。叫化邊啃邊點你肩肘：「力要散，不要死頂。」你記下了。他抹嘴便走，像從沒出現過。',
+                text: '他一手啃雞，一手推你肘尖。「肩放下來，再推。」第二次他果然被你推開了半步。',
               },
             ],
           },
@@ -533,7 +533,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 2 } },
               {
                 type: 'narrate',
-                text: '酒薄，話卻厚。他說江湖最大的門派是「肚子」。你笑出聲，口袋輕了，心倒寬了。',
+                text: '你買了一壺酒。老人喝得慢，拿兩隻碗比了比空門，臨走把好洗的那隻留給你。',
               },
             ],
           },
@@ -547,7 +547,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你拱手離去。背後傳來一聲唏噓：「年輕人，香都不識。」泥爐還在冒煙。',
+                text: '你擺擺手離開。老人把雞腿放回荷葉上，拿到橋頭去餵等在那裡的黃狗。',
               },
             ],
           },
@@ -558,7 +558,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_temple_eavesdrop',
     title: '破廟偷拳',
-    body: '夜雨破廟，兩名高手借殿比劃。你躲在供桌下，呼吸都不敢重。',
+    body: '你在破廟供桌下避雨，忽聽門軸響。進來的兩人脫了濕鞋，赤腳在磚地上拆掌。',
     tags: ['ordinary', 'martial', 'jinyong'],
     weight: 12,
     requirements: { minAge: 13, maxAge: 50 },
@@ -574,7 +574,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_eavesdrop', value: true },
               {
                 type: 'narrate',
-                text: '掌風擦過桌帷。你把步法數進心裡，雨停人去，地上只剩兩行濕腳印——夠你揣摩半年。',
+                text: '你抬起桌布一角，看他們換過幾次步。人走後，你照濕腳印走了一遍。',
               },
             ],
           },
@@ -591,7 +591,7 @@ const RAW: GameEvent[] = [
               { type: 'reputation', amount: -3 },
               {
                 type: 'narrate',
-                text: '你一咳，兩人同時轉身。挨了兩記「教訓」後被扔出廟門，銀子也少了——偷師不成，先交學費。',
+                text: '你咳出一聲，桌布立刻被掀開。兩人把你拖到門外，還拿走了鞋旁的錢袋。',
               },
             ],
           },
@@ -606,7 +606,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 1 },
               {
                 type: 'narrate',
-                text: '你從後窗翻走。雨聲蓋住腳步。今夜沒學到招，卻學到：命比拳重要。',
+                text: '你從後窗下去，踩着簷下乾磚繞過去。這才看清他們進廟時把鞋留在何處。',
               },
             ],
           },
@@ -617,7 +617,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_lake_sword',
     title: '湖底沉劍',
-    body: '枯水季湖心露出一柄青鋒，劍穗纏着舊布，像有人故意沉下。',
+    body: '湖水退到柳根以下。離岸幾丈處露出一段劍柄，舊布劍穗還纏在上頭。',
     tags: ['ordinary', 'martial', 'gear', 'jinyong'],
     weight: 10,
     requirements: { minAge: 16, once: true },
@@ -634,7 +634,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_lake_sword', value: true },
               {
                 type: 'narrate',
-                text: '湖水冷入骨髓。你握住劍柄上浮，刃上無鏽，像剛出鞘。岸上有人遠遠看了一眼，又低頭走了。',
+                text: '劍身卡在泥裡。你用腳蹬了兩次才拔出來，小腿在湖石上刮了一道。',
               },
             ],
           },
@@ -649,7 +649,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 1 },
               {
                 type: 'narrate',
-                text: '你在柳樹上刻了痕。再來時水位漲了，劍影不見——江湖的東西，很少等人。',
+                text: '你在柳幹刻線，留着辨水位。下回來看，水已漲過刻線，劍柄也找不着了。',
               },
             ],
           },
@@ -663,7 +663,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你退回官道。湖面復平，像什麼都沒有發生過。',
+                text: '你用一根長枝量了量水深。枝頭一下就沒了，你收好行囊回到官道。',
               },
             ],
           },
@@ -674,7 +674,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_desert_map',
     title: '大漠殘圖',
-    body: '商隊遺落半張羊皮圖，沙土掩着「千裏之外，刀光如月」八字。',
+    body: '駱駝走過的沙坡上落了半張羊皮圖。圖沒畫盡，井旁倒有一個歪歪的刀形記號。',
     tags: ['ordinary', 'jinyong', 'adventure'],
     weight: 11,
     requirements: { minAge: 18 },
@@ -691,7 +691,7 @@ const RAW: GameEvent[] = [
               { type: 'attr', delta: { fuYuan: 1 } },
               {
                 type: 'narrate',
-                text: '沙丘後竟是枯井與一箱舊銀。你帶走能拿的，把圖燒了——免得再有人為它丟命。',
+                text: '照圖向西走了幾日，你從枯井壁裡摳出一箱銀。水先喝完，最後那段路只能走走停停。',
               },
             ],
           },
@@ -706,7 +706,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 28 },
               {
                 type: 'narrate',
-                text: '商胡看圖眼神發直，銀子數得飛快。你沒西行，却把風險賣了出去。',
+                text: '商人用指甲刮了刮井旁的記號，當場數銀買圖，還叫徒弟多裝了兩袋水。',
               },
             ],
           },
@@ -720,7 +720,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '羊皮片片飛進沙暴。你拍拍手，繼續趕路——有些地圖，是給貪心人準備的。',
+                text: '你撕了羊皮，把畫井的那角掰碎。回頭時，馱隊已翻過前邊的沙坡。',
               },
             ],
           },
@@ -731,13 +731,14 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_rival_letter',
     title: '挑戰帖到',
-    body: '一紙戰書壓着斷箭：「三日後林外比武，敗者斷一指。」署名模糊。',
+    body: '斷箭釘着一封戰書。字條約你三日後到林外，末尾另寫一行：「敗者留一指。」',
     tags: ['ordinary', 'combat', 'jinyong', 'road'],
     weight: 12,
     requirements: { minAge: 16, minMartial: 12 },
     choices: [
       {
         id: 'accept',
+        combatIntro: '那人把斷箭擱在兩塊石頭之間，刀一拔，先指你右手。',
         text: '應戰',
         outcomes: [
           {
@@ -748,7 +749,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { kuang: 1 } },
               {
                 type: 'narrate',
-                text: '林外塵起。你勝得難看，對方斷袖而逃。帖子被你揉成團——手指還在，名卻響了半分。',
+                text: '你在林外贏了，袖底也多了道傷。對手把割破的袖子一扯，自己先退出林去。',
               },
             ],
           },
@@ -764,7 +765,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 2 },
               {
                 type: 'narrate',
-                text: '你回帖「病體未癒」。對方竟真的等了半月。你多練了幾場，心裡却發虛：拖延也是一種刀。',
+                text: '你在回帖寫了「病體未癒」，請那人再等半月。他肯等，鎮上卻先傳開了。這幾天你在院裡多打了幾趟樁。',
               },
             ],
           },
@@ -780,7 +781,7 @@ const RAW: GameEvent[] = [
               { type: 'reputation', amount: -4 },
               {
                 type: 'narrate',
-                text: '三日後林外空無一人。鎮裡却開始傳：你怯戰。閒話比斷箭更尖。',
+                text: '你把戰書留在桌上。第三天入夜，茶棚已有人把林外空着的兩塊石頭說給全桌聽。',
               },
             ],
           },
@@ -791,7 +792,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_wedding_escape',
     title: '花轎劫緣',
-    body: '山道花轎顛簸，轎中人低呼「救命」。追兵尘土已見。',
+    body: '花轎在山道上停了一次。轎裡有人把手伸出簾外，壓着聲說：「別叫他們把我抬過那個坡。」',
     tags: ['ordinary', 'romance', 'jinyong', 'story'],
     weight: 10,
     requirements: { minAge: 16, maxAge: 45 },
@@ -809,7 +810,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_wedding_save', value: true },
               {
                 type: 'narrate',
-                text: '你砍斷轎槓，帶人鑽進竹林。追兵咒罵遠去。對方只留下一枚玉佩：「他日西湖，還你這個人情。」',
+                text: '你斬斷轎槓，引人鑽竹林，手背被追來的刀刮了一道。對方拿玉佩抵過路錢，又低聲說了西湖。',
               },
             ],
           },
@@ -824,7 +825,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xie: 1 } },
               {
                 type: 'narrate',
-                text: '花轎遠了，哭聲也遠了。你站在道旁很久，像把什麼東西一起送走了。',
+                text: '你往路邊讓開。轎夫重新抬穩轎子，簾外那隻手沒再伸出來。',
               },
             ],
           },
@@ -840,7 +841,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { order: 2 } },
               {
                 type: 'narrate',
-                text: '官差來時轎已無影。你得了句「義士」，也得了句「多事」。官道恢復平靜，像從來沒有花轎。',
+                text: '官差跟你趕到坡上，轎已過去。他蹲下量了量鞋印，叫人去前頭關口問。',
               },
             ],
           },
@@ -851,7 +852,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_drunken_fist',
     title: '醉漢傳拳',
-    body: '酒肆角落，醉漢把酒壺當兵器，步法卻奇準。店小二說他從前是名家。',
+    body: '酒肆一名醉客提着酒壺在人縫裡晃，壺嘴一次也沒撞到桌角。店小二趁倒酒說：「他以前開拳館。」',
     tags: ['ordinary', 'martial', 'jinyong'],
     weight: 13,
     requirements: { minAge: 15, maxAge: 60 },
@@ -868,7 +869,7 @@ const RAW: GameEvent[] = [
               { type: 'attr', delta: { danShi: 2 } },
               {
                 type: 'narrate',
-                text: '三碗下肚，他扯你手腕：「跟我晃。」你在桌椅間摔了兩回，竟摸着了重心。醒來時桌上一張欠條——酒錢你付。',
+                text: '他叫你跟着換腿。你先撞翻一張凳，到第三趟才端住碗。小二把倒酒和修凳的錢一起記給你。',
               },
             ],
           },
@@ -885,7 +886,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 2 },
               {
                 type: 'narrate',
-                text: '他一路哼曲，臨別塞你半本拳譜油紙：「別學我喝酒。」字跡歪斜，招式卻真。',
+                text: '你扶他到巷口。他看你一路用肩扛人，拆下包拳譜的油紙，反手畫了個肘形給你。',
               },
             ],
           },
@@ -900,7 +901,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { e: 1 } },
               {
                 type: 'narrate',
-                text: '你笑他瘋。他忽然睜眼，酒氣裡有刀：「年輕人，嘴比拳快，死得也快。」你沒接話，卻記住了這句。',
+                text: '你笑出聲。醉客向旁一步，你手裡的碗已到了他掌上。「拿穩了再開口。」',
               },
             ],
           },
@@ -911,7 +912,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_snow_herb',
     title: '雪山靈藥',
-    body: '雪線下開着一株奇草，葉背有霜紋。牧人說可大補，也可逼出隱傷。',
+    body: '雪線下有一株葉背白花花的草。牧人挖開旁邊的雪給你看：「根是紅的。熬湯有用，喝着可疼。」',
     tags: ['ordinary', 'jinyong', 'martial'],
     weight: 11,
     requirements: { minAge: 16 },
@@ -928,7 +929,7 @@ const RAW: GameEvent[] = [
               { type: 'martial', amount: 3 },
               {
                 type: 'narrate',
-                text: '湯苦得掉淚。一碗落肚，四肢發熱，舊傷像被火燎過——疼過之後，反而更活。',
+                text: '湯苦得你含不住第二口。喝完足足疼了小半個時辰，後來連握不緊的兩指也能屈伸了。',
               },
             ],
           },
@@ -943,7 +944,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 55 },
               {
                 type: 'narrate',
-                text: '藥鋪掌櫃雙眼放光。銀兩過手時，他叮囑：「別說從哪采的。」你點頭，把雪山留在背後。',
+                text: '藥鋪掌櫃掰了一截根驗色，稱好了銀，另拿濕布裹住草葉，免得枯了。',
               },
             ],
           },
@@ -958,7 +959,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 1 } },
               {
                 type: 'narrate',
-                text: '你培了培雪。草還在風裡顫。有些藥，留給下一個快死的人更合適。',
+                text: '你把露在外面的根重新掩好。牧人正牽羊過來，你請他別把羊趕到這一片。',
               },
             ],
           },
@@ -969,7 +970,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_poison_finger',
     title: '指上劇毒',
-    body: '敵人以毒針擦過你袖口。老醫師說：要麼以毒攻毒，要麼切去指尖。',
+    body: '袖口中了毒針，指頭已見青。老大夫攤開針囊：「我有重藥。若不肯試，這截指頭便留不得。」',
     tags: ['ordinary', 'jinyong', 'risk'],
     weight: 9,
     requirements: { minAge: 16, once: true },
@@ -987,7 +988,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_poison_finger', value: true },
               {
                 type: 'narrate',
-                text: '藥與毒在血裡打架。你燒了三天，醒來指尖發黑却還在——經脈像被砂紙打過，反而更耐得住濁氣。',
+                text: '你喝了大夫的重藥。燒退後指皮發黑，還能彎；大夫叫你再坐一會，別急着去碰兵器。',
               },
             ],
           },
@@ -1005,7 +1006,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { kuang: 1 } },
               {
                 type: 'narrate',
-                text: '刀起指落。血很快止住，毒也止住了。日後握劍微晃，你却活着——有些完整，要用殘缺換。',
+                text: '大夫把斷指包進布裡。你用剩下的指頭扣住劍柄，試了幾回，劍尖仍有些抖。',
               },
             ],
           },
@@ -1022,7 +1023,7 @@ const RAW: GameEvent[] = [
               { type: 'reputation', amount: 1 },
               {
                 type: 'narrate',
-                text: '你跑了三家醫館，銀子與眼淚一起花。毒壓住了，指還在——醫生說運氣好。',
+                text: '你跑到第三家醫館才買到對症的藥。指尖青色停住了，大夫把煎剩的藥渣留下查驗。',
               },
             ],
           },
@@ -1033,7 +1034,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_blind_zither',
     title: '盲者鼓琴',
-    body: '渡口盲琴師彈至半曲停住：「你腳步亂。要聽，便坐下。」',
+    body: '渡口的琴師彈到半曲，按住一根弦。「你走路每三步便重一下。等船還早，坐下聽。」',
     tags: ['ordinary', 'martial', 'jinyong', 'story'],
     weight: 12,
     requirements: { minAge: 14 },
@@ -1049,7 +1050,7 @@ const RAW: GameEvent[] = [
               { type: 'qi', amount: 12 },
               {
                 type: 'narrate',
-                text: '琴音裡有刀法的起伏。曲終他說：「呼吸跟弦走。」你起身時步子穩了——原來耳朵也能練武。',
+                text: '你照他撥弦的輕重換氣。曲終重新走過木板，第三步總算沒有踏響。',
               },
             ],
           },
@@ -1066,7 +1067,7 @@ const RAW: GameEvent[] = [
               { type: 'learnSkill', skillId: 'jy_zither_breath', name: '弦息法' },
               {
                 type: 'narrate',
-                text: '他以琴桿點你肩井、氣海。銀子響時他笑：「聽得見銀，也聽得見心。」你記下弦息，渡船剛好靠岸。',
+                text: '琴師收了銀，拿琴桿點你肩井。「弦一鬆，你也鬆。」你跟過三遍，才把弦息記牢。',
               },
             ],
           },
@@ -1080,7 +1081,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '琴聲追了你一程，又被水聲蓋過。你沒坐下，便也沒有下文。',
+                text: '你趕上船。船離岸時，琴師已接回方才停下的那一段。',
               },
             ],
           },
@@ -1091,7 +1092,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_manual_burn',
     title: '火中搶譜',
-    body: '仇家火燒藏書樓。煙裡隱約可見一冊未燃盡的拳譜。',
+    body: '藏書樓起火，門楣已落了一邊。從門縫看去，靠牆那冊拳譜還有半邊沒燒焦。',
     tags: ['ordinary', 'martial', 'jinyong', 'risk'],
     weight: 9,
     requirements: { minAge: 15, once: true },
@@ -1110,7 +1111,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_manual_burn', value: true },
               {
                 type: 'narrate',
-                text: '火舌舔臂。你搶出半冊焦譜，咳得見血。字燒糊了，拳意却進了骨頭——疤會提醒你這晚。',
+                text: '你把焦譜裹進外衣，貼着樓梯退下來。到街上才咳出血，譜上還勉強認得幾式。',
               },
             ],
           },
@@ -1128,7 +1129,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: -6 },
               {
                 type: 'narrate',
-                text: '你提桶來去。樓塌大半，譜已成灰，街坊却記得你的臉——有時救人比搶譜更值錢。',
+                text: '你接了街坊的水桶往上潑。樓沒保住，火卻沒過隔牆；隔壁住戶替你包了燙傷。',
               },
             ],
           },
@@ -1142,7 +1143,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '火光映紅半邊天。你站得夠遠，煙也夠遠——拳譜與命，今晚都不屬於你。',
+                text: '你退到街對面。樓梯塌下來時，門縫裡已看不到那本拳譜。',
               },
             ],
           },
@@ -1153,7 +1154,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_lonely_sword_tomb',
     title: '劍塚試鋒',
-    body: '荒野劍塚插滿銹劍，中央一柄無銹。碑文：拔者需以武會友，不得盜搶。',
+    body: '劍塚中央有一柄亮刃，周圍的全生了鏽。碑上寫着：「以武會友，取劍先問招。」',
     tags: ['ordinary', 'martial', 'gear', 'jinyong'],
     weight: 8,
     requirements: { minAge: 17, minMartial: 20, once: true },
@@ -1170,7 +1171,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: -10 },
               {
                 type: 'narrate',
-                text: '拔劍瞬間，似有人影對你連刺三招。你撐過，劍歸入手——塚風息了，像點了點頭。',
+                text: '你照碑文先行禮。拔劍時有影子迫來三招，最後一下擦傷了手，等你站穩才散。',
               },
             ],
           },
@@ -1187,7 +1188,7 @@ const RAW: GameEvent[] = [
               { type: 'qi', amount: 10 },
               {
                 type: 'narrate',
-                text: '你插香退去。離開十步，背後錚然一響——地上多了一塊劍穗，像謝禮。',
+                text: '你焚香行禮。轉身前照碑旁那副足印走了一遍，才明白第一步為何要退。',
               },
             ],
           },
@@ -1205,7 +1206,7 @@ const RAW: GameEvent[] = [
               { type: 'reputation', amount: -5 },
               {
                 type: 'narrate',
-                text: '劍出鞘反噬內息。你吐血鬆手，劍自行沒入土中。碑文像譏諷：盜者，先盜走自己的體面。',
+                text: '你抓了劍就拔，一股力從腕上倒衝。劍跌回石縫時，你連站直都得扶碑。',
               },
             ],
           },
@@ -1216,7 +1217,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_peach_island',
     title: '桃花塢謎',
-    body: '江心小島桃花盛開，石桌上殘局未完，旁寫：「解者可在此住一晚。」',
+    body: '島上有人留了一盤殘棋，棋缽裡放着木籤：「解了可宿。摘桃請走另一頭。」',
     tags: ['ordinary', 'jinyong', 'story'],
     weight: 10,
     requirements: { minAge: 16, minAttrs: { wuXing: 35 }, once: true },
@@ -1233,7 +1234,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_peach', value: true },
               {
                 type: 'narrate',
-                text: '你落子，江風忽然順了。石桌微震，縫裡彈出一枚玉笛。夜宿島上，夢裡有人笑你「還嫩」。',
+                text: '你把白子落在盤角。小屋的門很快打開，主人問你為甚麼肯捨中間那幾子。',
               },
             ],
           },
@@ -1249,7 +1250,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 5 },
               {
                 type: 'narrate',
-                text: '桃甜。你沒碰棋。離島時口袋多了兩枚桃核——像島主人不計較。',
+                text: '你在桃樹下吃了兩個。看園人塞來幾枚銅錢，請你順手把空籃帶給對岸的船家。',
               },
             ],
           },
@@ -1263,7 +1264,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '桃花落在你肩上。你抖落，上船。殘局仍在風裡，等下一個更閒的人。',
+                text: '你替石桌收好散落的棋子，原盤沒動。下坡時，船家已把船靠回岸邊。',
               },
             ],
           },
@@ -1274,7 +1275,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_drowned_revive',
     title: '落水回陽',
-    body: '橋斷落水，氣絕之際，有人渡真氣入你膻中，喝道：「別睡！」',
+    body: '橋板一斷，你跌進河裡。再能喘氣時，背上按着一隻手。「把水吐出來。還聽得見我嗎？」',
     tags: ['ordinary', 'martial', 'jinyong'],
     weight: 8,
     requirements: { minAge: 12, once: true },
@@ -1292,7 +1293,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_revive', value: true },
               {
                 type: 'narrate',
-                text: '一股熱流撞開你淤塞的氣脈。你嗆出半湖水，岸上只留斗笠。恩人無蹤，內息却記得那隻掌。',
+                text: '你吸着那股真氣，把肺裡的水咳出來。醒透了，那人已走，只剩一頂濕斗笠。',
               },
             ],
           },
@@ -1308,7 +1309,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 1 } },
               {
                 type: 'narrate',
-                text: '對方只道「江湖見」。斗笠壓低，步子卻是名門。你記住背影，沒記住名字。',
+                text: '你追問姓名。對方說日後再見，過碎石灘時一腳也沒踩滑，那步法你倒看清了。',
               },
             ],
           },
@@ -1323,7 +1324,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: -10 },
               {
                 type: 'narrate',
-                text: '你掙扎搖頭。對方嘆一聲，改用土法按腹排水。你活了，卻錯過一場灌頂——怕，有時也貴。',
+                text: '你搖頭，那人撤掌，改按你胸腹排水。水吐得慢，起來時肋下還疼。',
               },
             ],
           },
@@ -1334,13 +1335,14 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_black_wind_ambush',
     title: '黑風雙影',
-    body: '林間一陣腥風，一高一矮兩道黑影截路：「留下乾糧，或留下耳朵。」',
+    body: '林口兩人橫着走過來，一人提刀，一人拈針。「乾糧放下。耳朵想留，手便別摸腰。」',
     tags: ['ordinary', 'combat', 'road', 'jinyong'],
     weight: 11,
     requirements: { minAge: 15, maxAge: 65 },
     choices: [
       {
         id: 'fight',
+        combatIntro: '高個先把刀橫過來。矮的留在他右手邊，針尖從袖口伸出。',
         text: '硬拚突圍',
         outcomes: [
           {
@@ -1351,7 +1353,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 15 },
               {
                 type: 'narrate',
-                text: '高的刀沉，矮的針快。你挨了兩下，也割破對方面巾。他們罵罵咧咧退進林——包裹裡多了些來路不明的銀。',
+                text: '你架開長刀，腿上卻中了針。兩人退走時掉了一包銀，你挑開布巾看了一眼才收起來。',
               },
             ],
           },
@@ -1368,7 +1370,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: 2 },
               {
                 type: 'narrate',
-                text: '銀錠落地，雙影瞬合。你低頭快走，耳朵還在——貴是貴，比缺一塊肉便宜。',
+                text: '銀錠一落，拈針的人先彎腰。提刀的替他讓開一步，剛好夠你過去。',
               },
             ],
           },
@@ -1385,7 +1387,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xie: 1 } },
               {
                 type: 'narrate',
-                text: '石灰粉揚起。咳嗽聲裡你鑽出林道。不算光彩，卻有效——江湖不發獎狀給逃得快的人。',
+                text: '你把石灰袋往兩人中間一摔。等他們擦得開眼睛，你已鑽過林外的矮籬。',
               },
             ],
           },
@@ -1396,7 +1398,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_ice_fire_remnant',
     title: '冰火島餘燼',
-    body: '海商談起遠島：一邊烈火岩，一邊寒冰洞，有人在其間練成怪功。',
+    body: '海商用兩隻碗在桌上指島的位置。「這邊的岩能烘魚，那邊的洞裡結冰。你若出得起船錢，我可帶你去。」',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 4,
     requirements: { minAge: 20, once: true, minMoney: 30 },
@@ -1416,7 +1418,7 @@ const RAW: GameEvent[] = [
               { type: 'flag', key: 'jy_ice_fire', value: true },
               {
                 type: 'narrate',
-                text: '你在炙岩與冰洞之間來回蹲站，牙關打顫又冒汗。回航時內息像兩條蛇盤在一起——難受，却強。',
+                text: '你在熱岩和冰洞之間走了幾趟，手背先燙起泡，入洞又凍得握不攏。等兩股氣能接上，海商已來催船。',
               },
             ],
           },
@@ -1432,7 +1434,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: -3 },
               {
                 type: 'narrate',
-                text: '你請酒聽完。海上的島未必有，酒話裡的胆色却真。你把「冰火」二字寫進日記。',
+                text: '你買海商一壺酒，聽他把靠岸的方位講完。別的客人都散了，他還在桌上比潮線。',
               },
             ],
           },
@@ -1446,7 +1448,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你搖頭離席。窗外潮聲陣陣，像有島在很遠的地方響了一下，又沒有。',
+                text: '你笑着收起錢袋。海商把兩隻碗疊了，叫店家再添一雙筷子。',
               },
             ],
           },

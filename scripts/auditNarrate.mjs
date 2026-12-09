@@ -10,6 +10,9 @@ const fail = process.argv.includes('--fail');
 const contentFiles = [
   'data/events/jianghuExtra100.ts',
   'data/events/ordinary.ts',
+  'data/events/choiceFallbackCopy.ts',
+  'data/events/eventBodies.ts',
+  'data/redesign/encounters.ts',
   'data/events/practiceWander.ts',
   'data/events/secretArts.ts',
   'data/events/jinyongTropes.ts',
@@ -22,6 +25,8 @@ const contentFiles = [
   'core/life/choiceEnrich.ts',
   'core/life/flavor.ts',
   'core/life/arcs.ts',
+  'core/life/bonds.ts',
+  'core/life/originChronicle.ts',
   'core/life/lanternStory.ts',
   'core/life/summary.ts',
   'core/life/eventEngine.ts',

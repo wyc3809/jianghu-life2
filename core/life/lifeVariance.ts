@@ -1,3 +1,4 @@
+import { eventHasCopyTrait } from './eventPoolTraits';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 /**
  * 人生差異層（題眼／關路／心性可見／余韻／墓誌）
@@ -133,13 +134,12 @@ export function themeBias(state: LifeGameState, event: GameEvent): number {
     if (tags.includes(t)) w *= 0.45;
   }
   // 題眼關鍵字再輕抬正文／標題
-  const blob = `${event.title}${event.body ?? ''}${event.id}`;
-  if (theme.id === 'revenge' && /仇|怨|報|宿敵|血債/.test(blob)) w *= 1.4;
-  if (theme.id === 'fame' && /名|擂|論劍|傳聞|揚名/.test(blob)) w *= 1.35;
-  if (theme.id === 'master' && /師|傳功|秘籍|殘譜|山門/.test(blob)) w *= 1.4;
-  if (theme.id === 'wealth' && /銀|當|商|貨|財/.test(blob)) w *= 1.35;
-  if (theme.id === 'reclusion' && /靜|避|閑|淡|雨窗/.test(blob)) w *= 1.3;
-  if (theme.id === 'clan' && /家|父|母|子|族|歸/.test(blob)) w *= 1.4;
+  if (theme.id === 'revenge' && eventHasCopyTrait(event, 'revenge')) w *= 1.4;
+  if (theme.id === 'fame' && eventHasCopyTrait(event, 'fame')) w *= 1.35;
+  if (theme.id === 'master' && eventHasCopyTrait(event, 'master')) w *= 1.4;
+  if (theme.id === 'wealth' && eventHasCopyTrait(event, 'wealth')) w *= 1.35;
+  if (theme.id === 'reclusion' && eventHasCopyTrait(event, 'reclusion')) w *= 1.3;
+  if (theme.id === 'clan' && eventHasCopyTrait(event, 'clan')) w *= 1.4;
   return w;
 }
 
@@ -164,9 +164,9 @@ export function pathBias(state: LifeGameState, event: GameEvent): number {
     tags.includes('romance') || tags.includes('family') || tags.includes('bond') || tags.includes('arc');
   const isDarkish =
     tags.includes('pack') ||
-    /偷|騙|毒|搶|勒索|滅口|黑|賊/.test(`${event.title}${event.body ?? ''}`);
+    eventHasCopyTrait(event, 'dark');
   const isMarketish =
-    tags.includes('economy') || tags.includes('career') || /銀|當|商|市|貨/.test(`${event.title}${event.body ?? ''}`);
+    tags.includes('economy') || tags.includes('career') || eventHasCopyTrait(event, 'market');
 
   if (closedCombat && isCombatish) w *= 0.2;
   if (openCombat && isCombatish) w *= 1.65;
@@ -184,30 +184,25 @@ export function pathBias(state: LifeGameState, event: GameEvent): number {
 export function naturePoolBias(state: LifeGameState, event: GameEvent): number {
   const n = ensureNature(state.character);
   const tags = event.tags ?? [];
-  const blob = `${event.title}${event.body ?? ''}`;
   let w = 1;
 
   if (n.xia >= 28) {
-    if (tags.includes('family') || tags.includes('romance') || /助|救|義|護送|調停/.test(blob)) w *= 1.45;
-    if (/搶|殺|勒索|欺/.test(blob)) w *= 0.55;
+    if (tags.includes('family') || tags.includes('romance') || eventHasCopyTrait(event, 'helpful')) w *= 1.45;
+    if (eventHasCopyTrait(event, 'cruel')) w *= 0.55;
   }
   if (n.xie >= 24) {
-    if (isDarkBlob(blob) || tags.includes('economy')) w *= 1.5;
-    if (tags.includes('family') || /交還|行善|施捨/.test(blob)) w *= 0.5;
+    if (eventHasCopyTrait(event, 'secretive') || tags.includes('economy')) w *= 1.5;
+    if (tags.includes('family') || eventHasCopyTrait(event, 'generous')) w *= 0.5;
   }
   if (n.kuang >= 26) {
     if (tags.includes('combat') || tags.includes('road') || tags.includes('boss')) w *= 1.5;
     if (tags.includes('ordinary') && !tags.includes('combat')) w *= 0.75;
   }
   if (n.e >= 22) {
-    if (tags.includes('combat') || tags.includes('boss') || /威脅|滅|血/.test(blob)) w *= 1.55;
+    if (tags.includes('combat') || tags.includes('boss') || eventHasCopyTrait(event, 'violent')) w *= 1.55;
     if (tags.includes('romance') || tags.includes('family')) w *= 0.4;
   }
   return w;
-}
-
-function isDarkBlob(blob: string): boolean {
-  return /偷|騙|毒|搶|訛|栽贓|陰謀|勒索|滅口/.test(blob);
 }
 
 export function varianceWeight(state: LifeGameState, event: GameEvent): number {
@@ -297,25 +292,25 @@ function craftEcho(state: LifeGameState, choiceText: string, event: GameEvent): 
   const theme = getLifeTheme(state);
   const title = event.title;
   if (/助|救|護送|調停|交還/.test(choiceText)) {
-    return `茶棚有人念叨：上次「${title}」裏出手的人，像是你。`;
+    return `茶棚有人提到「${title}」。聽說你在場，他把凳子往你這邊挪了挪。`;
   }
   if (/戰|硬闖|應戰|拔刀|動手/.test(choiceText)) {
     return theme.id === 'revenge'
-      ? `有人說你在「${title}」動了手，刀風像在找誰。`
-      : `路人談起「${title}」的交手，認出你當時使過的招式。`;
+      ? `有人認出你是「${title}」動手的人，追上來問你打聽過對方的來歷沒有。`
+      : `有人在街上攔你問招，還比了一次「${title}」那日見你使的起手。`;
   }
   if (/偷|騙|搶|訛|賣掉線索|佔便宜/.test(choiceText)) {
-    return `有人提起你在「${title}」中設下的計策。`;
+    return `說書人講到「${title}」，有人在底下插話：「那一步可不是碰巧。」`;
   }
   if (/避開|抽身|觀望|退去/.test(choiceText)) {
-    return `有人記得你在「${title}」中沒有介入，隨後離開。`;
+    return `街坊提起「${title}」，還記得你提早走了，便問你後來去了哪裡。`;
   }
   if (/深結|絕交|疏遠/.test(choiceText)) {
-    return `故人仍記得你在「${title}」時說過的話。`;
+    return `故人把話說到一半，問你還記不記得「${title}」那日講過的一句。`;
   }
   // 偶發余韻，避免每事都吵
   if (getRng().chance(0.35)) {
-    return `街上仍有人談論「${title}」的經過。`;
+    return `你走過茶棚，聽見鄰桌還在問「${title}」那日後來怎麼樣。`;
   }
   return null;
 }
@@ -415,7 +410,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
     return {
       id: 'legacy_script_rival',
       title: '舊怨叩門',
-      body: `鎮口有人攔路，袖口繡着生疏的家紋。他盯着你許久，才吐出兩個字：「${foe}。」\n你沒有見過這張臉，卻覺得刀疤的位置，像夢裏重複畫過。`,
+      body: `有人在鎮口拉住你的韁繩。他袖上有陌生家紋，嘴裡說的是「${foe}」。那道刀疤，你認得是從眉梢落下來的。`,
       weight: 80,
       tags: ['story', 'legacy', 'combat'],
       choices: [
@@ -425,7 +420,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: `刀光一碰，舊怨便不再是傳聞。你把「${foe}」三字刻進了自己的題眼。` },
+                { type: 'narrate', text: `你看清對方的起手，這才把名字與從前的事對上。回鎮後，你把${foe}寫在舊帖背面。` },
                 { type: 'flag', key: 'path_open_blade', value: true },
                 { type: 'flag', key: 'done_legacy_script_rival', value: true },
                 { type: 'flag', key: 'legacy_script_rival', value: false },
@@ -441,7 +436,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: `他冷笑：「來世還裝糊塗？」話未完，雨已斜。你把這段緣記進年譜，沒有立刻動手。` },
+                { type: 'narrate', text: `他問你認不認得那道疤。你先記下他說的日子，等他把韁繩鬆開才走。` },
                 { type: 'flag', key: 'path_open_bond', value: true },
                 { type: 'flag', key: 'done_legacy_script_rival', value: true },
                 { type: 'flag', key: 'legacy_script_rival', value: false },
@@ -456,7 +451,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: `你走進雨幕。背後那人沒追，只把「${foe}」三字又唸了一遍——像在警告來世。` },
+                { type: 'narrate', text: `你把馬牽走。那人留在鎮口，等你走過界石，又把${foe}的名字說了一遍。` },
                 { type: 'flag', key: 'path_closed_blade', value: false },
                 { type: 'flag', key: 'echo_pending', value: `雨夜又有人提起「${foe}」，像不肯散。` },
                 { type: 'flag', key: 'echo_months', value: 2 },
@@ -474,7 +469,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
     return {
       id: 'legacy_script_friend',
       title: '故人拱手',
-      body: '茶棚角落有人朝你一拱手，神情熟得不像初見。他說：「夢裡約過，醒來該認。」',
+      body: '茶棚有人替你留了空位。你還沒報名字，他已替你點了平日喝的那壺茶。',
       weight: 70,
       tags: ['story', 'legacy', 'bond'],
       choices: [
@@ -484,7 +479,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: '茶溫過手，你覺得有些路不必一個人走。' },
+                { type: 'narrate', text: '你坐下喝茶。臨行前他給你寫了住處，說從西邊過來盡可去敲門。' },
                 { type: 'flag', key: 'path_open_bond', value: true },
                 { type: 'flag', key: 'done_legacy_script_friend', value: true },
                 { type: 'flag', key: 'legacy_script_friend', value: false },
@@ -499,7 +494,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: '你把人情壓在舌底。他也不惱，只說：「來日橋上見。」' },
+                { type: 'narrate', text: '你沒接那壺茶，起身把碗推回去。他仍說自己每日黃昏都會經過橋頭。' },
                 { type: 'flag', key: 'done_legacy_script_friend', value: true },
                 { type: 'flag', key: 'legacy_script_friend', value: false },
               ],
@@ -516,7 +511,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
     return {
       id: 'legacy_script_gear',
       title: '夢器有影',
-      body: `當鋪櫃上斜靠一件物什，你說不上名字，掌心卻先涼了——活像夢裡那「${gear}」。`,
+      body: `當鋪把舊物攤了半桌。你伸手前就知道，最底下那件「${gear}」的底面有一道磨痕。`,
       weight: 65,
       tags: ['story', 'legacy'],
       choices: [
@@ -526,7 +521,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: '銀兩換涼意。你握着它，忽然明白前世為何走不遠。' },
+                { type: 'narrate', text: '你付了銀。店家問你要不要換一層新布，你把包了多年的那層也收進行囊。' },
                 { type: 'money', amount: -30 },
                 { type: 'flag', key: 'done_legacy_script_gear', value: true },
                 { type: 'flag', key: 'legacy_script_gear', value: false },
@@ -541,7 +536,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: '指尖一觸，舊夢碎成半句。你沒買下它，卻把它寫進了題眼。' },
+                { type: 'narrate', text: '你摸了摸底下的磨痕，又讓店家包回去。回家後，你把磨痕的形狀畫在紙上。' },
                 { type: 'flag', key: 'done_legacy_script_gear', value: true },
                 { type: 'flag', key: 'legacy_script_gear', value: false },
                 { type: 'flag', key: 'echo_pending', value: '當鋪那件物什，夜里又入夢。' },
@@ -559,7 +554,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
     return {
       id: 'legacy_script_theme',
       title: '題眼未散',
-      body: `族譜夾頁寫着前世一句話：「${echoTheme.vow}」墨跡未乾，像在問你還認不認。`,
+      body: `族譜夾着半頁紙，摺痕都快破了。你展開，看見有人在末一行寫了「${echoTheme.vow}」。`,
       weight: 60,
       tags: ['story', 'legacy'],
       choices: [
@@ -569,7 +564,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: `你把「${echoTheme.label}」重新蓋進自己的卷首。` },
+                { type: 'narrate', text: `你在卷首重新寫下「${echoTheme.label}」，再把半頁舊紙夾了回去。` },
                 { type: 'flag', key: 'life_theme', value: echoTheme.id },
                 { type: 'flag', key: 'life_theme_label', value: echoTheme.label },
                 { type: 'flag', key: 'life_theme_vow', value: echoTheme.vow },
@@ -585,7 +580,7 @@ export function buildLegacyScriptEvent(state: LifeGameState): GameEvent | null {
           outcomes: [
             {
               effects: [
-                { type: 'narrate', text: '紙碎了。你決定這一世不再替前人還願。' },
+                { type: 'narrate', text: '你把半頁紙撕開，重新合上族譜。下一行空着，這回留待自己填。' },
                 { type: 'flag', key: 'done_legacy_script_theme', value: true },
                 { type: 'flag', key: 'legacy_script_theme', value: false },
                 { type: 'nature', delta: { kuang: 1 } },

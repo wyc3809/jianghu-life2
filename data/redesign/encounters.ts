@@ -50,12 +50,12 @@ export const ENCOUNTERS: EncounterTemplate[] = [
   {
     id: 'enc_blood_monk',
     title: '血衣僧',
-    story: '破廟簷下，一個血衣老僧咳着血，指你懷中乾糧：「施主，借一口飯，換一句話。」',
+    story: '破廟外坐着個老僧，僧衣上有大片血污。他聽見你解開乾糧袋，抬頭說：「若有餅，分我半塊。別把水壺遞過來，我這會兒一喝就嗆。」',
     routes: [
       {
         id: 'feed',
-        label: '奉上乾糧，聽他說明',
-        story: '老僧吃罷，寫下一個地名：「去找我師弟，他會傳你武功。」',
+        label: '分半塊餅給他',
+        story: '老僧吃完半塊餅，在包餅的紙背寫了個地名。「我師弟春末才回來。帶這張去，他認得我的字。」',
         trialName: '尋人',
         trial: 'months',
         target: 3,
@@ -63,8 +63,8 @@ export const ENCOUNTERS: EncounterTemplate[] = [
       },
       {
         id: 'spar',
-        label: '「大師手上功夫，可否賜教？」',
-        story: '老僧大笑：「先勝過我徒兒，再來向我請教。」',
+        label: '向老僧請教功夫',
+        story: '老僧擦了擦嘴。「我徒弟近日都在演武台。你先去打幾場，打到他肯讓你站在他那頭，再回來。」',
         trialName: '比試',
         trial: 'stages',
         target: 5,
@@ -76,12 +76,12 @@ export const ENCOUNTERS: EncounterTemplate[] = [
   {
     id: 'enc_thunder_widow',
     title: '雷雨夜客',
-    story: '雷雨夜，一名女子來到客棧門外，全身濕透，背上負著一隻油布長匣。',
+    story: '客棧門才掩上一半，有人拿手肘擋住門板。來人從頭濕到鞋，背上的長匣還裹得嚴實。「有乾地嗎？給我擱一下這匣子便好。」',
     routes: [
       {
         id: 'shelter',
-        label: '讓位供她避雨',
-        story: '她說匣中是亡夫遺物，尚缺盤纏，無法送回師門。',
+        label: '讓她進來避雨',
+        story: '她把長匣放上凳面，一層層擦乾油布。「這是我丈夫的。師門還在等，偏偏過河的腳錢不夠了。」',
         trialName: '收集',
         trial: 'harvest',
         target: 120,
@@ -89,8 +89,8 @@ export const ENCOUNTERS: EncounterTemplate[] = [
       },
       {
         id: 'escort',
-        label: '「我護你一程。」',
-        story: '途中追兵攔路。她拔刀道：「助我退敵，匣中之物分你一半。」',
+        label: '送她一段路',
+        story: '出了客棧，女子數了數後頭的腳步聲，便把長匣挪到身後。「又跟來了。你若肯幫我攔住，裡頭的東西分你一份。」',
         trialName: '比試',
         trial: 'wins',
         target: 1,
@@ -102,12 +102,12 @@ export const ENCOUNTERS: EncounterTemplate[] = [
   {
     id: 'enc_iron_mountain',
     title: '鐵山老人',
-    story: '山腳下，一名老人揮拳擊石，拳拳入石。他未曾抬頭，只問：「年輕人，看夠了嗎？」',
+    story: '山腳有人對着塊大石打拳，每打一回就把拳眼上的石粉擦掉。你站了一陣，他才開口：「站遠些。等這一角敲完，再說。」',
     routes: [
       {
         id: 'learn',
-        label: '跪地求教',
-        story: '「想學武功？先幫我找回走失的孫兒。」',
+        label: '留步請老人指點',
+        story: '老人把石粉拍到鞋尖前的土裡。「要學可以。先替我打聽那帶竹陀螺的孩子。我孫兒跑出去，到今日還沒信。」',
         trialName: '尋人',
         trial: 'months',
         target: 4,
@@ -115,8 +115,8 @@ export const ENCOUNTERS: EncounterTemplate[] = [
       },
       {
         id: 'challenge',
-        label: '「讓我一試。」',
-        story: '老人終於抬頭：「好，演武台見真章。」',
+        label: '請老人試一試你的功夫',
+        story: '老人終於回頭看你站的腳位。「先去演武台打上幾回。台上有人逼你退，打得怎樣才看得準。」',
         trialName: '比試',
         trial: 'stages',
         target: 8,
@@ -128,12 +128,12 @@ export const ENCOUNTERS: EncounterTemplate[] = [
   {
     id: 'enc_mist_child',
     title: '霧中孩童',
-    story: '一名孩童從濃霧中走出，擦身而過時取走你的錢袋。你轉身追趕，他已隱入霧中。',
+    story: '霧裡鑽出個孩子，擦過你腰邊便往樹林跑。你一摸，繫錢袋的繩還在，袋子已給他摘了去。',
     routes: [
       {
         id: 'chase',
-        label: '追！',
-        story: '霧散後，孩童坐在樹上：「追得上我，便教你身法。不過我餓了，先備些吃食。」',
+        label: '追進樹林',
+        story: '聲音從樹上傳下來。孩子把錢袋拋還你，自己還蹲在枝頭。「想知道我怎麼上來，帶些吃的來。我餓得不想下去了。」',
         trialName: '收集',
         trial: 'harvest',
         target: 150,
@@ -141,8 +141,8 @@ export const ENCOUNTERS: EncounterTemplate[] = [
       },
       {
         id: 'wait',
-        label: '原地等候',
-        story: '孩童回來歸還錢袋：「倒有幾分定力。下個月再來找我。」',
+        label: '在原地等他回來',
+        story: '孩子繞回來，雙手把錢袋交還。「你當真沒追。等霧季過了，你來這棵樹下，我教你走那幾步。」',
         trialName: '尋人',
         trial: 'months',
         target: 2,
@@ -154,12 +154,12 @@ export const ENCOUNTERS: EncounterTemplate[] = [
   {
     id: 'enc_cloud_hermit',
     title: '踏雲隱者',
-    story: '崖邊一人踏霧而行，一步便越過十丈山隙。他回頭看你一眼，停在對岸。',
+    story: '崖對面有人收住腳步。你只望見他衣角的霧散開，才看清兩邊隔着一條山隙。他站在那頭，回身朝你望了一眼。',
     routes: [
       {
         id: 'follow',
-        label: '循足跡追尋',
-        story: '足跡止於崖邊，石上刻著一行字：「三月後再來。」',
+        label: '沿崖邊找他的足跡',
+        story: '崖邊最後一個足印踏得很淺。旁邊的石上有人用尖石新劃一行字：「三月後再來。從下頭的路走。」',
         trialName: '尋人',
         trial: 'months',
         target: 3,
@@ -167,8 +167,8 @@ export const ENCOUNTERS: EncounterTemplate[] = [
       },
       {
         id: 'call',
-        label: '大叫：「前輩留步！」',
-        story: '對岸傳來聲音：「先接住我徒弟一招，再來見我。」',
+        label: '隔崖叫住他',
+        story: '那人把手放到嘴邊，隔崖回了一句：「先找我徒弟打一場。你站得住，再從下頭繞來。」',
         trialName: '比試',
         trial: 'wins',
         target: 1,

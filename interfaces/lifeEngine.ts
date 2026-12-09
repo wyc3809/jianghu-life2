@@ -132,6 +132,8 @@ export const choiceSchema = z.object({
    * true／false 直接覆寫。唔再用 event id 估（2026-10-25 審計 A1）。
    */
   combat: z.boolean().optional(),
+  /** 交手開始前的一句敘事。 */
+  combatIntro: z.string().optional(),
   requirements: requirementSchema.optional(),
   outcomes: z.array(outcomeSchema).min(1),
 });

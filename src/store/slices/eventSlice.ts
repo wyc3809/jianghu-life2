@@ -132,7 +132,7 @@ export function createEventSlice(
             ? resolveArcVisitLater(draft)
             : [];
         draft.pending = null;
-        feedback = eventId.startsWith('lantern_story_') ? deferLanternStory(draft) : arcDelay[0] ?? (label ? `你${label}，此事輕輕揭過。` : '你選擇暫避鋒芒，此事輕輕揭過。');
+        feedback = eventId.startsWith('lantern_story_') ? deferLanternStory(draft) : arcDelay[0] ?? '你先走開，讓在場的人自己處理。';
         pushChronicle(draft, [`「${title}」`, feedback]);
       });
       void save(next);

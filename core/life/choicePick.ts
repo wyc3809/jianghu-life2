@@ -54,10 +54,10 @@ const PASSIVE_RE = /avoid|flee|leave|delay|watch|run|逃|避|離開|離去|觀�
  * 所以兩個都唔似退避就倒轉原本次序；有一個係退避就固定放左。
  * 回傳 [左, 右]；唔係兩個選項就原樣。
  */
-export function swipeSides<T extends PickableChoice & { text?: string }>(choices: readonly T[]): T[] {
+export function swipeSides<T extends PickableChoice & { text?: string; mechanicsText?: string }>(choices: readonly T[]): T[] {
   if (choices.length !== SWIPE_CHOICE_COUNT) return [...choices];
   const [a, b] = choices as [T, T];
-  const passive = (c: T) => PASSIVE_RE.test(`${c.id} ${c.text ?? ''}`);
+  const passive = (c: T) => PASSIVE_RE.test(`${c.id} ${c.mechanicsText ?? c.text ?? ''}`);
   if (passive(a) && !passive(b)) return [a, b];
   return [b, a];
 }

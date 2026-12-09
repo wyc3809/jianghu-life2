@@ -1,3 +1,8 @@
+import { lookupEventBody } from '../data/events/eventBodies';
+import { NATURE_ARC_EVENTS } from '../data/events/natureArcs';
+import { PLAYABILITY_EVENTS } from '../data/events/playabilityPack';
+import { LANTERN_STORY_EVENTS } from '../core/life/lanternStory';
+import { REALM_PACK_EVENTS } from '../data/events/realmPack';
 import { writeFileSync, mkdirSync } from 'fs';
 import { ORDINARY_EVENTS } from '../data/events/ordinary';
 import { EVENT_CATALOG } from '../data/events/catalog';
@@ -26,6 +31,10 @@ const groups = [
   ['路遇', ROAD_ENCOUNTER_EVENTS],
   ['首領／傳聞', BOSS_ENCOUNTER_EVENTS],
   ['百人包', RANDOM_PACK_EVENTS],
+  ['故人與心性', NATURE_ARC_EVENTS],
+  ['江湖行當', PLAYABILITY_EVENTS],
+  ['千燈鎮支線', LANTERN_STORY_EVENTS],
+  ['境界事件', REALM_PACK_EVENTS],
 ] as const;
 
 function fmt(e: Record<string, unknown>): string | null {
@@ -154,7 +163,8 @@ for (const [name, list] of groups) {
   for (const ev of list) {
     total += 1;
     plain.push(`\n◆ ${ev.title} (${ev.id})`);
-    if (ev.body) plain.push(`  ${ev.body}`);
+    const body = lookupEventBody(ev.id) ?? ev.body;
+    if (body) plain.push(`  ${body}`);
     const lis: string[] = [];
     for (const ch of (ev.choices || []) as Choice[]) {
       const c = choiceLine(ev, ch);
@@ -179,7 +189,7 @@ for (const [name, list] of groups) {
     }
     articles.push(
       `<article id="${escapeHtml(ev.id)}"><h3>${escapeHtml(ev.title)}<code>${escapeHtml(ev.id)}</code></h3>${
-        ev.body ? `<p class="body">${escapeHtml(ev.body)}</p>` : ''
+        body ? `<p class="body">${escapeHtml(body)}</p>` : ''
       }<ul>${lis.join('')}</ul></article>`,
     );
   }
