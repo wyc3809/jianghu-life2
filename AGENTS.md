@@ -138,6 +138,8 @@
 - Commit 用 Conventional Commits（`feat:`、`fix:`、`chore:`、`docs:`、`test:`、`refactor:`），標題用廣東話，內文寫 `Story: redesign-scope 第 N 項` 或者對應設計文件。
 - 唔好喺 commit、PR、程式註解寫 AI 模型名稱或者型號。
 
+編修過月事件、人物對白、選項或年譜時，讀 [江湖一生文案編修](.claude/skills/jianghu-narrative-editing/SKILL.md)。
+
 ## 6. 程式標準
 
 - TypeScript strict；`npx tsc --noEmit -p .` 要過。

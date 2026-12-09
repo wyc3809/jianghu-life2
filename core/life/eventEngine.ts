@@ -400,7 +400,8 @@ function applyChoiceInner(
     if (pathLines.length) {
       deltas.push(...pathLines);
     }
-    const prelude = `你選擇「${choice.text}」。對方已擋在眼前，刀柄熱了一層汗。`;
+    const authoredPrelude = tags.includes('town_lantern') ? getChoiceResultNarrate(event, choiceId) : undefined;
+    const prelude = authoredPrelude ?? `你選擇「${choice.text}」。對方已擋在眼前，刀柄熱了一層汗。`;
     logs.unshift(prelude);
     const feedback = buildStoryFeedback(logs, prelude);
     pushChronicle(state, [`「${event.title}」——${choice.text}`, feedback, ...deltas]);
