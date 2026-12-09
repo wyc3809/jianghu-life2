@@ -6,36 +6,39 @@ const RAW: GameEvent[] = [
   {
     id: 'wander_train_martial',
     title: '苦練外功',
-    body: '院中空地，你提起舊招反覆演練，拳風帶起簷前塵土。',
+    body: '院裡有一段乾地。你擺好步子，一出拳便見後腳踩出了原先畫的線。',
     tags: ['ordinary', 'practice_wander'],
     weight: 14,
     requirements: { minAge: 16 },
     choices: [
       {
         id: 'do',
-        text: '專心苦練',
+        text: '把整套拳重練一遍',
+        mechanicsText: '專心苦練',
         outcomes: [{ effects: [{ type: 'practice', action: 'train_martial' }] }],
       },
       {
         id: 'light',
-        text: '點到為止',
+        text: '只練半套拳',
+        mechanicsText: '點到為止',
         outcomes: [
           {
             effects: [
               { type: 'martial', amount: 1 },
-              { type: 'narrate', text: '你只走了半套，收勢時汗水已濕衣。今日不求猛進，但求不生滯澀。' },
+              { type: 'narrate', text: '你練到換步最慢的那一節，重走幾回。等雙腳能踩在線內，便收了拳。' },
             ],
           },
         ],
       },
       {
         id: 'rest',
-        text: '歇手休息',
+        text: '收拳坐下歇歇',
+        mechanicsText: '歇手休息',
         outcomes: [
           {
             effects: [
               { type: 'health', amount: 3 },
-              { type: 'narrate', text: '你收拳靠牆，聽風過竹梢。力氣留著，日後再說。' },
+              { type: 'narrate', text: '你把腳下的線抹平，靠院牆坐了一陣。再起來，原先繃緊的小腿已鬆開。' },
             ],
           },
         ],
@@ -45,7 +48,7 @@ const RAW: GameEvent[] = [
   {
     id: 'wander_train_internal',
     title: '打坐運功',
-    body: '夜深人靜，你盤膝調息，想把近日亂了的內息理順。',
+    body: '更夫剛走過牆外。你坐下試了一口氣，到胸口仍有些滯，燈下的蒲團倒還乾爽。',
     tags: ['ordinary', 'practice_wander'],
     weight: 13,
     requirements: { minAge: 16 },
@@ -62,7 +65,7 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'qi', amount: 8 },
-              { type: 'narrate', text: '你只坐了片刻便起身。內息略平，卻未敢貪功。' },
+              { type: 'narrate', text: '半炷香到了，你才徐徐吐氣起身。原本提不起來的那口氣，可以順着走完了。' },
             ],
           },
         ],
@@ -73,7 +76,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'narrate', text: '今夜雜念太多，你起身飲水，把運功留到心靜之時。' },
+              { type: 'narrate', text: '你坐了片刻便挪開蒲團，去井邊舀了水喝。燈芯也剪短了一截。' },
             ],
           },
         ],
@@ -83,14 +86,15 @@ const RAW: GameEvent[] = [
   {
     id: 'wander_temper_body',
     title: '淬體強身',
-    body: '藥香與樁功並至，你想起「練拳先練身」的舊話。',
+    body: '藥浴已溫，腳印還留在昨夜站樁的泥地上。你把扶手擦乾，試了試最淺的那步。',
     tags: ['ordinary', 'practice_wander'],
     weight: 12,
     requirements: { minAge: 16 },
     choices: [
       {
         id: 'do',
-        text: '藥浴樁功',
+        text: '先泡藥浴再站樁',
+        mechanicsText: '藥浴樁功',
         outcomes: [{ effects: [{ type: 'practice', action: 'temper_body' }] }],
       },
       {
@@ -100,18 +104,19 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'maxHealth', amount: 4 },
-              { type: 'narrate', text: '你站樁至腿顫便停。身子略沉，算是沒白站。' },
+              { type: 'narrate', text: '香燒到頭，你扶着柱子收步。腿還發顫，起初發酸的腰已有些力氣。' },
             ],
           },
         ],
       },
       {
         id: 'rest',
-        text: '怕傷筋骨，作罷',
+        text: '今天先養筋骨',
+        mechanicsText: '怕傷筋骨，作罷',
         outcomes: [
           {
             effects: [
-              { type: 'narrate', text: '你摸摸舊傷，決定今日不硬來。身子還在，不怕沒日練。' },
+              { type: 'narrate', text: '你摸到舊傷仍腫，就把樁位讓了出來。桶裡的藥水留到下回再熱。' },
             ],
           },
         ],
@@ -121,7 +126,7 @@ const RAW: GameEvent[] = [
   {
     id: 'wander_forge',
     title: '鍛造兵器',
-    body: '鐵匠鋪爐火正旺，掌櫃朝你招手：「可要趁火加一道？」',
+    body: '鐵匠抽出一截燒紅的鐵，拿大鉗敲了敲砧座。「爐還熱。要開一件，這會兒添炭剛好。」',
     tags: ['ordinary', 'practice_wander'],
     weight: 5,
     requirements: { minAge: 16, minMoney: 40 },
@@ -133,12 +138,13 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'watch',
-        text: '只看不買',
+        text: '留在爐邊看打鐵',
+        mechanicsText: '只看不買',
         outcomes: [
           {
             effects: [
               { type: 'attr', delta: { wuXing: 1 } },
-              { type: 'narrate', text: '你立在爐邊看火候與錘法，銀兩未動，眼界卻寬了半分。' },
+              { type: 'narrate', text: '鐵匠等火色退了一分才落錘。你盯着他換手的位置，記住了怎樣免得鐵口歪斜。' },
             ],
           },
         ],
@@ -148,7 +154,7 @@ const RAW: GameEvent[] = [
         text: '改日再來',
         outcomes: [
           {
-            effects: [{ type: 'narrate', text: '你拱手離開鐵匠鋪。爐火在身後轟然一響，像在催你下次帶夠銀兩。' }],
+            effects: [{ type: 'narrate', text: '你沒開爐，順手替鐵匠把門口的炭篩挪進檐下。' }],
           },
         ],
       },
@@ -157,35 +163,38 @@ const RAW: GameEvent[] = [
   {
     id: 'wander_seek_master',
     title: '尋訪高人',
-    body: '山道雲深，有人說附近住著隱士；也有人說只是剪徑的幌子。',
+    body: '山腳茶棚的人說雲裡有間草屋。賣柴的打斷他。「上去有兩條路。窄那條，我這月沒見過砍柴的人走。」',
     tags: ['ordinary', 'practice_wander'],
     weight: 11,
     requirements: { minAge: 16 },
     choices: [
       {
         id: 'do',
-        text: '深入尋訪',
+        text: '進山找草屋',
+        mechanicsText: '深入尋訪',
         outcomes: [{ effects: [{ type: 'practice', action: 'seek_master' }] }],
       },
       {
         id: 'ask',
-        text: '只問鄉人',
+        text: '問哪條路有人走',
+        mechanicsText: '只問鄉人',
         outcomes: [
           {
             effects: [
               { type: 'attr', delta: { fuYuan: 1 } },
-              { type: 'narrate', text: '鄉人指了個方向又搖頭。你記下方位，不急著入山。' },
+              { type: 'narrate', text: '賣柴的給你指出東坡，說要過一口廢井。你在路碑旁記了個記號。' },
             ],
           },
         ],
       },
       {
         id: 'leave',
-        text: '恐有不測，退去',
+        text: '趁天還亮下山',
+        mechanicsText: '恐有不測，退去',
         outcomes: [
           {
             effects: [
-              { type: 'narrate', text: '你看天色將暮，轉身下山。松針粘在袖口，一路拍不乾淨。' },
+              { type: 'narrate', text: '你沿原路下去。回到茶棚時，夥計正倒掉今日最後一壺茶葉。' },
             ],
           },
         ],

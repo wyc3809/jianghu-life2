@@ -141,7 +141,7 @@ export function applyPracticeOutcome(
       c.health = clamp(c.health - rng.nextInt(0, 6), 1, c.maxHealth);
       c.actionPoints = clamp(c.actionPoints - rng.nextInt(4, 10), 0, 100);
       c.martial += gain;
-      logs.push('你苦練外功，拳腳往復，汗透衣背。');
+      logs.push('你在樁前拆了幾遍招，練到手心按在木樁上都會打滑。');
       logs.push(`武學＋${gain}`);
       const externals = c.skills.filter((id) => getSkillDef(id)?.kind === 'external');
       const pool = externals.length ? externals : c.skills;
@@ -149,10 +149,10 @@ export function applyPracticeOutcome(
         const target = opts?.focusEquipped ? martialSlots(c).find((id) => id !== null) : null;
         const adv = tryAdvanceSkill(state, target ?? rng.pick(pool), 'practice');
         if (adv) logs.push(adv);
-        else logs.push('外功招式仍有滯澀，尚未突破階位。');
+        else logs.push('兩式還接不上。你在樁腳畫了道線，留待下回再試。');
       }
       if (rng.chance(0.12)) {
-        logs.push('走岔半招，皮肉受苦。');
+        logs.push('你收勢慢了半拍，身上撞了一下。');
         logs.push(addInjury(state, 'light', '練功走岔', rng.chance(0.5) ? 'arm' : 'leg'));
       }
       break;
@@ -162,7 +162,7 @@ export function applyPracticeOutcome(
       const cap = rng.nextInt(3, 8);
       raiseBaseMaxQi(c, cap);
       c.qi = clamp(c.qi + qiGain, 0, c.maxQi);
-      logs.push('你打坐運功，調息入定，真氣在經脈裡緩緩周轉。');
+      logs.push('你坐下調息，等一口氣吐盡才再吸。練到後半段，氣息到了胸口也能往下走。');
       logs.push(`內息＋${qiGain}`);
       logs.push(`內力上限＋${cap}`);
       const internals = c.skills.filter((id) => getSkillDef(id)?.kind === 'internal');
@@ -173,7 +173,7 @@ export function applyPracticeOutcome(
         if (adv) logs.push(adv);
       }
       if (rng.chance(0.08)) {
-        logs.push('氣息逆行，險些走火。');
+        logs.push('氣忽然往上衝。你忙收功，胸口仍在發熱。');
         addCondition(state, 'internal');
       }
       break;
@@ -191,7 +191,7 @@ export function applyPracticeOutcome(
       const up = rng.nextInt(8, 20);
       raiseBaseMaxHp(c, up);
       c.actionPoints = clamp(c.actionPoints - rng.nextInt(6, 14), 0, 100);
-      logs.push('你以藥浴與樁功淬體，筋骨隱隱發沉，像是又厚了一層。');
+      logs.push('藥浴之後，你在院裡站足一炷香。收勢時，膝頭比早上穩。');
       logs.push(`氣血上限＋${up}`);
       break;
     }
@@ -410,7 +410,7 @@ export function applyPracticeOutcome(
       c.money -= 40;
       // 鍛造失敗率：爐火難馴，但不宜高到令人放棄
       if (rng.chance(0.32)) {
-        logs.push('爐火失控，兵器毀於一旦，還燙傷了手。');
+        logs.push('鐵胚裂開，火星濺到手背。鐵匠拉你去沖水，胚料已經救不回來。');
         addCondition(state, 'bleeding');
         if (rng.chance(0.4)) {
           logs.push(...rollRandomFragment(state));
@@ -420,7 +420,7 @@ export function applyPracticeOutcome(
       }
       const gearId = rollForgeResult(rng, { martial: c.martial });
       const name = grantGear(state, gearId);
-      logs.push(`爐火純青，你煉成「${name}」。`);
+      logs.push(`你敲落鐵胚最後一片黑皮。鐵匠照過火光，才把「${name}」交到你手上。`);
       if (gearId.startsWith('divine')) logs.push('天地異象一瞬——竟是神兵！');
       if (rng.chance(0.12)) logs.push(...rollRandomFragment(state));
       break;
@@ -465,7 +465,7 @@ export function applyPracticeOutcome(
           logs.push(adv ?? '高人只點破你舊招中的滯澀。');
         }
       } else if (rng.chance(0.18)) {
-        logs.push('尋訪無果，山道上卻撞見剪徑之徒——只好交手。');
+        logs.push('你問過兩處山棚都沒人見過師傅。回頭走到彎處，有人提刀攔路。');
         logs.push(
           ...startCombat(state, {
             source: 'bandit',
@@ -477,7 +477,7 @@ export function applyPracticeOutcome(
           }),
         );
       } else {
-        logs.push('雲深不知處，你空手而歸，只多了幾分眼界。');
+        logs.push('你上山問到最後一戶。主人說師傅已走了三日，給你指了另一條下山路。');
         c.attributes.wuXing = clamp(c.attributes.wuXing + 1, 1, 100);
       }
       break;

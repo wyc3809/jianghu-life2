@@ -1,5 +1,5 @@
 import type { GameEffect, GameEvent, EventChoice, EventOutcome } from '@interfaces/lifeEngine';
-import { getChoiceResultNarrateFromChoice } from './resultNarrate';
+import { getChoiceResultNarrateFromChoice, previewEventOutcome } from './resultNarrate';
 
 const LS_KEY = 'jianghu_event_overrides_v1';
 
@@ -196,8 +196,8 @@ function applyChoicePatch(choice: EventChoice, patch: ChoicePatch): EventChoice 
     effects: o.effects.map((e) => ({ ...e })),
   }));
 
-  const fairIdx = outcomes.findIndex((o) => !String(o.id || '').endsWith('_ill'));
-  const idx = fairIdx >= 0 ? fairIdx : 0;
+  const preview = previewEventOutcome(choice);
+  const idx = preview ? choice.outcomes.indexOf(preview) : 0;
   const fair = outcomes[idx];
   if (fair) {
     let effects = [...fair.effects];

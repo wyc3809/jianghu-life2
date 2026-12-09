@@ -1,19 +1,23 @@
+import { lookupEventBody } from '../data/events/eventBodies';
+import { NATURE_ARC_EVENTS } from '../data/events/natureArcs';
+import { PLAYABILITY_EVENTS } from '../data/events/playabilityPack';
+import { LANTERN_STORY_EVENTS } from '../core/life/lanternStory';
 import { writeFileSync } from 'fs';
-import { ORDINARY_EVENTS } from './data/events/ordinary';
-import { EVENT_CATALOG } from './data/events/catalog';
-import { INJURY_CURE_EVENTS } from './data/events/injuryCures';
-import { SECRET_ART_EVENTS } from './data/events/secretArts';
-import { BOSS_ENCOUNTER_EVENTS } from './data/events/bossEncounters';
-import { PRACTICE_WANDER_EVENTS } from './data/events/practiceWander';
-import { JIANGHU_EXTRA_EVENTS } from './data/events/jianghuExtra100';
-import { ROAD_ENCOUNTER_EVENTS } from './data/events/roadEncounters';
+import { ORDINARY_EVENTS } from '../data/events/ordinary';
+import { EVENT_CATALOG } from '../data/events/catalog';
+import { INJURY_CURE_EVENTS } from '../data/events/injuryCures';
+import { SECRET_ART_EVENTS } from '../data/events/secretArts';
+import { BOSS_ENCOUNTER_EVENTS } from '../data/events/bossEncounters';
+import { PRACTICE_WANDER_EVENTS } from '../data/events/practiceWander';
+import { JIANGHU_EXTRA_EVENTS } from '../data/events/jianghuExtra100';
+import { ROAD_ENCOUNTER_EVENTS } from '../data/events/roadEncounters';
 import {
   JINYONG_SPECIAL_EVENTS,
   JINYONG_ORDINARY_EVENTS,
-} from './data/events/jinyongTropes';
-import { RANDOM_PACK_EVENTS } from './core/life/packAdapter';
-import { REALM_PACK_EVENTS } from './data/events/realmPack';
-import { lookupNarrateOverride } from './data/events/narrateOverrides';
+} from '../data/events/jinyongTropes';
+import { RANDOM_PACK_EVENTS } from '../core/life/packAdapter';
+import { REALM_PACK_EVENTS } from '../data/events/realmPack';
+import { lookupNarrateOverride } from '../data/events/narrateOverrides';
 
 const groups: Array<[string, { id: string; title: string; body?: string; tags?: string[]; requirements?: unknown; choices: Array<{ id: string; text: string; outcomes: Array<{ id?: string; effects: Array<Record<string, unknown>> }> }> }[]]> = [
   ['日常 ordinary', ORDINARY_EVENTS],
@@ -28,6 +32,9 @@ const groups: Array<[string, { id: string; title: string; body?: string; tags?: 
   ['首領／傳聞 boss', BOSS_ENCOUNTER_EVENTS],
   ['百人包 pack', RANDOM_PACK_EVENTS],
   ['境界事件 realm', REALM_PACK_EVENTS],
+  ['故人與心性', NATURE_ARC_EVENTS],
+  ['江湖行當', PLAYABILITY_EVENTS],
+  ['千燈鎮支線', LANTERN_STORY_EVENTS],
 ];
 
 function fmtEffect(e: Record<string, unknown>): string | null {
@@ -134,7 +141,8 @@ for (const [name, list] of groups) {
     const tags = (ev.tags || []).join('、') || '—';
     const req = ev.requirements ? JSON.stringify(ev.requirements) : '';
     lines.push(`### ${ev.title} \`${ev.id}\``);
-    if (ev.body) lines.push(`> ${ev.body}`);
+    const body = lookupEventBody(ev.id) ?? ev.body;
+    if (body) lines.push(`> ${body}`);
     lines.push(`標籤：${tags}${req ? ` · 條件：\`${req}\`` : ''}`);
     for (const ch of ev.choices || []) {
       const { deltas, narrate, risky } = primaryOutcome(ch, ev.id);

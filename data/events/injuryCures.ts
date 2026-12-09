@@ -8,14 +8,15 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
   {
     id: 'cure_wandering_physician',
     title: '雲遊神醫',
-    body: '破廟簷下，一個背藥簍的老者盯著你的舊傷看了半晌：「這傷，老夫見過更糟的。只是治起來，要你吃些苦頭。」',
+    body: '破廟前，背藥簍的老醫師盯着你的舊傷。「你這處還能使一點力。給我看看。治的時候很疼，受得住才做。」',
     tags: ['special', 'injury_cure'],
     weight: 4,
     requirements: { minAge: 14, once: true, hasCrippled: true },
     choices: [
       {
         id: 'accept',
-        text: '任他施針，咬牙忍痛',
+        text: '付藥錢，請他落針',
+        mechanicsText: '任他施針，咬牙忍痛',
         outcomes: [
           {
             effects: [
@@ -24,7 +25,7 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
               { type: 'money', amount: -30 },
               {
                 type: 'narrate',
-                text: '七日七夜，金針入骨，藥湯滾燙。老者臨去只留一句「好生將養」，便不知所蹤。那處殘疾，竟真有了知覺。',
+                text: '老醫師施完針，替你把傷處固定好。到夜裡，那處終於能覺到熱布貼上來。拆布還要再等。',
               },
             ],
           },
@@ -32,10 +33,11 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
       },
       {
         id: 'refuse',
-        text: '江湖騙子多，婉拒',
+        text: '謝過老醫師',
+        mechanicsText: '江湖騙子多，婉拒',
         outcomes: [
           {
-            effects: [{ type: 'narrate', text: '老者也不強求，拄杖而去。你望著他背影，心裡忽然空了一塊。' }],
+            effects: [{ type: 'narrate', text: '你把袖子拉好。老人收起布卷，拿杖點了點破廟石階，自己下了坡。' }],
           },
         ],
       },
@@ -44,14 +46,15 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
   {
     id: 'cure_black_jade_ointment',
     title: '續骨黑玉膏',
-    body: '當鋪老朝奉從櫃底摸出一個黑漆小盒：「祖上傳下的續骨黑玉膏，只剩這一貼。你要，便拿你最值錢的東西來換。」',
+    body: '當鋪朝奉從櫃底取出黑漆盒。「續骨黑玉膏，只餘一貼。六十兩才開盒，你想清楚再付。」',
     tags: ['special', 'injury_cure'],
     weight: 4,
     requirements: { minAge: 14, once: true, hasCrippled: true, minMoney: 60 },
     choices: [
       {
         id: 'buy',
-        text: '傾囊換膏',
+        text: '付六十兩換藥膏',
+        mechanicsText: '傾囊換膏',
         outcomes: [
           {
             effects: [
@@ -59,7 +62,7 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
               { type: 'money', amount: -60 },
               {
                 type: 'narrate',
-                text: '黑玉膏敷上，先是冰涼，繼而如火燎原。三個月後，你竟能慢慢使上力氣——雖不復當年，卻已是天大的造化。',
+                text: '你付銀敷了膏。傷處先冷後熱，隔着布已能摸到脈動。朝奉把空盒留給你裝換下的藥布。',
               },
             ],
           },
@@ -67,22 +70,24 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
       },
       {
         id: 'pass',
-        text: '銀兩另有用處',
-        outcomes: [{ effects: [{ type: 'narrate', text: '你把小盒推回櫃上。老朝奉嘆口氣，又將它收回暗處。' }] }],
+        text: '留銀，不買藥膏',
+        mechanicsText: '銀兩另有用處',
+        outcomes: [{ effects: [{ type: 'narrate', text: '你把盒子推回櫃面。朝奉一層層包好，放回原來的位置。' }] }],
       },
     ],
   },
   {
     id: 'cure_yijin_fragment',
     title: '易筋殘頁',
-    body: '古寺藏經閣塌了一角，瓦礫間露出半頁焦黃經文，字跡古拙：「易筋者，易其筋也……」',
+    body: '藏經閣塌了一角，有半頁經文卡在瓦下。你抽出來看，頁邊有人將行氣路線畫到傷筋附近便停筆。',
     tags: ['special', 'injury_cure', 'secret'],
     weight: 3,
     requirements: { minAge: 16, once: true, hasCrippled: true, minAttrs: { wuXing: 30 } },
     choices: [
       {
         id: 'study',
-        text: '依經文導氣，重塑筋脈',
+        text: '照殘頁導氣養傷',
+        mechanicsText: '依經文導氣，重塑筋脈',
         outcomes: [
           {
             effects: [
@@ -90,7 +95,7 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
               { type: 'qi', amount: -30 },
               {
                 type: 'narrate',
-                text: '你照殘頁所載，日夜導引。真氣在斷處一遍遍沖刷，痛如刀割。某夜醒來，那處殘疾竟隱隱發熱——筋脈續上了。',
+                text: '你照圖慢慢導氣，到斷處便停一下。反覆試了幾遍，原來使不上力的位置，總算有了一點反應。',
               },
             ],
           },
@@ -98,8 +103,9 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
       },
       {
         id: 'keep',
-        text: '收好殘頁，改日再參',
-        outcomes: [{ effects: [{ type: 'narrate', text: '你把殘頁夾進行囊。字太古奧，一時也參不透。' }] }],
+        text: '收起殘頁，改日再讀',
+        mechanicsText: '收好殘頁，改日再參',
+        outcomes: [{ effects: [{ type: 'narrate', text: '你將殘頁鋪平，夾在兩張厚紙之間，好讓焦黃的那一角不再掉屑。' }] }],
       },
     ],
   },

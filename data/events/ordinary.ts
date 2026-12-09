@@ -5,13 +5,14 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_market',
     title: '市集米價',
-    body: '千燈鎮市集米價有變，商販都在看風向。',
+    body: '米舖夥計擦掉價牌上的舊字。「南邊的米船晚了兩日。要買做飯的，趁這袋還沒見底。」',
     tags: ['ordinary', 'economy'],
     weight: 20,
     choices: [
       {
         id: 'buy',
-        text: '低買些乾糧',
+        text: '稱些米糧',
+        mechanicsText: '低買些乾糧',
         outcomes: [
           {
             effects: [
@@ -20,7 +21,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { economy: 1 } },
               {
                 type: 'narrate',
-                text: '你在攤位前停了片刻，秤杆起落間，米香混著土腥氣。銀兩雖少了些，布袋卻沉了，回家煮飯時不必再為缺糧發愁。這一日市面上的你，像把一點不安按進了米袋裡。',
+                text: '你買了半袋糧。夥計從袋底掃出一撮碎米添給你，又把麻繩打了兩個結。「這點碎米先熬粥，夠你吃到米船進港。」',
               },
             ],
           },
@@ -38,7 +39,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { rumors: 1 } },
               {
                 type: 'narrate',
-                text: '你捲起袖子把一筐筐貨物搬到簷下。小販擦汗道謝，又壓低聲音說起近日哪家店關了門、哪條巷又有人半夜搬貨。辛苦錢到手，街坊對你的眼神也柔和了幾分。',
+                text: '你幫小販把米筐搬上石階。他結了工錢，順口說隔壁米舖昨夜也在卸貨。',
               },
             ],
           },
@@ -46,7 +47,8 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'watch',
-        text: '只看行情',
+        text: '留下看米價',
+        mechanicsText: '只看行情',
         outcomes: [
           {
             effects: [
@@ -54,7 +56,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { economy: 1 } },
               {
                 type: 'narrate',
-                text: '你不急著動手，只站在人群外看秤、聽價、記誰先慌誰後穩。半晌過後，市面的脈絡在你心裡漸漸清晰——這份冷靜，日後於江湖也好用。',
+                text: '你站在對街，記下哪家先改價，哪家只給熟客留米。回頭再看，價牌已換了第二遍。',
               },
             ],
           },
@@ -65,13 +67,14 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_alley',
     title: '巷口爭執',
-    body: '兩名街坊在巷口爭得面紅耳赤，旁人越聚越多。',
+    body: '巷口一車柴翻倒，兩戶人家都說碾壞了自家的門檻。趕車人捏着韁繩，半句也插不上。',
     tags: ['ordinary'],
     weight: 16,
     choices: [
       {
         id: 'mediate',
-        text: '上前調停',
+        text: '問清誰先動手',
+        mechanicsText: '上前調停',
         outcomes: [
           {
             effects: [
@@ -80,7 +83,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { order: 2 } },
               {
                 type: 'narrate',
-                text: '你分開人群，先問清誰先動手、誰欠誰一句話。言辭不疾不徐，爭執雙方的火氣漸漸散了。圍觀的人散去時，有人朝你點頭：千燈鎮巷口，又多了一個肯說話的人。',
+                text: '你請兩家各指一處損壞，才發現同一塊石階被算了兩回。兩家分開抬柴，車總算過了巷口。',
               },
             ],
           },
@@ -88,7 +91,8 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'elder',
-        text: '找長者作證',
+        text: '請老掌櫃作證',
+        mechanicsText: '找長者作證',
         outcomes: [
           {
             effects: [
@@ -96,7 +100,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { order: 1 } },
               {
                 type: 'narrate',
-                text: '你請出巷尾的老掌櫃。老人拄杖過來，把舊年賬本與人情一併說清。雙方無話可辯，事情平穩落幕。你雖未逞口舌之利，卻讓規矩重新站回巷口。',
+                text: '老掌櫃拿出前年修門檻的帳，指出裂痕早就在。兩戶各收起自家的掃帚，讓車先走。',
               },
             ],
           },
@@ -110,7 +114,7 @@ const RAW: GameEvent[] = [
             effects: [
               {
                 type: 'narrate',
-                text: '你從人群邊緣繞過去，沒有停下。爭執的名字與口音仍落進耳裡，你默默記下，卻不願此時捲入。江湖路長，有些火候，不必急著伸手。',
+                text: '你從賣菜的攤後繞出去。兩家還在分說，趕車人已蹲下來自己拾柴。',
               },
             ],
           },
@@ -121,7 +125,7 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_clinic',
     title: '醫館藥香',
-    body: '回春醫館門前藥香濃重，似乎近日病人不少。',
+    body: '醫館門口排着病人，爐上三把藥壺同時翻滾。老醫師掀簾望出來。「哪一壺先煮的？誰幫我看一眼火？」',
     tags: ['ordinary', 'health'],
     weight: 14,
     choices: [
@@ -135,7 +139,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 6 },
               {
                 type: 'narrate',
-                text: '藥爐邊熱氣蒸騰，你學着辨認幾味常見藥草的氣味與火候。醫館先生點頭稱許，塞給你一點工錢。離館時，你覺得胸中那點沉滯也輕了些。',
+                text: '你替醫館守了半晌火。老醫師遞過工錢，將最後一盅熱藥留給你。',
               },
             ],
           },
@@ -143,7 +147,8 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'ask',
-        text: '請教舊傷',
+        text: '請醫師看看舊傷',
+        mechanicsText: '請教舊傷',
         outcomes: [
           {
             effects: [
@@ -151,7 +156,7 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: -8 },
               {
                 type: 'narrate',
-                text: '醫者按過你脈門，皺眉又放開：「舊傷未清，不可硬撐。」一劑藥飲下，四肢回溫。你付了藥金，也記住了他反覆叮囑的那句話。',
+                text: '醫師按到舊傷，你手一縮。服完藥，他把收據夾進藥方裡，只叫你這兩日別提重物。',
               },
             ],
           },
@@ -167,7 +172,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: 6 },
               {
                 type: 'narrate',
-                text: '你買下一包止痛藥散，用紙包好塞進懷裡。路上風一吹，藥香淡淡的，像給漂泊的日子多備了一點退路。',
+                text: '你付錢買了一包藥散。夥計把服法寫在紙包上，另借瓢水給你送服。',
               },
             ],
           },
@@ -178,13 +183,14 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_dojo',
     title: '武館夜燈',
-    body: '青石武館夜裡仍亮著燈，有人一遍遍練著同一招。',
+    body: '武館半夜仍開着門。廊下有兩雙鞋，一雙已穿好，另一雙的主人還不肯收招。',
     tags: ['ordinary', 'martial'],
     weight: 16,
     choices: [
       {
         id: 'spar',
-        text: '留下陪練',
+        text: '下場陪他拆招',
+        mechanicsText: '留下陪練',
         outcomes: [
           {
             effects: [
@@ -193,7 +199,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { kuang: 1 } },
               {
                 type: 'narrate',
-                text: '你脫去外袍，與對方拆招到夜深。拳風帶熱，汗水滴在青石地上。散場時雙方拱手，你臂上微疼，招式卻比來時更俐落半分。',
+                text: '你和那弟子拆招到燈油見底。臂上挨了一下，總算找出那招進勢露肘的空當。',
               },
             ],
           },
@@ -209,7 +215,7 @@ const RAW: GameEvent[] = [
               { type: 'maxHealth', amount: 5 },
               {
                 type: 'narrate',
-                text: '教習只點你半寸腳位：「根不正，拳再快也是空。」你依言站定，氣沉丹田。離開武館時，步伐沉了些，像把地面真正踩實了。',
+                text: '教習拿竹枝點你的後腳。「腳尖往回收半寸。」你照他說的重新站了三遍。',
               },
             ],
           },
@@ -217,14 +223,15 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'watch',
-        text: '默默旁觀',
+        text: '留在廊下看招',
+        mechanicsText: '默默旁觀',
         outcomes: [
           {
             effects: [
               { type: 'martial', amount: 2 },
               {
                 type: 'narrate',
-                text: '你不插話，只在廊下看他一遍遍打同一招。錯處、修正、再錯、再改——旁觀夜練，讓你少走了幾段彎路。',
+                text: '你看那弟子連失兩次重心。到第三回，他先鬆肩才出拳。你把這先後記了下來。',
               },
             ],
           },
@@ -235,13 +242,15 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_road',
     title: '山道風聲',
-    body: '山道風聲清冷，有腳夫請你同行一程。',
+    body: '腳夫把扁擔擱在路碑上。「東岔有人踩過，西邊的石頭昨夜才滾下來。你能陪我走到下一個路標嗎？」',
     tags: ['ordinary', 'combat'],
     weight: 12,
     choices: [
       {
         id: 'escort',
-        text: '護送一段',
+        combatIntro: '你讓腳夫退到界石後。岔路上有人踩着碎石走近。',
+        text: '護腳夫到岔口',
+        mechanicsText: '護送一段',
         outcomes: [
           {
             effects: [
@@ -251,7 +260,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { danger: -1, order: 1 } },
               {
                 type: 'narrate',
-                text: '你走在腳夫身側，目光掃過林影與岔路。風裡有獸跡，卻沒有撲近。到達岔口時，對方塞來一包銅錢，連聲道謝。山道上，你的身影顯得可靠一些。',
+                text: '你走在擔子前頭。到了岔口，腳夫拆開腰上的布包，取出幾枚錢塞進你手裡。',
               },
             ],
           },
@@ -259,7 +268,9 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'scout',
-        text: '探看岔路',
+        combatIntro: '你獨自進了東岔。轉過山石，有人堵住去路。',
+        text: '先探岔路',
+        mechanicsText: '探看岔路',
         outcomes: [
           {
             effects: [
@@ -269,7 +280,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { danger: 1 } },
               {
                 type: 'narrate',
-                text: '你獨自探入岔路，荊棘刮過衣袖。泥地上有新腳印，方向雜亂，像有人匆忙走過。你記下痕跡退回主道——知道危險在哪，比盲目趕路更重要。',
+                text: '你進了東岔，袖口叫荊枝劃破。轉過山石有幾枚新鞋印，你記下去向才折返。',
               },
             ],
           },
@@ -277,7 +288,8 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'delay',
-        text: '勸人改日再行',
+        text: '勸腳夫明日再走',
+        mechanicsText: '勸人改日再行',
         outcomes: [
           {
             effects: [
@@ -285,7 +297,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { danger: -1 } },
               {
                 type: 'narrate',
-                text: '你聽風聲不對，勸腳夫改日再行。對方猶豫片刻，終究點頭。你們在山腳茶棚歇下，避開了那一段可能出事的山路。',
+                text: '腳夫看了看天，把扁擔扛回山腳的茶棚。店家給你們各留了一張矮凳。',
               },
             ],
           },
@@ -296,20 +308,21 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_letter',
     title: '家書將至',
-    body: '有鄉人帶來一封薄薄家書，紙邊被雨打皺。',
+    body: '返鄉的腳夫帶來一封家書。封口雖被淋開，裡頭還夾着一小片乾橘皮。',
     tags: ['ordinary', 'family'],
     weight: 12,
     choices: [
       {
         id: 'reply',
-        text: '立刻回信',
+        text: '借紙筆回信',
+        mechanicsText: '立刻回信',
         outcomes: [
           {
             effects: [
               { type: 'money', amount: -2 },
               {
                 type: 'narrate',
-                text: '你借客棧燈火研墨回信，字跡不算漂亮，卻寫得認真。封口時紙邊仍帶雨痕，像把千燈鎮與來處重新牽在一起。',
+                text: '你向客棧買了紙墨，寫下落腳的地名。腳夫把回信塞進最貼身的那層衣裡。',
               },
             ],
           },
@@ -317,7 +330,8 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'send',
-        text: '寄些盤纏',
+        text: '隨信寄些盤纏',
+        mechanicsText: '寄些盤纏',
         outcomes: [
           {
             effects: [
@@ -325,7 +339,7 @@ const RAW: GameEvent[] = [
               { type: 'nature', delta: { xia: 1 } },
               {
                 type: 'narrate',
-                text: '你把一筆盤纏連同短箋交予鄉人。銀兩離手的一瞬，心裡空了些，也暖了些——江湖再遠，家中燈火仍要有人續著。',
+                text: '你把銀子和短信裹在一處。怕路上有人掂包，你又拿破布纏了兩圈。',
               },
             ],
           },
@@ -333,13 +347,14 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'keep',
-        text: '暫時收起',
+        text: '把信收進衣袋',
+        mechanicsText: '暫時收起',
         outcomes: [
           {
             effects: [
               {
                 type: 'narrate',
-                text: '你把家書折好，貼身藏起。紙上字句暫不拆盡，像把思念留到更能安穩坐下的夜晚。',
+                text: '你沿舊褶把信摺好。橘皮碎了一角，留在衣袋底。',
               },
             ],
           },
@@ -350,13 +365,14 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_rumor',
     title: '門前傳聞',
-    body: '鎮上有人說，近日傳聞句句有影。',
+    body: '茶客說糧船昨夜撞了暗樁。賣茶的把碗一擱。「北埠那艘今早還在卸貨。你說的是哪艘？」',
     tags: ['ordinary'],
     weight: 14,
     choices: [
       {
         id: 'ask',
-        text: '追問源頭',
+        text: '請茶客說出消息來處',
+        mechanicsText: '追問源頭',
         outcomes: [
           {
             effects: [
@@ -365,7 +381,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { rumors: 2 } },
               {
                 type: 'narrate',
-                text: '你順著閒話一層層問下去，茶錢花了幾文，才摸到傳聞的半截源頭。真相尚未全露，你卻學會：江湖風聲，從來不是平白吹起。',
+                text: '你添了茶錢。那茶客才說，消息是扛空麻袋的人傳來的，他沒去過碼頭。',
               },
             ],
           },
@@ -373,7 +389,8 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'check',
-        text: '找第二人印證',
+        text: '到北埠找人核實',
+        mechanicsText: '找第二人印證',
         outcomes: [
           {
             effects: [
@@ -381,7 +398,7 @@ const RAW: GameEvent[] = [
               { type: 'world', delta: { rumors: 1 } },
               {
                 type: 'narrate',
-                text: '你不輕信一口之詞，另找一人對過細節。兩處說法有同有異，你把可信的留下，把誇張的丟開——這種謹慎，日後能少踩許多坑。',
+                text: '北埠還在過秤。掌秤的認得船號，那艘船只是起錨晚了。你回茶棚把話說清楚。',
               },
             ],
           },
@@ -389,13 +406,14 @@ const RAW: GameEvent[] = [
       },
       {
         id: 'drop',
-        text: '不再深究',
+        text: '喝完茶便走',
+        mechanicsText: '不再深究',
         outcomes: [
           {
             effects: [
               {
                 type: 'narrate',
-                text: '你聽完便走，不再追問。有些傳聞像霧，越抓越亂；放過它，反而讓心裡清靜些。',
+                text: '你喝完碗底的茶，沒再問船號。旁桌已把暗樁講成了沉船。',
               },
             ],
           },
@@ -406,20 +424,21 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_rain',
     title: '夜雨敲窗',
-    body: '夜雨敲窗，你忽然想起白日裡幾個沒有問出口的問題。',
+    body: '雨滴落在窗沿的破瓦上。桌上一盞燈還亮着，白天記到一半的招式也攤在一旁。',
     tags: ['ordinary'],
     weight: 18,
     choices: [
       {
         id: 'write',
-        text: '整理記憶',
+        text: '補寫白日的見聞',
+        mechanicsText: '整理記憶',
         outcomes: [
           {
             effects: [
               { type: 'martial', amount: 1 },
               {
                 type: 'narrate',
-                text: '你就着燈火把近日見聞逐條寫下：誰說過什麼、哪條路不太平、哪一招打得滯澀。雨聲作伴，思緒漸漸理順，像把散落的棋子重新擺回棋盤。',
+                text: '你把白日記錯的一式刪掉，補上那人的落腳處。等墨乾了，雨也小了。',
               },
             ],
           },
@@ -436,7 +455,7 @@ const RAW: GameEvent[] = [
               { type: 'maxQi', amount: 5 },
               {
                 type: 'narrate',
-                text: '你盤膝調息，雨聲與心跳漸漸合拍。一夜過後，丹田溫熱，窗外天色已白——這場夜雨，成了你靜心的鼓點。',
+                text: '你把桌燈挪開，盤膝坐下。起身時窗紙已白，原本發緊的胸口鬆了。',
               },
             ],
           },
@@ -451,7 +470,7 @@ const RAW: GameEvent[] = [
               { type: 'health', amount: 10 },
               {
                 type: 'narrate',
-                text: '你吹滅燈火，聽着雨聲入睡。夢裡沒有刀光，只有屋簷滴水。醒來時精神清爽，像被一場乾淨的雨洗過。',
+                text: '你把破瓦往外推了一寸，吹燈睡下。醒來時床腳依舊乾着。',
               },
             ],
           },

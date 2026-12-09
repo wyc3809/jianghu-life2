@@ -1,4 +1,5 @@
 import type { EventChoice, GameEffect, GameEvent } from '@interfaces/lifeEngine';
+import { EVENT_FALLBACK_COPY } from '@data/events/choiceFallbackCopy';
 
 /**
  * 選擇結算輔助。
@@ -39,40 +40,21 @@ function scaleEffects(effects: GameEffect[], factor: number): GameEffect[] {
   });
 }
 
-/**
- * 填充選項（事件選項不足 3 個時自動補上）嘅安全結果句庫——帶 {title} 佔位，
- * 按事件 id 分散抽選模板之餘，再嵌入事件標題本身，令唔同事件（標題必然不同）
- * 唔會抽出逐字相同嘅句子。
- */
-const FALLBACK_LINES = [
-  '「{title}」這一事，你沒有深陷其中，只把經過記在心裡。',
-  '「{title}」這一樁，你退開半步，任它與你擦身而過。',
-  '「{title}」你沒接這個茬，轉身去做別的事。',
-  '「{title}」終究不歸你管，你隨它去了。',
-  '「{title}」你按下心裡那點好奇，沒有多問。',
-  '「{title}」你把這樁事留給有緣人，自己先走。',
-  '「{title}」你想了想，還是沒有出手。',
-  '「{title}」這一遭，你選擇袖手，圖個清靜。',
-  '「{title}」你繞開了這個麻煩，腳步沒停。',
-  '「{title}」你把這事記在心底，暫且擱下。',
-];
-
-function fallbackHash(key: string): number {
-  let h = 5381;
-  for (let i = 0; i < key.length; i += 1) h = ((h << 5) + h + key.charCodeAt(i)) >>> 0;
-  return h >>> 0;
-}
-
+/** 為未寫滿三個選項嘅事件補位。已出版事件用自己的離場文案。 */
 export function ensureThreeChoices(event: GameEvent): GameEvent {
   const choices: EventChoice[] = [...event.choices];
   while (choices.length < 3) {
     const idx = choices.length;
-    const template =
-      FALLBACK_LINES[fallbackHash(`${event.id}:fallback_${idx}`) % FALLBACK_LINES.length]!;
-    const line = template.replace(/\{title\}/g, event.title);
+    const defer = idx === 1;
+    const mechanicsText = defer ? '另謀他法' : '抽身離開';
+    const [text, line] = EVENT_FALLBACK_COPY[`${event.id}:${idx}`] ?? (
+      defer ? ['暫擱此事', '你沒有當場應下，只請對方容你多想一晚。'] : ['就此離開', '你停了一會，轉身走了。']
+    );
     choices.push({
       id: `fallback_${idx}`,
-      text: idx === 1 ? '另謀他法' : '抽身離開',
+      text,
+      mechanicsText,
+      ...(event.id === 'rival_challenge' && idx === 1 ? { combatIntro: line } : {}),
       outcomes: [
         {
           effects: [{ type: 'narrate', text: line }],
