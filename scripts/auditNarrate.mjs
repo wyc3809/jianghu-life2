@@ -22,6 +22,7 @@ const contentFiles = [
   'core/life/choiceEnrich.ts',
   'core/life/flavor.ts',
   'core/life/arcs.ts',
+  'core/life/lanternStory.ts',
   'core/life/summary.ts',
   'core/life/eventEngine.ts',
   'core/life/outcomeResolver.ts',

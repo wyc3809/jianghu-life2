@@ -95,3 +95,19 @@ it('test_monthly_lantern_seven_days_support_idle_and_active_paths', () => {
     expect(state.character.flags.lantern_story_done).toBe(true);
   }
 });
+
+it('test_lantern_story_combat_uses_authored_prelude_and_original_route', () => {
+  const state = life();
+  state.character.stats.monthsLived = 2;
+  nextScene(state, 'watch_door', 'lantern_story_open');
+  startMonth(state);
+  const event = resolvePendingEvent(state)!;
+  const choice = event.choices.find(choice => choice.id === 'stop_guard')!;
+  expect(choice.mechanicsText).toBe('現身攔下刀客');
+
+  const result = applyChoice(state, event, choice.id);
+
+  expect(result.logs[0]).toBe('你踏下石階。刀客把刀鞘往地上一擱，讓提桶的人先走。');
+  expect(state.pendingCombat?.foePower).toBe('weak');
+  expect(state.character.flags.lantern_story_route).toBe('watch_end');
+});
