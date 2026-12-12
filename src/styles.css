@@ -4895,12 +4895,10 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
 
 .scroll-shell--event .ink-event-banner {
   position: relative;
-  height: clamp(80px, 15vh, 118px);
+  height: clamp(88px, 22svh, 210px);
   margin: 0 0 8px;
   overflow: hidden;
-  border-top: 1px solid rgba(26, 26, 26, 0.1);
-  border-bottom: 1px solid rgba(26, 26, 26, 0.15);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(transparent, #000 8%, #000 76%, transparent);
   animation: inkSceneUnroll var(--motion-slow) var(--ease-brush) both;
 }
 
@@ -4918,35 +4916,65 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
   width: 100%;
   height: 100%;
   max-height: none;
-}
-
-.scroll-shell--event .ink-event-banner-img {
   object-fit: cover;
   object-position: center 68%;
-  filter: saturate(0.72) contrast(1.01);
-  transform: scale(1.02);
-  animation: inkBannerBreathe 16s ease-in-out infinite alternate;
+}
+
+@media (max-height: 650px) {
+  .scroll-shell--event .ink-swipe-card .ink-event-banner { height: 60px; }
+  .scroll-shell--event .ink-swipe-card .ink-event-year { margin: 0 0 3px; }
+  .scroll-shell--event .ink-swipe-card h3 { font-size: 1.1rem; margin-bottom: 3px; }
+  .scroll-shell--event .ink-swipe-card h3::after { margin-top: 4px; }
+  .scroll-shell--event .ink-swipe-row button.ink-choice--swipe { padding: 5px; font-size: .85rem; }
+}
+
+/* 雨棧原畫燈芯在 (896,397) / 1536×811。裁圖以燈芯做定位點，橫直比例改變亦貼合。 */
+.scroll-shell--event .ink-event-banner-img[src$="banner-rain-inn.webp"] {
+  object-position: 58.33% 49%;
+}
+
+@media (max-height: 730px) {
+  .scroll-shell--event .ink-event-banner { height: clamp(72px, 15svh, 110px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-ink-motion='reduce']) .scroll-shell--event .ink-event-banner:has([src$="banner-rain-inn.webp"])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle at 58.33% 49%, #fff9bf 1%, #ffb64899 5%, #ff902700 17%);
+    mix-blend-mode: screen;
+    animation: innWick 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes innWick {
+  0%, 100% { opacity: .22; }
+  30%, 62% { opacity: .88; }
+  43% { opacity: .53; }
+  78% { opacity: .7; }
 }
 
 @keyframes inkSceneUnroll {
-  from {
-    opacity: 0;
-    clip-path: inset(0 48% 0 48%);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    filter: blur(0);
-  }
+  from { opacity: .3; clip-path: inset(0 85% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
 }
 
-@keyframes inkBannerBreathe {
-  from {
-    transform: scale(1.02) translate3d(-0.35%, 0, 0);
-  }
-  to {
-    transform: scale(1.055) translate3d(0.35%, -0.3%, 0);
+.scroll-shell--event .ink-event h3::after {
+  content: '';
+  display: block;
+  width: min(55%, 9em);
+  height: 4px;
+  margin: 10px auto 0;
+  background: var(--cinnabar);
+  mask: url('/ink/art/ui/brush-bar.webp') center / 100% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-ink-motion='reduce']) .scroll-shell--event .ink-event h3::after {
+    animation: inkSceneUnroll 380ms 100ms var(--ease-brush) both;
   }
 }
 
@@ -4959,8 +4987,8 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
 .scroll-shell--event .ink-event h3 {
   max-width: 18em;
   margin: 0 auto 8px;
-  padding: 1px 12px 9px;
-  border-bottom: 1px solid rgba(26, 26, 26, 0.18);
+  padding: 1px 12px 4px;
+  border-bottom: none;
   font-size: clamp(1.35rem, 6vw, 1.72rem);
 }
 
@@ -7033,7 +7061,7 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 
 .ink-event {
   --swipe: 0;
-  --swipe-left-ink: #3f6283;
+  --swipe-left-ink: #24605a;
   --swipe-right-ink: #a33a32;
   /* 左／右拉力 0..1 */
   --pl: clamp(0, calc(var(--swipe) * -1), 1);
@@ -7067,6 +7095,7 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 
 /* 橫掃由卡面處理；內文係獨立 scroll container，亦要限制原生橫向手勢。 */
 .ink-swipe-card .ink-event-scroll {
+  margin-bottom: 9px;
   touch-action: pan-y;
 }
 
@@ -7104,8 +7133,8 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
   background:
     radial-gradient(
       ellipse 70% 110% at 0% 50%,
-      rgb(63 98 131 / calc(var(--pl) * 0.34)) 0%,
-      rgb(63 98 131 / calc(var(--pl) * 0.14)) 45%,
+      rgb(36 96 90 / calc(var(--pl) * 0.34)) 0%,
+      rgb(36 96 90 / calc(var(--pl) * 0.14)) 45%,
       transparent 75%
     ),
     radial-gradient(
@@ -7135,7 +7164,6 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 .ink-swipe-hint b {
   margin-right: 0.4em;
   padding: 0 0.3em;
-  color: var(--paper-bright);
   background: currentColor;
   border-radius: 2px;
 }
@@ -7147,24 +7175,23 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
 .ink-swipe-hint--left {
   right: 10px;
   color: var(--swipe-left-ink);
-  transform: rotate(6deg) scale(calc(0.9 + var(--pl) * 0.1));
+  transform: rotate(3deg);
   opacity: clamp(0, calc(var(--pl) * 1.4), 1);
 }
 
 .ink-swipe-hint--right {
   left: 10px;
   color: var(--swipe-right-ink);
-  transform: rotate(-6deg) scale(calc(0.9 + var(--pr) * 0.1));
+  transform: rotate(-3deg);
   opacity: clamp(0, calc(var(--pr) * 1.4), 1);
 }
 
-/* 過門檻：提示放大、蓋印咁頓一頓 */
-.ink-event.is-armed-left .ink-swipe-hint--left {
-  transform: rotate(4deg) scale(1.12);
-}
-
+/* 過門檻：印色填實，尺寸保持不變。 */
+.ink-event.is-armed-left .ink-swipe-hint--left,
 .ink-event.is-armed-right .ink-swipe-hint--right {
-  transform: rotate(-4deg) scale(1.12);
+  background: currentColor;
+  -webkit-text-fill-color: var(--paper-bright);
+  transform: none;
 }
 
 .ink-swipe-card.is-blocked .ink-swipe-hint,
@@ -7204,77 +7231,78 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
   pointer-events: none;
 }
 
-.ink-choice--left .ink-choice-ink {
-  background: linear-gradient(
-    90deg,
-    var(--swipe-left-ink) 0%,
-    var(--swipe-left-ink) calc(var(--pl) * 100% - 14%),
-    rgb(63 98 131 / 0.35) calc(var(--pl) * 100%),
-    transparent calc(var(--pl) * 100% + 10%)
-  );
-  opacity: calc(var(--pl) * 1.2);
-}
-
-.ink-choice--right .ink-choice-ink {
-  background: linear-gradient(
-    270deg,
-    var(--swipe-right-ink) 0%,
-    var(--swipe-right-ink) calc(var(--pr) * 100% - 14%),
-    rgb(163 58 50 / 0.35) calc(var(--pr) * 100%),
-    transparent calc(var(--pr) * 100% + 10%)
-  );
-  opacity: calc(var(--pr) * 1.2);
-}
-
+/* 選項如兩筆淡彩，字色固定，拖動只加深底色。 */
 .ink-choice--left {
-  color: color-mix(in srgb, var(--paper-bright) calc(clamp(0, (var(--pl) - 0.45) * 2, 1) * 100%), var(--ink));
-  opacity: calc(1 - var(--pr) * 0.55);
-  transform: scale(calc(1 + var(--pl) * 0.03));
+  --choice-color: var(--swipe-left-ink);
+  --pull: var(--pl);
 }
 
 .ink-choice--right {
-  justify-content: flex-end;
-  text-align: right;
-  color: color-mix(in srgb, var(--paper-bright) calc(clamp(0, (var(--pr) - 0.45) * 2, 1) * 100%), var(--ink));
-  opacity: calc(1 - var(--pl) * 0.55);
-  transform: scale(calc(1 + var(--pr) * 0.03));
+  --choice-color: var(--swipe-right-ink);
+  --pull: var(--pr);
 }
 
-.ink-event.is-armed-left .ink-choice--left,
-.ink-event.is-armed-right .ink-choice--right {
-  transform: scale(1.05);
+.scroll-shell--event .ink-swipe-row .ink-choice--swipe {
+  min-width: 0;
+  padding: 12px 8px;
+  border: none;
+  background: transparent;
+  animation: none;
+  transform: none;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.4;
 }
 
-.ink-choice--left .ink-choice-mark {
-  color: color-mix(in srgb, var(--paper-bright) calc(var(--pl) * 100%), var(--swipe-left-ink));
-  border-color: currentColor;
+.ink-choice--swipe .ink-choice-ink {
+  background: var(--choice-color);
+  mask: url('/ink/art/ui/brush-btn-cinnabar.webp') center / 100% 100% no-repeat;
+  opacity: calc(.11 + var(--pull) * .15);
+  transition: opacity 100ms linear;
 }
 
-.ink-choice--right .ink-choice-mark {
-  color: color-mix(in srgb, var(--paper-bright) calc(var(--pr) * 100%), var(--swipe-right-ink));
-  border-color: currentColor;
+.ink-choice--swipe:active:not(:disabled) .ink-choice-ink {
+  opacity: .27;
+}
+
+.ink-choice--swipe .ink-choice-mark {
+  color: #fffaec;
+  background: var(--choice-color);
+  border: 1px solid var(--choice-color);
+  box-shadow: inset 0 0 0 1px #fff4d5;
+  border-radius: 4px 2px 5px 2px;
+  font: 700 .85rem var(--font-title);
+  transform: rotate(-4deg);
+  opacity: 1;
 }
 
 .ink-swipe-text {
   min-width: 0;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .ink-swipe-arrow {
   flex: none;
   font-size: 1.2rem;
   line-height: 1;
+  color: var(--choice-color);
 }
 
-.ink-choice--left .ink-swipe-arrow {
-  color: color-mix(in srgb, var(--paper-bright) calc(var(--pl) * 100%), var(--swipe-left-ink));
-}
-
-.ink-choice--right .ink-swipe-arrow {
-  color: color-mix(in srgb, var(--paper-bright) calc(var(--pr) * 100%), var(--swipe-right-ink));
+html[data-ink-motion='reduce'] .ink-event.is-snapping,
+html[data-ink-motion='reduce'] .ink-event :is(.ink-choice-ink, .ink-swipe-hint),
+html[data-ink-motion='reduce'] .ink-event .ink-swipe-card::before,
+html[data-ink-motion='reduce'] .ink-event .ink-swipe-card::after {
+  transform: none;
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ink-swipe-card.is-swipeable::before,
+  .ink-swipe-card.is-swipeable::after { transform: none; }
+  .ink-event.is-snapping,
+  .ink-event .ink-choice-ink,
   .ink-choice--swipe,
   .ink-swipe-hint {
     transition: none;
