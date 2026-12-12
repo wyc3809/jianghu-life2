@@ -120,7 +120,7 @@ export function InkEventBanner({ src, alt = '' }: { src?: string | null; alt?: s
   if (!src) return null;
   return (
     <div className="ink-event-banner" role={alt ? 'img' : undefined} aria-label={alt || undefined}>
-      <img className="ink-event-banner-img" src={src} alt="" decoding="async" />
+      <img draggable={false} className="ink-event-banner-img" src={src} alt="" decoding="async" />
     </div>
   );
 }
