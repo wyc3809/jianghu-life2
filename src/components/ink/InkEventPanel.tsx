@@ -3,7 +3,8 @@ import type { GameEvent, LifeGameState } from '@interfaces/lifeEngine';
 import { InkEventBanner } from './InkDecor';
 import { pickAiEventBanner, aiEventBannerUrl } from '../../ui/inkAiCatalog';
 import { displayChoiceText } from '@core/life/playerText';
-import { EVENT_ACTION_POINT_COST, hasEnoughActionPoints } from '@core/life/actionPoints';
+import { pillsLeft } from '@core/life/recoveryPill';
+import { EVENT_ACTION_POINT_COST, hasEnoughActionPoints, secondsToChoice } from '@core/life/actionPoints';
 import { haptic } from '../../ui/haptics';
 import { shouldReduceInkMotion } from './sceneVariants';
 import { SWIPE_COMMIT_PX, resolveSwipeRelease } from '../../ui/eventSwipe';
@@ -122,6 +123,8 @@ type Props = {
   pendingEvent: GameEvent;
   choicesReady: boolean;
   eligibleChoices: GameEvent['choices'];
+  onHome: () => void;
+  onPill: () => void;
   onChoose: (choiceId: string) => void;
   /** 冇得揀／一笑置之：label 顯示喺結果 */
   onDismiss: (label?: string) => void;
@@ -137,7 +140,7 @@ export function InkEventPanel({
   pendingEvent,
   choicesReady,
   eligibleChoices,
-  onChoose,
+  onHome, onPill, onChoose,
   onDismiss,
 }: Props) {
   const month = state.month ?? 1;
@@ -151,6 +154,8 @@ export function InkEventPanel({
     ? pendingEvent.body.split(/\n\n+/).map((p) => p.trim()).filter(Boolean)
     : [];
   const lowActionPoints = !hasEnoughActionPoints(state, EVENT_ACTION_POINT_COST);
+  const [arrivedTired] = useState(lowActionPoints);
+  const remaining = pillsLeft(state, Date.now());
   const choiceLabel = (ch: GameEvent['choices'][number]) => displayChoiceText(ch.text, ch.id);
   // 二選一：得一個選項就左邊補「一笑置之」（冇任何效果）
   const slots: Slot[] =
@@ -258,10 +263,16 @@ export function InkEventPanel({
           </button>
         )}
       </div>
-      {lowActionPoints && (
-        <p className="ink-ap-hint" role="status">
-          疲勞過高，請等待恢復後再選擇，約需數十秒。
-        </p>
+      {(lowActionPoints || arrivedTired) && (
+        <div className="ink-ap-rest">
+          <p>{lowActionPoints ? `再歇 ${secondsToChoice(state)} 秒即可選擇` : '氣力已足，可以選擇了'} · 返回後保留此事</p>
+          <div>
+            <button type="button" disabled={!!swipe.flying} onClick={onHome}>返回鎮居</button>
+            {lowActionPoints ? <button type="button" disabled={!remaining} onClick={onPill}>
+              {remaining ? `服回元丹 · 餘${remaining}` : '回元丹已用盡'}
+            </button> : <span role="status">今日餘 {remaining} 顆回元丹</span>}
+          </div>
+        </div>
       )}
     </section>
   );

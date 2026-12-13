@@ -33,3 +33,8 @@ export function tickActionPoints(state: LifeGameState, deltaSeconds: number): vo
   const c = state.character;
   c.actionPoints = clamp((c.actionPoints ?? 0) + ACTION_POINT_REGEN_PER_SEC * deltaSeconds, 0, ACTION_POINT_MAX);
 }
+
+/** 只計到可以再次揀選項，唔係等整條氣力回滿。 */
+export function secondsToChoice(state: LifeGameState): number {
+  return Math.max(0, Math.ceil((EVENT_ACTION_POINT_COST - state.character.actionPoints) / ACTION_POINT_REGEN_PER_SEC));
+}

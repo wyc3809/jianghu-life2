@@ -10,6 +10,8 @@ import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { useLifeStore } from '../../store/lifeStore';
 import { resolvePendingEvent } from '@core/life/eventEngine';
+import { pillsLeft } from '@core/life/recoveryPill';
+import './fatigue.css';
 import { hasEnoughActionPoints } from '@core/life/actionPoints';
 import { meetsRequirements } from '@core/life/requirements';
 import {
@@ -272,6 +274,13 @@ export function InkPlayScreen({ state }: Props) {
   useCultivationTicker(state.phase === 'playing' && c.alive, tickCultivation);
   const month = state.month ?? 1;
   const pendingEvent = resolvePendingEvent(state);
+  const [restOpen, setRestOpen] = useState(false);
+  const takePill = useLifeStore(s => s.takePill);
+  const remaining = pillsLeft(state, Date.now());
+  const [deferred, setDeferred] = useState<string | null>(null);
+  const eventKey = state.pending ? choicePickKey(state.seed, state.pending.eventId, state.pending.year, state.pending.month) : null;
+  const pausedEvent = Boolean(pendingEvent && eventKey !== null && deferred === eventKey);
+  useEffect(() => { if (!eventKey) setDeferred(null); }, [eventKey]);
   const hpPct = Math.max(0, Math.min(100, (c.health / Math.max(1, c.maxHealth)) * 100));
   const qiPct = Math.max(0, Math.min(100, ((c.qi ?? 0) / Math.max(1, c.maxQi ?? 1)) * 100));
   const fatigue = Math.max(0, Math.min(100, Math.round(100 - (c.actionPoints ?? 0))));
@@ -301,7 +310,7 @@ export function InkPlayScreen({ state }: Props) {
     state.phase === 'playing' && !state.pending && !combat && c.alive && !hasResult && enoughActionPoints;
   /** 有待決事件時進入專注版面，避免選項被頂欄／年譜擠出可視區 */
   const eventFocus =
-    state.phase === 'playing' && Boolean(pendingEvent) && !hasResult && !combat;
+    state.phase === 'playing' && !pausedEvent && Boolean(pendingEvent) && !hasResult && !combat;
   const onJianghuMap = tab === 'jianghu' && jianghuView === 'main' && !combat && !eventFocus;
   const onGachaPage = tab === 'jianghu' && jianghuView === 'gacha' && !combat && !eventFocus;
   const onPersonPage = tab === 'person' && !combat && !eventFocus;
@@ -487,7 +496,7 @@ export function InkPlayScreen({ state }: Props) {
     pendingEvent?.choices.filter((ch) => meetsRequirements(state, ch.requirements)) ?? [],
     choicePickKey(state.seed, state.pending?.eventId ?? '', state.pending?.year ?? state.year, state.pending?.month),
   ));
-  const guideBlocked = Boolean(offlineGain || state.pendingGearCompare || combatReplay || hasResult || headMoment || breakthroughResult || encounterOpen);
+  const guideBlocked = Boolean(pausedEvent || restOpen || offlineGain || state.pendingGearCompare || combatReplay || hasResult || headMoment || breakthroughResult || encounterOpen);
   const coachStep = nextCoachStep(c.flags);
   const coach = coachCopy(coachStep);
   const showCoach =
@@ -717,8 +726,10 @@ export function InkPlayScreen({ state }: Props) {
               { id: 'fatigue', label: '疲勞度', icon: 'tea', value: fatigue, max: 100, pct: fatigue, tone: 'gold' },
             ] as const).filter((_, i) => showVitalsBars || i === 2).map((meter) => (
               <div className="ink-meter" key={meter.id}>
+                {meter.id === 'fatigue' && <button type="button" className="ink-pill-trigger"
+                  aria-label={`疲勞度 ${fatigue}，回元丹今日餘 ${remaining} 顆`} onClick={() => setRestOpen(true)} />}
                 <div className="ink-vitals-label">
-                  <span><InkIcon name={meter.icon} size={16} />{meter.label}</span>
+                  <span><InkIcon name={meter.icon} size={16} />{meter.label}{meter.id === 'fatigue' && <b className="ink-pill-plus" aria-hidden>＋</b>}</span>
                 </div>
                 <div className="ink-meter-bar" role="meter" aria-label={meter.label}
                   aria-valuemin={0} aria-valuemax={meter.max} aria-valuenow={meter.value}>
@@ -751,11 +762,26 @@ export function InkPlayScreen({ state }: Props) {
       <div className="ink-play-body" ref={playBodyRef}>
 
       {/* 待決事件：專注版面，選項固定在可視區底部 */}
+      {restOpen && <InkModal className="ink-modal" aria-label="回元丹" onDismiss={() => setRestOpen(false)}>
+        <section className="ink-modal-card ink-rest-card">
+          <h2>回元丹</h2>
+          <p>疲勞度 {fatigue}／100　·　今日餘 {remaining} 顆</p>
+          <p>服一顆，消盡疲勞。每日兩顆，香港時間凌晨四時補滿。</p>
+          <div className="ink-ap-rest"><div>
+            <button type="button" onClick={() => setRestOpen(false)}>收起</button>
+            <button type="button" disabled={!remaining || !fatigue} onClick={() => { takePill(); setRestOpen(false); }}>
+              {!fatigue ? '氣力充沛' : !remaining ? '今日已用盡' : '服下回元丹'}
+            </button>
+          </div></div>
+        </section>
+      </InkModal>}
       {eventFocus && pendingEvent && (
         <InkEventPanel
           key={`${pendingEvent.id}-${state.year}-${month}`}
           state={state}
           pendingEvent={pendingEvent}
+          onHome={() => { setDeferred(eventKey); setTab('home'); }}
+          onPill={takePill}
           choicesReady={choicesReady}
           eligibleChoices={eligibleChoices}
           onChoose={choose}
@@ -770,6 +796,7 @@ export function InkPlayScreen({ state }: Props) {
           {/* 演武台直接用地圖 banner 嘅鎮景長卷做背景，地點題字浮喺動畫入面，唔再分開兩張圖 */}
           <div className="ink-home-scene">
             <InkSparStage
+              eventDeferred={pausedEvent}
               reduceMotion={reduceMotion}
               season={inkSeason}
               background="town"
@@ -1099,6 +1126,8 @@ export function InkPlayScreen({ state }: Props) {
             state={state}
             disabled={!canAdvanceMonthGlobal}
             exhausted={!enoughActionPoints}
+            onResume={pausedEvent ? () => { setTab('home'); setDeferred(null); } : undefined}
+            onRest={!busy ? () => setRestOpen(true) : undefined}
             onAdvance={() => {
               advanceMonth();
               setTab('home');

@@ -49,6 +49,7 @@ import { loadMartialAssets } from '../../fx/art/martialPoses';
 import './spar-home.css';
 
 interface Props {
+  eventDeferred?: boolean;
   season?: SparSeason;
   reduceMotion?: boolean;
   skin?: AnyWarriorRig;
@@ -124,14 +125,14 @@ function ClearNoteText({ text }: { text: string }) {
   );
 }
 
-export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL, background = SPAR_DEFAULT_BACKGROUND, overlay, homePlace, season = 'spring' }: Props) {
+export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin, enemies = ENEMY_POOL, background = SPAR_DEFAULT_BACKGROUND, overlay, homePlace, season = 'spring' }: Props) {
   const seasonRef = useRef(season);
   seasonRef.current = season;
   const [portalHost] = useState(() => document.createElement('div'));
   const [sceneHost] = useState(() => document.createElement('div'));
   const sceneSlotRef = useRef<HTMLDivElement | null>(null);
   const slotRef = useRef<HTMLDivElement | null>(null);
-  const homeVisible = useLifeStore(s => (s.state?.tab ?? 'home') === 'home' && s.state?.phase === 'playing' && s.state.character.alive && !s.state.pending && !s.state.pendingCombat && !s.lastResult && !s.combatReplay);
+  const homeVisible = useLifeStore(s => (s.state?.tab ?? 'home') === 'home' && s.state?.phase === 'playing' && s.state.character.alive && (!s.state.pending || eventDeferred) && !s.state.pendingCombat && !s.lastResult && !s.combatReplay);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   /** 畫布解析度（2026-11-29 演武效能）：上限 2；慢機自動降到 1.5／1.25，順返再升 */
   const dprRef = useRef(Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2));
