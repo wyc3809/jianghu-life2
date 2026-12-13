@@ -20,9 +20,14 @@ def main_geometry(page):
   r=button.bounding_box();assert r['width']>=44 and r['height']>=44,(name,r)
  expected=state(page)['character']['attributes'];actual=page.locator('.ink-person-attributes dl dd').all_text_contents();assert actual==[str(expected[k]) for k in ['genGu','wuXing','fuYuan','meiLi','danShi']]
  assert page.locator('.ink-person-overview img').evaluate_all('es=>es.every(e=>e.complete&&e.naturalWidth>0)')
+def person_layout(page):
+ return page.locator('.ink-person-stage,.ink-person-figure,.ink-person-summary,.ink-person-gear-slot,.ink-person-gear-slot .ink-badge').evaluate_all(
+  'es=>es.map(e=>{const {x,y,width,height}=e.getBoundingClientRect();return [x,y,width,height]})')
 def picker(page,slot):
+ before=person_layout(page)
  tap(page,'更換'+slot)
  d=page.get_by_role('dialog',name='更換'+slot,exact=True);d.wait_for()
+ assert person_layout(page)==before, '換裝彈窗移動了人物或裝備欄'
  assert d.evaluate('e=>e.scrollHeight<=e.clientHeight+1'), 'whole sheet scrolls/cuts fixed controls'
  assert d.locator('.ink-equipment-confirm').evaluate(VISIBLE)
  assert d.locator('select,input[type="range"]').count()==0
