@@ -57,10 +57,12 @@ type Props = {
   disabled: boolean;
   /** 氣力（疲勞度）見底：禁止翻頁，提示歇息 */
   exhausted?: boolean;
+  onResume?: () => void;
+  onRest?: () => void;
 };
 
 /** 分卷列中心菱形牌章：保留修為進度及「過一月」／「突破」行為 */
-export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, exhausted = false }: Props) {
+export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, onResume, onRest, exhausted = false }: Props) {
   const committedXp = state.character.cultivation.xp;
   const rate = effectiveCultivationRate(state);
   const tier = currentCultivationTier(state);
@@ -171,8 +173,9 @@ export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, 
     ? Math.max(0, Math.min(100, (shownXp / tier.cap) * 100))
     : 100;
 
-  const isBreakthroughReady = capped && canBreak;
-  const blockedByExhaustion = exhausted && !isBreakthroughReady;
+  const isBreakthroughReady = !onResume && capped && canBreak;
+  const blockedByExhaustion = !onResume && exhausted && !isBreakthroughReady;
+  const rest = blockedByExhaustion && onRest;
 
   return (
     <span ref={rootRef} className="ink-nav-center-wrap">
@@ -199,10 +202,10 @@ export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, 
       <button
         type="button"
         className={`ink-nav-center ink-nav-center--badge${glow ? ' ink-nav-center--glow' : ''}${isBreakthroughReady ? ' ink-nav-center--capped' : ''}${blockedByExhaustion ? ' ink-nav-center--exhausted' : ''}`}
-        onClick={isBreakthroughReady ? onBreakthrough : onAdvance}
-        disabled={isBreakthroughReady ? false : disabled}
+        onClick={onResume || rest || (isBreakthroughReady ? onBreakthrough : onAdvance)}
+        disabled={isBreakthroughReady || onResume || rest ? false : disabled}
         aria-label={
-          isBreakthroughReady
+          onResume ? '續前事，返回待決事件' : rest ? '調息，查看回元丹' : isBreakthroughReady
             ? `修為已滿．突破（${tier.name}）`
             : blockedByExhaustion
               ? '過勞未歇，調息片刻先好翻頁'
@@ -210,7 +213,7 @@ export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, 
         }
       >
         <InkBadge src={inkIconUrl(isBreakthroughReady ? 'censer' : 'scroll', 80)}
-          label={isBreakthroughReady ? '突破' : '過一月'} size={80}
+          label={onResume ? '續前事' : rest ? '調息' : isBreakthroughReady ? '突破' : '過一月'} size={80}
           tone={isBreakthroughReady ? 'red' : 'brown'} className="ink-month-badge" />
         <InkBrushBar className="ink-month-progress" pct={shownPct}
           tone={isBreakthroughReady ? 'cinnabar' : 'ink'} />

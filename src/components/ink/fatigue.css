@@ -1,0 +1,25 @@
+.ink-hud-meters .ink-meter:has(.ink-pill-trigger) { position:relative; }
+body .ink-meter .ink-pill-trigger {
+  position:absolute; inset:0; width:100%; height:100%; min-height:44px; padding:0;
+  background:transparent; border:none; z-index:2; cursor:pointer;
+}
+.ink-pill-plus { color:#8d3629; font-weight:800; margin-left:2px; }
+.ink-ap-rest { flex:none; padding:5px 4px 3px; text-align:center; color:#483d2d; }
+.ink-ap-rest p { margin:0 0 4px; font-size:13px; line-height:1.4; }
+.ink-ap-rest > div { display:grid; grid-template-columns:1fr 1.14fr; gap:7px; align-items:center; }
+.ink-ap-rest span { font-size:13px; color:#245245; }
+body .ink-ap-rest button {
+  min-width:0; min-height:44px; padding:3px; font:600 15px/1.3 var(--game-ui-font);
+  cursor:pointer; color:#284b42; background:#e7eee4; border:1px solid #839888; border-radius:4px;
+}
+body .ink-ap-rest button:nth-child(2) {
+  color:#fffaf0; background:var(--ui-brush) center/100% 100% no-repeat,#8f3225; border-color:transparent;
+}
+body .ink-ap-rest button:disabled { background:#eee7d9; color:#696050; cursor:default; }
+body .ink-rest-card { width:min(92vw,370px); padding:20px 15px; text-align:center; }
+.ink-rest-card p { font-size:15px; line-height:1.65; margin:10px 0; }
+@media(max-height:640px) {
+  .ink-event--focus:has(.ink-ap-rest) .ink-event-banner { height:48px; }
+  .ink-ap-rest p { font-size:12px; }
+  body .ink-ap-rest button { font-size:14px; }
+}

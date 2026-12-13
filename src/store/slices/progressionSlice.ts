@@ -39,6 +39,7 @@ import {
   tickCultivation as tickCultivationCore,
   type BreakthroughResult,
 } from '@core/life/cultivation';
+import { takeRecoveryPill } from '@core/life/recoveryPill';
 import { hasEnoughActionPoints, tickActionPoints } from '@core/life/actionPoints';
 import { track } from '../../telemetry/events';
 import { sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
@@ -82,6 +83,7 @@ export function createProgressionSlice(
   | 'foundSect'
   | 'recruitDisciple'
   | 'teachDisciple'
+  | 'takePill'
   | 'tickCultivation'
   | 'sparStrike'
   | 'sparFoeDefeated'
@@ -410,6 +412,16 @@ export function createProgressionSlice(
           deltas: [],
         },
       });
+    },
+
+    takePill: () => {
+      const { state } = get();
+      if (!state) return;
+      const now = Date.now();
+      const next = produce(state, draft => { takeRecoveryPill(draft, now); });
+      if (next === state) return;
+      set({ state: next });
+      void save(next, true);
     },
 
     tickCultivation: (deltaSeconds: number) => {
