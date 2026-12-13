@@ -52,6 +52,7 @@ import { formatSparNumber } from '@core/life/sparDuel';
 import { martialPoseFor, sampleMartialPose, type MartialAsset } from '../fx/art/martialPoses';
 import { canonicalSkillId } from '@data/skills/catalog';
 import { martialFootwork } from '../fx/art/footwork';
+import { volumeFrameTime, volumeMotion, volumePose } from '../fx/art/volumeMotion';
 import { ART_BRUSH, drawGather } from '../fx/art/brushScore';
 import { MartialIdentityFx } from '../fx/art/identityFx';
 import { martialFallbackImage, MARTIAL_FALLBACK_ART } from '../fx/art/martialFallback';
@@ -312,6 +313,7 @@ interface ContactFx {
 type EnemyState = 'spawn' | 'walk' | 'hold' | 'dead';
 interface EnemyInst {
   martialId?: string | null;
+  volume?: number;
   x: number; // 畫面 css px（敵人企定唔郁、望左；主角行過去）
   state: EnemyState;
   t: number; // 狀態計時
@@ -422,9 +424,9 @@ export interface SparCombatHooks {
    * 第 25 項：下一招用邊套外功（skill id）。有招式編排（src/fx/art/recipes.ts）就播嗰套專屬動畫；
    * 冇就照舊揮擊。只影響演出，傷害照 heroStrike 結算。
    */
-  nextArt?(): string | null | undefined;
+  nextArt?(): string | { id: string; volume?: number } | null | undefined;
   /** 只讀下一個真戰報招式，不消費事件。 */
-  nextFoeArt?(): string | null | undefined;
+  nextFoeArt?(): string | { id: string; volume?: number } | null | undefined;
 }
 
 /** 血條等 DOM 浮層嘅錨點（css px） */
@@ -547,6 +549,7 @@ export class SparStage {
   private artRun: ChoreoRun | null = null;
   private identityFx = new MartialIdentityFx();
   private martialAssets = new Map<string, MartialAsset>();
+  private volume?: number;
   private martialId: string | null = null;
   private poseResult: ReturnType<SparCombatHooks['heroStrike']> | null = null;
   private supportIds: readonly string[] = [];
@@ -1117,7 +1120,10 @@ export class SparStage {
       e.atkTimer -= dt;
       if (e.atkTimer <= 0) {
         e.lungeT = 0;
-        const id=this.combat?.nextFoeArt?.();e.martialId=id?canonicalSkillId(id):null;
+        const move = this.combat?.nextFoeArt?.();
+        const id = typeof move === 'string' ? move : move?.id;
+        e.volume = typeof move === 'string' ? undefined : move?.volume;
+        e.martialId = id ? canonicalSkillId(id) : null;
         e.lungeHit = false;
       }
       return;
@@ -1194,7 +1200,7 @@ export class SparStage {
     const enemyArt = martialPoseFor(e.martialId);
     const textures = enemyArt && this.martialAssets.get(enemyArt.id)?.identityEffects;
     if (enemyArt && textures) {
-      this.identityFx.impact({ artId: enemyArt.id, textures, hero: {x: e.x, y: g.groundY - this.enemyVisualHeight(e) * .55},
+      this.identityFx.impact({ artId: enemyArt.id, volume: e.volume, textures, hero: {x: e.x, y: g.groundY - this.enemyVisualHeight(e) * .55},
         target: {x: g.heroX, y: g.groundY - this.heroVisualHeight() * .55}, height: this.heroVisualHeight(),
         premium: enemyArt.premium, support: false, damage: r.dmg, crit: false, killed: r.heroDown, quiet: this.quiet });
     }
@@ -1317,7 +1323,9 @@ export class SparStage {
   private startArt() {
     this.endArt();
     if (!this.combat) return;
-    const id = this.combat.nextArt?.();
+    const move = this.combat.nextArt?.();
+    const id = typeof move === 'string' ? move : move?.id;
+    this.volume = typeof move === 'string' ? undefined : move?.volume;
     this.martialId = id ? canonicalSkillId(id) : null;
     this.poseResult = null;
     const choreo = choreoForArt(this.martialId);
@@ -1480,10 +1488,17 @@ export class SparStage {
     return this.artRun ? this.artRun.hero() : null;
   }
 
-  private artHeroOffset(): { dx: number; dy: number } {
+  private artHeroOffset() {
     const s = this.artHeroSample();
-    if (!s) return { dx: 0, dy: 0 };
-    return offsetPx(s, SILHOUETTE_DESIGN_H * this.geom().k, this.artGap());
+    const height = SILHOUETTE_DESIGN_H * this.geom().k;
+    const base = s ? offsetPx(s, height, this.artGap()) : { dx: 0, dy: 0 };
+    const motion = !this.quiet && this.attackT !== null && volumeMotion(this.martialId, this.volume);
+    if (!motion) return { ...base, lean: 0 };
+    const run = this.artRun;
+    const clip = this.attackClipNow();
+    const contact = run ? run.c.events.find(e => e.kind === 'hit')?.t : clip.events?.[0]?.t;
+    const pose = volumePose(motion, run?.t ?? this.attackT ?? 0, contact ?? .36, run?.c.dur ?? clip.dur);
+    return { dx: base.dx + height * pose.dx, dy: base.dy + height * pose.dy, lean: pose.lean };
   }
 
   /** 被打嗰個敵人嘅位移（被推後、拋起） */
@@ -1526,7 +1541,8 @@ export class SparStage {
     const def = martialPoseFor(this.martialId);
     if (def && this.artRun) {
       const contact = this.artRun.c.events.find(e => e.kind === 'hit')?.t ?? .36;
-      const frame = sampleMartialPose(def, this.artRun.t, this.artRun.c.dur, contact, this.artResult, this.quiet) % 8;
+      const frameTime = volumeFrameTime(this.quiet ? undefined : volumeMotion(def.id, this.volume), this.artRun.t, contact);
+      const frame = sampleMartialPose(def, frameTime, this.artRun.c.dur, contact, this.artResult, this.quiet) % 8;
       const point = (poseAnchors as Record<string, number[][]>)[def.id]?.[frame];
       const unit = this.heroArtHeight() / 218 * heroFigureScale(this.martialAssets.get(def.id)?.scaleId ?? def.id);
       if (point) anchors.heroHand = { x: g.heroX + ho.dx + (point[0]! - 256) * unit,
@@ -1540,7 +1556,7 @@ export class SparStage {
     const def = martialPoseFor(id); const asset = id ? this.martialAssets.get(id) : null;
     if (!def || !asset?.identityEffects) return;
     const a = this.artAnchors();
-    this.identityFx.impact({ artId: def.id, textures: asset.identityEffects, hero: a.hero, target: a.foe, height: a.unitH,
+    this.identityFx.impact({ artId: def.id, volume: support ? undefined : this.volume, textures: asset.identityEffects, hero: a.hero, target: a.foe, height: a.unitH,
       premium: def.premium, support, damage, crit, killed, quiet: this.quiet });
   }
 
@@ -1744,13 +1760,14 @@ export class SparStage {
 
     this.drawDust(g);
 
-    if (this.attackT !== null && this.martialId && !this.artRun && !this.quiet && !this.reviewEffectsOff) {
-      const score = ART_BRUSH[this.martialId];
+    if (this.attackT !== null && this.martialId && !this.quiet && !this.reviewEffectsOff) {
+      const route = volumeMotion(this.martialId, this.volume);
+      const score = route?.score ?? (!this.artRun && ART_BRUSH[this.martialId]);
       const signature = this.martialAssets.get(this.martialId)?.identityEffects?.signature;
-      const contact = this.attackClipNow().events?.[0]?.t;
+      const contact = this.artRun ? this.artRun.c.events.find(e => e.kind === 'hit')?.t : this.attackClipNow().events?.[0]?.t;
       if (score && signature && contact) {
         const height = this.heroVisualHeight();
-        drawGather(ctx, signature, score, g.heroX, g.groundY - height * .5, height, this.attackT / contact);
+        drawGather(ctx, signature, score, g.heroX + heroOff.dx, g.groundY - heroOff.dy - height * .5, height, (this.artRun?.t ?? this.attackT) / contact, !!route);
       }
     }
 
@@ -2017,10 +2034,12 @@ export class SparStage {
     const result = inspection?.result ?? this.artResult ?? this.poseResult;
     const variant = !asset.guard && !this.quiet && t > contact + (def.contactIndex === undefined ? 0 : .04) && result && result.dmg > 0
       ? result.killed && def.killRecovery ? asset.variants?.kill : result.crit && def.critRecovery ? asset.variants?.crit : null : null;
-    let frame = asset.guard ? 0 : sampleMartialPose(def, t, duration, contact, variant ? result : null, this.quiet);
+    const route = inspection || support || this.quiet ? undefined : volumeMotion(def.id, this.volume);
+    const frameTime = volumeFrameTime(route, t, contact);
+    let frame = asset.guard ? 0 : sampleMartialPose(def, frameTime, duration, contact, variant ? result : null, this.quiet);
     const atlas = variant ?? (frame >= 8 ? asset.variants?.detail : null) ?? asset.atlas;
     frame %= 8;
-    const off = inspection || support ? { dx: 0, dy: 0 } : this.artHeroOffset();
+    const off = inspection || support ? { dx: 0, dy: 0, lean: 0 } : this.artHeroOffset();
     const H = SILHOUETTE_DESIGN_H * g.k;
     const p = Math.max(0, Math.min(1, t / duration));
     const footwork = martialFootwork(def.id, p, this.quiet);
@@ -2041,6 +2060,7 @@ export class SparStage {
     const flinch = this.usesSilhouetteActors && !inspection && !this.quiet ? Math.max(0, 1 - this.heroHitT / .22) : 0;
     const check = this.usesSilhouetteActors && !inspection && !this.quiet ? Math.max(0, 1 - this.guardHeroT / .2) : 0;
     ctx.translate(g.heroX + off.dx - 22 * flinch ** 2 - 8 * check ** 2, g.groundY - off.dy);
+    if (off.lean) ctx.rotate(off.lean * DEG);
     if (flinch || check) ctx.rotate((-16 * flinch - 8 * check) * DEG);
     // 素材本身有轉胯、手腳同衣擺，唔再用條帶變形扭曲手形同兵器。
     const pose = !this.quiet && !inspection && !support ? this.artHeroSample() : null;
@@ -2053,7 +2073,19 @@ export class SparStage {
     else if (this.usesSilhouetteActors) {
       const drawFrame = (x: number, y: number) =>
         ctx.drawImage(ink, frame * 256, 0, 256, 176, x - 256 * unit, y - 328 * unit, 512 * unit, 352 * unit);
-      // 身法取較早嘅足跡，影子隨步線轉向。出招殘影只跟原編排標記。
+      // 快步卷式嘅殘影取自實際步線，收步後散去，唔疊加原有殘影。
+      if (!this.artAfterimage && route && ['dash', 'trail', 'echo'].includes(route.score[0]) && t < contact + .16) {
+        const now = volumePose(route, t, contact, duration);
+        for (const lag of [.12, .06]) {
+          if (t < lag) continue;
+          const past = volumePose(route, t - lag, contact, duration);
+          ctx.save();
+          ctx.globalAlpha *= (lag === .12 ? .14 : .28) * Math.min(1, (contact + .16 - t) / .16);
+          drawFrame(H * (past.dx - now.dx), H * (now.dy - past.dy));
+          ctx.restore();
+        }
+      }
+      // 身法取較早嘅足跡，影子隨步線轉向。
       if (!this.quiet && !inspection && (this.artAfterimage || def.family === 'step')) {
         for (const lag of [.16, .08]) {
           if (p <= lag) continue;
@@ -2148,7 +2180,7 @@ export class SparStage {
       const downFade = this.heroDownT !== null ? Math.max(0, 1 - Math.max(0, this.heroDownT - 0.9) / 0.6) : 1;
       // 第 25 項：外功編排位移（衝前、跳起、穿過敵人、後跳）
       const artS = this.heroDownT === null ? this.artHeroSample() : null;
-      const artOff = artS ? this.artHeroOffset() : { dx: 0, dy: 0 };
+      const artOff = this.artHeroOffset();
       const check = this.quiet ? 0 : Math.max(0, 1 - this.guardHeroT / .2);
       const recoil = this.quiet ? 9 : 22;
       const tilt = this.quiet ? 6 : 16;
@@ -2357,8 +2389,10 @@ export class SparStage {
     const figure = this.enemyFigure(e);
     const ke = figure.k;
     const artOff = this.artFoeOffset(e);
-    const footX = e.x + pose.x * this.enemyKe(e) + artOff.dx;
-    const footY = g.groundY + pose.y * this.enemyKe(e) - artOff.dy;
+    const motion = !this.quiet && e.lungeT !== null && volumeMotion(e.martialId, e.volume);
+    const step = motion ? volumePose(motion, e.lungeT!, LUNGE_HIT_AT, LUNGE_DUR) : null;
+    const footX = e.x - (step ? step.dx * this.enemyVisualHeight(e) : 0) + pose.x * this.enemyKe(e) + artOff.dx;
+    const footY = g.groundY - (step ? step.dy * this.enemyVisualHeight(e) : 0) + pose.y * this.enemyKe(e) - artOff.dy;
     e.markX = footX;
     e.markY = footY;
     if(!this.usesSilhouetteActors&&this.images.wardrobe&&this.images.opponentAppearance){

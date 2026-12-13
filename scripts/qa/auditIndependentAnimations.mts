@@ -38,5 +38,5 @@ let md='# 全武學獨立動畫製作清單\n\n基準EA0.101.1；從真啟用目
 md+=`${summary.canonical}門、${Object.keys(families).length}類、${summary.sourceAtlases}張原人物圖集、${summary.sourceFrames}格、${summary.effects}張特效。現有獨立事件編排${summary.eventChoreographies}套；所選面孔／衣著兼容的逐門獨立動作0套。\n\n`;
 md+='| 武學 | 類別 | 來源格數 | 獨立事件編排 | 玩家造型兼容 |\n|---|---|---:|---|---|\n';
 for(const r of rows)md+=`| ${r.name}（${r.id}） | ${r.family} | ${r.atlases.reduce((n,a)=>n+a.frames,0)} | ${r.eventChoreography?'有':'未製作'} | 待製作 |\n`;
-md+='\n製作門檻：每門真動作與持武；同一套七卷共用該門動作、讀真卷序與真戰果；內功／身法只呈現實際支援事件。保持固定人物比例，不以換色、放大、粒子、速度微調或換上另一個人物冒充獨立動作。\n';
+md+='\n製作門檻：每門真動作與持武；同門七卷逐式編排身法及墨路、讀真卷序與真戰果；內功／身法只呈現實際支援事件。保持固定人物比例，不以換色、放大、粒子、速度微調或換上另一個人物冒充獨立動作。\n';
 fs.writeFileSync(output+'/coverage.md',md);console.log(JSON.stringify(summary));
