@@ -20,6 +20,7 @@ type Props = {
   /** 撳「收成」 */
   onHarvest: () => void;
   busy?: boolean;
+  guideBlocked?: boolean;
   section?: 'task' | 'harvest';
 };
 
@@ -27,12 +28,12 @@ type Props = {
  * 主畫面「當前目標」＋「掛機收益」（design/agreed-design-2026-10.md §5）。
  * 收益放喺演武台上方；目標喺演武台下方，詳情可展開。
  */
-export function InkHomeGoals({ state, onAction, onHarvest, busy, section }: Props) {
+export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
   const [tasksOpen,setTasksOpen]=useState(false);
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
   const guide = newbieGuide(state);
-  const showGuide = useOnceCoach(state, section === 'task' && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
+  const showGuide = useOnceCoach(state, section === 'task' && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
   const dismiss = useLifeStore(s => s.dismissCoach);
   const rate = effectiveCultivationRate(state);
   const stage = sparSavedStage(state);
@@ -42,7 +43,8 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section }: Prop
   const pct = goal.progress ? Math.min(100, (goal.progress.cur / Math.max(1, goal.progress.max)) * 100) : 0;
   const content = (
     <section className="ink-home-goals" aria-label="當前目標與掛機收益">
-      {section === 'task' && showGuide && guide && <InkNewbieGuide title={guide.title} onDismiss={dismiss}>{guide.body}</InkNewbieGuide>}
+      {section === 'task' && showGuide && guide && <InkNewbieGuide key={guide.step} scene={guide.step} home title={guide.title} onDismiss={dismiss}
+        action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => onAction(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
       {section !== 'harvest' && <div className="ink-goal ink-task-bar" aria-label="任務欄">
         <div className="ink-task-main">
           <details className="ink-task-details" key={goal.id}>

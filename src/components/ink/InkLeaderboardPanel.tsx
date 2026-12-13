@@ -1,3 +1,4 @@
+import { InkRankSeal, InkRankTag } from './InkRankTag';
 import { InkModal } from './InkModal';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -125,15 +126,16 @@ export function InkLeaderboardPanel({ onClose }: Props) {
           <ol className="ink-board-list" aria-label={`${tab.label}前 ${BOARD_LIMIT} 名`}>
             {rows.map((r, i) => (
               <li key={`${r.userId}-${i}`} className={`ink-board-row${r.userId === me ? ' is-me' : ''}`}>
-                <span className="ink-board-pos">{i + 1}</span>
+                <InkRankSeal position={i+1}/>
                 <span className="ink-board-name">
                   <span>
                     {r.name}
                     {r.userId === me && <em>（你）</em>}
                   </span>
-                  <small>{subValue(kind, r)}</small>
+                  <InkRankTag label={tierName(kind === 'cultivation' ? r.value : r.sub)}
+                    level={Math.floor(4 * (kind === 'cultivation' ? r.value : r.sub) / CULTIVATION_TIERS.length)}/>
                 </span>
-                <span className="ink-board-val">{mainValue(kind, r)}</span>
+                <span className="ink-board-val">{kind === 'cultivation' ? subValue(kind,r) : mainValue(kind, r)}</span>
               </li>
             ))}
           </ol>
