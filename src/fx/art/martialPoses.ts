@@ -1,3 +1,5 @@
+import { VOLUME_ROUTES } from './volumeMotion';
+import { CELL_W, CELL_H } from './volumeActors';
 /** 第30項全目錄專屬動作：真正肢體圖集；只取樣畫面，唔產生戰鬥事件。 */
 import expansion from './martialExpansion.json';
 import type { IdentityTextures } from './identityFx';
@@ -79,7 +81,7 @@ export function sampleMartialPose(def: MartialPoseDef, time: number, duration: n
   return seq[Math.min(seq.length - 1, Math.floor(p * seq.length))]!;
 }
 
-export interface MartialAsset { atlas: HTMLImageElement; guard: boolean;
+export interface MartialAsset { volumeSheet?: boolean; atlas: HTMLImageElement; guard: boolean;
   /** 真正圖集身份（全網絡失敗時可能用同類型後備），用作固定人物比例。 */
   scaleId?: string;
   variants?: Partial<Record<'crit' | 'kill' | 'detail', HTMLImageElement>>;
@@ -99,25 +101,32 @@ const effectKeys: Record<MartialFamily, readonly ArtSpriteKey[]> = {
   finger: [], staff: [], whip: [], bow: [], hook: [], halberd: [], flute: [], mechanism: [], dart: [],
 };
 /** 只載當前用到嘅武學；最多保留七門加一門正在切換嘅快取。失敗唔永久快取。 */
-export async function loadMartialAssets(ids: readonly string[],options:{actor?:boolean}={}): Promise<Map<string, MartialAsset>> {
+export async function loadMartialAssets(ids: readonly string[],options:{actor?:boolean; silhouette?:boolean}={}): Promise<Map<string, MartialAsset>> {
   const entries = await Promise.all([...new Set(ids.map(canonicalSkillId))].filter(id => byId.has(id)).map(async id => {
-    const cacheKey=id+':'+(options.actor===false?'fx':'actor');
+    const volumes = options.silhouette && options.actor !== false && VOLUME_ROUTES[id];
+    const cacheKey=id+':'+(options.actor===false?'fx':volumes?'volumes':'actor');
     let pending = cache.get(cacheKey);
     if (!pending) {
       pending = (async () => {
         const art = byId.get(id)!;
-        const actor = options.actor===false?await image(MARTIAL_FALLBACK[art.family]).then(atlas=>({atlas,guard:true,scaleId:MARTIAL_FALLBACK_ART[art.family]})).catch(()=>null):await image(`${base()}${id}.webp`).then(atlas => ({ atlas, guard: false, scaleId: id }))
-          .catch(() => image(`${base()}${id}-guard.webp`).then(atlas => ({ atlas, guard: true, scaleId: id }))
-            .catch(() => image(MARTIAL_FALLBACK[art.family]).then(atlas => ({ atlas, guard: true, scaleId: MARTIAL_FALLBACK_ART[art.family] })).catch(() => null)));
+        // 手機只解碼一套人物。新圖缺失或比例不符，先退回該門舊圖。
+        const sheet = volumes ? await image(`${base()}volumes/${id}.webp`).catch(() => null) : null;
+        const volumeSheet = sheet?.naturalWidth === 8 * CELL_W && sheet.naturalHeight === 7 * CELL_H;
+        const fallback = () => image(MARTIAL_FALLBACK[art.family])
+          .then(atlas => ({ atlas, guard: true, scaleId: MARTIAL_FALLBACK_ART[art.family] })).catch(() => null);
+        const actor = volumeSheet ? { atlas: sheet, guard: false, scaleId: id }
+          : options.actor === false ? await fallback()
+          : await image(`${base()}${id}.webp`).then(atlas => ({ atlas, guard: false, scaleId: id }))
+            .catch(() => image(`${base()}${id}-guard.webp`).then(atlas => ({ atlas, guard: true, scaleId: id })).catch(fallback));
         if (!actor) return null;
-        const variantNames = options.actor===false?[]:art.critRecovery ? ['crit', 'kill'] : art.premium && (art.family === 'internal' || art.family === 'step') ? ['detail'] : [];
+        const variantNames = volumeSheet || options.actor===false?[]:art.critRecovery ? ['crit', 'kill'] : art.premium && (art.family === 'internal' || art.family === 'step') ? ['detail'] : [];
         const variantEntries = await Promise.all(variantNames.map(async key =>
           [key, await image(`${base()}${id}-${key}.webp`).catch(() => null)] as const));
         const entries = await Promise.all(effectKeys[art.family].map(async key =>
           [key, await image(`${base()}fx-${art.premium && art.family === 'internal' && key === 'qi' ? 'diamond' : key}.webp`).catch(() => null)] as const));
         const identityEntries = await Promise.all((art.premium ? ['signature', 'detail', 'finish'] : ['signature']).map(async key =>
           [key, await image(`${base()}${id}-fx-${key}.webp`).catch(() => null)] as const));
-        return { ...actor, identityEffects: Object.fromEntries(identityEntries.filter(([, im]) => im)), variants: Object.fromEntries(variantEntries.filter(([, im]) => im)), effects: Object.fromEntries(entries.filter(([, im]) => im)) };
+        return { ...actor, volumeSheet, identityEffects: Object.fromEntries(identityEntries.filter(([, im]) => im)), variants: Object.fromEntries(variantEntries.filter(([, im]) => im)), effects: Object.fromEntries(entries.filter(([, im]) => im)) };
       })();
       cache.set(cacheKey, pending);
       while (cache.size > 8) cache.delete(cache.keys().next().value!);

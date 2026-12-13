@@ -52,6 +52,7 @@ import { formatSparNumber } from '@core/life/sparDuel';
 import { martialPoseFor, sampleMartialPose, type MartialAsset } from '../fx/art/martialPoses';
 import { canonicalSkillId } from '@data/skills/catalog';
 import { martialFootwork } from '../fx/art/footwork';
+import { actorFrame, actorGrips, actorRow, CELL_W, CELL_H, FOOT_X, FOOT_Y } from '../fx/art/volumeActors';
 import { volumeFrameTime, volumeMotion, volumePose } from '../fx/art/volumeMotion';
 import { ART_BRUSH, drawGather } from '../fx/art/brushScore';
 import { MartialIdentityFx } from '../fx/art/identityFx';
@@ -1524,7 +1525,20 @@ export class SparStage {
       foeScale: foe ? this.enemyVisualHeight(foe) / H : 1,
       skyMinY: 8,
     });
-    if (this.usesSilhouetteActors) return anchors;
+    if (this.usesSilhouetteActors) {
+      const id = this.martialId;
+      if (id && this.attackT !== null && this.martialAssets.get(id)?.volumeSheet) {
+        const t = this.artRun?.t ?? this.attackT;
+        const dur = this.artRun?.c.dur ?? this.attackClipNow().dur;
+        const sample = this.volumeActorSample(id,t,dur);
+        const [x,y] = actorGrips[id][sample.row][sample.frame];
+        const unit = g.k * 605 / 100;
+        const step = this.actorFootwork(id, Math.min(1, t / dur));
+        anchors.heroHand = { x: g.heroX + ho.dx + step.dx * H + x * unit,
+          y: g.groundY - ho.dy - step.dy * H - y * unit };
+      }
+      return anchors;
+    }
     if (this.images.heroAppearance) {
       // 只移主角身體錨點；敵方尺寸同特效單位唔跟住縮。
       anchors.hero.y = g.groundY - ho.dy - .55 * this.heroVisualHeight();
@@ -2011,7 +2025,23 @@ export class SparStage {
     ctx.restore();
   }
 
-  /** 圖集已畫好手形／持武：呢一層完全唔疊裝備武器或舊劍影。 */
+  private volumeActorSample(id: string, t: number, duration: number) {
+    const row = actorRow(this.volume);
+    const hits = this.artRun ? this.artRun.c.events.filter(e => e.kind === 'hit').map(e => e.t)
+      : [this.attackClipNow().events?.[0]?.t ?? .36];
+    return { row, frame: actorFrame(id, row, t, duration, hits, this.quiet, this.artResult ?? this.poseResult) };
+  }
+
+  /** 人物同握點使用同一條步線。 */
+  private actorFootwork(id: string, p: number) {
+    const step = martialFootwork(id, p, this.quiet);
+    if (id === 'pr_mountain_split' && !this.quiet) {
+      return { dx: step.dx, dy: step.dy + .3 * Math.max(0, Math.sin(p * Math.PI * 2)) };
+    }
+    return step;
+  }
+
+  /** 圖集已畫好手形／持武，唔疊裝備武器或舊劍影。 */
   private drawMartialWarrior(g: ReturnType<SparStage['geom']>): boolean {
     const inspection = this.poseInspection;
     const attacking = this.attackT !== null;
@@ -2042,37 +2072,39 @@ export class SparStage {
     const off = inspection || support ? { dx: 0, dy: 0, lean: 0 } : this.artHeroOffset();
     const H = SILHOUETTE_DESIGN_H * g.k;
     const p = Math.max(0, Math.min(1, t / duration));
-    const footwork = martialFootwork(def.id, p, this.quiet);
+    const footwork = this.actorFootwork(def.id, p);
     off.dx += H * footwork.dx; off.dy += H * footwork.dy;
-    if (def.id === 'pr_mountain_split' && !this.quiet) {
-      off.dy += H * .3 * Math.max(0, Math.sin(p * Math.PI * 2));
-    }
     const scaleId = variant ? `${def.id}-${variant === asset.variants?.kill ? 'kill' : 'crit'}`
       : atlas === asset.variants?.detail ? `${def.id}-detail` : asset.scaleId ?? def.id;
     // 斗笠待機實高約 605du，圖集守勢基準 204px。低架起手唔可以將全套放大。
     const unit = this.usesSilhouetteActors
       ? g.k * 605 / 204 * Math.min(1.03, heroFigureScale(scaleId) / HERO_VISUAL_SCALE)
       : this.heroArtHeight() / 218 * heroFigureScale(scaleId);
-    const ink = this.usesSilhouetteActors ? martialInkAtlas(atlas) : atlas;
+    const sheet = loaded?.volumeSheet && this.usesSilhouetteActors
+      ? this.volumeActorSample(def.id,t,duration) : null;
+    const ink = this.usesSilhouetteActors && !sheet ? martialInkAtlas(atlas) : atlas;
     if (!ink) return false;
     const ctx = this.ctx;
     ctx.save();
     const flinch = this.usesSilhouetteActors && !inspection && !this.quiet ? Math.max(0, 1 - this.heroHitT / .22) : 0;
     const check = this.usesSilhouetteActors && !inspection && !this.quiet ? Math.max(0, 1 - this.guardHeroT / .2) : 0;
     ctx.translate(g.heroX + off.dx - 22 * flinch ** 2 - 8 * check ** 2, g.groundY - off.dy);
-    if (off.lean) ctx.rotate(off.lean * DEG);
+    if (!sheet && off.lean) ctx.rotate(off.lean * DEG);
     if (flinch || check) ctx.rotate((-16 * flinch - 8 * check) * DEG);
     // 素材本身有轉胯、手腳同衣擺，唔再用條帶變形扭曲手形同兵器。
     const pose = !this.quiet && !inspection && !support ? this.artHeroSample() : null;
     if (pose) {
       ctx.globalAlpha *= pose.alpha;
       // 大幅翻轉只適用舊平面剪影；新素材已畫出踢腿／轉身姿勢。
-      ctx.rotate(Math.max(-12, Math.min(12, pose.rot)) * DEG);
+      if (!sheet) ctx.rotate(Math.max(-12, Math.min(12, pose.rot)) * DEG);
     }
     if (asset.guard) ctx.drawImage(atlas, -256 * unit, -328 * unit, 512 * unit, 352 * unit);
     else if (this.usesSilhouetteActors) {
-      const drawFrame = (x: number, y: number) =>
-        ctx.drawImage(ink, frame * 256, 0, 256, 176, x - 256 * unit, y - 328 * unit, 512 * unit, 352 * unit);
+      const scale = g.k * 605 / 100;
+      const drawFrame = (x: number, y: number) => sheet
+        ? ctx.drawImage(ink, sheet.frame * CELL_W, sheet.row * CELL_H, CELL_W, CELL_H,
+            x - FOOT_X * scale, y - FOOT_Y * scale, CELL_W * scale, CELL_H * scale)
+        : ctx.drawImage(ink, frame * 256, 0, 256, 176, x - 256 * unit, y - 328 * unit, 512 * unit, 352 * unit);
       // 快步卷式嘅殘影取自實際步線，收步後散去，唔疊加原有殘影。
       if (!this.artAfterimage && route && ['dash', 'trail', 'echo'].includes(route.score[0]) && t < contact + .16) {
         const now = volumePose(route, t, contact, duration);

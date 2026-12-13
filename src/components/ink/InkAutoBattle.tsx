@@ -323,7 +323,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         const supports = reviewRef.current?.supports ?? (actorLook?[]:actor ? equippedMartialArts(actor).filter(id => getSkillDef(id)?.kind !== 'external') : []);
         const requested = [...hits.flatMap(h => h.skillId ? [canonicalSkillId(h.skillId)] : []), ...supports];
         if(images.wardrobe)await Promise.all([prepareAppearance(images.wardrobe,images.characterAppearance,[...hits.filter(h=>h.side==='player').flatMap(h=>h.skillId?[canonicalSkillId(h.skillId)]:[]),...supports],weaponId?getGearDef(weaponId)?.weaponKind??'fist':'fist'),images.opponentAppearance?prepareAppearance(images.wardrobe,images.opponentAppearance,hits.filter(h=>h.side==='foe').flatMap(h=>h.skillId?[canonicalSkillId(h.skillId)]:[]),images.opponentFamily):Promise.resolve()]);
-        const martialAssets = await loadMartialAssets(reviewRef.current?.legacy ? [] : requested,{actor:images.actorStyle==='silhouette'||reviewRef.current?.inspect?.source===true||!images.wardrobe});
+        const martialAssets = await loadMartialAssets(reviewRef.current?.legacy ? [] : requested,{silhouette:images.actorStyle==='silhouette',actor:images.actorStyle==='silhouette'||reviewRef.current?.inspect?.source===true||!images.wardrobe});
         if (cancelled) return;
         stage = new SparStage({ canvas, images, rig, enemies, combat, uiFontFamily: unified ? getComputedStyle(canvas).fontFamily : undefined, presentation: unified ? 'battle' : 'stage', battleBackdrop });
         stageRef.current = stage;
