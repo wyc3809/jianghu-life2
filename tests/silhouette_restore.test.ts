@@ -47,3 +47,22 @@ describe('正式交手還原原本斗笠黑影',()=>{
   expect(raw.heroVisualHeight()).toBeCloseTo(788*raw.geom().k,8);
  });
 });
+
+it('test_silhouette_武學只畫上墨後嘅本門格_無共用出拳或彩色底圖', () => {
+  const draws: unknown[][] = [];
+  const ctx = new Proxy({drawImage:(...args:unknown[])=>draws.push(args)}, {get:(t,p)=>p in t?t[p as keyof typeof t]:()=>({})});
+  const idle=image('idle'), attack=image('old-frame');
+  const atlas = Object.assign(image('original'), {naturalWidth:4096,naturalHeight:352});
+  const sheet = {width:0,height:0,getContext:()=>({drawImage(){},fillRect(){}})};
+  const stage=new SparStage({canvas:{getContext:()=>ctx} as unknown as HTMLCanvasElement,images:{actorStyle:'silhouette',heroIdle:idle,heroAttack:attack,enemies:[idle],splash:idle}});
+  stage.resize(390,240,1);
+  stage.setMartialAssets(new Map([['art_cold_palm',{atlas,guard:false}]]));
+  const raw=stage as unknown as {attackT:number;martialId:string;drawWarrior(g:unknown):void;geom():unknown};
+  raw.martialId='art_cold_palm';
+  vi.stubGlobal('document',{createElement:()=>sheet});
+  try {
+    for (const t of [0,.36,.62]) { raw.attackT=t; raw.drawWarrior(raw.geom()); }
+    expect(draws.map(d=>d[0])).toEqual([sheet,sheet,sheet]);
+    expect(new Set(draws.map(d=>d[1])).size).toBe(3);
+  } finally { vi.unstubAllGlobals(); }
+});

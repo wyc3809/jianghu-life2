@@ -52,6 +52,7 @@ import { formatSparNumber } from '@core/life/sparDuel';
 import { martialPoseFor, sampleMartialPose, type MartialAsset } from '../fx/art/martialPoses';
 import { canonicalSkillId } from '@data/skills/catalog';
 import { martialFootwork } from '../fx/art/footwork';
+import { ART_BRUSH, drawGather } from '../fx/art/brushScore';
 import { MartialIdentityFx } from '../fx/art/identityFx';
 import { martialFallbackImage, MARTIAL_FALLBACK_ART } from '../fx/art/martialFallback';
 import { heroAppearanceFrame, heroFigureScale, HERO_VISUAL_SCALE, loadHeroAppearance, type HeroAppearance } from './heroAppearance';
@@ -124,6 +125,25 @@ function accentSilhouette(img: CanvasImageSource, rgb: string): CanvasImageSourc
     x.fillStyle = g;
     x.fillRect(0, 0, w, h);
   });
+}
+
+// 手機只快取半解像墨影，每套約 1.38 MiB，原圖離開快取時一併釋放。
+const inkAtlases = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+function martialInkAtlas(atlas: HTMLImageElement): HTMLCanvasElement | null {
+  const cached = inkAtlases.get(atlas);
+  if (cached) return cached;
+  if (typeof document === 'undefined' || atlas.naturalWidth !== 4096 || atlas.naturalHeight !== 352) return null;
+  const sheet = document.createElement('canvas');
+  sheet.width = 2048;
+  sheet.height = 176;
+  const ctx = sheet.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(atlas, 0, 0, sheet.width, sheet.height);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = '#111117';
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  inkAtlases.set(atlas, sheet);
+  return sheet;
 }
 
 /** 單色剪影（描邊用） */
@@ -1170,6 +1190,14 @@ export class SparStage {
     }
     if (r.dmg <= 0) return;
     const g = this.geom();
+    // 對戰回放有真實武學編號先鏡向出墨，保留敵人本身造型。
+    const enemyArt = martialPoseFor(e.martialId);
+    const textures = enemyArt && this.martialAssets.get(enemyArt.id)?.identityEffects;
+    if (enemyArt && textures) {
+      this.identityFx.impact({ artId: enemyArt.id, textures, hero: {x: e.x, y: g.groundY - this.enemyVisualHeight(e) * .55},
+        target: {x: g.heroX, y: g.groundY - this.heroVisualHeight() * .55}, height: this.heroVisualHeight(),
+        premium: enemyArt.premium, support: false, damage: r.dmg, crit: false, killed: r.heroDown, quiet: this.quiet });
+    }
     this.heroHitT = 0;
     this.heroRig.kick(e.boss ? -460 : -320);
     this.queueContact(g.heroX + 8, g.groundY - this.heroVisualHeight() * .60, -1, .68, false);
@@ -1512,7 +1540,7 @@ export class SparStage {
     const def = martialPoseFor(id); const asset = id ? this.martialAssets.get(id) : null;
     if (!def || !asset?.identityEffects) return;
     const a = this.artAnchors();
-    this.identityFx.impact({ textures: asset.identityEffects, hero: a.hero, target: a.foe, height: a.unitH,
+    this.identityFx.impact({ artId: def.id, textures: asset.identityEffects, hero: a.hero, target: a.foe, height: a.unitH,
       premium: def.premium, support, damage, crit, killed, quiet: this.quiet });
   }
 
@@ -1715,6 +1743,16 @@ export class SparStage {
     }
 
     this.drawDust(g);
+
+    if (this.attackT !== null && this.martialId && !this.artRun && !this.quiet && !this.reviewEffectsOff) {
+      const score = ART_BRUSH[this.martialId];
+      const signature = this.martialAssets.get(this.martialId)?.identityEffects?.signature;
+      const contact = this.attackClipNow().events?.[0]?.t;
+      if (score && signature && contact) {
+        const height = this.heroVisualHeight();
+        drawGather(ctx, signature, score, g.heroX, g.groundY - height * .5, height, this.attackT / contact);
+      }
+    }
 
     // 敵影先畫（喺俠客身後）
     for (const e of this.enemies) this.drawEnemy(g, e);
@@ -1958,14 +1996,16 @@ export class SparStage {
 
   /** 圖集已畫好手形／持武：呢一層完全唔疊裝備武器或舊劍影。 */
   private drawMartialWarrior(g: ReturnType<SparStage['geom']>): boolean {
-    if (this.usesSilhouetteActors) return false;
     const inspection = this.poseInspection;
     const attacking = this.attackT !== null;
     const id = inspection?.id ?? (attacking ? this.martialId : this.supportPose?.id);
     const def = martialPoseFor(id);
     if (!def) return false;
-    const staticImage = martialFallbackImage(def.family);
-    const asset = (id ? this.martialAssets.get(id) : null) ?? (staticImage ? { atlas: staticImage, guard: true, scaleId: MARTIAL_FALLBACK_ART[def.family] } : null);
+    // 正式黑影只取本門圖集嘅透明輪廓，缺圖保留原本斗笠幀。
+    const loaded = this.martialAssets.get(def.id);
+    if (this.usesSilhouetteActors && (!loaded || loaded.guard)) return false;
+    const staticImage = loaded ? null : martialFallbackImage(def.family);
+    const asset = loaded ?? (staticImage ? { atlas: staticImage, guard: true, scaleId: MARTIAL_FALLBACK_ART[def.family] } : null);
     // 首次解碼仍由細節人物後備承接，唔空一格或退返黑影。
     if (!asset) return false;
     const run = this.artRun;
@@ -1990,10 +2030,18 @@ export class SparStage {
     }
     const scaleId = variant ? `${def.id}-${variant === asset.variants?.kill ? 'kill' : 'crit'}`
       : atlas === asset.variants?.detail ? `${def.id}-detail` : asset.scaleId ?? def.id;
-    const unit = this.heroArtHeight() / 218 * heroFigureScale(scaleId);
+    // 斗笠待機實高約 605du，圖集守勢基準 204px。低架起手唔可以將全套放大。
+    const unit = this.usesSilhouetteActors
+      ? g.k * 605 / 204 * Math.min(1.03, heroFigureScale(scaleId) / HERO_VISUAL_SCALE)
+      : this.heroArtHeight() / 218 * heroFigureScale(scaleId);
+    const ink = this.usesSilhouetteActors ? martialInkAtlas(atlas) : atlas;
+    if (!ink) return false;
     const ctx = this.ctx;
     ctx.save();
-    ctx.translate(g.heroX + off.dx, g.groundY - off.dy);
+    const flinch = this.usesSilhouetteActors && !inspection && !this.quiet ? Math.max(0, 1 - this.heroHitT / .22) : 0;
+    const check = this.usesSilhouetteActors && !inspection && !this.quiet ? Math.max(0, 1 - this.guardHeroT / .2) : 0;
+    ctx.translate(g.heroX + off.dx - 22 * flinch ** 2 - 8 * check ** 2, g.groundY - off.dy);
+    if (flinch || check) ctx.rotate((-16 * flinch - 8 * check) * DEG);
     // 素材本身有轉胯、手腳同衣擺，唔再用條帶變形扭曲手形同兵器。
     const pose = !this.quiet && !inspection && !support ? this.artHeroSample() : null;
     if (pose) {
@@ -2002,7 +2050,23 @@ export class SparStage {
       ctx.rotate(Math.max(-12, Math.min(12, pose.rot)) * DEG);
     }
     if (asset.guard) ctx.drawImage(atlas, -256 * unit, -328 * unit, 512 * unit, 352 * unit);
-    else ctx.drawImage(atlas, frame * 512, 0, 512, 352, -256 * unit, -328 * unit, 512 * unit, 352 * unit);
+    else if (this.usesSilhouetteActors) {
+      const drawFrame = (x: number, y: number) =>
+        ctx.drawImage(ink, frame * 256, 0, 256, 176, x - 256 * unit, y - 328 * unit, 512 * unit, 352 * unit);
+      // 身法取較早嘅足跡，影子隨步線轉向。出招殘影只跟原編排標記。
+      if (!this.quiet && !inspection && (this.artAfterimage || def.family === 'step')) {
+        for (const lag of [.16, .08]) {
+          if (p <= lag) continue;
+          const past = martialFootwork(def.id, p - lag);
+          ctx.save();
+          ctx.globalAlpha *= lag === .16 ? .12 : .24;
+          drawFrame(H * (past.dx - footwork.dx - (this.artAfterimage ? lag : 0)), H * (footwork.dy - past.dy));
+          ctx.restore();
+        }
+      }
+      drawFrame(0, 0);
+    }
+    else ctx.drawImage(ink, frame * 512, 0, 512, 352, -256 * unit, -328 * unit, 512 * unit, 352 * unit);
     ctx.restore();
     return true;
   }
