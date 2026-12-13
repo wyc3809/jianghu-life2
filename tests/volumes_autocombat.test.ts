@@ -180,3 +180,19 @@ describe('論劍自動比武', () => {
     expect(r.replay.outcome).toBe(r.winnerId === me.id ? 'won' : 'lost');
   });
 });
+
+it('test_combat_replay_蛇盤實際層數與毒發_流血按受傷方標記', () => {
+  const s = fightLife(7, [2, 3, 4, 5, 6, 7]);
+  const { player, foe } = s.pendingCombat!;
+  player.internalMode = 'shepan';
+  player.hp = player.maxHp = foe.hp = foe.maxHp = 5000;
+  player.bleedTurns = foe.bleedTurns = 1;
+  player.bleedDamage = foe.bleedDamage = 4;
+  const hits = runAutoCombat(s)!.rounds.flatMap(r => r.hits);
+  const own = hits.filter(h => h.side === 'player');
+  expect(own.slice(0, 6).map(h => h.venom)).toEqual([1, 2, 3, 4, 5, 1]);
+  expect(own[0]!.heroBleed).toBe(true);
+  expect(own[1]!.heroBleed).toBeUndefined();
+  expect(hits.find(h => h.side === 'foe')!.foeCue).toBe('bleed');
+  expect(runAutoCombat(fightLife(7, []))!.rounds.flatMap(r => r.hits).some(h => h.venom)).toBe(false);
+});

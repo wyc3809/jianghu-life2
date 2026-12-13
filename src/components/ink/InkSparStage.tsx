@@ -295,15 +295,16 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
           heroMayAttack: () => { if(duel.rounds.phase!=='hero'||stage?.foeAttackActive)return false; if(duel.skipStunnedHero()){setCallout('穴道受制');sync();return false;}return true; },
           foeMayAttack: () => {
             if (duel.rounds.phase !== 'foe' || stage?.heroAttackActive) return false;
+            const hp = duel.foeHp;
             if (!duel.skipStunnedFoe()) return true;
+            if (duel.foeHp < hp) stage?.showFoeStatus('bleed');
             duel.rounds.commitFoeMove();
             if (duel.foeHp <= 0) {
               useLifeStore.getState().sparFoeDefeated([...duel.usedArtIds]);
               stage?.foeFellFromStatus();
-            } else if (duel.foe?.boss) {
-              stage?.showFoeStatus('stagger');
             } else {
-              setCallout('對手穴道受制');
+              stage?.showFoeStatus('stagger');
+              if (!duel.foe?.boss) setCallout('對手穴道受制');
             }
             sync();
             return false;

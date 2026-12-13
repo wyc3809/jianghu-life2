@@ -74,12 +74,18 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
       const last = i === plan.length - 1;
       const foeBefore = combat.foe.hp;
       const turnBefore=combat.turn;
+      const venomBefore = combat.player.venomStacks ?? 0;
+      let heroBleed = false, foeBleed = false;
       let own: { playerHp: number; foeHp: number; skipped: boolean; foeCue?: CombatFoeCue } = { playerHp: combat.player.hp, foeHp: combat.foe.hp, skipped: false };
       const lines = playerCombatTurn(state, p.move.id, {
         chained: i > 0,
         skipEnemy: !last,
         ignoreCooldown: true,
         moveOverride: p.move,
+        onBleedTick: side => {
+          if (side === 'player') heroBleed = true;
+          else foeBleed = true;
+        },
         onPlayerResolved: hp=>{own=hp;},
       });
       res.lines.push(...lines);
@@ -98,6 +104,8 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
         playerHp: Math.max(0, own.playerHp),
         foeHp: foeHpAfterPlayer,
         ...(onPlayer.length ? { traitFx: onPlayer } : {}),
+        ...(heroBleed ? { heroBleed } : {}),
+        ...((combat.player.venomStacks ?? 0) !== venomBefore ? { venom: combat.player.venomStacks || 5 } : {}),
         ...(own.foeCue ? { foeCue: own.foeCue } : {}),
       });
       if (enemyActed) {
@@ -107,6 +115,7 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
           damage: Math.max(0, Math.round(own.playerHp - combat.player.hp)),
           playerHp: Math.max(0, combat.player.hp),
           foeHp: Math.max(0, combat.foe.hp),
+          ...(foeBleed ? { foeCue: 'bleed' as const } : {}),
           ...(onFoe.length ? { traitFx: onFoe } : {}),
         });
       }

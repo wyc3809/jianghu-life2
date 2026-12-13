@@ -402,6 +402,9 @@ export interface CombatReplayHit {
   /** 今招觸發嘅敵人特性（鐵布衫、反震、蓄力、狂怒、噬血、連擊） */
   traitFx?: CombatTraitFx[];
   foeCue?: CombatFoeCue;
+  /** 蛇盤當次實際疊層，5 代表毒發。 */
+  venom?: number;
+  heroBleed?: boolean;
 }
 
 export interface CombatReplay {

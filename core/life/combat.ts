@@ -696,6 +696,7 @@ export interface TurnChainOpts {
   /** 共用整門排程提供零後續耗內與30%調息，不受外部輸入控制。 */
   moveOverride?: CombatMoveDef;
   /** 真實我方行動落點，於敵方狀態及還擊前記錄。 */
+  onBleedTick?: (side: 'player' | 'foe') => void;
   onPlayerResolved?: (hp: { playerHp: number; foeHp: number; skipped: boolean; foeCue?: CombatFoeCue }) => void;
 }
 
@@ -730,7 +731,7 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
   if (!state.pendingCombat || state.pendingCombat.phase !== 'player') {
     return ['此刻並無交手。'];
   }
-  const beforeCue = chain.onPlayerResolved && state.pendingCombat.foePower === 'boss'
+  const beforeCue = chain.onPlayerResolved
     ? foeCueState(state.pendingCombat.foe) : undefined;
   syncRngFromState(state);
   const rng = getRng();
@@ -739,7 +740,9 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
   combat.lastTraitFx = [];
 
   if (!chain.chained) {
+    const beforeTick = combat.player.hp;
     lines.push(...tickStatus(combat.player));
+    if (combat.player.hp < beforeTick) chain.onBleedTick?.('player');
     const modeLines = tickInternalMode(combat.player, rng);
     lines.push(...modeLines);
     combat.log.push(...modeLines);
@@ -1018,7 +1021,9 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
   }
 
   combat.phase = 'enemy';
+  const beforeTick = combat.foe.hp;
   const foeStatus = tickStatus(combat.foe);
+  if (combat.foe.hp < beforeTick) chain.onBleedTick?.('foe');
   lines.push(...foeStatus);
   combat.log.push(...foeStatus);
   if (combat.foe.hp <= 0) {

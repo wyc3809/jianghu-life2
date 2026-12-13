@@ -65,6 +65,7 @@ import poseAnchors from '../fx/art/poseAnchors.json';
 import foeFigureMetrics from './foeFigureMetrics.json';
 import { playInkBlade, playInkHit, playInkTap, playInkSeal, playInkGuard, playInkCrit } from '../audio/inkAudio';
 import { FOE_TRAITS } from '@data/foes/traits';
+import { paintContact, paintMark, type InkMark } from './impactInk';
 import type { CombatFoeCue, CombatTraitFx } from '@interfaces/lifeEngine';
 
 const DEG = Math.PI / 180;
@@ -305,6 +306,9 @@ interface EnemyInst {
   accent: string | null; // 衣帶點綴色
   enragedShown: boolean; // 狂怒字已彈過（只彈一次）
   hitT: number; // 受擊後退計時（大＝冇受擊）
+  marks?: InkMark[];
+  markX?: number;
+  markY?: number;
   bossCue?: { kind: CombatFoeCue; age: number };
   atkTimer: number; // 距離下一次出手
   attackTempo: number; // 造型、接觸同收勢使用同一時鐘
@@ -366,7 +370,7 @@ export interface SparStageImages {
 export interface SparCombatHooks {
   /** 主角劍鋒到肉 */
   heroStrike(beatCount?: number): {
-    dmg: number; crit: boolean; heal: number; killed: boolean; fx?: CombatTraitFx[]; reflect?: number; foeCue?: CombatFoeCue;
+    dmg: number; crit: boolean; heal: number; killed: boolean; fx?: CombatTraitFx[]; reflect?: number; venom?: number; heroBleed?: boolean; foeCue?: CombatFoeCue;
     /** 只用於把已結算嘅戰報傷害逐拍顯示。 */
     onBeat?: (damage: number, last: boolean) => void;
   };
@@ -440,11 +444,6 @@ export interface SparStageOptions {
 const LUNGE_DUR = 0.55;
 const LUNGE_HIT_AT = 0.3;
 const BOSS_CUE_SECONDS = .54;
-const BOSS_CUE_INK: Record<CombatFoeCue, string> = {
-  bleed: '169,61,46',
-  stagger: '160,111,59',
-  break: '75,132,112',
-};
 const HERO_DOWN_DUR = 1.6;
 
 /** 揮擊殘影壽命（秒）同取樣間隔 */
@@ -552,6 +551,7 @@ export class SparStage {
   private floaters: Floater[] = [];
   private splashes: SplashFx[] = [];
   private guardHeroT = 9;
+  private heroBleed?: InkMark;
   private contacts: ContactFx[] = [];
   private contactReaction = new WeakMap<EnemyInst, { strength: number; guard: boolean }>();
 
@@ -758,6 +758,7 @@ export class SparStage {
     this.heroHitT = 9;
     this.guardHeroT = 9;
     this.contacts = [];
+    this.heroBleed = undefined;
     // 一打一個：每次淨補一個
     this.enemies = [this.makeEnemy(this.cssW * 0.72 + this.visualRng() * 16, 'spawn')];
   }
@@ -1056,6 +1057,13 @@ export class SparStage {
     this.floaters = age(this.floaters, dt);
     this.splashes = age(this.splashes, dt);
     this.contacts = age(this.contacts, dt);
+    for (const e of this.enemies) {
+      if (e.marks?.length) e.marks = age(e.marks, dt);
+    }
+    if (this.heroBleed) {
+      this.heroBleed.age += dt;
+      if (this.heroBleed.age >= this.heroBleed.dur) this.heroBleed = undefined;
+    }
     this.dust = age(this.dust, dt);
     for (const d of this.dust) d.x += d.vx * dt;
     this.coins = age(this.coins, dt);
@@ -1105,17 +1113,38 @@ export class SparStage {
     }
   }
 
+  private mark(e: EnemyInst, kind: InkMark['kind'], stacks?: number) {
+    const marks = e.marks ??= [];
+    const previous = marks.find(m => m.kind === kind);
+    if (previous) {
+      previous.age = 0;
+      previous.stacks = stacks;
+    } else {
+      marks.push({ kind, age: 0, dur: kind === 'venom' ? .84 : .62, stacks });
+    }
+  }
+
   private applyBossHitCue(foe: EnemyInst, hit: ReturnType<SparCombatHooks['heroStrike']>) {
-    if (!foe.boss || hit.dmg <= 0 || hit.killed) return;
+    if (hit.heroBleed) this.showHeroBleed();
+    if (hit.venom) this.mark(foe, 'venom', hit.venom);
+    if (hit.dmg <= 0 || hit.killed) return;
+    if (hit.foeCue) this.mark(foe, hit.foeCue);
+    if (!foe.boss) return;
     const guarded = hit.fx?.some(f => f.kind === 'guard');
+    // 暴擊保留舊有後仰，只有真正受制先畫穴道金星。
     const cue = hit.foeCue ?? (hit.crit && !guarded ? 'stagger' : undefined);
     if (cue) foe.bossCue = { kind: cue, age: 0 };
   }
 
-  /** 只播戰鬥已判定嘅狀態，不改行動或血量。 */
+  showHeroBleed(): void {
+    this.heroBleed = { kind: 'bleed', age: 0, dur: .62 };
+  }
+
   showFoeStatus(kind: CombatFoeCue): void {
-    const foe = this.enemies.find(enemy => enemy.state === 'hold' && enemy.boss);
-    if (foe) foe.bossCue = { kind, age: 0 };
+    const foe = this.enemies.find(enemy => enemy.state === 'hold');
+    if (!foe) return;
+    this.mark(foe, kind);
+    if (foe.boss) foe.bossCue = { kind, age: 0 };
   }
 
   /** 狀態傷害擊倒，沿用現有死亡及換人流程，不額外出招。 */
@@ -1129,6 +1158,8 @@ export class SparStage {
   private foeHits(e: EnemyInst) {
     if (!this.combat || this.heroDownT !== null) return;
     const r = this.combat.foeStrike();
+    if (r.foeCue) this.mark(e, r.foeCue);
+    if (r.foeHeal && r.foeHeal > 0) this.mark(e, 'drain');
     if (e.boss && r.foeCue && !r.foeKilled) e.bossCue = { kind: r.foeCue, age: 0 };
     if(r.foeKilled){e.state='dead';e.t=0;e.lungeT=null;this.pendingDefeat=true;this.attackT=null;}
     // 只跟真正受擊／落空做運氣或閃步，唔製造護盾、閃避或新攻擊。
@@ -1379,7 +1410,7 @@ export class SparStage {
     const foeOff = this.artFoeOffset(target);
     const headY = g.groundY - foeOff.dy - this.enemyVisualHeight(target) * 0.6;
     if (part > 0) {
-      this.floaters.push({
+      this.pushHitNumber({
         x: target.x + foeOff.dx + (info.index - 1) * 14 + (this.visualRng() - 0.5) * 8,
         y: headY - info.index * 12,
         text: formatSparNumber(part),
@@ -1571,7 +1602,7 @@ export class SparStage {
           target.hitT = 0;
         }
         const headY = g.groundY - this.enemyVisualHeight(target) * 0.6;
-        this.floaters.push({
+        this.pushHitNumber({
           x: target.x + (this.visualRng() - 0.5) * 34,
           y: headY - this.visualRng() * 14,
           text: formatSparNumber(r.dmg),
@@ -1703,6 +1734,17 @@ export class SparStage {
     if (artAnchors) this.artFx.draw(ctx, artSprites, artAnchors, 'front');
     if (!this.reviewEffectsOff && !this.quiet) this.identityFx.draw(ctx);
     if (!this.reviewEffectsOff) { this.drawSplashes(); this.drawParticles(); this.drawContacts(); }
+    if (!this.reviewEffectsOff) {
+      for (const e of this.enemies) {
+        if (!e.marks?.length) continue;
+        for (const mark of e.marks) {
+          const tint = mark.kind === 'bleed' ? '173,37,24' : mark.kind === 'venom' ? '70,136,55' : null;
+          const wash = this.art && tint ? solidSilhouette(this.art.impact, tint) : undefined;
+          paintMark(ctx, mark, e.markX ?? e.x, e.markY ?? g.groundY, this.enemyVisualHeight(e), this.quiet, wash);
+        }
+      }
+      if (this.heroBleed) paintMark(ctx, this.heroBleed, g.heroX, g.groundY, this.heroVisualHeight(), this.quiet);
+    }
     this.drawCoins();
     this.drawFloaters();
 
@@ -2253,6 +2295,8 @@ export class SparStage {
     const artOff = this.artFoeOffset(e);
     const footX = e.x + pose.x * this.enemyKe(e) + artOff.dx;
     const footY = g.groundY + pose.y * this.enemyKe(e) - artOff.dy;
+    e.markX = footX;
+    e.markY = footY;
     if(!this.usesSilhouetteActors&&this.images.wardrobe&&this.images.opponentAppearance){
       this.ctx.save();this.ctx.globalAlpha=pose.alpha;
       drawAppearance(this.ctx,this.images.wardrobe,this.images.opponentAppearance,{
@@ -2347,7 +2391,7 @@ export class SparStage {
       }
     }
     ctx.restore();
-    if (this.art && e.bossCue) this.drawBossStatus(e, footX, footY);
+
   }
 
   private drawBossTell(e: EnemyInst, x: number, y: number, charging: boolean) {
@@ -2363,25 +2407,6 @@ export class SparStage {
     ctx.rotate(this.quiet ? -.28 : -.48 + progress * .24);
     ctx.globalAlpha = this.quiet ? .42 : Math.sin(Math.PI * progress) * (charging ? .85 : .62);
     ctx.drawImage(solidSilhouette(this.art.slash, color), -size * .55, -size * .55, size, size);
-    ctx.restore();
-  }
-
-  private drawBossStatus(e: EnemyInst, x: number, y: number) {
-    if (!this.art || !e.bossCue) return;
-    const { ctx } = this;
-    const { kind, age } = e.bossCue;
-    const p = age / BOSS_CUE_SECONDS;
-    const height = this.enemyVisualHeight(e);
-    const size = height * (kind === 'break' ? .30 : .22);
-    ctx.save();
-    ctx.translate(x - height * .06, y - height * (kind === 'stagger' ? .73 : .52));
-    ctx.globalAlpha = this.quiet ? .56 : Math.min(1, age / .065) * (1 - p) * .92;
-    const ink = solidSilhouette(this.art.impact, BOSS_CUE_INK[kind]);
-    ctx.drawImage(ink, -size / 2, -size / 2, size, size);
-    if (kind === 'bleed' && !this.quiet) {
-      ctx.globalAlpha *= .65;
-      ctx.drawImage(ink, size * .24, size * (.38 + p), size * .33, size * .33);
-    }
     ctx.restore();
   }
 
@@ -2439,65 +2464,10 @@ export class SparStage {
     const { ctx } = this;
     for (const hit of this.contacts) {
       const progress = hit.age / hit.dur;
-      const weight = 11 + hit.strength * (hit.strength >= .8 ? 36 : 21);
       ctx.save();
       ctx.translate(hit.x, hit.y);
       ctx.scale(hit.direction, 1);
-      ctx.globalAlpha = (1 - progress) ** 1.35;
-
-      if (hit.guard) {
-        // 雙臂架住嘅短弧，內金外墨。
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 6 * (1 - progress * .6);
-        ctx.strokeStyle = '#213b35';
-        ctx.beginPath();
-        ctx.moveTo(6, -weight * .73);
-        ctx.quadraticCurveTo(-weight * .74, -weight * .20, -3, weight * .73);
-        ctx.stroke();
-        ctx.lineWidth *= .55;
-        ctx.strokeStyle = '#ffda8d';
-        ctx.stroke();
-      } else if (hit.strength >= .8) {
-        // 末拳向受力方向扯開一筆，留實底色同清晰尖口。
-        const sweep = weight * (.56 + .62 * progress);
-        ctx.beginPath();
-        ctx.moveTo(-19, 4);
-        ctx.bezierCurveTo(4, -20, sweep * .74, -18, sweep, -13);
-        ctx.bezierCurveTo(sweep * .61, -6, 16, 6, -19, 4);
-        ctx.fillStyle = '#284f47';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-13, 2);
-        ctx.quadraticCurveTo(sweep * .27, -15, sweep, -13);
-        ctx.quadraticCurveTo(sweep * .65, -9, -13, 2);
-        ctx.fillStyle = '#ffe5a6';
-        ctx.fill();
-      }
-
-      // 用短筆觸同尖收尾將力集中喺接觸點。
-      ctx.strokeStyle = hit.guard ? '#514632' : '#3a433a';
-      ctx.lineWidth = hit.guard ? 2.7 : 3.6;
-      ctx.beginPath();
-      ctx.moveTo(-weight * .57, hit.guard ? weight * .57 : 4);
-      ctx.quadraticCurveTo(0, -9, weight * .62, hit.guard ? -weight * .55 : -5);
-      ctx.stroke();
-
-      ctx.fillStyle = hit.guard ? '#f3d797' : '#fff1bd';
-      const angles = hit.guard ? [-1.85, -1.22, .88, 1.48] : [-.88, -.40, -.09, .31, .68];
-      angles.forEach((angle, index) => {
-        const length = weight * (.42 + index % 3 * .18 + progress * .46);
-        ctx.save();
-        ctx.rotate(angle);
-        ctx.translate(weight * progress * .55, 0);
-        ctx.beginPath();
-        ctx.moveTo(-weight * .08, 0);
-        ctx.lineTo(weight * .15, -2.6);
-        ctx.lineTo(length, 0);
-        ctx.lineTo(weight * .13, 1.2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      });
+      paintContact(ctx, progress, hit.strength, hit.guard, this.art?.impact);
       ctx.restore();
     }
   }
@@ -2539,6 +2509,27 @@ export class SparStage {
       ctx.restore();
     }
     ctx.restore();
+  }
+
+  /** 連段數字只在出生時揀空位，前一個數字淡出時唔會突然跳返去。 */
+  private pushHitNumber(f: Floater) {
+    const k = this.motionHeight / 218;
+    const width = (n: Floater) => k * ((n.kind === 'crit' ? 14 : 11) * n.text.length + 7);
+    const half = width(f) / 2;
+    const left = half + (f.kind === 'crit' ? 26 * k : 0);
+    const right = this.cssW - half;
+    const active = this.floaters.filter(n => (n.kind === 'dmg' || n.kind === 'crit') && n.age < n.dur * .8);
+    const positions = [f.x];
+    for (const n of active) {
+      const gap = half + width(n) / 2;
+      positions.push(n.x + gap + (f.kind === 'crit' ? 26 * k : 0), n.x - gap - (n.kind === 'crit' ? 26 * k : 0));
+    }
+    const room = positions.map(x => Math.max(left, Math.min(right, x)))
+      .filter(x => active.every(n => Math.abs(n.x - x) + .01 >= half + width(n) / 2 +
+        ((x > n.x ? f : n).kind === 'crit' ? 26 * k : 0)))
+      .sort((a,b) => Math.abs(a - f.x) - Math.abs(b - f.x));
+    f.x = room[0] ?? Math.max(left, Math.min(right, f.x));
+    this.floaters.push(f);
   }
 
   private drawFloaters() {

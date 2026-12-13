@@ -318,3 +318,10 @@ describe('spar dead-foe recovery (卡喺 0 血)', () => {
     expect(d.stage).toBe(4);
   });
 });
+
+it('test_spar_小兵流血致命_保留實際扣血提示', () => {
+  const foe = { ...sparStageFoes(1)[0]!, maxHp: 500 };
+  const duel = new SparDuel({ ...HERO, atk: 10 }, 1, seq([.8, .5]), [foe]);
+  expect(duel.heroStrike(1, { ...BASIC_STRIKE, bleedChance: 1, bleedDamage: 800, bleedTurns: 2 }).foeCue).toBe('bleed');
+  expect(duel.foeStrike()).toMatchObject({ foeKilled: true, foeCue: 'bleed', dmg: 0 });
+});
