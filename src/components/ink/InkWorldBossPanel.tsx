@@ -1,3 +1,5 @@
+import { InkRankSeal, InkRankTag } from './InkRankTag';
+import type { WorldBossSkin } from '@data/foes/worldBossSkins';
 /**
  * 世界首領（2026-11-28；核心見 core/life/worldBoss.ts，全服見 core/online/worldBoss.ts）。
  * 有雲端身份而且伺服器已部署 jianghu-world-boss，就用全服血池；否則自動單機挑戰。
@@ -6,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_TRAITS } from '@data/foes/traits';
-import { WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
+import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
 import { worldBossReplay, worldBossRewardText, worldBossStatus, worldBossTierIndex, type WorldBossLogEntry } from '@core/life/worldBoss';
 import type { WorldBossOverview } from '@core/online/worldBoss';
@@ -22,6 +24,15 @@ import { combatRating } from '@core/life/combatRating';
 import { appearanceOf } from '@interfaces/appearance';
 import { WORLD_BOSS_ALLY_COUNT } from '@data/redesign/battleBookendParams';
 import './world-boss.css';
+
+const legends: Record<WorldBossSkin['id'], string> = {
+  world_qilin: '鎮上最後一盞燈熄了，石橋下才響起蹄聲。船家說，牠每回過橋，河水便要倒流三尺。',
+  world_white_tiger: '山道封雪那年，老鏢頭在隘口等了三夜。天明時，虎爪印只到他腳前半步。',
+  world_azure_dragon: '一夜雨後，竹林裏掛滿了魚。砍竹人撿到一片青鱗，足有斗笠那麼大。',
+  world_vermilion_bird: '客棧燒過兩回，簷下那窩燕子卻安然無恙。掌櫃至今還收着一根燙手的紅羽。',
+  world_black_tortoise: '守關人年年在石壁上刻水位。今晨整面石壁挪了半里，露出底下一條舊棧道。',
+  world_baize: '山巔那頭白獸，叫得出每個過路人的乳名。有人應了一聲，竟聽見亡師在雪裏喚他。',
+};
 
 const pct = (r: number) => `${(Math.round(r * 1000) / 10).toFixed(1)}%`;
 const fmt = (n: number) => Math.round(n).toLocaleString('zh-Hant');
@@ -197,17 +208,17 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       </header>
       {notice.length > 0 && <div className="ink-world-boss-notice" role="status">{notice.map((n) => <p key={n}>{n}</p>)}</div>}
 
-      <div className="ink-world-boss-stage" style={{ backgroundImage: `url(${backdrop.src})` }}>
+      <div className="ink-world-boss-stage" data-portrait={Boolean(boss.skin)} style={{ backgroundImage: `url(${backdrop.src})` }}>
         <div className="ink-world-boss-veil" aria-hidden="true" />
         <img ref={bossRef} className={`ink-world-boss-figure${boss.skin ? ' ink-world-boss-figure--mythic' : ''}`}
-          src={boss.skin ? inkArtUrl(`spar/sil/enemy-${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name)} alt="" draggable={false} />
+          src={boss.skin ? inkArtUrl(`art/guide/${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name)} alt="" draggable={false} />
         <div className="ink-world-boss-pops" aria-hidden="true">
           {pops.map((p) => <span key={`${p.id}-${p.n}`} style={{ left: `${28 + ((p.id * 37) % 44)}%`, top: `${22 + ((p.id * 53) % 38)}%` }}>{fmt(p.n)}</span>)}
         </div>
         <div className="ink-world-boss-name">
           <small>{boss.place} · {(boss.skin ?? boss.entry).title}</small>
           <strong>{(boss.skin ?? boss.entry).name}</strong>
-          <span className="ink-world-boss-trait">{trait.name}：{trait.blurb}</span>
+
         </div>
       </div>
 
@@ -219,10 +230,39 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
         </div>
       )}
 
+      {boss.skin && <p className="ink-boss-legend">{legends[boss.skin.id]}</p>}
+      <section className="ink-boss-trait"><strong>{trait.name}</strong><p>{trait.blurb}</p></section>
+      <dl className="ink-boss-ledger">
+        <div><dt>本週最高</dt><dd>{pct(status.bestRatio)}</dd></div>
+        {sharedReady && <div><dt>我的累積</dt><dd>{pct(sharedReady.me.total)}</dd></div>}
+        <div><dt>今日出手</dt><dd>{WORLD_BOSS_DAILY_TRIES - status.triesLeft}</dd></div>
+        <div><dt>今日餘下</dt><dd>{status.triesLeft}／{WORLD_BOSS_DAILY_TRIES}</dd></div>
+      </dl>
+      <div className="ink-world-boss-actions">
+        <button type="button" className="ink-world-boss-go" disabled={busy || status.triesLeft <= 0} onClick={() => void challenge()}>
+          {status.triesLeft > 0 ? `挑戰（今日餘 ${status.triesLeft} 次）` : '今日已無挑戰次數'}
+        </button>
+      </div>
+      <div className="ink-world-boss-card ink-world-boss-shared">
+        {shared === 'loading' && <p>正在探聽全服戰況……</p>}
+        {shared === null && <p>全服共鬥尚未開放，現以單機挑戰；傷害照樣計入本週論功。</p>}
+        {sharedReady && (
+          <>
+            <p>全服血池 {sharedReady.defeated ? '· 已討伐成功' : ''}<span>{pct(sharedReady.poolLeft / sharedReady.poolMax)} · {sharedReady.contributors} 人出手</span></p>
+            <div className="ink-world-boss-pool" role="meter" aria-label="全服血池" aria-valuemin={0} aria-valuemax={sharedReady.poolMax} aria-valuenow={sharedReady.poolLeft}>
+              <i style={{ width: `${(sharedReady.poolLeft / sharedReady.poolMax) * 100}%` }} />
+            </div>
+            <p className="ink-world-boss-mine">討伐成功後，出過手者下週多得一張曠世鍛造台。</p>
+            {sharedReady.top.length > 0 && (
+              <ol className="ink-world-boss-top">
+                {sharedReady.top.slice(0, 5).map((t, i) => <li key={`${t.name}-${i}`}><InkRankSeal position={i+1}/><div className="ink-board-name">{t.name}<InkRankTag level={i===0?3:i<3?2:1} label={i===0?'傷害榜首':i<3?'三甲':'前五'}/></div><b>{pct(t.total)}</b></li>)}
+              </ol>
+            )}
+          </>
+        )}
+      </div>
+
       <section className="ink-world-boss-card ink-world-boss-merit" aria-label="本週論功">
-        <div className="ink-world-boss-best">
-          <h3>本週最高</h3><strong className="ink-stat-number">{pct(status.bestRatio)}</strong>
-        </div>
         <p className="ink-world-boss-prize">下週論功 · {worldBossRewardText(status.tierIndex)}</p>
         <ol className="ink-world-boss-tiers" role="list" aria-label="論功門檻">
           {WORLD_BOSS_TIERS.map((tier, index) => {
@@ -241,30 +281,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
         </ol>
       </section>
 
-      <div className="ink-world-boss-card ink-world-boss-shared">
-        {shared === 'loading' && <p>正在探聽全服戰況……</p>}
-        {shared === null && <p>全服共鬥尚未開放，現以單機挑戰；傷害照樣計入本週論功。</p>}
-        {sharedReady && (
-          <>
-            <p>全服血池 {sharedReady.defeated ? '· 已討伐成功' : ''}<span>{sharedReady.contributors} 人出手</span></p>
-            <div className="ink-world-boss-pool" role="meter" aria-label="全服血池" aria-valuemin={0} aria-valuemax={sharedReady.poolMax} aria-valuenow={sharedReady.poolLeft}>
-              <i style={{ width: `${(sharedReady.poolLeft / sharedReady.poolMax) * 100}%` }} />
-            </div>
-            <p className="ink-world-boss-mine">我的累積 {pct(sharedReady.me.total)}；討伐成功後，出過手者下週多得一張曠世鍛造台。</p>
-            {sharedReady.top.length > 0 && (
-              <ol className="ink-world-boss-top">
-                {sharedReady.top.slice(0, 5).map((t, i) => <li key={`${t.name}-${i}`}><span>{i + 1}</span>{t.name}<b>{pct(t.total)}</b></li>)}
-              </ol>
-            )}
-          </>
-        )}
-      </div>
 
-      <div className="ink-world-boss-actions">
-        <button type="button" className="ink-world-boss-go" disabled={busy || status.triesLeft <= 0} onClick={() => void challenge()}>
-          {status.triesLeft > 0 ? `挑戰（今日餘 ${status.triesLeft} 次）` : '今日已無挑戰次數'}
-        </button>
-      </div>
     </section>
   );
 }

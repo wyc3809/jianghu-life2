@@ -68,3 +68,27 @@
 /* 重播即時戰況（第 104 項第一期） */
 .ink-world-boss-ticker { font-variant-numeric: tabular-nums; }
 .ink-world-boss-ticker b { color: var(--cinnabar); font-size: 1.1em; }
+
+.ink-world-boss-stage[data-portrait=true] {
+  height:auto; aspect-ratio:1/1; flex:none; border:0; border-radius:0; isolation:isolate;
+}
+[data-portrait=true] .ink-world-boss-figure--mythic {
+  inset:0; width:100%; height:100%; object-fit:cover; filter:none; z-index:-2;
+}
+[data-portrait=true] .ink-world-boss-veil {
+  background:linear-gradient(0deg,#102825e8,#18302d91 20%,transparent 46%); z-index:-1;
+}
+[data-portrait=true] .ink-world-boss-name { background:none; align-items:start; padding:16px 20px; }
+[data-portrait=true] .ink-world-boss-name small { color:#ffe7a9; font-weight:700; font-size:14px; }
+body [data-portrait=true] .ink-world-boss-name strong { color:#fffaf1; font-size:clamp(32px,10vw,46px); letter-spacing:.08em; line-height:1.2; }
+.ink-boss-legend { padding:6px 12px; margin:0; font-size:15px; line-height:1.7; }
+.ink-boss-trait { background:linear-gradient(110deg,#dae6d9,#f4eddf88); padding:10px 14px; border-left:3px solid #42604e; }
+.ink-boss-trait strong { font-size:19px; color:#21483e; }
+.ink-boss-trait p { margin:3px 0 0; font-size:14px; line-height:1.55; }
+.ink-boss-ledger { display:flex; margin:4px 0; gap:0; align-items:center; }
+.ink-boss-ledger div { flex:1; min-width:0; text-align:center; }
+.ink-boss-ledger div+div { border-left:1px solid #ac865355; }
+.ink-boss-ledger dt { font-size:12px; color:#645949; }
+.ink-boss-ledger dd { font-size:clamp(13px,4vw,18px); margin:3px 0 0; font-weight:700; font-variant-numeric:tabular-nums; color:#83392b; overflow-wrap:anywhere; }
+.ink-world-boss .ink-world-boss-go { background:var(--ui-brush) center/100% 100% no-repeat,#98392e; border:none; width:95%; }
+.ink-world-boss .ink-world-boss-top { padding:0; }

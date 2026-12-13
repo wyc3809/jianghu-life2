@@ -49,7 +49,7 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
     <header className="ink-person-top"><button type="button" aria-label="返回鎮居" onClick={onBack}>返回</button><h2>人物</h2><span /></header>
     <div className="ink-person-identity"><div><div className="ink-person-name"><h3>{c.name}</h3><InkNatureMark character={c}/></div><p>{currentCultivationTier(state).name}</p></div></div>
     <div className="ink-person-summary"><div><span>總戰力</span><strong>{combatRating(state).toLocaleString('zh-Hant')}</strong></div><div><span>江湖排名</span><strong>{rank >= JIANGHU_RANK_START ? '未列名' : rank.toLocaleString('zh-Hant')}</strong></div></div>
-    {showGuide && guide && guide.step !== 'trial' && <InkNewbieGuide title={guide.title} onDismiss={dismiss}
+    {showGuide && guide && guide.step !== 'trial' && <InkNewbieGuide key={guide.step} scene={guide.step} title={guide.title} onDismiss={dismiss}
       action={guide.step === 'ready' ? <button type="button" onClick={onBack}>返回鎮居</button> : undefined}>
       {guide.step === 'equip' ? '點左側武器欄，選擇兵器查看比較。' : guide.body}
     </InkNewbieGuide>}

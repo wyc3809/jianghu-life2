@@ -57,6 +57,8 @@ import { InkPersonPanel, type PersonView } from './InkPersonPanel';
 import { InkEventPanel } from './InkEventPanel';
 import { InkCombatPanel } from './InkCombatPanel';
 import { InkAutoBattleView } from './InkAutoBattleView';
+import { InkNewbieGuide, useDailyGuide } from './InkNewbieGuide';
+import { InkAccountTasks } from './InkAccountTasks';
 import { InkHomeGoals } from './InkHomeGoals';
 import { InkIdleHarvest } from './InkIdleHarvest';
 import { InkHomeQuick, type QuickTarget } from './InkHomeQuick';
@@ -485,6 +487,7 @@ export function InkPlayScreen({ state }: Props) {
     pendingEvent?.choices.filter((ch) => meetsRequirements(state, ch.requirements)) ?? [],
     choicePickKey(state.seed, state.pending?.eventId ?? '', state.pending?.year ?? state.year, state.pending?.month),
   ));
+  const guideBlocked = Boolean(offlineGain || state.pendingGearCompare || combatReplay || hasResult || headMoment || breakthroughResult || encounterOpen);
   const coachStep = nextCoachStep(c.flags);
   const coach = coachCopy(coachStep);
   const showCoach =
@@ -492,7 +495,7 @@ export function InkPlayScreen({ state }: Props) {
     !combat &&
     !eventFocus &&
     state.phase === 'playing' &&
-    Boolean(coach) &&
+    !guideBlocked && Boolean(coach) &&
     !c.flags.coach_done &&
     !newbieActive(state);
   const showOnceCoach = useOnceCoach(state, showCoach && coachStep !== 'done' ? `legacy_${coachStep}` : null);
@@ -510,6 +513,9 @@ export function InkPlayScreen({ state }: Props) {
       && jadeToast === 0 && milestoneToast.length === 0,
   );
   const hasTask = onHomeTab && state.phase === 'playing' && c.alive && !combat && !eventFocus;
+
+  const dailyGuide = useDailyGuide(state.seed, hasTask, guideBlocked || newbieActive(state) || showOnceCoach);
+  const [dailyTasks,setDailyTasks] = useState(false);
 
   // Portal 固定欄用實際高度預留位置；字體／安全區改變都唔遮住主頁。
   useLayoutEffect(() => {
@@ -780,7 +786,7 @@ export function InkPlayScreen({ state }: Props) {
 
           {hasTask && (
             <InkHomeGoals
-              section="task"
+              section="task" guideBlocked={guideBlocked}
               state={state}
               busy={Boolean(combat)}
               onHarvest={() => {
@@ -802,14 +808,13 @@ export function InkPlayScreen({ state }: Props) {
           {/* 翻頁效果只套喺下面嘅提示，唔影響演武台 */}
           <div ref={flipRef}>
           {showOnceCoach && coach && (
-            <section className="ink-coach" aria-live="polite">
-              <h3>{coach.title}</h3>
-              <p>{coach.body}</p>
-              <button type="button" className="ink-btn ink-btn--ghost" onClick={() => dismissCoach()}>
-                確認
-              </button>
-            </section>
+            <InkNewbieGuide home key={coachStep} scene="ready" title={coach.title} onDismiss={dismissCoach}>{coach.body}</InkNewbieGuide>
           )}
+          {dailyGuide.open && <InkNewbieGuide home scene="daily" title="今日江湖" onClose={dailyGuide.close} onDismiss={dailyGuide.mute}
+            action={<button type="button" onClick={() => {checkMilestones(); setDailyTasks(true);}}>查看日常</button>}>
+            鎮上又貼了新榜。今日可選三件差事，辦妥後到「日常」領取玉石。
+          </InkNewbieGuide>}
+          {dailyTasks && <InkAccountTasks state={state} onClose={() => setDailyTasks(false)}/>}
 
           {flashLines.length > 0 && state.phase === 'playing' && !hasResult && (
             <section className="ink-flash" aria-live="polite">

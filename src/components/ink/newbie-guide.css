@@ -1,27 +1,56 @@
-.ink-newbie-guide { display:flex; align-items:center; gap:8px; flex:none; position:relative; padding:10px 12px; background:var(--ui-fiber) center/384px repeat,var(--ui-paper); border:6px solid transparent; border-image:var(--ui-frame) 30 stretch; color:var(--ui-ink); font-family:var(--game-ui-font); }
-.ink-newbie-guide > div { flex:1; min-width:0; }
-.ink-newbie-guide strong { font:400 22px/1.25 var(--ui-title); color:var(--ui-red); }
-body .ink-newbie-guide strong { font-family:var(--ui-title)!important; }
-.ink-newbie-guide p { margin:4px 0 0; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
-.ink-newbie-guide button { min-height:44px; min-width:44px; flex:none; font:inherit; font-size:14px; background:transparent; border:0; color:var(--ui-red); padding:4px; cursor:pointer; }
-.ink-newbie-guide button:focus-visible { outline:2px solid var(--ui-red); outline-offset:2px; }
-.ink-newbie-guide .ink-guide-later { color:var(--ui-ink); }
-.ink-task-dock .ink-newbie-guide { margin-bottom:6px; }
 body .ink-task-dock { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--ink-dock-height,112px) + 6px); width:calc(100% - 28px); max-width:392px; z-index:41; }
 body .ink-task-dock .ink-goal.ink-task-bar { position:relative; left:auto; transform:none; bottom:auto; width:100%; max-width:none; margin:0; }
 body .ink-task-dock .ink-home-goals { padding:0; margin:0; }
-.ink-task-dock .ink-newbie-guide strong { display:none; }
-.ink-task-dock .ink-newbie-guide p { margin:0; }
-.ink-person-overview .ink-newbie-guide { padding:6px 8px; }
 body .ink-person-overview [data-guide-target='true']::after { content:''; position:absolute; inset:-3px; border:5px solid transparent; border-image:var(--ui-selected) 13 stretch; pointer-events:none; }
-.ink-equipment-picker .ink-newbie-guide { padding:4px 8px; }
-.ink-equipment-picker .ink-newbie-guide strong { font-size:20px; }
-.ink-equipment-picker .ink-newbie-guide p { font-size:13px; }
 body .ink-equipment-item[data-guide-target='true']:not([aria-pressed='true'])::after { content:'試煉所得'; font-size:12px; color:var(--ui-red); }
-@media(max-height:650px) {
-  .ink-newbie-guide { padding:4px 8px; }
-  .ink-newbie-guide strong { font-size:18px; }
-  .ink-newbie-guide p { font-size:12px; line-height:1.4; }
-  .ink-person-overview .ink-newbie-guide { padding:2px 6px; }
-  .ink-equipment-picker .ink-newbie-guide strong { display:none; }
+
+body aside.ink-guide-dialog, body dialog.ink-guide-dialog[open] {
+  --top: max(10px,env(safe-area-inset-top));
+  --bottom: max(10px,env(safe-area-inset-bottom));
+  --guide-room: 100dvh;
+  position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none;
+  padding:var(--top) 12px var(--bottom); box-sizing:border-box; overflow:hidden;
+  display:grid; place-items:center; background:#1d29294a; border:0;
+}
+body aside.ink-guide-dialog { background:transparent; pointer-events:none; z-index:52; }
+body aside.ink-guide-dialog .ink-newbie-guide { pointer-events:auto; }
+body aside.ink-guide-dialog[data-edge="bottom"] { align-items:end; --top:6px; }
+body aside.ink-guide-dialog[data-edge="top"] { align-items:start; --bottom:6px; }
+.ink-guide-dialog .ink-newbie-guide {
+  box-sizing:border-box; width:min(100%,390px); min-height:0; min-width:0;
+  max-height:calc(var(--guide-room) - var(--top) - var(--bottom));
+  display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain;
+  background:var(--ui-fiber) center/384px repeat,#fff8e9; color:var(--ui-ink);
+  border:6px solid transparent; border-image:var(--ui-frame) 30 stretch;
+  box-shadow:0 7px 24px #261e1738; font-family:var(--game-ui-font);
+}
+.ink-guide-painting {
+  width:100%; height:clamp(100px,24dvh,208px); object-fit:cover; object-position:50% 26%;
+  mask-image:linear-gradient(#000 68%,transparent); flex:none; display:block;
+}
+.ink-guide-painting[data-scene=daily] { object-position:50% 43%; }
+.ink-guide-copy { padding:0 20px; }
+.ink-guide-copy h2 { font:400 34px/1.1 var(--ui-title)!important; margin:0; color:#273c34; }
+.ink-guide-copy p { margin:8px 0; font-size:15px; line-height:1.55; }
+.ink-newbie-guide footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:3px; padding:6px 12px 10px; }
+.ink-newbie-guide button {
+  color:#5e5344; min-height:44px; min-width:44px; border:0; background:none;
+  font:inherit; font-size:14px; padding:0 6px; cursor:pointer;
+}
+.ink-newbie-guide :is(button.ink-guide-action, .ink-guide-action button) {
+  background:#23483f; border:1px solid #ae894c; color:#fff9e9;
+  padding-inline:18px; border-radius:24px; font-size:16px; font-weight:700;
+}
+.ink-guide-progress { display:flex; align-items:center; gap:4px; }
+.ink-guide-progress i { width:6px; height:6px; background:#bbae93; }
+.ink-guide-progress [data-active=true] { width:19px; background:#a23927; }
+[data-edge] .ink-guide-painting { height:clamp(54px, calc(var(--guide-room) - 146px - var(--bottom) - var(--top)), 150px); }
+[data-edge] .ink-guide-copy h2 { font-size:27px!important; }
+[data-edge] .ink-guide-copy p { margin:4px 0; font-size:14px; }
+[data-edge] .ink-newbie-guide footer { padding-block:0 4px; }
+body .ink-offline-modal-card.ink-return-card { width:min(92vw,380px); padding:4px 16px 16px; }
+body .ink-return-card .ink-guide-painting { height:min(20dvh,174px); }
+@media(max-height:540px) {
+  .ink-guide-dialog .ink-guide-painting, body .ink-return-card .ink-guide-painting { display:none; }
+  .ink-guide-copy { padding-top:8px; }
 }

@@ -1,3 +1,4 @@
+import { GuidePainting } from './InkNewbieGuide';
 import { InkModal } from './InkModal';
 import { createPortal } from 'react-dom';
 import type { OfflineGainInfo } from '../../store/lifeStore';
@@ -19,7 +20,8 @@ export function InkOfflineGainModal({ gain, onClose }: Props) {
   return createPortal(
     <InkModal className="ink-offline-modal" aria-label="閉關所得" onDismiss={onClose}>
       <div className="ink-offline-modal-backdrop" onClick={onClose} aria-hidden />
-      <div className="ink-offline-modal-card">
+      <div className="ink-offline-modal-card ink-return-card">
+        <GuidePainting scene="daily"/>
         <p className="ink-offline-modal-kicker">{awayText(gain.countedMs)}</p>
         <h2 className="ink-offline-modal-title">閉關所得</h2>
         <div className="ink-offline-modal-body">
@@ -49,6 +51,7 @@ export function InkOfflineGainModal({ gain, onClose }: Props) {
               : '修為已達上限，多出部分存入儲備，突破後轉入新境界。'}
           </p>
         )}
+        <p className="ink-offline-modal-note">今日可到「日常」自選三件差事。</p>
         </div>
         <button type="button" className="ink-offline-modal-btn" onClick={onClose} autoFocus>
           領受
