@@ -472,7 +472,7 @@ export class SparDuel {
   heroStrike(power = 1, move?: CombatMoveDef, artId?: string): SparHeroHit {
     const foe = this.foe;
     if (!foe || this.foeHp <= 0) return { dmg:0,crit:false,heal:0,killed:false,bossKilled:false,fx:[],reflect:0 };
-    const before = foe.boss && move ? foeCueState(this.foeEffects) : undefined;
+    const before = move ? foeCueState(this.foeEffects) : undefined;
     if (artId) this.usedArtIds.add(artId);
     if (this.heroStatusRound !== this.rounds.round) {
       this.heroEffects.hp=this.heroHp;this.heroEffects.maxHp=this.hero.maxHp;
@@ -516,8 +516,8 @@ export class SparDuel {
     const beforeTick = this.foeHp;
     this.foeEffects.hp=this.foeHp;this.foeEffects.maxHp=foe.maxHp;
     tickStatus(this.foeEffects);this.foeHp=Math.max(0,this.foeEffects.hp);
-    const status = foe.boss && this.foeHp < beforeTick ? { foeCue: 'bleed' as const } : {};
-    if(this.foeHp<=0)return {dmg:0,heroDown:false,fx:[],foeHeal:0,foeKilled:true};
+    const status = this.foeHp < beforeTick ? { foeCue: 'bleed' as const } : {};
+    if(this.foeHp<=0)return {dmg:0,heroDown:false,fx:[],foeHeal:0,foeKilled:true,...status};
     if(consumeStun(this.foeEffects))return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};
     this.foeEffects.stunProtected=false;
     const evade=(this.hero.evasion??0)+this.foeEffects.blind;

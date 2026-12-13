@@ -170,11 +170,11 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
       i++;
       show(hit);
       supportHold = .9;
+      const cue = bossStatusCue(hit);
+      if (hit.heroBleed) stage.showHeroBleed();
+      if (hit.foeCue && hit.foeCue !== cue) stage.showFoeStatus(hit.foeCue);
+      if (cue) stage.showFoeStatus(cue);
       if (hit.foeHp <= 0) stage.foeFellFromStatus();
-      else {
-        const cue = bossStatusCue(hit);
-        if (cue) stage.showFoeStatus(cue);
-      }
       if (i >= hits.length) end(900);
     };
     const combat: SparCombatHooks = {
@@ -205,7 +205,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
             finishTurn();
           }
         } : undefined;
-        return { dmg: h.damage, crit: h.damage > 0 && h.crit === true, heal: 0, killed, fx, reflect, onBeat, foeCue: h.foeCue };
+        return { dmg: h.damage, crit: h.damage > 0 && h.crit === true, heal: 0, killed, fx, reflect, onBeat, foeCue: h.foeCue, venom: h.venom, heroBleed: h.heroBleed };
       },
       foeStrike: () => {
         const h = hits[i];
@@ -217,7 +217,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         const fx = h.traitFx ?? [];
         if (fx.some((f) => f.kind === 'enrage')) enraged = true;
         const foeHeal = fx.filter((f) => f.kind === 'drain').reduce((n, f) => n + f.value, 0);
-        return { dmg: h.damage, heroDown, fx, foeHeal };
+        return { dmg: h.damage, heroDown, fx, foeHeal, foeCue: h.foeCue };
       },
       nextFoe: () => ({
         boss: Boolean(replay.foeBoss),
