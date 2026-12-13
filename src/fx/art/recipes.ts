@@ -1,8 +1,8 @@
 /**
  * 外功招式編排表（第 25 項，第一批 8 套樣板）。
  * 每套按功夫名設計自己嘅動作（唔係換色）：主角／敵人位移、命中節奏、特效同鏡頭都唔同。
- * 同一套外功七卷共用一套（玩家 2026-10-14）。
- * 冇編排嘅外功照用演武台原本揮擊。
+ * 同門七卷逐式編排見 volumeMotion.ts。
+ * 其餘外功沿用本門圖集配逐卷動作。
  */
 import type { ArtChoreo, ChoreoEvent, FxSpawn } from './choreo';
 import { canonicalSkillId } from '@data/skills/catalog';

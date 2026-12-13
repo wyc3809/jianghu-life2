@@ -1,10 +1,11 @@
+import { volumeMotion } from './volumeMotion';
 import { ART_BRUSH, sampleBrush, type BrushScore } from './brushScore';
 /** 逐門生成式位圖特效：只讀真實結果，粒子保留自己張圖，換招唔會串圖。 */
 export interface IdentityTextures { signature?: HTMLImageElement; detail?: HTMLImageElement; finish?: HTMLImageElement }
 export interface IdentityFxPoint { x: number; y: number }
 interface InkLayer { image: HTMLImageElement; x: number; y: number; size: number; score?: BrushScore; index: number; unit: number; gap: number; facing: number; age: number; delay: number; life: number; rotation: number; drift: number; alpha: number }
 export interface IdentityImpact {
-  artId?: string; textures: IdentityTextures; hero: IdentityFxPoint; target: IdentityFxPoint; height: number;
+  artId?: string; volume?: number; textures: IdentityTextures; hero: IdentityFxPoint; target: IdentityFxPoint; height: number;
   premium: boolean; support: boolean; crit: boolean; killed: boolean; damage: number; quiet: boolean;
 }
 /** 固定預算嘅畫面層，無 RNG／計時器／戰鬥回呼；唔會產生傷害或控制。 */
@@ -20,11 +21,11 @@ export class MartialIdentityFx {
       if (!image) return;
       this.layers.push({ image, x: p.x, y: p.y, size: size * s.height, score, index, unit: s.height, facing: at.x < s.hero.x ? -1 : 1, gap: s.support ? 0 : Math.abs(at.x - s.hero.x) / Math.max(1, s.height), age: 0, delay, life, rotation, drift: drift * s.height, alpha });
     };
-    const score = s.artId && ART_BRUSH[s.artId];
+    const score = s.artId && (volumeMotion(s.artId, s.volume)?.score ?? ART_BRUSH[s.artId]);
     if (score) {
       const [, count, size, life] = score;
       for (let i = 0; i < count; i++) {
-        add(s.textures.signature, at, size * (i ? .72 : 1), life, i * .078, 0, i ? .57 : .96, 0, score, i);
+        add(s.textures.signature, at, size * (i ? .72 : 1), life, score[0] === 'gather' || score[0] === 'split' ? 0 : i * .078, 0, i ? .57 : .96, 0, score, i);
       }
     } else add(s.textures.signature, at, s.premium ? 1.6 : .76, s.premium ? .58 : .3, 0, 0, s.premium ? .95 : .72);
     if (s.premium) {

@@ -1,6 +1,6 @@
 /** 每門沿用自己嘅墨畫。重疊筆數只控制殘跡，唔代表額外命中。 */
 type Path = 'surge' | 'pulse' | 'erupt' | 'arc' | 'fan' | 'fall' | 'pierce' | 'aura' |
-  'trail' | 'rise' | 'seal' | 'breath' | 'ripple' | 'frost' | 'coil' | 'return' | 'drift' | 'sway' | 'bloom';
+  'trail' | 'rise' | 'seal' | 'breath' | 'ripple' | 'frost' | 'coil' | 'return' | 'drift' | 'sway' | 'bloom' | 'split' | 'gather' | 'climb' | 'echo' | 'dash' | 'sweep' | 'bead';
 export type BrushScore = readonly [path: Path, strokes: number, size: number, life: number, turn: number];
 
 export const ART_BRUSH: Readonly<Record<string, BrushScore>> = {
@@ -117,6 +117,13 @@ export function sampleBrush(score: BrushScore, index: number, t: number, gap: nu
   const side = index - (count - 1) / 2;
   let x = 0, y = 0, scale = .69 + p * .43, angle = turn * (p - .35);
   switch (path) {
+    case 'bead': y = -.62 + .85 * t ** 2; scale = .36 + .48 * t; break;
+    case 'gather': x = side * 1.4 * (1 - p); y = -side * .4 * bow; angle *= side; break;
+    case 'split': x = side * p; y = side * p * .9; angle *= side; break;
+    case 'climb': x = .22 * Math.sin(6*t + index); y = .44 - p * .88 + side * .16; break;
+    case 'echo': x = .12 * p - index * .19; scale = .52 + .4 * Math.abs(Math.sin(6*t)); break;
+    case 'dash': x = -gap * (1 - p) + .32 * p - .18 * index; y = side * .08; break;
+    case 'sweep': x = -.53 + p * .96; y = .18 + bow * .17 + side * .12; break;
     case 'surge': x = -.36 + p * .54 + side * .11; y = -.09 * bow; break;
     case 'pulse': scale = .36 + p * .85; break;
     case 'erupt': y = .48 - p * .51; x = side * .22; break;
@@ -140,11 +147,25 @@ export function sampleBrush(score: BrushScore, index: number, t: number, gap: nu
   return { x, y, scale, angle };
 }
 
-/** 未決定命中前只喺自身蓄勢，已有專屬編排嘅八門沿用原有前奏。 */
+/** 未決定命中前只喺自身蓄勢，逐卷墨路縮喺自己身邊，唔提早擊中敵人。 */
 export function drawGather(ctx: CanvasRenderingContext2D, image: HTMLImageElement, score: BrushScore,
-  x: number, y: number, height: number, progress: number) {
+  x: number, y: number, height: number, progress: number, routed = false) {
   if (progress <= 0 || progress >= 1) return;
   const [path, , size, , turn] = score;
+  if (routed) {
+    const count = Math.min(2, score[1]);
+    for (let i = 0; i < count; i++) {
+      const brush = sampleBrush(score, i * (score[1] - 1), progress, .58);
+      const span = height * .72 * brush.scale;
+      ctx.save();
+      ctx.globalAlpha *= Math.sin(progress * Math.PI) * (count === 1 ? .63 : .43);
+      ctx.translate(x + brush.x * height * .8, y + brush.y * height);
+      ctx.rotate(brush.angle);
+      ctx.drawImage(image, -span / 2, -span / 2, span, span);
+      ctx.restore();
+    }
+    return;
+  }
   const lift = path === 'fall' ? -.57 : path === 'erupt' ? .41 : path === 'rise' ? .31 : 0;
   const reach = path === 'fan' || path === 'pierce' ? -.46 : path === 'arc' ? -.29 : -.12;
   const t = 1 - progress;

@@ -320,7 +320,7 @@ export function InkSparStage({ reduceMotion = false, skin, enemies = ENEMY_POOL,
             if (duel.foe?.boss) setCallout(move?.volume && move.moveName
               ? `卷${VOLUME_NUMERALS[move.volume - 1]} · ${move.moveName}`
               : art ? getSkillDef(art)?.name ?? '出招' : '基本攻擊');
-            return art;
+            return art ? { id: art, volume: move?.volume } : null;
           },
           foeCharging: () => duel.foeCharging,
           foeEnraged: () => duel.foeEnraged,

@@ -177,11 +177,15 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
       if (hit.foeHp <= 0) stage.foeFellFromStatus();
       if (i >= hits.length) end(900);
     };
+    const replayMove = (side: 'player' | 'foe') => {
+      const hit = hits[i];
+      return hit?.side === side && hit.skillId ? { id: hit.skillId, volume: hit.vol } : null;
+    };
     const combat: SparCombatHooks = {
       heroMayAttack: () => !ended && supportHold<=0 && hits[i]?.side === 'player' && !passiveAction(hits[i]),
       // 第 25 項：今回合用邊套外功就播嗰套專屬動畫
-      nextArt: () => (hits[i]?.side === 'player' ? (hits[i]?.skillId ?? null) : null),
-      nextFoeArt: () => (hits[i]?.side==='foe'?hits[i]?.skillId??null:null),
+      nextArt: () => replayMove('player'),
+      nextFoeArt: () => replayMove('foe'),
       foeMayAttack: () => !ended && !presentingCombo && supportHold<=0 && hits[i]?.side === 'foe' && !passiveAction(hits[i]),
       heroStrike: (beatCount = 1) => {
         const h = hits[i];

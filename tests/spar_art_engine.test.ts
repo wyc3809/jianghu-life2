@@ -7,7 +7,7 @@ function fakeCanvas(): HTMLCanvasElement {
   return { getContext: () => ctx, width: 0, height: 0 } as unknown as HTMLCanvasElement;
 }
 
-function run(nextArt: string | null) {
+function run(nextArt: string | { id: string; volume: number } | null) {
   let strikes = 0;
   const combat: SparCombatHooks = {
     heroStrike: () => {
@@ -49,4 +49,11 @@ describe('演武台外功動畫（第 25 項）', () => {
     expect(nums.length).toBeGreaterThan(0);
     expect(nums.every((n) => n === 100)).toBe(true);
   });
+});
+
+it('跳卷唔改變連擊段數、結算次數同傷害', () => {
+  const id = 'art_rain_sword';
+  const numbers = (r: ReturnType<typeof run>) => [r.strikes, ...r.floaters.filter(f => f.kind === 'dmg').map(f => f.text)];
+  const base = numbers(run(id));
+  for (const volume of [1, 4, 7]) expect(numbers(run({ id, volume }))).toEqual(base);
 });
