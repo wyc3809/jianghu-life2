@@ -10336,12 +10336,15 @@ html[data-ink-motion='reduce'] .ink-hud-avatar--badge:active .ink-hud-person-bad
 .ink-hud-person-badge.ink-badge--compact .ink-badge-object { filter: drop-shadow(0 1px 1px #17151040); }
 
 /* 第22項：右上銀兩／玉石唔要外框或文字描邊，保留原本尺寸同操作範圍。 */
+/* 銀兩跳字不應推走玉石或改變演武台高度。 */
 .ink-hud-wallet {
-  grid-column: 2 / -1;
-  display: flex;
-  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 46fr 54fr;
   align-items: center;
-  gap: 0 10px;
+  justify-self: center;
+  width: min(100%, 340px);
+  gap: 0 6px;
   min-width: 0;
 }
 
@@ -10361,7 +10364,10 @@ html[data-ink-motion='reduce'] .ink-hud-avatar--badge:active .ink-hud-person-bad
   text-shadow: none;
 }
 
+.ink-hud-wallet .ink-money-chip { justify-self: stretch; }
+.ink-hud-wallet .ink-wallet-name { white-space: nowrap; }
 .ink-hud-wallet .ink-jade-chip {
+  justify-self: start;
   padding-inline-start: 8px;
   border-inline-start: 1px solid var(--ink-faint);
   cursor: pointer;
@@ -10395,11 +10401,11 @@ html[data-ink-motion='reduce'] .ink-hud-avatar--badge:active .ink-hud-person-bad
   box-shadow: none;
 }
 
-@media (max-width: 350px) {
-  .ink-hud-wallet {
-    grid-column: 1 / -1;
-    padding-inline-start: 4px;
-  }
+@media (max-width: 370px) {
+  .ink-hud-wallet :is(.ink-money-chip, .ink-jade-chip) { gap: 3px; }
+  .ink-hud-wallet .ink-jade-chip { padding-inline-start: 4px; }
+  .ink-hud-wallet .ink-wallet-value { font-size: 13px; }
+  .ink-hud-wallet .ink-jade-balances { column-gap: 3px; }
 }
 
 .ink-hud-meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }

@@ -57,3 +57,23 @@ it('跳卷唔改變連擊段數、結算次數同傷害', () => {
   const base = numbers(run(id));
   for (const volume of [1, 4, 7]) expect(numbers(run({ id, volume }))).toEqual(base);
 });
+
+it('連擊及暴擊浮字避開主角氣血條，血條移動時舊數字不會跳位', () => {
+  const img = { width: 616, height: 788 } as HTMLImageElement;
+  const stage = new SparStage({ canvas: fakeCanvas(), images: { heroIdle: img, heroAttack: img, heroAtk: [img], enemies: [img], splash: img } });
+  stage.resize(330, 218, 1);
+  stage.setHeroBar(150, 90, 64, 10);
+  const hits = (stage as unknown as { pushHitNumber: (f: object) => void });
+  const first = { x: 205, y: 118, text: '19', kind: 'dmg', age: 0, dur: 1, gain: 19 };
+  hits.pushHitNumber(first);
+  expect(first.x - 14.5).toBeGreaterThan(214);
+  const initialX = first.x;
+  const second = { ...first, kind: 'crit', x: 176 };
+  hits.pushHitNumber(second);
+  expect(second.x + 17.5).toBeLessThan(150);
+  stage.setHeroBar(0, 0, 0, 0);
+  const third = { ...first, x: 176 };
+  hits.pushHitNumber(third);
+  expect(third.x).toBe(176);
+  expect(first.x).toBe(initialX);
+});

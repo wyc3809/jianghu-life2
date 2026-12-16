@@ -347,11 +347,13 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     /** 主角血條跟住頭頂行（直接改 style，唔觸發 React 重繪） */
     const placeHeroBar = () => {
       const bar = heroBarRef.current;
-      if (!stage || bossRef.current || !bar) return;
+      if (!stage) return;
+      if (bossRef.current || !bar) { stage.setHeroBar(0, 0, 0, 0); return; }
       const { heroX, heroHeadY } = stage.getAnchors();
       const safeTop = (infoRef.current?.offsetTop ?? 0) + (infoRef.current?.offsetHeight ?? 0) + 10;
       const left = Math.max(6, heroX + 18 - bar.offsetWidth);
       const top = Math.max(safeTop, heroHeadY - 12);
+      stage.setHeroBar(left, top, bar.offsetWidth, bar.offsetHeight);
       bar.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
     };
 

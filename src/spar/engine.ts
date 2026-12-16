@@ -1210,7 +1210,7 @@ export class SparStage {
     this.queueContact(g.heroX + 8, g.groundY - this.heroVisualHeight() * .60, -1, .68, false);
     if (!this.quiet && this.presentation === 'battle') playInkHit();
     this.shake = Math.max(this.shake, this.quiet ? 0 : e.boss ? 5 : 3);
-    this.floaters.push({
+    this.pushHitNumber({
       x: g.heroX + (this.visualRng() - 0.5) * 22,
       y: g.groundY - this.heroVisualHeight() * 0.58,
       text: `-${formatSparNumber(r.dmg)}`,
@@ -1276,10 +1276,10 @@ export class SparStage {
       }
     }
     if (reflect > 0) {
-      this.floaters.push({ x: g.heroX + 10, y: g.groundY - this.heroVisualHeight() * 0.58, text: `-${formatSparNumber(reflect)}`, gain: reflect, age: 0, dur: 0.95, kind: 'hurt' });
+      this.pushHitNumber({ x: g.heroX + 10, y: g.groundY - this.heroVisualHeight() * 0.58, text: `-${formatSparNumber(reflect)}`, gain: reflect, age: 0, dur: 0.95, kind: 'hurt' });
     }
     if (foeHeal > 0) {
-      this.floaters.push({ x: e.x + 14, y: foeHead + 26, text: `+${formatSparNumber(foeHeal)}`, gain: foeHeal, age: 0, dur: 0.95, kind: 'heal' });
+      this.pushHitNumber({ x: e.x + 14, y: foeHead + 26, text: `+${formatSparNumber(foeHeal)}`, gain: foeHeal, age: 0, dur: 0.95, kind: 'heal' });
     }
   }
 
@@ -1412,7 +1412,7 @@ export class SparStage {
       if (r.dmg > 0 || r.killed) {
         this.onStrike?.();
         if (r.heal > 0) {
-          this.floaters.push({
+          this.pushHitNumber({
             x: g.heroX - 14,
             y: g.groundY - this.heroVisualHeight() * 0.78,
             text: `+${formatSparNumber(r.heal)}`,
@@ -1670,7 +1670,7 @@ export class SparStage {
           kind: r.crit ? 'crit' : 'dmg',
         });
         if (r.heal > 0) {
-          this.floaters.push({
+          this.pushHitNumber({
             x: g.heroX - 14 + (this.visualRng() - 0.5) * 16,
             y: g.groundY - this.heroVisualHeight() * 0.78,
             text: `+${formatSparNumber(r.heal)}`,
@@ -2641,6 +2641,18 @@ export class SparStage {
     ctx.restore();
   }
 
+  // 同畫布共用 CSS 像素。只在新數字出現時避開氣血條，舊浮字維持原軌跡。
+  private heroBar: { left: number; right: number; top: number; bottom: number } | null = null;
+
+  setHeroBar(left: number, top: number, width: number, height: number) {
+    if (!width) { this.heroBar = null; return; }
+    const bar = this.heroBar ??= { left, top, right: 0, bottom: 0 };
+    bar.left = left;
+    bar.top = top;
+    bar.right = left + width;
+    bar.bottom = top + height;
+  }
+
   /** 連段數字只在出生時揀空位，前一個數字淡出時唔會突然跳返去。 */
   private pushHitNumber(f: Floater) {
     const k = this.motionHeight / 218;
@@ -2648,17 +2660,28 @@ export class SparStage {
     const half = width(f) / 2;
     const left = half + (f.kind === 'crit' ? 26 * k : 0);
     const right = this.cssW - half;
-    const active = this.floaters.filter(n => (n.kind === 'dmg' || n.kind === 'crit') && n.age < n.dur * .8);
+    const active = this.floaters.filter(n => (n.kind === 'dmg' || n.kind === 'crit' || n.kind === 'hurt' || n.kind === 'heal') && n.age < n.dur * .8);
     const positions = [f.x];
+    const bar = this.heroBar;
+    // 上飄距離加字高、描邊及暴擊題字。左右各留 4px。
+    const crossesBar = bar && f.y + 5 >= bar.top && f.y - 62 * k <= bar.bottom;
+    if (crossesBar) {
+      const before = bar.left - half - 4;
+      positions.push(before, bar.right + left + 4);
+      // 主角受傷及回復靠近主角一側，留出敵側空間給連擊。
+      if (before >= left && f.x <= bar.right + 12 && (f.kind === 'hurt' || f.kind === 'heal')) f.x = before;
+    }
     for (const n of active) {
       const gap = half + width(n) / 2;
       positions.push(n.x + gap + (f.kind === 'crit' ? 26 * k : 0), n.x - gap - (n.kind === 'crit' ? 26 * k : 0));
     }
-    const room = positions.map(x => Math.max(left, Math.min(right, x)))
+    const candidates = positions.map(x => Math.max(left, Math.min(right, x)));
+    const clear = crossesBar ? candidates.filter(x => x + half <= bar.left - 4 || x - left >= bar.right + 4) : candidates;
+    const room = (clear.length ? clear : candidates)
       .filter(x => active.every(n => Math.abs(n.x - x) + .01 >= half + width(n) / 2 +
         ((x > n.x ? f : n).kind === 'crit' ? 26 * k : 0)))
       .sort((a,b) => Math.abs(a - f.x) - Math.abs(b - f.x));
-    f.x = room[0] ?? Math.max(left, Math.min(right, f.x));
+    f.x = room[0] ?? clear[0] ?? candidates[0];
     this.floaters.push(f);
   }
 
