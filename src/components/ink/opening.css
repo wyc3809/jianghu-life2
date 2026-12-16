@@ -6,15 +6,19 @@ main.qd-create {
 .qd-create .qd-art { height:clamp(115px,26dvh,255px); }
 .qd-create p { margin:10px 6%; line-height:1.68; }
 .qd-create h2 { font-size:clamp(24px,6.5vw,31px); }
-.qd-fields { display:grid; grid-template-columns:minmax(0,1fr) 26%; gap:14px; margin:16px 6% 0; }
-.qd-fields label { min-width:0; text-align:start; font-weight:600; font-size:14px; color:#684937; }
-.qd-fields :is(input,select) {
-  display:block; margin-top:3px; width:100%; min-height:44px; padding:5px 8px;
-  border:0; border-bottom:1px solid #9d7758; border-radius:0;
-  background:#f1e5ce80; color:var(--ui-ink); font:16px var(--game-ui-font);
+.qd-signature {
+  display:flex; align-items:center; gap:16px; margin:24px 7% 0;
+  background:var(--ui-underline) right bottom/78% 5px no-repeat;
 }
+.qd-signature span { font:400 23px var(--ui-title); color:var(--ui-red); letter-spacing:.1em; }
+.qd-signature input {
+  min-width:0; flex:1; padding:6px; min-height:46px; border:none;
+  background:transparent; color:var(--ui-ink); text-align:center;
+  font:700 20px/1.5 'Jianghu Wuxia Titles',var(--game-ui-font);
+}
+.qd-signature input::placeholder { font-size:17px; color:#796248; opacity:1; }
 @media(max-height:690px) {
   .qd-create .qd-art { height:18dvh; }
   .qd-create p { font-size:15px; margin:6px 5%; line-height:1.5; }
-  .qd-fields { margin-top:9px; }
+  .qd-signature { margin-top:9px; }
 }

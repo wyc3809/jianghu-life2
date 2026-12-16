@@ -36,9 +36,10 @@ export function InkChapter({state, close, onAction}: {
     if (replay !== null) return showIndex();
     if (action) { close(); onAction(action); return; }
     read(page);
+    if (reply && !done && page < chapterOne.length - 1) close();
   };
   const next = replay !== null ? '返回紀事' : action === 'trial' ? '應戰武館陪練' : action === 'equip' ? '前往人物換裝'
-    : index === 2 ? '入鎮' : index === 14 ? '收卷' : '繼續';
+    : index === 2 ? '入鎮' : index === 14 ? '收卷' : reply ? '返回鎮居' : '繼續';
   return createPortal(<InkModal className="qd-dialog" aria-label="第一章 · 一柄不值錢的刀" onDismiss={close}>
     <section className="qd-paper">
       <header>

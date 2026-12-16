@@ -813,7 +813,7 @@ export function InkPlayScreen({ state }: Props) {
 
           {hasTask && (
             <InkHomeGoals
-              section="task" guideBlocked={guideBlocked}
+              section="task" guideBlocked={guideBlocked || showOnceCoach || dailyGuide.open || dailyTasks || Boolean(sealText)}
               state={state}
               busy={Boolean(combat)}
               onHarvest={() => {
