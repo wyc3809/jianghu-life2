@@ -14,6 +14,7 @@ import { effectiveCultivationRate } from '@core/life/cultivation';
 import { formatSparNumber, sparSavedStage, sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
 import { InkIcon } from './InkIcon';
+import { InkModal } from './InkModal';
 import { idleSilverCap, idleSilverPending, idleSilverPerHour } from '@core/life/idleHarvest';
 
 type Props = {
@@ -34,11 +35,14 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
   const [story, setStory] = useState(false);
   const schedule = useLifeStore(s => s.scheduleChapter);
   const [tasksOpen,setTasksOpen]=useState(false);
+  // 任務詳情一律用彈窗，唔可以喺任務欄內展開推郁演武台（.claude/rules/no-layout-shift.md）
+  const [detailOpen, setDetailOpen] = useState(false);
+  const act = (a: GoalAction) => { setDetailOpen(false); if (a === 'story') { schedule(); setStory(true); } else onAction(a); };
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
   const guide = newbieGuide(state);
   const showGuide = useOnceCoach(state, section === 'task' && !story && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
-  const due = section === 'task' && !busy && !story && !tasksOpen && !guideBlocked && !showGuide && chapterDue(state);
+  const due = section === 'task' && !busy && !story && !tasksOpen && !detailOpen && !guideBlocked && !showGuide && chapterDue(state);
   useEffect(() => {
     if (!due) return;
     const timer = window.setInterval(() => {
@@ -58,14 +62,13 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
   const content = (
     <section className="ink-home-goals" aria-label="當前目標與掛機收益">
       {section === 'task' && showGuide && guide && <InkNewbieGuide key={guide.step} scene={guide.step} home title={guide.title} onDismiss={dismiss}
-        action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => onAction(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
+        action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => act(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
       {section !== 'harvest' && <div className="ink-goal ink-task-bar" aria-label="任務欄">
         <button type="button" className="qd-open" aria-label="主線 · 一柄不值錢的刀" disabled={busy} onClick={() => {schedule();setStory(true);}}>
           <InkIcon name="scroll" size={44} label="主線" className="ink-task-icon" />
         </button>
         <div className="ink-task-main">
-          <details className="ink-task-details" key={goal.id}>
-            <summary aria-label={`任務詳情：${goal.title}`}>
+          <button type="button" className="ink-task-details" aria-haspopup="dialog" aria-label={`任務詳情：${goal.title}`} onClick={() => setDetailOpen(true)}>
               <span className="ink-task-heading">
                 <span className="ink-goal-kicker">{goal.kicker}</span>
                 <span className="ink-goal-title">{goal.title}</span>
@@ -77,21 +80,27 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
                 )}
               </span>
               <span className="ink-task-chevron" aria-hidden>⌃</span>
-            </summary>
-            <div className="ink-task-popover">
-              <p className="ink-task-full-title">{goal.title}</p>
-              <p className="ink-goal-detail">{goal.detail}</p>
-            </div>
-          </details>
+          </button>
         </div>
         <button type="button" className="ink-goal-btn" disabled={busy} onClick={()=>{check();setTasksOpen(true);}}>日常</button>
         {goal.action && (
           <button type="button" className="ink-goal-btn" disabled={busy}
-            onClick={() => onAction(goal.action!)}>
+            onClick={() => act(goal.action!)}>
             {goal.action === 'equip' ? '前往人物' : goal.actionLabel}
           </button>
         )}
       </div>}
+      {detailOpen && createPortal(<InkModal className="ink-task-modal" aria-label="任務詳情" onDismiss={() => setDetailOpen(false)}>
+        <div className="ink-modal-card ink-task-popover">
+          <small className="ink-goal-kicker">{goal.kicker}</small>
+          <p className="ink-task-full-title">{goal.title}</p>
+          <p className="ink-goal-detail">{goal.detail}</p>
+          <footer>
+            <button type="button" className="ink-goal-btn" onClick={() => setDetailOpen(false)}>關閉</button>
+            {goal.action && <button type="button" className="ink-goal-btn" disabled={busy} onClick={() => act(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button>}
+          </footer>
+        </div>
+      </InkModal>, document.body)}
       {story && <InkChapter state={state} close={() => setStory(false)} onAction={onAction} />}
       {tasksOpen && <InkAccountTasks state={state} onClose={()=>setTasksOpen(false)} />}
       {section !== 'task' && <div className="ink-idle-row">

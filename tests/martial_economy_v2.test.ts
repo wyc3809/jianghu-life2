@@ -1,3 +1,4 @@
+import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE } from '../data/redesign/martialEconomyParams';
 import { describe, expect, it } from 'vitest';
 import { createNewLife } from '@core/life/gameState';
 import { emptyAncestry, parseAncestry } from '@core/life/ancestry';
@@ -146,11 +147,11 @@ describe('多人隨機對手與勝場額度',()=>{
       const b:OnlineBattle={id:`b${n++}`,attacker:role==='attack'?'river':opponent,defender:role==='attack'?opponent:'river',winner:'river',startedAt:now,endsAt:now,settledAt:null,before:{river:100,[opponent]:500},after:null,replays:{},characters:{}};
       w.battles.push(b);settleOnlineWorld(w,now);return b;
     };
-    for(let i=0;i<3;i++)expect(win(`a${i}`,'attack').jadeAwards?.river).toBe(120);
+    for(let i=0;i<3;i++)expect(win(`a${i}`,'attack').jadeAwards?.river).toBe(ONLINE_ATTACK_WIN_JADE);
     expect(win('extra','attack').jadeAwards).toBeUndefined();
     expect(win('a0','defend').jadeAwards).toBeUndefined();
-    for(let i=0;i<3;i++)expect(win(`d${i}`,'defend').jadeAwards?.river).toBe(60);
-    expect(w.players.river.jadeEarnedTotal).toBe(540);settleOnlineWorld(w,now+100);expect(w.players.river.jadeEarnedTotal).toBe(540);
+    for(let i=0;i<3;i++)expect(win(`d${i}`,'defend').jadeAwards?.river).toBe(ONLINE_DEFEND_WIN_JADE);
+    expect(w.players.river.jadeEarnedTotal).toBe(3*(ONLINE_ATTACK_WIN_JADE+ONLINE_DEFEND_WIN_JADE));settleOnlineWorld(w,now+100);expect(w.players.river.jadeEarnedTotal).toBe(3*(ONLINE_ATTACK_WIN_JADE+ONLINE_DEFEND_WIN_JADE));
     expect(w.players.cloud.character).toEqual(unchanged);
     expect(onlineJadeProgress(w.players.river,now+86400_000)).toEqual({attackWins:0,defendWins:0});
     expect(w.players.river.jadeDay!.attackWins).toBe(3);

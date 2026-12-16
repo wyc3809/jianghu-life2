@@ -25,7 +25,7 @@ describe('珍品以上兵器獨有漫畫圖',()=>{
   expect(unique).toHaveLength(30);expect(urls.size).toBe(unique.length);expect(hashes.size).toBe(unique.length);
  });
  it('test_weaponArt_凡品良品及非兵器_保留原分類圖和護甲飾品圖片',()=>{
-  expect(low).toHaveLength(33);
+  expect(low).toHaveLength(34);// 含主線紀念「千燈舊刀」
   for(const def of low)expect(equipmentArtUrl(def)).toContain(`/icons/${def.weaponKind}.webp`);
   expect(new Set(low.map(g=>equipmentArtUrl(g))).size).toBe(7);
   for(const def of GEAR_CATALOG.filter(g=>g.slot!=='weapon'))expect(equipmentArtUrl(def)).toContain(`/icons/${def.id}.webp`);

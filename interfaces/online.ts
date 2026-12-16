@@ -27,6 +27,25 @@ export interface OnlinePlayer {
   seasonRewards?: { key: string; tier: number; jade: number; table: string | null }[];
   /** 仇敵名單：守方輸咗入名單 24 小時，可復仇一次 */
   enemies?: { id: string; name: string; until: number; used: boolean }[];
+  /** 頻道山賊獎勵（seq 遞增；前端按 flags.bandit_reward_seq 高水位領一次） */
+  banditRewards?: OnlineBanditReward[];
+}
+export interface OnlineBanditReward { seq: number; room: string; name: string; rank: number; damage: number; silver: number; xpSec: number }
+/** 野外頻道山賊（core/online/bandit.ts） */
+export interface OnlineBandit {
+  room: string;
+  slot: number;
+  hp: number;
+  maxHp: number;
+  damage: Record<OnlineAccountId, number>;
+  names: Record<OnlineAccountId, string>;
+  lastHit: Record<OnlineAccountId, number>;
+  defeatedAt: number | null;
+}
+export interface OnlineBanditView {
+  room: string; name: string; hp: number; maxHp: number; defeated: boolean;
+  nextSpawnAt: number; myDamage: number; nextStrikeAt: number; fighters: number;
+  top: { name: string; damage: number }[];
 }
 export interface OnlineBattle {
   id: string;
@@ -53,6 +72,9 @@ export interface OnlineWorld {
   revision: number;
   players: Record<OnlineAccountId, OnlinePlayer>;
   battles: OnlineBattle[];
+  /** 各野外頻道山賊 */
+  bandits?: Record<string, OnlineBandit>;
+  banditSeq?: number;
 }
 export interface OnlinePeer {
   live?: { joined:boolean; red:boolean; room?: string };
@@ -62,6 +84,8 @@ export interface OnlinePeer {
   tier?: number;
   /** 本季段（0–5） */
   seasonTier?: number;
+  /** 戰力（同主畫面同一公式） */
+  power?: number;
   id: OnlineAccountId;
   name: string;
   rank: number;
@@ -74,6 +98,8 @@ export interface OnlineSnapshot {
   /** 本季段位排行（前 SEASON_BOARD_SIZE 名）同自己名次（未上榜＝null） */
   seasonBoard?: { top: { id: string; name: string; points: number }[]; myRank: number | null; key: string };
   liveBattles?: {id:string;attacker:string;defender:string;startedAt:number;endsAt:number;names:string[]}[];
+  /** 自己所在野外頻道嘅山賊（安全頻道＝null） */
+  bandit?: OnlineBanditView | null;
   room?: { id: string; invite?: string; waiting: boolean };
   serverNow: number;
   revision: number;

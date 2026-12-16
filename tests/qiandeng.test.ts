@@ -1,29 +1,76 @@
 import { expect, it } from 'vitest';
 import { createNewLife } from '../core/life/gameState';
 import { lifeGameStateSchema } from '../interfaces/lifeEngine';
-import { advanceStory, chapterDue, scheduleChapter, chapterOne, storyProgress, storyText } from '../core/life/qiandeng';
+import { advanceStory, chapterDue, chapterEnding, scheduleChapter, chapterOne, sceneChoice, startChapterDuel, storyGoal, storyProgress, storyText, CHAPTER_ONE_BLADE, ENDING_TITLE } from '../core/life/qiandeng';
+import { getGearDef } from '../data/equipment/catalog';
+import { allTitles } from '../core/life/titles';
+import { getPlayerMoves, playerCombatTurn } from '../core/life/combat';
 
-it('十幕均只有甲乙，選擇可存檔，重讀不改獎勵或推進月份', () => {
+it('十三幕均只有甲乙，選擇可存檔，重讀不改獎勵或推進月份', () => {
   const state = createNewLife({seed:57,skipCoach:true});
   const before = structuredClone(state);
-  for (const [i, scene] of chapterOne.entries()) {
-    if (scene.choice) {
-      expect(Object.keys(scene.choice)).toEqual(['甲','乙']);
+  for (const [i] of chapterOne.entries()) {
+    const choice = sceneChoice(i, String(state.character.flags.qd_choices ?? ''));
+    if (choice) {
+      expect(Object.keys(choice)).toEqual(['甲','乙']);
       advanceStory(state,i);
       expect(storyProgress(state).page).toBe(i);
       advanceStory(state,i,'乙');
       advanceStory(state,i,'甲');
     }
+    if (i === 16) {
+      advanceStory(state,i);
+      expect(storyProgress(state).action).toBe('duel');
+      state.character.flags.qd_duel_won = true;
+    }
+    if (i === chapterOne.length - 1) break;
     advanceStory(state,i);
     advanceStory(state,i);
     expect(storyProgress(state).page).toBe(i+1);
   }
   const loaded = lifeGameStateSchema.parse(JSON.parse(JSON.stringify(state)));
-  advanceStory(loaded,15);
-  expect(storyProgress(loaded)).toEqual({page:15, answers:'乙'.repeat(10), action:null});
-  delete state.character.flags.qd_choices;
-  delete state.character.flags.qd_page;
+  advanceStory(loaded,18);
+  expect(storyProgress(loaded)).toEqual({page:19, answers:'乙'.repeat(13), action:null});
+  advanceStory(loaded,19);
+  expect(loaded.character.gear.filter(g => g === CHAPTER_ONE_BLADE)).toHaveLength(1);
+  for (const k of ['qd_choices','qd_page','qd_duel_won']) delete state.character.flags[k];
   expect(state).toEqual(before);
+});
+
+it('線索數決定第十三幕結局，讀完贈紀念刀同稱號', () => {
+  // 線索：第一幕乙、第五幕甲、第六幕乙、第七幕甲
+  expect(chapterEnding('乙甲甲甲甲乙甲')).toBe('sharp');
+  expect(chapterEnding('乙甲甲甲乙甲乙')).toBe('half');
+  expect(chapterEnding('甲甲甲甲乙甲乙')).toBe('dark');
+  expect(storyText(17,'乙甲甲甲甲乙甲')).toContain('刀是我偷的');
+  expect(storyText(17,'乙甲甲甲甲乙甲')).toContain('少了一根指頭');
+  expect(storyText(17,'甲甲甲甲乙甲乙')).toContain('渡口拾到');
+  expect(sceneChoice(17,'甲甲甲甲乙甲乙')?.甲[0]).toBe('去追他');
+  const s = createNewLife({seed:9,skipCoach:true});
+  s.character.flags.qd_page = 18;
+  s.character.flags.qd_choices = '乙甲甲甲甲乙甲甲甲甲甲甲甲';
+  advanceStory(s,18);
+  expect(s.character.flags.qd_ending).toBe('sharp');
+  expect(s.character.gear).toContain(CHAPTER_ONE_BLADE);
+  expect(allTitles(s).some(t => t.label === ENDING_TITLE.sharp)).toBe(true);
+  expect(getGearDef(CHAPTER_ONE_BLADE)?.keepsake).toBe(true);
+});
+
+it('試刀係切磋：贏咗唔使處置對手，主線可以繼續', () => {
+  const s = createNewLife({seed:21,skipCoach:true});
+  s.character.flags.qd_page = 16;
+  s.character.flags.qd_choices = '甲'.repeat(11);
+  advanceStory(s,16,'甲');
+  expect(storyGoal(s)?.action).toBe('duel');
+  startChapterDuel(s);
+  expect(s.pendingCombat?.eventId).toBe('qd_duel');
+  s.pendingCombat!.foe.hp = 1;
+  s.pendingCombat!.player.hp = 99999;
+  const move = getPlayerMoves(s)[0].id;
+  for (let i = 0; i < 40 && s.pendingCombat?.phase === 'player'; i++) playerCombatTurn(s, move);
+  expect(s.character.flags.qd_duel_won).toBe(true);
+  expect(s.pendingCombat?.phase).not.toBe('resolve');
+  expect(storyGoal(s)?.action).toBe('story');
 });
 
 it('布條、行商和腰牌隨路線改變對白', () => {

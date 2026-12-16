@@ -61,6 +61,8 @@ export interface GearDef {
   rarity: GearRarity;
   /** 兵器種類（僅武器槽） */
   weaponKind?: WeaponKind;
+  /** 主線紀念品：唔入鍛造／抽獎池 */
+  keepsake?: boolean;
   attack?: number;
   defense?: number;
   maxHpBonus?: number;
@@ -112,6 +114,18 @@ export const GEAR_CATALOG: GearDef[] = [
     martialBonus: 2,
     combat: { pierce: 0.05 },
     description: '刃口寒光隱現，適合行路。',
+  },
+  {
+    id: 'qiandeng-old-blade',
+    name: '千燈舊刀',
+    slot: 'weapon',
+    rarity: 'fine',
+    weaponKind: 'blade',
+    attack: 10,
+    martialBonus: 2,
+    combat: { pierce: 0.05 },
+    keepsake: true,
+    description: '周百川臨行前所贈。刀不值錢，可握著它的人，得值錢。',
   },
   {
     id: 'pine-armor',
@@ -527,7 +541,7 @@ export function formatGearFullSummary(def: GearDef): string {
 /** 按稀有度分池（百兵譜入咗目錄就自動入池） */
 const POOL_BY_RARITY: Record<GearRarity, string[]> = GEAR_CATALOG.reduce(
   (acc, g) => {
-    acc[g.rarity].push(g.id);
+    if (!g.keepsake) acc[g.rarity].push(g.id);
     return acc;
   },
   { common: [], fine: [], rare: [], epic: [], mythic: [], divine: [] } as Record<GearRarity, string[]>,

@@ -20,6 +20,8 @@ function post(sender:string,body:string,room:string|null,recipient:string|null=n
 let ready:Promise<void>|null=null;
 async function boot(){
   for(const [i,id] of ids.entries()){await svc.execute(id,{action:'liveEnter',clientId:crypto.randomUUID(),data:{name:others[i][0]}});await svc.execute(id,{action:'room',clientId:crypto.randomUUID(),data:{requestId:crypto.randomUUID(),room:others[i][3]}});}
+  // 山道上嘅俠客先圍剿山賊（頻道山賊演示）
+  for(const [i,id] of ids.entries())if(others[i][3]==='road')await svc.execute(id,{action:'bandit',clientId:crypto.randomUUID(),data:{requestId:crypto.randomUUID()}}).catch(()=>{});
   // 保持 NPC 在線
   setInterval(()=>{for(const id of ids)void svc.execute(id,{action:'liveHeartbeat',clientId:'10000000-0000-4000-8000-0000000000'+id.slice(-2),data:{}}).catch(()=>{});},4000);
   post(ids[0],'山道刀匪刷得快，有人一起打黑風寨主嗎？','road',null,6);

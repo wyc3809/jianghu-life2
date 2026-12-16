@@ -4,14 +4,14 @@
  */
 import type { GearRarity } from '@data/equipment/catalog';
 
-/** 六段：分數門檻（含） */
+/** 六段：分數門檻（含）。季末玉石 2026-12-16 玩家揀 ×3（原 30–450），配合 PvP 勝場玉石 120→40 */
 export const SEASON_TIERS: readonly { name: string; min: number; jade: number; table: GearRarity | null }[] = [
-  { name: '初出茅廬', min: 0, jade: 30, table: null },
-  { name: '小有名氣', min: 300, jade: 60, table: null },
-  { name: '一方豪俠', min: 700, jade: 120, table: 'rare' },
-  { name: '名震江湖', min: 1200, jade: 200, table: 'epic' },
-  { name: '一代宗師', min: 1800, jade: 300, table: 'mythic' },
-  { name: '武林至尊', min: 2500, jade: 450, table: 'divine' },
+  { name: '初出茅廬', min: 0, jade: 90, table: null },
+  { name: '小有名氣', min: 300, jade: 180, table: null },
+  { name: '一方豪俠', min: 700, jade: 360, table: 'rare' },
+  { name: '名震江湖', min: 1200, jade: 600, table: 'epic' },
+  { name: '一代宗師', min: 1800, jade: 900, table: 'mythic' },
+  { name: '武林至尊', min: 2500, jade: 1350, table: 'divine' },
 ];
 
 /** 贏：基數 ＋ 每高一段 × 步進，夾喺上下限 */

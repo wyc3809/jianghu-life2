@@ -14,8 +14,9 @@ import {
   currentCultivationTier, nextCultivationLevel, isMinorBreakthrough } from './cultivation';
 import { startCombat } from './combat';
 import { newbieEquipmentDone } from './equipment';
+import { storyGoal } from './qiandeng';
 
-export type GoalAction = 'trial' | 'equip' | 'breakthrough';
+export type GoalAction = 'trial' | 'equip' | 'breakthrough' | 'duel' | 'story';
 
 export interface CurrentGoal {
   id: string;
@@ -43,9 +44,9 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
     if (!f.newbie_trial_won) {
       return {
         id: 'newbie_trial',
-        kicker: '新手 1／3 · 挑戰',
-        title: `試煉：擊敗${NEWBIE_TRIAL.foeName}`,
-        detail: `獲勝可獲得「${reward.name}」，可提升目前裝備的攻擊。`,
+        kicker: '主線 · 第二幕 牆頭上的熟客',
+        title: `與周家武館的${NEWBIE_TRIAL.foeName}過兩招`,
+        detail: `獲勝後周百川會贈你「${reward.name}」，可提升目前裝備的攻擊。`,
         action: 'trial',
         actionLabel: '應戰',
       };
@@ -57,8 +58,8 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
       const to = reward.attack ?? 0;
       return {
         id: 'newbie_equip',
-        kicker: '新手 2／3 · 換裝',
-        title: `換上「${reward.name}」`,
+        kicker: '主線 · 第三幕 舊刀贈少年',
+        title: `換上周百川所贈的「${reward.name}」`,
         detail: `攻擊 ${from} → ${to}（${cur ? `${cur.name}換${reward.name}` : '空手換刀'}），可提升演武台的攻擊。`,
         action: 'equip',
         actionLabel: '換上',
@@ -67,7 +68,9 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
   }
   const tier = currentCultivationTier(state);
   const next = nextCultivationLevel(state);
-  const kicker = newbieActive(state) ? '新手 3／3 · 下一目標' : '當前目標';
+  const kicker = '當前目標';
+  const story = !canAttemptBreakthrough(state) ? storyGoal(state) : null;
+  if (story) return story;
   if (!next) {
     return { id: 'peak', kicker, title: '已至武道巔峰', detail: '繼續過月，闖蕩江湖、傳承家族。' };
   }

@@ -22,6 +22,11 @@ import { SEASON_DROP_TIERS, SEASON_REVENGE_MUL, SEASON_TIERS } from '@data/redes
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
 import { seasonKey, seasonTierIndex } from '@core/online/season';
 import type { GearRarity } from '@data/equipment/catalog';
+import { InkBrushBar } from './InkBrush';
+
+/** 快語：一撳即發（2026-12-16 聊天室體驗） */
+const QUICK_LINES=['抱拳見禮。','久仰大名。','山賊出沒，一起圍剿！','切磋一場如何？','多謝相助。','後會有期。'];
+const clock=(t:number)=>new Date(t).toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false});
 const Battle=lazy(()=>import('./InkAutoBattle').then(m=>({default:m.InkAutoBattle})));
 
 type Tab='here'|'world'|'sect'|'pm';
@@ -45,7 +50,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  const [draft,setDraft]=useState(''),[error,setError]=useState(''),[networkError,setNetworkError]=useState(''),[notice,setNotice]=useState('');
  const [pending,setPending]=useState(false),[connected,setConnected]=useState(false);
  const [confirm,setConfirm]=useState<OnlinePeer|null>(null),[watch,setWatch]=useState<LiveWatch|null>(null),[now,setNow]=useState(Date.now());
- const [seasonOpen,setSeasonOpen]=useState(false),[enemiesOpen,setEnemiesOpen]=useState(false);
+ const [seasonOpen,setSeasonOpen]=useState(false),[enemiesOpen,setEnemiesOpen]=useState(false),[quickOpen,setQuickOpen]=useState(false);
  const [rooms,setRooms]=useState(false),[peersOpen,setPeersOpen]=useState(false),[actor,setActor]=useState<{peer:OnlinePeer;messageId?:string}|null>(null);
  const busy=useRef(false),refreshing=useRef(false),refreshAgain=useRef(false),alive=useRef(true),epoch=useRef(0),offset=useRef(0);
  const joinedRef=useRef(false),renewRequested=useRef(false),entryWanted=useRef(true),nameRef=useRef(name),backRef=useRef(onBack);
@@ -132,6 +137,10 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  useEffect(()=>{epoch.current++;setChat(previous=>({messages:[],blocked:previous.blocked}));if(joined)void refresh();},[channelKey,joined,refresh]);
  // 季末獎勵：鍛造台按賽季鍵領一次（玉石已由伺服器入帳）
  useEffect(()=>{const lines=useLifeStore.getState().seasonRewardClaim(snapshot?.me.seasonRewards);if(lines.length)setNotice(lines.join(' '));},[snapshot?.me.seasonRewards]);
+ // 頻道山賊獎勵：伺服器按 seq 記錄，前端高水位領一次（銀兩、修為）
+ useEffect(()=>{const lines=useLifeStore.getState().banditRewardClaim(snapshot?.me.banditRewards);if(lines.length)setNotice(lines.join(' '));},[snapshot?.me.banditRewards]);
+ // 浮層提示幾秒後自動收起
+ useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),4200);return()=>clearTimeout(t);},[notice]);
  useEffect(()=>{const el=logRef.current;if(el&&el.scrollHeight-el.scrollTop-el.clientHeight<180)el.scrollTop=el.scrollHeight;},[chat.messages]);
  const run=async(fn:()=>Promise<void>)=>{
   if(busy.current)return;busy.current=true;setPending(true);setError('');setNotice('');
@@ -143,6 +152,10 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  };
  const peers=snapshot?.peers.filter(p=>p.live?.joined)??[];
  const here=peers.filter(p=>roomOf(p)===myRoom.id);
+ const hereOnline=here.filter(p=>p.online).length;
+ const bandit=myRoom.wild?snapshot?.bandit??null:null;
+ const strikeWait=bandit?Math.max(0,Math.ceil((bandit.nextStrikeAt-now)/1000)):0;
+ const send=(body:string)=>channel&&run(async()=>{await liveCommand('send',{body,...channel});});
  const peerOf=(id:string)=>snapshot?.peers.find(p=>p.id===id);
  const protection=me?Math.max(0,Math.ceil((me.protectedUntil-now)/1000)):0;
  const canFight=(p:OnlinePeer)=>myRoom.wild&&roomOf(p)===myRoom.id&&p.id!==me?.id&&!me?.busy&&!p.busy&&p.online&&p.protectedUntil<=now;
@@ -159,24 +172,34 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  return <section className="ink-panel ink-online ink-live" aria-label="同遊江湖">
   <button type="button" className="ink-jianghu-back" onClick={onBack}>{backLabel}</button>
   <header className="live-heading"><h2>同遊江湖</h2>{joined&&<small role="status">{connected?'已連線':'重新連線中'}</small>}</header>
-  {(error||networkError)&&<p role="alert" className="live-feedback">{error||networkError} <button type="button" onClick={()=>void refresh()}>重新連線</button></p>}
-  {notice&&<p role="status" className="live-feedback">{notice}</p>}
+  {(error||networkError)&&<p role="alert" className="live-feedback live-toast is-alert">{error||networkError} <button type="button" onClick={()=>void refresh()}>重新連線</button></p>}
+  {notice&&<p role="status" className="live-feedback live-toast">{notice}</p>}
   {!joined?<div className="live-intro"><p role="status">{error||networkError?'未能入席，連線恢復後可再試。':'正在走入同遊江湖……'}</p></div>:<>
    <div className={`live-room${myRoom.wild?' is-wild':''}`}>
     <div className="live-room-main">
      <strong>{myRoom.name}{myRoom.wild?<span className="live-tag is-wild">野外 · 可開紅</span>:<span className="live-tag">安全</span>}</strong>
-     <small>此地 <b>{here.length}</b> 人掛機 · 每分鐘銀兩 <b>+{rate}</b>{myRoom.wild?<>（×{WILD_SILVER_MUL}）· 修為 <b>×{WILD_XP_MUL}</b></>:''}</small>
+     <small>此地 <b>{hereOnline}</b> 人在線 · 每分鐘銀兩 <b>+{rate}</b>{myRoom.wild?<>（×{WILD_SILVER_MUL}）· 修為 <b>×{WILD_XP_MUL}</b></>:''}</small>
      <small>{me!.character.name} · 第 {me!.rank} 名{protection?` · 戰敗保護 ${protection} 秒`:me!.busy?' · 交手中':''}</small>
      <small className="live-season-line"><button type="button" className="live-season-chip" onClick={()=>setSeasonOpen(true)}><i>段</i>{SEASON_TIERS[seasonTier]!.name} · {season?.points??0} 分</button>
       {enemies.length>0&&<button type="button" className="live-enemy-chip" onClick={()=>setEnemiesOpen(true)}>仇敵 {enemies.length}</button>}</small>
     </div>
     <div className="live-room-acts">
      <button type="button" className="online-frame" disabled={pending||Boolean(me!.busy)||legacy} onClick={()=>setRooms(true)}>換頻道</button>
-     <button type="button" className="online-frame" onClick={()=>setPeersOpen(true)}>此地 {here.length} 人</button>
+     <button type="button" className="online-frame" onClick={()=>setPeersOpen(true)}>此地 {hereOnline} 人在線</button>
     </div>
     {legacy&&<p className="live-room-warn">頻道功能待伺服器更新，暫時只開放江湖公頻。</p>}
     {myRoom.wild&&<p className="live-room-warn">身處野外：同頻道俠客可以向你出手，你亦可以挑戰他人。勝負只影響名次，不受傷、不掉裝。離線會自動回到{liveRoom(LIVE_SAFE_ROOM).name}。</p>}
    </div>
+   {bandit&&<section className={`live-bandit${bandit.defeated?' is-down':''}`} aria-label="頻道山賊">
+    <header><strong>{bandit.name}</strong><small>{bandit.defeated?`已被擊退 · ${clock(bandit.nextSpawnAt)} 再現`:`${bandit.fighters} 人圍剿 · ${clock(bandit.nextSpawnAt)} 前未倒便逃走`}</small></header>
+    <InkBrushBar pct={bandit.hp/Math.max(1,bandit.maxHp)*100} tone="cinnabar"/>
+    <div className="live-bandit-row">
+     <small>氣血 {bandit.hp.toLocaleString('zh-Hant')}／{bandit.maxHp.toLocaleString('zh-Hant')} · 你造成 {bandit.myDamage.toLocaleString('zh-Hant')}{bandit.top.length?` · 首位 ${bandit.top[0]!.name}`:''}</small>
+     <button type="button" className="online-frame is-hot" disabled={pending||bandit.defeated||strikeWait>0||Boolean(me!.busy)}
+      onClick={()=>void run(async()=>{const r=await liveCommand<{damage:number;defeated:boolean}>('bandit',{});setNotice(r.defeated?`你補上最後一擊（${r.damage}），${bandit.name}落荒而逃！獎勵按傷害分派。`:`你出手造成 ${r.damage} 傷害。`);})}>
+      {bandit.defeated?'已擊退':strikeWait>0?`調息 ${Math.floor(strikeWait/60)}:${String(strikeWait%60).padStart(2,'0')}`:'出手'}</button>
+    </div>
+   </section>}
    {onActivities&&<nav className="live-activities" aria-label="同遊活動"><button type="button" className="online-frame" onClick={()=>onActivities('guild')}>江湖幫會</button><button type="button" className="online-frame" onClick={()=>onActivities('sectWar')}>門派會武</button><button type="button" className="online-frame" onClick={()=>onActivities('opponents')}>隨機對戰</button><button type="button" className="online-frame" onClick={()=>onActivities('main')}>修行與戰報</button></nav>}
    <div className="live-tabs" role="tablist" aria-label="聊天頻道">{tabs.map(t=><button key={t.id} type="button" role="tab" aria-selected={tab===t.id} className={tab===t.id?'is-on':''} disabled={t.disabled} onClick={()=>setTab(t.id)}>{t.label}{t.id==='pm'&&pm?` · ${nameById(pm)}`:''}</button>)}</div>
    <div ref={logRef} className="live-chat" role="log" aria-label="對話紀錄" aria-relevant="additions text">
@@ -191,28 +214,42 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    </div>
    <form className="live-compose" onSubmit={e=>{e.preventDefault();if(!draft.trim()||!channel)return;const body=draft;void run(async()=>{await liveCommand('send',{body,...channel});setDraft('');inputRef.current?.focus();});}}>
     <textarea ref={inputRef} id="live-message" aria-label="發言" maxLength={300} rows={1} value={draft} onChange={e=>setDraft(e.target.value)} placeholder={!channel?'先選一位俠客':tab==='pm'?`傳書給${nameById(pm)}……`:'說點什麼……'} disabled={!channel}/>
+    <button type="button" className="ink-btn" aria-haspopup="dialog" disabled={pending||!connected||!channel} onClick={()=>setQuickOpen(true)}>快語</button>
     <button type="submit" className="ink-btn ink-btn--primary" disabled={pending||!draft.trim()||!connected||!channel}>發送</button>
    </form>
   </>}
+  {quickOpen&&<InkPersonSheet title="快語" onClose={()=>setQuickOpen(false)}>
+   <div className="live-quick">{QUICK_LINES.map(line=><button key={line} type="button" className="online-frame" disabled={pending||!channel} onClick={()=>{setQuickOpen(false);void send(line);}}>{line}</button>)}</div>
+  </InkPersonSheet>}
   {rooms&&me&&<InkPersonSheet title="換頻道" onClose={()=>setRooms(false)}>
    <p className="live-room-note">頻道即江湖地點。標明「野外」的頻道可以開紅，在線銀兩 ×{WILD_SILVER_MUL}、修為 ×{WILD_XP_MUL}（同遊頁開著時）；離線會自動回到{liveRoom(LIVE_SAFE_ROOM).name}。</p>
    <div className="live-room-scroll">{[false,true].map(wild=><section key={String(wild)} className="live-room-group"><h3>{wild?'野外（可開紅）':'安全'}</h3>
-    {LIVE_ROOMS.filter(r=>r.wild===wild).map(r=>{const count=peers.filter(p=>roomOf(p)===r.id).length,locked=myTier<r.minTier,current=r.id===myRoom.id;
+    {LIVE_ROOMS.filter(r=>r.wild===wild).map(r=>{const count=peers.filter(p=>roomOf(p)===r.id&&p.online).length,locked=myTier<r.minTier,current=r.id===myRoom.id;
      return <button key={r.id} type="button" className={`live-room-row${current?' is-current':''}`} disabled={pending||current||locked}
       onClick={()=>void run(async()=>{const done=await liveCommand<{room:string}>('room',{room:r.id});hereRoom.current=done.room;setRooms(false);setTab('here');setChat(previous=>({messages:[],blocked:previous.blocked}));})}>
       <strong>{r.name}<span className={`live-tag${r.wild?' is-wild':''}`}>{r.wild?'野外':'安全'}</span></strong>
-      <small>{count} 人 · 銀兩 +{ONLINE_TEST.onlineSilverPerMinute*(r.wild?WILD_SILVER_MUL:1)}／分{r.id===LIVE_SAFE_ROOM?' · 離線回到此處':''}</small>
+      <small>{count} 人在線 · 銀兩 +{ONLINE_TEST.onlineSilverPerMinute*(r.wild?WILD_SILVER_MUL:1)}／分{r.id===LIVE_SAFE_ROOM?' · 離線回到此處':''}</small>
       <em>{current?'此處':locked?`${tierName(r.minTier)}解鎖`:'前往'}</em>
      </button>;})}
    </section>)}</div>
   </InkPersonSheet>}
-  {peersOpen&&me&&<InkPersonSheet title={`${myRoom.name} · ${here.length} 人`} onClose={()=>setPeersOpen(false)}>
-   <div className="live-peer-list">{here.filter(p=>p.id!==me.id).map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><small>{tierName(p.tier)} · 第 {p.rank} 名 · {p.online?'在線':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
+  {peersOpen&&me&&<InkPersonSheet title={`${myRoom.name} · ${hereOnline} 人在線`} onClose={()=>setPeersOpen(false)}>
+   <div className="live-peer-list">{here.filter(p=>p.id!==me.id).map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><small>{tierName(p.tier)}{p.power!==undefined?` · 戰力 ${p.power.toLocaleString('zh-Hant')}`:''} · 第 {p.rank} 名 · {p.online?'在線':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
     <div className="live-peer-actions"><button type="button" className="online-frame" onClick={()=>openPm(p.id)}>私訊</button>{myRoom.wild&&<button type="button" className="online-frame is-hot" disabled={pending||!canFight(p)} onClick={()=>setConfirm(p)}>切磋</button>}</div></article>)}
     {here.length<=1&&<p className="live-chat-empty">此地暫無其他俠客。</p>}</div>
   </InkPersonSheet>}
   {actor&&me&&<InkPersonSheet title={actor.peer.name} onClose={()=>setActor(null)}>
-   <p className="live-room-note">{tierName(actor.peer.tier)} · 第 {actor.peer.rank} 名 · {liveRoom(actor.peer.live?.room).name}{liveRoom(actor.peer.live?.room).wild?'（野外）':''}</p>
+   <div className="live-card">
+    <AppearanceBadge character={actor.peer} size={64} seasonTier={actor.peer.seasonTier}/>
+    <dl>
+     <div><dt>境界</dt><dd>{tierName(actor.peer.tier)}</dd></div>
+     <div><dt>段位</dt><dd>{SEASON_TIERS[actor.peer.seasonTier??0]!.name}</dd></div>
+     <div><dt>戰力</dt><dd>{actor.peer.power!==undefined?actor.peer.power.toLocaleString('zh-Hant'):'—'}</dd></div>
+     <div><dt>門派</dt><dd>{actor.peer.sectId?getSectContent(actor.peer.sectId)?.name??'—':'無門無派'}</dd></div>
+     <div><dt>名次</dt><dd>第 {actor.peer.rank} 名</dd></div>
+     <div><dt>身處</dt><dd>{liveRoom(actor.peer.live?.room).name}{liveRoom(actor.peer.live?.room).wild?'（野外）':''} · {actor.peer.online?'在線':'離線'}</dd></div>
+    </dl>
+   </div>
    <div className="live-actor-acts">
     <button type="button" className="online-frame" onClick={()=>openPm(actor.peer.id)}>私訊</button>
     {myRoom.wild&&<button type="button" className="online-frame is-hot" disabled={pending||!canFight(actor.peer)} onClick={()=>{setConfirm(actor.peer);setActor(null);}}>切磋</button>}

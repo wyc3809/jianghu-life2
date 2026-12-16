@@ -18,6 +18,8 @@ body dialog.qd-dialog::backdrop { background:#1f241fd6; }
 }
 .qd-paper p { margin:9px 6%; white-space:pre-line; text-align:start; font-size:clamp(16px,4.4vw,18px); line-height:1.8; }
 .qd-paper aside { margin:14px 6%; color:#336452; line-height:1.6; font-size:14px; }
+.qd-reward { list-style:none; margin:10px 6%; padding:10px 12px; border:1px solid #96382a40; color:#336452; font:700 15px/1.7 var(--game-ui-font); text-align:start; }
+.qd-reward li::before { content:"・"; color:#96382a; }
 .qd-paper footer { align-items:stretch; padding-top:6px; }
 .qd-paper footer button {
   position:relative; isolation:isolate; flex:1; min-width:0; min-height:54px;

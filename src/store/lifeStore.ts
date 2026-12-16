@@ -97,6 +97,8 @@ export interface LifeStore {
   /** 舊入口兼容，人物介面改用五格裝備。 */
   /** 新手試煉：開打（贏咗得有用裝備） */
   startNewbieTrial: () => void;
+  /** 主線第十二幕〈試刀〉 */
+  startChapterDuel: () => void;
   combatSetInternalMode: (modeId: string | null) => void;
   combatResolveFoe: (disposition: CombatFoeDisposition) => void;
   clearResult: () => void;
@@ -116,6 +118,8 @@ export interface LifeStore {
   worldBossClaim: () => string[];
   /** 多人季末獎勵：領鍛造台（玉石由伺服器入帳），回傳敘事行 */
   seasonRewardClaim: (rewards: import('@core/life/seasonRewards').SeasonRewardRecord[] | undefined) => string[];
+  /** 頻道山賊獎勵（伺服器 banditRewards，高水位領一次） */
+  banditRewardClaim: (rewards: import('@interfaces/online').OnlineBanditReward[] | undefined) => string[];
   /** 世界首領挑戰一次（shared＝全服模式由伺服器計好嘅結果） */
   worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean }) =>
     | { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean }

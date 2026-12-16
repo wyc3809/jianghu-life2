@@ -196,8 +196,7 @@ body .scroll-shell--play .ink-codex-banners button[aria-selected='true']::before
 body .scroll-shell--play .ink-codex-pulls > button { position:relative; background:var(--ui-fiber) center/384px repeat,var(--ui-paper); color:var(--ui-red); border-color:transparent; border-image:var(--ui-frame) 48 / 6px / 0 stretch; box-shadow:none; }
 body .scroll-shell--play .ink-codex-pulls > button + button { background:var(--ui-brush) center/100% 100% no-repeat; color:#fff8e9; border-image:none; }
 body .ink-settings-toggle.is-on { background:var(--ui-caption) center/100% 100% no-repeat; border-color:transparent; color:var(--ui-ink); }
-/* 任務浮層保留原來的絕對定位，紙框不推動演武及主頁。 */
-body .ink-task-popover { position:absolute; }
+/* 任務詳情改為彈窗（.claude/rules/no-layout-shift.md），紙框不推動演武及主頁。 */
 body .scroll-shell--play.scroll-shell--gacha .ink-panel.ink-codex-page { border-color:transparent; background:var(--ui-fiber) center/384px repeat,var(--ui-paper); }
 body .scroll-shell--play.scroll-shell--gacha .ink-panel.ink-codex-page::before { display:block; }
 body .ink-online .online-frame::before { border-width:6px; border-image:var(--ui-frame) 48 / 1 / 0 stretch; background:var(--ui-fiber) center/384px repeat,var(--ui-paper); }

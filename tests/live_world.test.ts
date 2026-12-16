@@ -117,3 +117,14 @@ it('test_live_直接重入_保留頻道名次銀兩及敗方保護',async()=>{
  }
  expect(joined.me.protectedUntil).toBeGreaterThan(joined.serverNow);
 });
+it('test_live_bandit_野外頻道出手經伺服器_收據重試唔會打兩次',async()=>{
+ const f=fixture();await f.wild(0);await f.join(1);
+ const first=await f.call(0,'bandit',{requestId:req(50)}) as {damage:number};
+ const again=await f.call(0,'bandit',{requestId:req(50)}) as {damage:number};
+ expect(again).toEqual(first);
+ const snap=await f.call(0,'world') as OnlineSnapshot;
+ expect(snap.bandit?.myDamage).toBe(first.damage);
+ await expect(f.call(1,'bandit',{requestId:req(51)})).rejects.toMatchObject({status:409});
+ expect((await f.call(1,'world') as OnlineSnapshot).bandit).toBeNull();
+ expect(snap.peers.find(p=>p.id===ids[1])?.power).toBeGreaterThan(0);
+});

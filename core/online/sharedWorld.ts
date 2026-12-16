@@ -6,9 +6,11 @@ import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
 import { applyOnlineCommand, parseOnlineCommand, compatibleReceiptInput, OnlineError, selectOnlineOpponent, startOnlineBattle } from './commands';
 import { createOnlineFixture } from './fixtures';
 import { settleOnlineWorld } from './rules';
-import type { LifeCharacter } from '@interfaces/lifeEngine';
+import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
+import { combatRating } from '../life/combatRating';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, liveRoom } from '@data/redesign/liveRoomParams';
 import { liveEnemy, seasonBoard, seasonTierIndex } from './season';
+import { BanditError, banditView, ensureBandits, strikeBandit } from './bandit';
 
 export interface SharedWorld {
   revision: number;
@@ -25,7 +27,7 @@ export interface SharedRepository {
   /** 世界、戰報及收據喺同一Postgres交易CAS提交。 */
   save(state: SharedWorld, expected: number, battles: OnlineBattle[], receipt: WorldReceipt | null): Promise<boolean>;
 }
-const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'red', 'attack', 'room', 'revenge']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
+const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'red', 'attack', 'room', 'revenge', 'bandit']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
 const empty = z.object({}).strict();
 const registration = z.object({ name: z.string().trim().min(1).max(12).regex(/^[\p{L}\p{N}·]+$/u) }).strict();
 
@@ -49,6 +51,7 @@ export class SharedWorldService {
       const { world, presence } = state.payload;
       const dueBattle=world.battles.some(b=>b.settledAt===null&&b.endsAt<=now);
       settleOnlineWorld(world, now);
+      ensureBandits(world, now);
       if (input.action === 'register'||input.action === 'liveEnter') {
         const { name } = registration.parse(data);
         const profile=this.repo.profile ? await this.repo.profile(user) : undefined;
@@ -91,14 +94,19 @@ export class SharedWorldService {
         return sharedSnapshot(world,user,now,history,confirmed);
       }
       let result: unknown, receipt: WorldReceipt | null = null;
-      if (input.action === 'challenge' || input.action === 'claim' || input.action === 'loadout'||input.action==='red'||input.action==='attack'||input.action==='room'||input.action==='revenge') {
-        const command = input.action==='revenge'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):input.action==='room'?z.object({requestId:z.string().uuid(),room:z.enum(LIVE_ROOMS.map(r=>r.id) as [string,...string[]])}).strict().parse(data):input.action==='red'?z.object({requestId:z.string().uuid(),enabled:z.boolean()}).strict().parse(data):input.action==='attack'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):parseOnlineCommand(input.action, data), signature = JSON.stringify({ action: input.action, ...command });
+      if (input.action === 'challenge' || input.action === 'claim' || input.action === 'loadout'||input.action==='red'||input.action==='attack'||input.action==='room'||input.action==='revenge'||input.action==='bandit') {
+        const command = input.action==='bandit'?z.object({requestId:z.string().uuid()}).strict().parse(data):input.action==='revenge'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):input.action==='room'?z.object({requestId:z.string().uuid(),room:z.enum(LIVE_ROOMS.map(r=>r.id) as [string,...string[]])}).strict().parse(data):input.action==='red'?z.object({requestId:z.string().uuid(),enabled:z.boolean()}).strict().parse(data):input.action==='attack'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):parseOnlineCommand(input.action, data), signature = JSON.stringify({ action: input.action, ...command });
         const old = await this.repo.receipt(user, command.requestId);
         if (old) {
           if (compatibleReceiptInput(old.input) !== signature) throw new OnlineError(409, '同一指令編號不可變更內容。');
           result = old.result;
         } else {
-          if(input.action==='revenge'){
+          if(input.action==='bandit'){
+            // 頻道山賊：同頻道共用一條血，每人五分鐘一擊
+            if(me.busy)throw new OnlineError(409,'交手結束後才可出手。');
+            try{result=strikeBandit(world,now,user,(entropy.seed>>>0)/2**32);}
+            catch(e){if(e instanceof BanditError)throw new OnlineError(409,e.message);throw e;}
+          }else if(input.action==='revenge'){
             // 復仇：仇敵名單 24 小時內一次；唔理頻道、在線同對方戰敗保護
             const target=z.object({target:z.string().uuid()}).parse(data).target,entry=liveEnemy(me,target,now),other=world.players[target];
             if(!entry||!other)throw new OnlineError(409,'仇敵名單已過期，或已經復仇。');
@@ -154,10 +162,15 @@ export class SharedWorldService {
   }
 }
 
+/** 聊天室名帖戰力（同主畫面戰力同一公式）；舊角色資料唔齊就唔顯示 */
+function peerPower(c: LifeCharacter): number | undefined {
+  try { return combatRating({ character: c } as LifeGameState); } catch { return undefined; }
+}
+
 /** 只回傳自己戰報／收據及其他玩家可公開嘅身份與排名。 */
 export function sharedSnapshot(world: OnlineWorld, user: string, now: number, battles: OnlineBattle[], confirmedRequests: string[]): OnlineSnapshot {
-  return structuredClone({ serverNow: now, revision: world.revision, me: world.players[user], population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now),
-    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), live:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
+  return structuredClone({ serverNow: now, revision: world.revision, me: world.players[user], population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now), bandit: banditView(world, user, now),
+    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), live:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(p.character), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
     liveBattles: world.battles.filter(b=>b.mode==='red').map(b=>({id:b.id,attacker:b.attacker,defender:b.defender,startedAt:b.startedAt,endsAt:b.endsAt,names:[b.characters[b.attacker].name,b.characters[b.defender].name]})),
     battles: [...world.battles.filter(b=>b.attacker===user||b.defender===user),...battles].filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i), confirmedRequests, params: { protectionMs: ONLINE_TEST.protectionMs, onlineSilverPerMinute: ONLINE_TEST.onlineSilverPerMinute, offlineSilverPerMinute: ONLINE_TEST.offlineSilverPerMinute, offlineCapMs: ONLINE_TEST.offlineCapMs },
   });
