@@ -247,6 +247,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
       const hb = heroBarRef.current;
       if (hb) {
         const left = Math.max(6, a.heroX + 18 - hb.offsetWidth);
+        stage.setHeroBar(left, a.heroHeadY - 12, hb.offsetWidth, hb.offsetHeight);
         hb.style.transform = `translate(${left.toFixed(1)}px, ${(a.heroHeadY - 12).toFixed(1)}px)`;
       }
       const fb = foeBarRef.current;
