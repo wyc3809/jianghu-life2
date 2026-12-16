@@ -1,3 +1,4 @@
+import { advanceStory } from '@core/life/qiandeng';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { awardSparStageForgeTable } from '@core/life/forge';
 import { useAncestryStore } from '../ancestryStore';
@@ -84,6 +85,7 @@ export function createProgressionSlice(
   | 'recruitDisciple'
   | 'teachDisciple'
   | 'takePill'
+  | 'readChapter'
   | 'tickCultivation'
   | 'sparStrike'
   | 'sparFoeDefeated'
@@ -412,6 +414,15 @@ export function createProgressionSlice(
           deltas: [],
         },
       });
+    },
+
+    readChapter: (page, answer) => {
+      const { state } = get();
+      if (!state) return;
+      const next = produce(state, draft => { advanceStory(draft, page, answer); });
+      if (next === state) return;
+      set({ state: next });
+      void save(next, true);
     },
 
     takePill: () => {
