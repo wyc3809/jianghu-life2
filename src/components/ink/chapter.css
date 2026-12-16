@@ -15,8 +15,17 @@ body dialog.qd-dialog::backdrop { background:#1f241fd6; }
 .qd-paper p { margin:9px 6%; white-space:pre-line; text-align:start; font-size:clamp(16px,4.4vw,18px); line-height:1.8; }
 .qd-paper aside { margin:14px 6%; color:#336452; line-height:1.6; font-size:14px; }
 .qd-paper footer { align-items:stretch; padding-top:6px; }
-.qd-paper footer button { flex:1; min-height:54px; padding:8px; background:linear-gradient(95deg,#caddce94,#e7f0e4e0),var(--ui-fiber) center/300px; color:#204c40; font-size:15px; }
-.qd-paper footer button:last-child { background:var(--ui-brush) center/100% 100% no-repeat; color:#fff9ef; }
+.qd-paper footer button {
+  position:relative; isolation:isolate; flex:1; min-width:0; min-height:54px;
+  padding:8px; color:#fff9ef; font-size:15px; text-wrap:balance;
+}
+.qd-paper footer button::before {
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:var(--ui-brush) center/100% 100% no-repeat;
+}
+.qd-paper footer button:first-child:not(:only-child)::before {
+  filter:hue-rotate(155deg) saturate(.72) brightness(.93);
+}
 .qd-paper footer b { margin-right:6px; }
 .qd-log { padding:12px 5%; }
 .qd-log button { width:100%; display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid #95693442; }
