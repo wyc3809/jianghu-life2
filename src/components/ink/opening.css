@@ -10,15 +10,21 @@ main.qd-create {
   display:flex; align-items:center; gap:16px; margin:24px 7% 0;
   background:var(--ui-underline) right bottom/78% 5px no-repeat;
 }
-.qd-signature span { font:400 23px var(--ui-title); color:var(--ui-red); letter-spacing:.1em; }
+.qd-signature span { font:700 20px 'Jianghu Wuxia Titles','Jianghu Names',var(--game-ui-font); color:var(--ui-red); letter-spacing:.1em; }
 .qd-signature input {
   min-width:0; flex:1; padding:6px; min-height:46px; border:none;
   background:transparent; color:var(--ui-ink); text-align:center;
-  font:700 20px/1.5 'Jianghu Wuxia Titles',var(--game-ui-font);
+  font:700 20px/1.5 'Jianghu Wuxia Titles','Jianghu Names',var(--game-ui-font);
 }
 .qd-signature input::placeholder { font-size:17px; color:#796248; opacity:1; }
 @media(max-height:690px) {
   .qd-create .qd-art { height:18dvh; }
   .qd-create p { font-size:15px; margin:6px 5%; line-height:1.5; }
   .qd-signature { margin-top:9px; }
+}
+.qd-signature input:focus {
+  outline:none;
+  caret-color:var(--ui-red);
+  background:linear-gradient(transparent 40%, #a43c3014);
+  box-shadow:inset 0 -2px var(--ui-red);
 }
