@@ -1,3 +1,5 @@
+import { StoryChoice } from './InkSwipePanel';
+import '../../assets/fonts/names/names.css';
 import { useState } from 'react';
 import { chapterOne, type Answer } from '@core/life/qiandeng';
 import { memories } from '@core/life/qiandengOrigin';
@@ -43,9 +45,9 @@ export function InkCreateScreen() {
           <AppearanceBadge character={{appearance}} size={38}/>造型
         </button>
       </header>
-      <article key={round}>
+      {picks === null ? <>
+      <article>
         <div className="qd-art"><img src={inkArtUrl(art)} alt=""/></div>
-        {picks === null ? <>
           <small>立卷 · 千燈鎮</small>
           <h2>一柄不值錢的刀</h2>
           <p>你在千燈鎮長大。山外的仗打了十幾年，鎮上卻連個偷雞的賊也少見。</p>
@@ -54,17 +56,15 @@ export function InkCreateScreen() {
             <span>姓名</span>
             <input value={name} onChange={e => setName(e.target.value)} placeholder="留空則隨機取名" maxLength={8}/>
           </label>
-        </> : <>
+      </article>
+      <footer><button type="button" onClick={() => setPicks('')}>翻開少時</button></footer>
+      </> : <StoryChoice key={round} labels={{甲:memory.options.甲[0], 乙:memory.options.乙[0]}} onPick={choose}>
+          <div className="qd-art"><img src={inkArtUrl(art)} alt=""/></div>
           <small>少時往事 · {round + 1}／{memories.length}</small>
           <h2>{intro.title}</h2>
           <p>{round === 2 ? '鎮上藏不住事。誰家昨晚買了半斤肉，隔天一早，半條街都能說出他家請了誰。可周師傅藏了柄刀，連武館的弟子都不曉得。' : intro.body}</p>
           <p>{memory.scene}</p>
-        </>}
-      </article>
-      <footer>{picks === null ? <button type="button" onClick={() => setPicks('')}>翻開少時</button>
-        : (['甲','乙'] as Answer[]).map(key =>
-          <button type="button" key={key} onClick={() => choose(key)}><b>{key}</b>{memory.options[key][0]}</button>)}
-      </footer>
+      </StoryChoice>}
       {appearanceOpen && <InkAppearancePicker appearance={appearance} onConfirm={value => {setAppearance(value);return true;}} onClose={() => setAppearanceOpen(false)}/>}
     </main>
   );

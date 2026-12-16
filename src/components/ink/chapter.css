@@ -3,7 +3,7 @@ body dialog.qd-dialog { position:fixed; inset:0; margin:auto; padding:0; border:
 body dialog.qd-dialog::backdrop { background:#1f241fd6; }
 .qd-paper { box-sizing:border-box; display:flex; flex-direction:column; height:100%; padding:max(6px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom)); background:var(--ui-fiber) center/380px repeat,#fffaf0; text-align:center; }
 .qd-paper header,.qd-paper footer { display:flex; align-items:center; justify-content:space-between; flex:none; gap:6px; padding:0 12px; }
-.qd-paper button { border:0; background:none; color:#3a4035; min-height:44px; font:600 14px/1.4 var(--game-ui-font); cursor:pointer; }
+.qd-paper button:where(:not(.ink-choice)) { border:0; background:none; color:#3a4035; min-height:44px; font:600 14px/1.4 var(--game-ui-font); cursor:pointer; }
 .qd-paper header span,.qd-paper small,.qd-paper strong,.qd-log b { color:#96382a; font-size:14px; letter-spacing:.08em; }
 .qd-paper header button { padding:0; min-width:66px; }
 .qd-paper article,.qd-log { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:12px; }
@@ -43,3 +43,11 @@ body dialog.qd-dialog::backdrop { background:#1f241fd6; }
 }
 @keyframes qd-glow {from{opacity:0}to{opacity:1}}
 @keyframes qd-rain {to{background-position:-33px 96px}}
+
+.qd-paper .qd-event {
+  display:flex; flex:1; min-height:0; padding:4px 12px 0; overflow:hidden;
+}
+.qd-event .ink-event--focus { min-width:0; }
+.qd-event .ink-choice-list--dock { padding-bottom:0; }
+.qd-event .ink-swipe-card article p { margin-inline:3%; }
+.qd-event .ink-swipe-card img { -webkit-user-drag:none; }

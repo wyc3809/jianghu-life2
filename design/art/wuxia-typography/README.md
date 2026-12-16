@@ -22,3 +22,9 @@ python scripts/art/build_game_title_font.py
 ```
 
 腳本固定來源commit及SHA256，先驗全字形再輸出；可用 `--source` 同 `--license` 指定已下載來源作離線重建。改文案時要重建子集及更新manifest，唔用字體名稱存在就假設所有繁字都有。
+
+### 立卷姓名補字（EA0.133.4）
+
+姓名標籤、提示同輸入文字沿用文楷。標題子集未收錄嘅人名用字，按 Unicode 範圍載入同版 LXGW WenKai TC Bold，來源同授權見上方。呢組補字只用喺立卷姓名。字源以外嘅字符沿用系統後備字體。
+
+用 font-manifest.json 記錄嘅原版 TTF 執行 `python scripts/art/build_name_font.py /path/to/LXGWWenKaiTC-Bold.ttf`，會核對 SHA256 同輸出 src/assets/fonts/names。

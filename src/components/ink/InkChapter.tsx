@@ -1,12 +1,12 @@
+import { StoryChoice } from './InkSwipePanel';
 import { memoryLines } from '@core/life/qiandengOrigin';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { chapterOne, choiceIndex, storyProgress, storyText, type Answer } from '@core/life/qiandeng';
 import type { GoalAction } from '@core/life/goals';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { useLifeStore } from '../../store/lifeStore';
-import { resolveSwipeRelease } from '../../ui/eventSwipe';
 import { InkModal } from './InkModal';
 import './chapter.css';
 
@@ -22,7 +22,6 @@ export function InkChapter({state, close, onAction}: {
 }) {
   const read = useLifeStore(s => s.readChapter);
   const {page, answers, action} = storyProgress(state);
-  const swipe = useRef<{id:number; x:number; y:number; time:number} | null>(null);
   const [archive, setArchive] = useState(false);
   const [replay, setReplay] = useState<number | null>(null);
   const index = replay ?? page;
@@ -40,6 +39,16 @@ export function InkChapter({state, close, onAction}: {
   };
   const next = replay !== null ? '返回紀事' : action === 'trial' ? '應戰武館陪練' : action === 'equip' ? '前往人物換裝'
     : index === 2 ? '入鎮' : index === 14 ? '收卷' : reply ? '返回鎮居' : '繼續';
+  const content = scene && <>
+          <div className="qd-art" data-page={index}>
+            <img src={inkArtUrl(scene.intro ? 'ai/' + scene.intro + '.webp' : 'art/qiandeng/' + (index - 3) + '.webp')} alt="" />
+          </div>
+          <small>{index === 0 ? '第一章 · 一柄不值錢的刀' : `第一章 · ${labels[index]}`}</small><h2>{scene.title}</h2>
+          {(!reply || replay !== null) && <p>{storyText(index, answers)}</p>}
+          {memory && <p>{memory}</p>}
+          {reply && <><strong>{picked}　{reply[0]}</strong><p>{reply[1]}</p>
+            {hints[index] && <aside>{hints[index]}</aside>}</>}
+  </>;
   return createPortal(<InkModal className="qd-dialog" aria-label="第一章 · 一柄不值錢的刀" onDismiss={close}>
     <section className="qd-paper">
       <header>
@@ -61,35 +70,13 @@ export function InkChapter({state, close, onAction}: {
           <strong>第二章 · 待續</strong>
         </article>
         <footer><button type="button" onClick={showIndex}>重溫第一章</button><button type="button" onClick={close}>返回鎮居</button></footer>
-      </> : <>
-        <article key={index + '-' + Boolean(reply)} aria-live="polite"
-          onPointerDown={e => {
-            if (!scene.choice || reply || replay !== null || !e.isPrimary || e.button !== 0) return;
-            swipe.current = { id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp };
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerCancel={() => { swipe.current = null; }}
-          onPointerUp={e => {
-            const start = swipe.current;
-            swipe.current = null;
-            if (!start || start.id !== e.pointerId) return;
-            const dx = e.clientX - start.x;
-            const vertical = Math.abs(dx) < 1.5 * Math.abs(e.clientY - start.y);
-            const side = resolveSwipeRelease(e.type, vertical, dx, e.timeStamp - start.time);
-            if (side) read(page, side === 'left' ? '甲' : '乙');
-          }}>
-          <div className="qd-art" data-page={index}>
-            <img src={inkArtUrl(scene.intro ? 'ai/' + scene.intro + '.webp' : 'art/qiandeng/' + (index - 3) + '.webp')} alt="" />
-          </div>
-          <small>{index === 0 ? '第一章 · 一柄不值錢的刀' : `第一章 · ${labels[index]}`}</small><h2>{scene.title}</h2>
-          {(!reply || replay !== null) && <p>{storyText(index, answers)}</p>}
-          {memory && <p>{memory}</p>}
-          {reply && <><strong>{picked}　{reply[0]}</strong><p>{reply[1]}</p>
-            {hints[index] && <aside>{hints[index]}</aside>}</>}
-        </article>
-        <footer>{scene.choice && !reply && replay === null ? (['甲','乙'] as const).map(key =>
-          <button type="button" key={key} onClick={() => read(page, key)}><b>{key}</b>{scene.choice![key][0]}</button>
-        ) : <button type="button" onClick={proceed}>{next}</button>}</footer>
+      </> : scene.choice && !reply && replay === null ? (
+        <StoryChoice key={index} labels={{甲:scene.choice.甲[0], 乙:scene.choice.乙[0]}} onPick={key => read(page,key)}>
+          {content}
+        </StoryChoice>
+      ) : <>
+        <article key={index} aria-live="polite">{content}</article>
+        <footer><button type="button" onClick={proceed}>{next}</button></footer>
       </>}
     </section>
   </InkModal>, document.body);
