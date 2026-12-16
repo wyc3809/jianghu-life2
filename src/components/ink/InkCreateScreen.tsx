@@ -1,205 +1,80 @@
-import { useMemo, useState } from 'react';
-import { InkScrollBackdrop } from './InkDecor';
+import { useState } from 'react';
+import { chapterOne, type Answer } from '@core/life/qiandeng';
+import { memories, memoryLines } from '@core/life/qiandengOrigin';
 import { useLifeStore } from '../../store/lifeStore';
-import { LIFE_THEMES } from '@core/life/lifeVariance';
 import { AppearanceBadge, InkAppearancePicker } from './InkAppearance';
 import { DEFAULT_APPEARANCE, type CharacterAppearance } from '@interfaces/appearance';
-import {
-  ORIGIN_EVENTS,
-  originRoundLabel,
-  resolveOriginPicks,
-  type OriginPick,
-} from '@core/life/originChronicle';
-
-type Step = 'identity' | 'origin' | 'seal';
+import { inkArtUrl } from '../../ui/inkAssets';
+import './chapter.css';
+import './opening.css';
 
 export function InkCreateScreen() {
-  const newLife = useLifeStore((s) => s.newLife);
-  const cancelCreate = useLifeStore((s) => s.cancelCreate);
+  const newLife = useLifeStore(s => s.newLife);
+  const cancelCreate = useLifeStore(s => s.cancelCreate);
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'male' | 'female'>('male');
-  const [appearance,setAppearance]=useState<CharacterAppearance>({...DEFAULT_APPEARANCE});
-  const [appearanceOpen,setAppearanceOpen]=useState(false);
-  const [step, setStep] = useState<Step>('identity');
-  const [round, setRound] = useState(0);
-  const [picks, setPicks] = useState<OriginPick[]>([]);
-
-  const event = ORIGIN_EVENTS[round];
-  const preview = useMemo(
-    () => (picks.length === ORIGIN_EVENTS.length ? resolveOriginPicks(picks) : null),
-    [picks],
-  );
-
-  const startLife = (finalPicks: OriginPick[]) => {
-    const result = resolveOriginPicks(finalPicks);
-    newLife({
-      name: name.trim() || undefined,
-      gender,
-      appearance,
-      birthplace: '千燈鎮',
-      lifeTheme: result.lifeTheme,
-      originBonuses: {
-        attributes: result.attributes,
-        nature: result.nature,
-        chronicle: result.chronicle,
-      },
-    });
+  const [appearance, setAppearance] = useState<CharacterAppearance>({...DEFAULT_APPEARANCE});
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  // null 是立卷頁，空字串從第一段少時往事開始。
+  const [picks, setPicks] = useState<string | null>(null);
+  const round = picks?.length ?? -1;
+  const memory = memories[round];
+  const intro = chapterOne[round];
+  const back = () => {
+    if (picks === null) cancelCreate();
+    else setPicks(picks.length ? picks.slice(0, -1) : null);
   };
-
-  const onPick = (choiceId: string) => {
-    if (!event) return;
-    const next = [...picks, { eventId: event.id, choiceId }];
-    setPicks(next);
-    if (round + 1 < ORIGIN_EVENTS.length) {
-      setRound(round + 1);
-      return;
-    }
-    setStep('seal');
+  const start = () => {
+    if (!picks || picks.length !== memories.length) return;
+    newLife({ name: name.trim() || undefined, gender, appearance, birthplace: '千燈鎮', openingMemories: picks });
   };
-
+  const art = picks === null ? 'art/theme/town-manhua.webp' : [
+    'ai/banners/banner-mountain-road.webp',
+    'art/qiandeng/9.webp',
+    'art/qiandeng/2.webp',
+    'art/qiandeng/1.webp',
+  ][round];
   return (
-    <div className="scroll-shell ink-create ink-enter">
-      <InkScrollBackdrop variant="hero" />
-      <div className="ink-safe-scroll">
-        <header className="ink-hero">
-          <h1 className="ink-brand" style={{ fontSize: '2.2rem' }}>
-            立卷
-          </h1>
-          <p className="ink-tagline">
-            {step === 'identity'
-              ? '出生地已定 · 千燈鎮'
-              : step === 'origin'
-                ? originRoundLabel(round)
-                : '童年經歷已定'}
-          </p>
-          <p className="ink-rule" aria-hidden />
-        </header>
-
-        {step === 'identity' && (
-          <>
-            <section className="ink-panel">
-              <label className="ink-field">
-                <span>姓名</span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="留空則隨機取名"
-                  maxLength={8}
-                />
-              </label>
-              <label className="ink-field">
-                <span>性別</span>
-                <select value={gender} onChange={(e) => setGender(e.target.value as 'male' | 'female')}>
-                  <option value="male">男</option>
-                  <option value="female">女</option>
-                </select>
-              </label>
-              <p className="ink-note">
-                接下來將經歷數段童年往事。不同選擇會影響人物的初始屬性、心性與身世。
-              </p>
-              <button type="button" className="ink-btn" onClick={()=>setAppearanceOpen(true)}><AppearanceBadge character={{appearance}} size={44}/>衣著與造型</button>
-            </section>
-            <div className="ink-cta-stack">
-              <button
-                type="button"
-                className="ink-btn ink-btn--primary"
-                onClick={() => {
-                  setPicks([]);
-                  setRound(0);
-                  setStep('origin');
-                }}
-              >
-                翻開少時
-              </button>
-
-              <button type="button" className="ink-btn ink-btn--ghost" onClick={() => cancelCreate()}>
-                回卷
-              </button>
-            </div>
-            {appearanceOpen&&<InkAppearancePicker appearance={appearance} onConfirm={value=>{setAppearance(value);return true;}} onClose={()=>setAppearanceOpen(false)}/>}
-          </>
-        )}
-
-        {step === 'origin' && event && (
-          <>
-            <section className="ink-panel ink-event" aria-label="少時往事">
-              <p className="ink-event-year">{originRoundLabel(round)}</p>
-              <h3 className="ink-write-in">{event.title}</h3>
-              <p className="ink-event-body ink-write-in">{event.body}</p>
-              <div className="ink-choice-list ink-choice-list--reveal" style={{ marginTop: 14 }}>
-                {event.choices.map((ch, i) => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    className="ink-choice"
-                    style={{ ['--i' as string]: i }}
-                    onClick={() => onPick(ch.id)}
-                  >
-                    <span className="ink-choice-mark">{['甲', '乙', '丙', '丁', '戊', '己'][i] ?? '註'}</span>
-                    {ch.text}
-                  </button>
-                ))}
-              </div>
-            </section>
-            <div className="ink-cta-stack">
-              <button
-                type="button"
-                className="ink-btn ink-btn--ghost"
-                onClick={() => {
-                  if (round === 0) {
-                    setStep('identity');
-                    setPicks([]);
-                    return;
-                  }
-                  setRound(round - 1);
-                  setPicks((p) => p.slice(0, -1));
-                }}
-              >
-                回上一頁
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === 'seal' && preview && (
-          <>
-            <section className="ink-panel">
-              <h3 style={{ marginTop: 0, letterSpacing: '0.14em' }}>少時已落定</h3>
-              <p className="ink-note">
-                題眼將是「{LIFE_THEMES[preview.lifeTheme].label}」——{LIFE_THEMES[preview.lifeTheme].vow}
-              </p>
-              <ul className="ink-note" style={{ paddingLeft: '1.1em', margin: '8px 0 0' }}>
-                {preview.chronicle.map((line) => (
-                  <li key={line}>{line.replace(/^【少時·.+?】/, '')}</li>
-                ))}
-              </ul>
-              <p className="ink-note" style={{ marginTop: 12 }}>
-                離家出鎮，踏入江湖。初始屬性已根據出身經歷調整。
-              </p>
-            </section>
-            <div className="ink-cta-stack">
-              <button
-                type="button"
-                className="ink-btn ink-btn--primary"
-                onClick={() => startLife(picks)}
-              >
-                開始遊戲
-              </button>
-              <button
-                type="button"
-                className="ink-btn ink-btn--ghost"
-                onClick={() => {
-                  setStep('origin');
-                  setRound(ORIGIN_EVENTS.length - 1);
-                  setPicks((p) => p.slice(0, -1));
-                }}
-              >
-                重選末頁
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+    <main className="qd-paper qd-create ink-create">
+      <header>
+        <button type="button" onClick={back}>{picks === null ? '回卷' : '上一頁'}</button>
+        <span>卷一 · 風起千燈</span>
+        <button type="button" onClick={() => setAppearanceOpen(true)} aria-label="衣著與造型">
+          <AppearanceBadge character={{appearance}} size={38}/>造型
+        </button>
+      </header>
+      <article key={round}>
+        <div className="qd-art"><img src={inkArtUrl(art)} alt=""/></div>
+        {picks === null ? <>
+          <small>立卷 · 千燈鎮</small>
+          <h2>一柄不值錢的刀</h2>
+          <p>你在千燈鎮長大。山外的仗打了十幾年，鎮上卻連個偷雞的賊也少見。</p>
+          <p>偏偏昨夜，周家武館丟了一柄舊刀。你認得那柄刀。小時候，你常趴在武館牆頭，偷看周師傅教拳。</p>
+          <div className="qd-fields">
+            <label>姓名<input value={name} onChange={e => setName(e.target.value)} placeholder="留空則隨機取名" maxLength={8}/></label>
+            <label>性別<select value={gender} onChange={e => setGender(e.target.value as 'male' | 'female')}>
+              <option value="male">男</option><option value="female">女</option>
+            </select></label>
+          </div>
+        </> : memory ? <>
+          <small>少時往事 · {round + 1}／{memories.length}</small>
+          <h2>{intro.title}</h2>
+          <p>{round === 2 ? '鎮上藏不住事。誰家昨晚買了半斤肉，隔天一早，半條街都能說出他家請了誰。可周師傅藏了柄刀，連武館的弟子都不曉得。' : intro.body}</p>
+          <p>{memory.scene}</p>
+        </> : <>
+          <small>十六歲 · 千燈鎮</small>
+          <h2>{name.trim() ? name.trim() + '的前塵小傳' : '前塵小傳'}</h2>
+          {memoryLines(picks).map(line => <p key={line}>{line}</p>)}
+          <p>今早，有人在巷口扯著嗓子喊：「快來看！周師傅貼了榜，誰找著那柄刀，賞銀五十兩！」</p>
+          <aside>第一章 · 一柄不值錢的刀</aside>
+        </>}
+      </article>
+      <footer>{picks === null ? <button type="button" onClick={() => setPicks('')}>翻開少時</button>
+        : memory ? (['甲','乙'] as Answer[]).map(key =>
+          <button type="button" key={key} onClick={() => setPicks(picks + key)}><b>{key}</b>{memory.options[key][0]}</button>)
+        : <button type="button" onClick={start}>前往武館看榜</button>}
+      </footer>
+      {appearanceOpen && <InkAppearancePicker appearance={appearance} onConfirm={value => {setAppearance(value);return true;}} onClose={() => setAppearanceOpen(false)}/>}
+    </main>
   );
 }

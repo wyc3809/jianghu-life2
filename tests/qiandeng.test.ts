@@ -49,3 +49,20 @@ it('新手需要完成既有試煉及換裝，已完成角色毋須重打', () =
   advanceStory(s,5);
   expect(storyProgress(s).page).toBe(6);
 });
+
+it('立卷往事只改小傳，讀檔後直接到失刀案，舊角色仍從序章開始', () => {
+  const make = (openingMemories?: string) => createNewLife({seed:57, skipCoach:true, openingMemories});
+  const base = make();
+  expect(storyProgress(base).page).toBe(0);
+  expect(storyProgress(make('甲乙')).page).toBe(0);
+  for (const picks of ['甲乙甲','乙甲乙']) {
+    const saved = lifeGameStateSchema.parse(JSON.parse(JSON.stringify(make(picks))));
+    expect(storyProgress(saved).page).toBe(3);
+    expect(saved.character.flags.qd_origin).toBe(picks);
+    expect(saved.lifeLog.join('')).toContain(picks[0] === '甲' ? '一人一個饅頭' : '多了一雙筷子');
+    expect(saved.lifeLog.join('')).not.toContain('辭別父母');
+    expect(saved.character.attributes).toEqual(base.character.attributes);
+    expect(saved.character.nature).toEqual(base.character.nature);
+    expect(saved.character.health).toEqual(base.character.health);
+  }
+});
