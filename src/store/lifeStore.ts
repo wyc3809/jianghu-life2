@@ -132,6 +132,7 @@ export interface LifeStore {
   teachDisciple: (discipleId: string) => void;
   /** 放置修為：實時累積（deltaSeconds 由 UI 嘅 ticker 計出） */
   takePill: () => void;
+  readChapter: (page: number, answer?: '甲' | '乙') => void;
   tickCultivation: (deltaSeconds: number) => void;
   /** 主畫面切磋演武：俠客每擊中敵影一次嘅修為回饋，回傳實際入賬數（0＝已到頂或未開局） */
   sparStrike: () => number;

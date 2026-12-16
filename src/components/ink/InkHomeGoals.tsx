@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InkChapter } from './InkChapter';
 import { InkAccountTasks } from './InkAccountTasks';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { createPortal } from 'react-dom';
@@ -29,6 +30,7 @@ type Props = {
  * 收益放喺演武台上方；目標喺演武台下方，詳情可展開。
  */
 export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
+  const [story, setStory] = useState(false);
   const [tasksOpen,setTasksOpen]=useState(false);
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
@@ -46,10 +48,12 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
       {section === 'task' && showGuide && guide && <InkNewbieGuide key={guide.step} scene={guide.step} home title={guide.title} onDismiss={dismiss}
         action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => onAction(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
       {section !== 'harvest' && <div className="ink-goal ink-task-bar" aria-label="任務欄">
+        <button type="button" className="qd-open" aria-label="主線 · 一柄不值錢的刀" disabled={busy} onClick={() => setStory(true)}>
+          <InkIcon name="scroll" size={44} label="主線" className="ink-task-icon" />
+        </button>
         <div className="ink-task-main">
           <details className="ink-task-details" key={goal.id}>
             <summary aria-label={`任務詳情：${goal.title}`}>
-              <InkIcon name="scroll" size={44} label="任務" className="ink-task-icon" />
               <span className="ink-task-heading">
                 <span className="ink-goal-kicker">{goal.kicker}</span>
                 <span className="ink-goal-title">{goal.title}</span>
@@ -76,6 +80,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
           </button>
         )}
       </div>}
+      {story && <InkChapter state={state} close={() => setStory(false)} onAction={onAction} />}
       {tasksOpen && <InkAccountTasks state={state} onClose={()=>setTasksOpen(false)} />}
       {section !== 'task' && <div className="ink-idle-row">
         <dl className="ink-idle">
