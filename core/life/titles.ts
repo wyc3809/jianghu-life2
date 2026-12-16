@@ -1,5 +1,6 @@
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { pushMoment } from './moments';
+import { ENDING_TITLE, type Ending } from '@data/redesign/qiandengEndings';
 import { getSectContent, sectStandingName } from '@data/content/packs';
 import { applyAchievementRankBonus } from './jianghuRank';
 import { gainJianghuPrestige } from './jianghuPrestige';
@@ -39,6 +40,14 @@ function sectRankLabel(s: LifeGameState): string {
  * 平白消失），但顯示同加成只計最強 3 個，避免無限疊加。
  */
 const TITLE_RULES: TitleDef[] = [
+  // 主線第一章結局（只作紀念，冇加成）
+  ...(Object.keys(ENDING_TITLE) as Ending[]).map((e): TitleDef => ({
+    id: `title_qd_${e}`,
+    tier: 1,
+    category: 'fame',
+    label: ENDING_TITLE[e],
+    test: (s) => s.character.flags.qd_ending === e,
+  })),
   // tier 1 — 入門／閒談
   {
     id: 'title_novice',

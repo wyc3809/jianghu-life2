@@ -97,6 +97,8 @@ export interface LifeStore {
   /** 舊入口兼容，人物介面改用五格裝備。 */
   /** 新手試煉：開打（贏咗得有用裝備） */
   startNewbieTrial: () => void;
+  /** 主線第十二幕〈試刀〉 */
+  startChapterDuel: () => void;
   combatSetInternalMode: (modeId: string | null) => void;
   combatResolveFoe: (disposition: CombatFoeDisposition) => void;
   clearResult: () => void;

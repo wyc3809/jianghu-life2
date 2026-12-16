@@ -32,18 +32,22 @@ describe('home goal + newbie flow (agreed-design §2 §5)', () => {
 
     equipGear(s, NEWBIE_TRIAL.rewardGearId);
     const g = currentGoal(s);
-    expect(g.kicker).toContain('3／3');
-    expect(g.id).toBe('cultivate');
+    // 換裝後任務欄跟主線第一章推進
+    expect(g.kicker).toContain('主線 · 第一章');
+    expect(g.id.startsWith('qd_')).toBe(true);
 
     equipGear(s, 'old-sword');
     const saved = JSON.parse(JSON.stringify(s)) as typeof s;
     expect(saved.character.equipment.weapon).toBe('old-sword');
-    expect(currentGoal(saved).id).toBe('cultivate');
+    expect(currentGoal(saved).id.startsWith('qd_')).toBe(true);
     expect(newbieGuide(saved)?.step).toBe('ready');
     expect(GROWTH_GUIDES.find(guide => guide.id === 'equip')?.done(saved)).toBe(true);
     saved.pending = null;
     startMonth(saved);
     expect(newbieActive(saved)).toBe(false);
+    expect(currentGoal(saved).kicker).toContain('主線');
+    // 第一章讀完先返去修為目標
+    saved.character.flags.qd_page = 19;
     expect(currentGoal(saved).kicker).toBe('當前目標');
   });
 

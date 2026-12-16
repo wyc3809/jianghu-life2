@@ -141,6 +141,7 @@ export function InkPlayScreen({ state }: Props) {
   const tickCultivation = useLifeStore((s) => s.tickCultivation);
   const attemptBreakthrough = useLifeStore((s) => s.attemptBreakthrough);
   const startNewbieTrial = useLifeStore((s) => s.startNewbieTrial);
+  const startChapterDuel = useLifeStore((s) => s.startChapterDuel);
   const harvestIdle = useLifeStore((s) => s.harvestIdle);
   const setMartialSlotAction = useLifeStore((s) => s.setMartialSlot);
   const breakthroughResult = useLifeStore((s) => s.breakthroughResult);
@@ -822,6 +823,7 @@ export function InkPlayScreen({ state }: Props) {
               }}
               onAction={(a) => {
                 if (a === 'trial') startNewbieTrial();
+                else if (a === 'duel') startChapterDuel();
                 else if (a === 'equip') openNewbieEquipment();
                 else if (a === 'breakthrough') attemptBreakthrough();
               }}

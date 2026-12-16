@@ -375,7 +375,8 @@ function enemyChooseMove(
 }
 
 function needsFoeDisposition(combat: PendingCombat): boolean {
-  return combat.source !== 'spar';
+  // 主線〈試刀〉係切磋，唔可以殺／廢對手
+  return combat.source !== 'spar' && combat.eventId !== 'qd_duel';
 }
 
 function enterVictoryResolve(state: LifeGameState): string[] {
@@ -487,6 +488,7 @@ function finishCombatWin(state: LifeGameState, dispositionLabel?: CombatFoeDispo
   c.stats.combatsWon += 1;
   if (combat.foePower === 'boss') c.flags.boss_wins = Number(c.flags.boss_wins ?? 0) + 1;
   if (combat.eventId === 'newbie_trial') c.flags.newbie_trial_won = true;
+  if (combat.eventId === 'qd_duel') c.flags.qd_duel_won = true;
   // 勝仗修為＝掛機速率 × 秒數（審計 B2）
   const winXp = grantActiveCultivation(state, TEST_ACTIVE_CULTIVATION_SECONDS.combatWin[combat.foePower ?? 'normal']);
   if (winXp > 0) lines.push(`修為＋${winXp.toLocaleString('zh-Hant')}`);

@@ -3,14 +3,14 @@ import { memoryLines } from '@core/life/qiandengOrigin';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { chapterOne, choiceIndex, storyProgress, storyText, type Answer } from '@core/life/qiandeng';
+import { ACT_LABELS as labels, CHAPTER_ONE_BLADE, ENDING_NAME, ENDING_TITLE, chapterOne, choiceIndex, sceneChoice, storyProgress, storyText, type Answer, type Ending } from '@core/life/qiandeng';
+import { getGearDef } from '@data/equipment/catalog';
 import type { GoalAction } from '@core/life/goals';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { useLifeStore } from '../../store/lifeStore';
 import { InkModal } from './InkModal';
 import './chapter.css';
 
-const labels = ['序 · 一','序 · 二','序 · 三','第一幕','第二幕','第三幕','第四幕','第五幕','第六幕','第七幕','第八幕','第九幕','第十幕 · 一','第十幕 · 二','第十幕 · 三'];
 const hints: Record<number, string> = {
   6: '人物卷裡的鍛造台可打造裝備。',
   7: '點疲勞度旁的「＋」可服回元丹，每日兩顆。',
@@ -28,8 +28,10 @@ export function InkChapter({state, close, onAction}: {
   const scene = chapterOne[index];
   const memory = index < 3 ? memoryLines(String(state.character.flags.qd_origin ?? ''))[index] : null;
   const picked = answers[choiceIndex(index)] as Answer | undefined;
-  const reply = picked && scene?.choice?.[picked];
+  const choice = sceneChoice(index, answers);
+  const reply = picked && choice?.[picked];
   const done = page === chapterOne.length;
+  const ending = (state.character.flags.qd_ending ?? 'dark') as Ending;
   const showIndex = () => { setReplay(null); setArchive(true); };
   const proceed = () => {
     if (replay !== null) return showIndex();
@@ -37,8 +39,8 @@ export function InkChapter({state, close, onAction}: {
     read(page);
     if (reply && !done && page < chapterOne.length - 1) close();
   };
-  const next = replay !== null ? '返回紀事' : action === 'trial' ? '應戰武館陪練' : action === 'equip' ? '前往人物換裝'
-    : index === 2 ? '入鎮' : index === 14 ? '收卷' : reply ? '返回鎮居' : '繼續';
+  const next = replay !== null ? '返回紀事' : action === 'trial' ? '應戰武館陪練' : action === 'equip' ? '前往人物換裝' : action === 'duel' ? '迎戰韓七'
+    : index === 2 ? '入鎮' : index === chapterOne.length - 1 ? '收卷' : reply ? '返回鎮居' : '繼續';
   const content = scene && <>
           <div className="qd-art" data-page={index}>
             <img src={inkArtUrl(scene.intro ? 'ai/' + scene.intro + '.webp' : 'art/qiandeng/' + (index - 3) + '.webp')} alt="" />
@@ -62,16 +64,20 @@ export function InkChapter({state, close, onAction}: {
           <button key={i} type="button" onClick={() => {setArchive(false); setReplay(i === page ? null : i);}}>
             <span>{labels[i]}</span>{entry.title}<b>{i === page ? '續讀' : '重溫'}</b>
           </button>)}
-        {done && <p>第二章 · 待續</p>}
+        {done && <p>第二章 · 雁門關外 · 待續</p>}
       </div> : !scene ? <>
-        <article className="qd-end"><img src={inkArtUrl('art/qiandeng/9.webp')} alt="槐樹下，兩位故人相對而立"/>
-          <small>第一章 完</small><h2>一柄不值錢的刀</h2>
+        <article className="qd-end"><img src={inkArtUrl('art/qiandeng/15.webp')} alt="燈會夜，渡口小船載著周百川北上"/>
+          <small>第一章 完 · 結局「{ENDING_NAME[ending]}」</small><h2>一柄不值錢的刀</h2>
           <p>千燈鎮守了十八年的規矩，終究還是破了。</p>
-          <strong>第二章 · 待續</strong>
+          <ul className="qd-reward" aria-label="章末紀念">
+            <li>稱號「{ENDING_TITLE[ending]}」</li>
+            <li>兵器「{getGearDef(CHAPTER_ONE_BLADE)?.name}」已收入行囊</li>
+          </ul>
+          <strong>第二章 · 雁門關外 · 待續</strong>
         </article>
         <footer><button type="button" onClick={showIndex}>重溫第一章</button><button type="button" onClick={close}>返回鎮居</button></footer>
-      </> : scene.choice && !reply && replay === null ? (
-        <StoryChoice key={index} labels={{甲:scene.choice.甲[0], 乙:scene.choice.乙[0]}} onPick={key => read(page,key)}>
+      </> : choice && !reply && replay === null ? (
+        <StoryChoice key={index} labels={{甲:choice.甲[0], 乙:choice.乙[0]}} onPick={key => read(page,key)}>
           {content}
         </StoryChoice>
       ) : <>

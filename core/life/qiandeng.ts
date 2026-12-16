@@ -1,6 +1,10 @@
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { newbieActive } from './goals';
+import { newbieActive, type CurrentGoal } from './goals';
 import { newbieEquipmentDone } from './equipment';
+import { startCombat } from './combat';
+import { syncTitles } from './titles';
+import { ENDING_CLUES, ENDING_NAME, ENDING_TITLE, type Ending } from '@data/redesign/qiandengEndings';
+export { ENDING_NAME, ENDING_TITLE, type Ending };
 
 export type Answer = '甲' | '乙';
 export interface StoryPage {
@@ -36,7 +40,48 @@ export const chapterOne: StoryPage[] = [
   { title: '故人未死 · 舊刀', body: '灰衣漢子解下背上的長條布包。裡頭正是那柄失竊的舊刀。\n「有人托我把它帶回來。」\n周百川臉上的笑意漸漸退去。\n「誰？」\n「你那位大師兄。」' },
   { title: '故人未死 · 雁門', body: '風過槐樹，落了一地枯葉。\n周百川伸手接刀，手指微微發顫。\n「不可能。」\n「二十年前，是我親手埋的他。」',
     choice: { 甲: ['留下聽個究竟','你把兩隻茶碗擱回桌上。周百川看了你一眼，將身旁的矮凳往外挪了挪。\n「坐吧。有些事，你也該知道了。」'], 乙: ['退出院子，替他守門','你輕輕帶上院門。門縫將合未合，裡頭傳來周百川的聲音。\n「多謝了。」'] } },
+  { title: '雁門舊事', body: '「二十年前，我在雁門關當差，跟著師父守北邊的關口。」\n周百川替自己斟了碗茶，卻沒有喝。\n「那年冬天，關外逃來幾百個百姓，契丹的騎兵就在後頭追。上頭下了令，一個也不許放進來。」\n「大師兄霍長風，半夜把關門開了。」',
+    choice: { 甲: ['「他做得對。」','「對不對，那時候沒人在乎。關門一開，他便成了通敵的叛徒。」\n周百川低頭看著茶碗。「師父命我去追他。」'], 乙: ['「後來呢？」','「後來，師父命我去追他。我在雁門山下追上了他。」\n他頓了頓。「那一刀，是我砍的。」'] } },
+  { title: '試刀', body: '「我叫韓七，當年在雁門關替霍大哥牽馬。」\n灰衣漢子站起身，將舊刀往地上一插。\n「大哥托我問一句話：斷水刀，還斷不斷得了水？」\n周百川拿起掃帚，沒有去碰那柄刀。「我十八年沒拔過刀了。」\n「那便讓你這徒弟替你答。」話音未落，韓七已朝你攻來。',
+    choice: { 甲: ['拔刀迎上','韓七側身避過，掌風擦著你的耳邊掠過。\n「好！周百川，你這徒弟倒有幾分膽色。」'], 乙: ['「我不是他徒弟。」','「不是徒弟，卻肯替他出頭？」韓七瞇起眼睛。\n「那更要試試了。」'] } },
+  { title: '真相', body: '' },
+  { title: '燈下', body: '千燈鎮一年一度的燈會到了。\n河上漂滿了燈，從東頭的渡口一直漂到西頭的石橋。\n周百川背著包袱站在渡口，手裡提著一盞舊燈。\n「我去雁門一趟。武館替我看著，院子記得掃。」\n他把舊刀遞到你手上。「這柄刀，往後歸你了。」\n「刀不值錢。可握著它的人，得值錢。」' },
 ];
+
+/** 第十三幕結局：按前文拎到幾多條指向韓七嘅線索 */
+const CLUES: [number, Answer, string][] = [
+  [0, '乙', '「柴房裡那截青色蜀錦，是從你衣襟上扯下來的。」'],
+  [4, '甲', '「前夜到百草堂治傷、付了一整錠銀子的外地人，也是你。」'],
+  [5, '乙', '「柳姑娘記得，賣蜀錦的行商少了一根指頭。」'],
+  [6, '甲', '「雨夜從柴房逃走的那人，手臂上帶著傷。」'],
+];
+export const clueLines = (answers: string) => CLUES.filter(([i, a]) => answers[i] === a).map(c => c[2]);
+export function chapterEnding(answers: string): Ending {
+  const n = clueLines(answers).length;
+  return n >= ENDING_CLUES.sharp ? 'sharp' : n >= ENDING_CLUES.half ? 'half' : 'dark';
+}
+/** 讀完第一章贈嘅紀念刀（數值同精鋼刀一樣，只係紀念） */
+export const CHAPTER_ONE_BLADE = 'qiandeng-old-blade';
+
+const TRUTH: Record<Ending, { body: string; choice: Record<Answer, [string, string]> }> = {
+  sharp: {
+    body: '韓七收了手，捂著袖口退開兩步。\n你把這些日子查到的事，一樁一樁說了出來。\n{clues}\n韓七沉默良久，終於點了點頭。\n「刀是我偷的。霍大哥確實沒死，可他病得厲害，躺在雁門的破廟裡，連床也下不了。」\n「我得先弄清楚，周百川還是不是當年那個人。」',
+    choice: { 甲: ['「你本可以直說。」','「直說？他當年砍過大哥一刀。我怎知他不會再砍第二刀？」\n周百川沒有辯解，只是把那柄舊刀拔了起來。'], 乙: ['「霍長風想要甚麼？」','「他想在死前回一趟雁門關，把當年沒說完的話說完。」\n周百川握著茶碗的手，停了很久。'] },
+  },
+  half: {
+    body: '韓七收了手，捂著袖口退開兩步。\n你把查到的事說了出來。\n{clues}\n韓七笑了笑，沒認也沒否認。\n「刀是我拿的，這點我不瞞你。至於其他的，等周百川想清楚了，自然會明白。」\n當夜，他留下一封信，划著小船走了。',
+    choice: { 甲: ['追到渡口','河面霧大，只剩一圈圈漾開的水紋。\n你回頭時，周百川已站在身後，手裡捏著那封信。'], 乙: ['把信交給周百川','周百川讀完信，在燈下坐了一整夜。\n天亮時，你聽見他在院裡磨刀。'] },
+  },
+  dark: {
+    body: '韓七收了手，捂著袖口退開兩步。\n「好刀法。」他只說了這一句。\n他在武館住了一夜。天還沒亮，便留下一封信，划著小船走了。\n你在渡口拾到一截青色布條，跟柳靜姝針線籃裡那截一模一樣。\n原來，柴房裡的舊刀，是他偷的。',
+    choice: { 甲: ['去追他','船早已不見蹤影。\n你攥著布條回到武館，周百川正對著那封信出神。'], 乙: ['拿信給周百川','周百川讀完信，把它湊到燈上燒了。\n「他說得對。這筆債，是該還了。」'] },
+  },
+};
+const OUTRO: Record<Ending, string> = {
+  sharp: '韓七坐在船頭等他，朝你揚了揚那隻缺指的手。',
+  half: '他沒說要去多久，你也沒問。',
+  dark: '直到小船轉過山腳，你才想起，還沒問過他會不會回來。',
+};
 
 export function storyText(page: number, answers: string) {
   let text = chapterOne[page].body;
@@ -44,30 +89,53 @@ export function storyText(page: number, answers: string) {
   if (page === 11 && answers[5] === '乙') text += '\n他伸手去取船頭的酒壺。右手只有四根指頭。';
   if (page === 11 && answers[6] === '甲') text += '\n那袖口滲出的血色，跟雨巷裡的一樣。';
   if (page === 14 && answers[6] === '乙') text += '\n你隔著衣衫，握住了那塊殘破的腰牌。';
+  if (page === 15 && answers[9] === '乙') text = '門縫裡的話聲斷斷續續。過了一陣，周百川推開院門，招手叫你進去。\n「既然守了門，也該知道你守的是甚麼。」\n' + text;
+  if (page === 17) {
+    const lines = clueLines(answers);
+    text = TRUTH[chapterEnding(answers)].body.replace('{clues}', lines.join('\n')).replace('\n\n', '\n');
+  }
+  if (page === 18) text += '\n' + OUTRO[chapterEnding(answers)];
   return text;
+}
+
+/** 該幕嘅甲乙（第十三幕按結局變） */
+export function sceneChoice(page: number, answers: string) {
+  return page === 17 ? TRUTH[chapterEnding(answers)].choice : chapterOne[page]?.choice;
 }
 
 export function storyProgress(state: LifeGameState) {
   const f = state.character.flags;
   const page = Math.min(chapterOne.length, Math.max(0, Math.floor(Number(f.qd_page) || 0)));
   const answers = typeof f.qd_choices === 'string' ? f.qd_choices : '';
-  const action = !newbieActive(state) ? null : page === 4 && !f.newbie_trial_won ? 'trial'
+  const action = page === 16 && answers.length > choiceIndex(16) && !f.qd_duel_won ? 'duel'
+    : !newbieActive(state) ? null : page === 4 && !f.newbie_trial_won ? 'trial'
     : page === 5 && !newbieEquipmentDone(state.character) ? 'equip' : null;
   return { page, answers, action } as const;
 }
 
 // 第十幕的選擇在最後一幅插畫。保留原選項，回看不再結算。
-export const choiceIndex = (page: number) => page === 14 ? 9 : page - 3;
+export const choiceIndex = (page: number) => page >= 14 ? page - 5 : page - 3;
 export function advanceStory(state: LifeGameState, expected: number, answer?: Answer) {
   const { page, answers, action } = storyProgress(state);
   const scene = chapterOne[page];
   if (!scene || expected !== page || state.phase !== 'playing' || !state.character.alive || state.pendingCombat) return;
   if (answer) {
-    if (!scene.choice?.[answer] || answers.length !== choiceIndex(page)) return;
+    if (!sceneChoice(page, answers)?.[answer] || answers.length !== choiceIndex(page)) return;
     state.character.flags.qd_choices = answers + answer;
-  } else if (!scene.choice || (!action && answers[choiceIndex(page)])) {
+  } else if (!sceneChoice(page, answers) || (!action && answers[choiceIndex(page)])) {
     state.character.flags.qd_page = page + 1;
+    if (page === chapterOne.length - 1) finishChapterOne(state);
   }
+}
+
+/** 讀完第一章：記低結局、贈紀念刀。稱號由 titles.ts 按 qd_ending 判定。 */
+export function finishChapterOne(state: LifeGameState) {
+  const c = state.character;
+  if (c.flags.qd_ending) return;
+  c.flags.qd_ending = chapterEnding(String(c.flags.qd_choices ?? ''));
+  c.gear ??= [];
+  if (!c.gear.includes(CHAPTER_ONE_BLADE)) c.gear.push(CHAPTER_ONE_BLADE);
+  syncTitles(state);
 }
 
 // 用實際遊玩進度隔開每幕。收起、重入鎮居或讀檔都唔會即刻再彈。
@@ -85,4 +153,51 @@ export function scheduleChapter(state: LifeGameState) {
   const { flags, stats } = state.character;
   flags.qd_next_month = stats.monthsLived + 2;
   flags.qd_next_stage = Number(flags.spar_stage ?? 1) + 5;
+}
+
+/** 第十二幕〈試刀〉：同韓七過招。輸咗可以再嚟，唔使處置對手。 */
+export const QD_DUEL_EVENT = 'qd_duel';
+export function startChapterDuel(state: LifeGameState): string[] {
+  if (storyProgress(state).action !== 'duel' || state.pendingCombat || state.phase !== 'playing' || !state.character.alive) return [];
+  return startCombat(state, { source: 'event', title: '試刀', foeName: '韓七', foePower: 'normal', rewardOnWin: {}, rewardOnLose: {}, eventId: QD_DUEL_EVENT });
+}
+
+/** 每幕標籤（序三頁＋十三幕＋終幕） */
+export const ACT_LABELS = ['序 · 一','序 · 二','序 · 三','第一幕','第二幕','第三幕','第四幕','第五幕','第六幕','第七幕','第八幕','第九幕','第十幕 · 一','第十幕 · 二','第十幕 · 三','第十一幕','第十二幕','第十三幕','終幕'];
+const ACT_NO = (page: number) => page < 12 ? page - 2 : page < 15 ? 10 : page - 4;
+const ACTS = ACT_NO(chapterOne.length - 1);
+
+/**
+ * 任務欄嘅主線目標：第一章未讀完就跟主線行。
+ * 新手試煉、換裝由 goals.ts 先處理；呢度唔管突破。
+ */
+export function storyGoal(state: LifeGameState): CurrentGoal | null {
+  const { page, action } = storyProgress(state);
+  if (page >= chapterOne.length || action === 'trial' || action === 'equip') return null;
+  const kicker = `主線 · 第一章 ${Math.max(0, Math.min(ACTS, ACT_NO(page) - 1))}／${ACTS}`;
+  const label = ACT_LABELS[page] ?? '';
+  const title = chapterOne[page]?.title ?? '';
+  if (action === 'duel') return { id: 'qd_duel', kicker, title: '第十二幕：接下韓七的試刀', detail: '韓七要替霍長風試一試斷水刀。輸了也可以再來。', action: 'duel', actionLabel: '應戰' };
+  if (page >= 3 && answersPending(state)) return { id: 'qd_read', kicker, title: `續讀${label}〈${title}〉`, detail: '這一幕還沒讀完。', action: 'story', actionLabel: '續讀' };
+  if (chapterDue(state)) return { id: 'qd_due', kicker, title: `${label}〈${title}〉可以讀了`, detail: '點左邊卷軸或「續讀」，千燈鎮又有新事。', action: 'story', actionLabel: '續讀' };
+  const f = state.character.flags;
+  const lived = state.character.stats.monthsLived;
+  if (f.qd_next_month === undefined) {
+    return { id: 'qd_wait', kicker, title: page < 3 ? '過一個月，展開第一章' : `過一個月，展開${label}`, detail: '點「過一月」推進日子，主線會自動展開。', progress: { cur: Math.min(1, lived), max: 1 } };
+  }
+  const months = Math.max(0, Number(f.qd_next_month) - lived);
+  const stages = Math.max(0, Number(f.qd_next_stage) - Number(f.spar_stage ?? 1));
+  return {
+    id: 'qd_wait', kicker,
+    title: `下一幕：${label}〈${title}〉`,
+    detail: `再過 ${months} 個月，或演武台再闖 ${stages} 關，即可續讀。`,
+    progress: { cur: 2 - Math.min(2, months), max: 2 },
+  };
+}
+
+/** 已經揀咗甲乙但未翻頁（或冇揀） */
+function answersPending(state: LifeGameState) {
+  const { page, answers } = storyProgress(state);
+  const choice = sceneChoice(page, answers);
+  return Boolean(choice && answers.length > choiceIndex(page));
 }
