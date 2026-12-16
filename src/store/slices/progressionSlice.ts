@@ -1,4 +1,4 @@
-import { advanceStory } from '@core/life/qiandeng';
+import { advanceStory, scheduleChapter } from '@core/life/qiandeng';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { awardSparStageForgeTable } from '@core/life/forge';
 import { useAncestryStore } from '../ancestryStore';
@@ -86,6 +86,7 @@ export function createProgressionSlice(
   | 'teachDisciple'
   | 'takePill'
   | 'readChapter'
+  | 'scheduleChapter'
   | 'tickCultivation'
   | 'sparStrike'
   | 'sparFoeDefeated'
@@ -120,7 +121,6 @@ export function createProgressionSlice(
       set({
         state,
         creating: false,
-        openingChapter: Boolean(state.character.flags.qd_origin),
         sealText: state.character.flags.qd_origin ? null : '生',
         flashLines: [],
         lastResult: null,
@@ -415,6 +415,15 @@ export function createProgressionSlice(
           deltas: [],
         },
       });
+    },
+
+    scheduleChapter: () => {
+      const { state } = get();
+      if (!state) return;
+      const next = produce(state, draft => { scheduleChapter(draft); });
+      if (next === state) return;
+      set({ state: next });
+      void save(next, true);
     },
 
     readChapter: (page, answer) => {

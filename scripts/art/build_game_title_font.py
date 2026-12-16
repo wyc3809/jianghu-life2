@@ -1,6 +1,7 @@
 """從OFL繁中字款產生遊戲標題WOFF2子集；只收固定UI及武學文案，唔改玩家姓名字款。"""
 from pathlib import Path
 import argparse
+import re
 import hashlib
 import json
 import urllib.request
@@ -38,6 +39,10 @@ def build(source, license_text):
     import io
     font = TTFont(io.BytesIO(source), recalcTimestamp=False)
     text = LABELS
+    # 立卷同第一章共用文楷，避免內文混入系統字。
+    for path in ['core/life/qiandeng.ts', 'core/life/qiandengOrigin.ts',
+                 'src/components/ink/InkChapter.tsx', 'src/components/ink/InkCreateScreen.tsx']:
+        text += ''.join(re.findall(r'[一-鿿，。！？「」…、·]', (ROOT / path).read_text()))
     for path in ['content/martial/catalog.json', 'content/martial/premium.json']:
         for skill in json.loads((ROOT / path).read_text())['skills']:
             text += skill['name'] + skill.get('move', {}).get('name', '')

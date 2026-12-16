@@ -69,3 +69,20 @@ export function advanceStory(state: LifeGameState, expected: number, answer?: An
     state.character.flags.qd_page = page + 1;
   }
 }
+
+// 用實際遊玩進度隔開每幕。收起、重入鎮居或讀檔都唔會即刻再彈。
+export function chapterDue(state: LifeGameState) {
+  const { page, action } = storyProgress(state);
+  const { flags, stats, alive } = state.character;
+  if (page < 3 || page >= chapterOne.length || action || !alive || state.phase !== 'playing'
+    || state.pending || state.pendingCombat || state.pendingGearCompare) return false;
+  if (flags.qd_next_month === undefined) return Boolean(flags.qd_origin) && stats.monthsLived >= 1;
+  return stats.monthsLived >= Number(flags.qd_next_month)
+    || Number(flags.spar_stage ?? 1) >= Number(flags.qd_next_stage);
+}
+
+export function scheduleChapter(state: LifeGameState) {
+  const { flags, stats } = state.character;
+  flags.qd_next_month = stats.monthsLived + 2;
+  flags.qd_next_stage = Number(flags.spar_stage ?? 1) + 5;
+}

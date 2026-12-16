@@ -1,3 +1,4 @@
+import { chapterDue } from '@core/life/qiandeng';
 import { useEffect, useState } from 'react';
 import { InkChapter } from './InkChapter';
 import { InkAccountTasks } from './InkAccountTasks';
@@ -30,17 +31,23 @@ type Props = {
  * 收益放喺演武台上方；目標喺演武台下方，詳情可展開。
  */
 export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
-  const [story, setStory] = useState(() => section === 'task' && useLifeStore.getState().openingChapter);
-  useEffect(() => {
-    if (section === 'task' && useLifeStore.getState().openingChapter) {
-      useLifeStore.setState({openingChapter: false});
-    }
-  }, [section]);
+  const [story, setStory] = useState(false);
+  const schedule = useLifeStore(s => s.scheduleChapter);
   const [tasksOpen,setTasksOpen]=useState(false);
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
   const guide = newbieGuide(state);
   const showGuide = useOnceCoach(state, section === 'task' && !story && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
+  const due = section === 'task' && !busy && !story && !tasksOpen && !guideBlocked && !showGuide && chapterDue(state);
+  useEffect(() => {
+    if (!due) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      schedule();
+      setStory(true);
+    }, 650);
+    return () => window.clearInterval(timer);
+  }, [due, schedule, state.seed]);
   const dismiss = useLifeStore(s => s.dismissCoach);
   const rate = effectiveCultivationRate(state);
   const stage = sparSavedStage(state);
@@ -53,7 +60,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
       {section === 'task' && showGuide && guide && <InkNewbieGuide key={guide.step} scene={guide.step} home title={guide.title} onDismiss={dismiss}
         action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => onAction(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
       {section !== 'harvest' && <div className="ink-goal ink-task-bar" aria-label="任務欄">
-        <button type="button" className="qd-open" aria-label="主線 · 一柄不值錢的刀" disabled={busy} onClick={() => setStory(true)}>
+        <button type="button" className="qd-open" aria-label="主線 · 一柄不值錢的刀" disabled={busy} onClick={() => {schedule();setStory(true);}}>
           <InkIcon name="scroll" size={44} label="主線" className="ink-task-icon" />
         </button>
         <div className="ink-task-main">

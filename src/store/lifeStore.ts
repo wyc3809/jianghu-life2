@@ -57,7 +57,7 @@ export interface LifeStore {
   flashLines: string[];
   lastResult: LastResult | null;
   creating: boolean;
-  openingChapter: boolean;
+  scheduleChapter: () => void;
   bootstrap: () => Promise<void>;
   beginCreate: () => void;
   cancelCreate: () => void;
@@ -173,7 +173,6 @@ export const useLifeStore = create<LifeStore>()(
     combatReplay: null,
     lastResult: null,
     creating: false,
-    openingChapter: false,
     offlineGain: null,
     succession: null,
     breakthroughResult: null,

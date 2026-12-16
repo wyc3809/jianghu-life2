@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createNewLife } from '../core/life/gameState';
 import { lifeGameStateSchema } from '../interfaces/lifeEngine';
-import { advanceStory, chapterOne, storyProgress, storyText } from '../core/life/qiandeng';
+import { advanceStory, chapterDue, scheduleChapter, chapterOne, storyProgress, storyText } from '../core/life/qiandeng';
 
 it('十幕均只有甲乙，選擇可存檔，重讀不改獎勵或推進月份', () => {
   const state = createNewLife({seed:57,skipCoach:true});
@@ -65,4 +65,24 @@ it('立卷往事只改小傳，讀檔後直接到失刀案，舊角色仍從序�
     expect(saved.character.nature).toEqual(base.character.nature);
     expect(saved.character.health).toEqual(base.character.health);
   }
+});
+
+it('立卷後先玩，收起主線後隔兩次過月或五關先再出現', () => {
+  const s = createNewLife({seed:57, skipCoach:true, openingMemories:'甲乙甲'});
+  expect(chapterDue(s)).toBe(false);
+  s.character.stats.monthsLived++;
+  expect(chapterDue(s)).toBe(true);
+  scheduleChapter(s);
+  const saved = lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s)));
+  expect(chapterDue(saved)).toBe(false);
+  saved.character.stats.monthsLived++;
+  saved.character.flags.spar_stage = 5;
+  expect(chapterDue(saved)).toBe(false);
+  saved.character.flags.spar_stage = 6;
+  expect(chapterDue(saved)).toBe(true);
+  saved.character.flags.spar_stage = 5;
+  saved.character.stats.monthsLived++;
+  expect(chapterDue(saved)).toBe(true);
+  saved.character.flags.qd_page = chapterOne.length;
+  expect(chapterDue(saved)).toBe(false);
 });
