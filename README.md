@@ -1,6 +1,6 @@
-# 江湖一生 Jianghu Life Engine V1.0
+# 江湖未央 Jianghu Life Engine V1.0
 
-> 本 repo 只有《江湖一生》，`main` 即遊戲主線。可玩版本：https://wyc3809.github.io/jianghu-life2/
+> 本 repo 只有《江湖未央》，`main` 即遊戲主線。可玩版本：https://wyc3809.github.io/jianghu-life2/
 > （WorthBook 已分拆到 `wyc3809/App`，見 [`docs/PRODUCT-SEPARATION.md`](docs/PRODUCT-SEPARATION.md)。）
 
 **BitLife × 武俠人生模擬** — 玩家體驗可重玩的武俠人生，內容由 **JSON 事件引擎** 驅動。

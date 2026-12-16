@@ -177,7 +177,7 @@ export function InkSettingsPanel({
           <p className="ink-settings-version" title={APP_VERSION_LABEL}>
             {APP_VERSION_LABEL}
           </p>
-          <p className="ink-settings-note">江湖一生 · Early Access</p>
+          <p className="ink-settings-note">江湖未央 · Early Access</p>
         </footer>
       </div>
     </dialog>,

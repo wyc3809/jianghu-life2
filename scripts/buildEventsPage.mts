@@ -150,7 +150,7 @@ function choiceLine(ev: { id: string }, ch: Choice) {
 }
 
 const plain: string[] = [];
-plain.push('江湖一生 · 事件／奇遇一覽（全文，可直接編輯後回傳）');
+plain.push('江湖未央 · 事件／奇遇一覽（全文，可直接編輯後回傳）');
 plain.push('（標※者結算或有失手岔路；※選擇下方會列出全部分支：順遂／波折／事與願違）');
 plain.push('');
 
@@ -221,7 +221,7 @@ const html = `<!doctype html>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#e6d9c4"/>
-<title>江湖一生 · 事件一覽</title>
+<title>江湖未央 · 事件一覽</title>
 <style>
 :root{--paper:#f3ebdc;--ink:#1a1a1a;--mid:#4a4540;--soft:#8a8278;--line:rgba(26,26,26,.14);--cin:#a33a32}
 *{box-sizing:border-box}
@@ -253,7 +253,7 @@ nav.toc a{font-size:.78rem;color:var(--mid);text-decoration:none;border-bottom:1
 </head>
 <body>
 <header>
-  <h1>江湖一生 · 事件一覽</h1>
+  <h1>江湖未央 · 事件一覽</h1>
   <p class="sub">共 ${total} 則 · 主結果摘要 · ※=或有失手岔路</p>
   <div class="actions">
     <button type="button" class="primary" id="share">分享／存到手機</button>
@@ -272,15 +272,15 @@ const TEXT = ${JSON.stringify(text)};
 const msg = document.getElementById('msg');
 function setMsg(t){ msg.textContent = t || ''; }
 async function shareOrSave(){
-  const file = new File([TEXT], '江湖一生-事件一覽.txt', { type: 'text/plain' });
+  const file = new File([TEXT], '江湖未央-事件一覽.txt', { type: 'text/plain' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: '江湖一生事件一覽', text: '事件／奇遇清單' });
+      await navigator.share({ files: [file], title: '江湖未央事件一覽', text: '事件／奇遇清單' });
       setMsg('已叫出分享選單，可選「儲存到檔案」。');
       return;
     }
     if (navigator.share) {
-      await navigator.share({ title: '江湖一生事件一覽', text: TEXT.slice(0, 3500) + '…\\n（全文請用下載 TXT 或長按 events.txt）' });
+      await navigator.share({ title: '江湖未央事件一覽', text: TEXT.slice(0, 3500) + '…\\n（全文請用下載 TXT 或長按 events.txt）' });
       setMsg('已分享文字摘要；全文請撳「下載 TXT」或長按 events.txt。');
       return;
     }
@@ -294,7 +294,7 @@ function downloadTxt(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = '江湖一生-事件一覽.txt';
+  a.download = '江湖未央-事件一覽.txt';
   a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
