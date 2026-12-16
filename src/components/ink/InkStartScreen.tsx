@@ -9,7 +9,7 @@ type Props = {
   onOpenEditor?: () => void;
 };
 
-/** 已確認青綠暖金漫畫晨景作開卷封面；不放人物立繪，標題及操作仍為真正DOM。 */
+/** 已確認青綠暖金漫畫晨景作開卷封面；不放人物立繪，黑金題字保留語義標題。 */
 export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, onOpenEditor }: Props) {
   return (
     <div className="scroll-shell ink-enter ink-start">
@@ -18,8 +18,9 @@ export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, o
       </div>
       <header className="ink-hero">
         <p className="ink-eyebrow">卷一 · 風起千燈</p>
-        <h1 className="ink-brand">江湖未央</h1>
-        <span className="ink-start-rule" aria-hidden />
+        <h1 className="ink-brand">
+          <img src={inkArtUrl('art/theme/weiyang-gold.webp')} alt="江湖未央" width="1080" height="376" />
+        </h1>
         <p className="ink-tagline">人有歸期，江湖未央。</p>
       </header>
 
