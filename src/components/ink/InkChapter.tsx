@@ -11,6 +11,15 @@ import { useLifeStore } from '../../store/lifeStore';
 import { InkModal } from './InkModal';
 import './chapter.css';
 
+/** 收束四幕插圖（12–15）未到時借用舊圖；Codex 出圖放入同一路徑即自動替換 */
+const ART_FALLBACK: Record<number, number> = { 12: 9, 13: 4, 14: 7, 15: 11 };
+const artFallback = (n: number) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const alt = ART_FALLBACK[n];
+  if (alt === undefined || e.currentTarget.dataset.fallback) return;
+  e.currentTarget.dataset.fallback = '1';
+  e.currentTarget.src = inkArtUrl(`art/qiandeng/${alt}.webp`);
+};
+
 const hints: Record<number, string> = {
   6: '人物卷裡的鍛造台可打造裝備。',
   7: '點疲勞度旁的「＋」可服回元丹，每日兩顆。',
@@ -43,7 +52,7 @@ export function InkChapter({state, close, onAction}: {
     : index === 2 ? '入鎮' : index === chapterOne.length - 1 ? '收卷' : reply ? '返回鎮居' : '繼續';
   const content = scene && <>
           <div className="qd-art" data-page={index}>
-            <img src={inkArtUrl(scene.intro ? 'ai/' + scene.intro + '.webp' : 'art/qiandeng/' + (index - 3) + '.webp')} alt="" />
+            <img key={index} src={inkArtUrl(scene.intro ? 'ai/' + scene.intro + '.webp' : 'art/qiandeng/' + (index - 3) + '.webp')} alt="" onError={artFallback(index - 3)} />
           </div>
           <small>{index === 0 ? '第一章 · 一柄不值錢的刀' : `第一章 · ${labels[index]}`}</small><h2>{scene.title}</h2>
           {(!reply || replay !== null) && <p>{storyText(index, answers)}</p>}
@@ -66,7 +75,7 @@ export function InkChapter({state, close, onAction}: {
           </button>)}
         {done && <p>第二章 · 雁門關外 · 待續</p>}
       </div> : !scene ? <>
-        <article className="qd-end"><img src={inkArtUrl('art/qiandeng/15.webp')} alt="燈會夜，渡口小船載著周百川北上"/>
+        <article className="qd-end"><img src={inkArtUrl('art/qiandeng/15.webp')} alt="燈會夜，渡口小船載著周百川北上" onError={artFallback(15)}/>
           <small>第一章 完 · 結局「{ENDING_NAME[ending]}」</small><h2>一柄不值錢的刀</h2>
           <p>千燈鎮守了十八年的規矩，終究還是破了。</p>
           <ul className="qd-reward" aria-label="章末紀念">
