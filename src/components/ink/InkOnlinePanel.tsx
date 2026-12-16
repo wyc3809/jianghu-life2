@@ -1,3 +1,4 @@
+import { ONLINE_ATTACK_WIN_JADE, ONLINE_DAILY_WIN_LIMIT, ONLINE_DEFEND_WIN_JADE } from '@data/redesign/martialEconomyParams';
 import { inkSurfaceIn } from '../../ui/inkMotion';
 import { AppearanceBadge } from './InkAppearance';
 import { onlineJadeProgress } from '@core/online/rules';
@@ -141,7 +142,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
     {view === 'rules' ? <div className="online-rules">
       <p className="online-lead">各自隨時入江湖，離線亦會自動應戰。</p>
       <h3>排名與勝負</h3><p>排名較低者戰勝排名較高者，雙方交換名次；挑戰失敗則名次不變。切磋不會造成受傷或死亡。</p>
-      <h3>免費玉石</h3><p>主動每日首3勝各120，防守每日首3勝各60，名額分開。同一對手每日只計獎一次；日常於香港時間凌晨四時更新。兩種勝場合共最多540玉石。</p><h3>戰敗保護</h3><p>戰敗後保護 {ONLINE_TEST.protectionMs / 1000} 秒，主動挑戰會解除自身保護。</p>
+      <h3>免費玉石</h3><p>主動每日首{ONLINE_DAILY_WIN_LIMIT}勝各{ONLINE_ATTACK_WIN_JADE}，防守每日首{ONLINE_DAILY_WIN_LIMIT}勝各{ONLINE_DEFEND_WIN_JADE}，名額分開。同一對手每日只計獎一次；日常於香港時間凌晨四時更新。兩種勝場合共最多{ONLINE_DAILY_WIN_LIMIT * (ONLINE_ATTACK_WIN_JADE + ONLINE_DEFEND_WIN_JADE)}玉石。季末另按段位派玉石。</p><h3>戰敗保護</h3><p>戰敗後保護 {ONLINE_TEST.protectionMs / 1000} 秒，主動挑戰會解除自身保護。</p>
       <h3>修行所得</h3><p>在線每分鐘 {ONLINE_TEST.onlineSilverPerMinute}、離線每分鐘 {ONLINE_TEST.offlineSilverPerMinute} 試場銀兩。離線最多累積48小時，返回試場後可領取。</p>
       <p className="online-note">以上為封測數值，日後可能調整。離開試場頁面或斷線後，系統會在約8秒內判定離線。試場角色與銀兩獨立保存。</p>
     </div> : !token && publicOnline ? <div className="online-login">

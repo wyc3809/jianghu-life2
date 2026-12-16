@@ -7,8 +7,9 @@ export const DAILY_TASK_JADE = 60;
 export const DAILY_TASK_LIMIT = 3;
 export const GUIDE_STEP_JADE = 30;
 export const GUIDE_MAJOR_JADE = 120;
-export const ONLINE_ATTACK_WIN_JADE = 120;
-export const ONLINE_DEFEND_WIN_JADE = 60;
+// 2026-12-16 玩家揀：PvP 勝場玉石 120→40（季末獎勵 ×3），防守同比例 60→20
+export const ONLINE_ATTACK_WIN_JADE = 40;
+export const ONLINE_DEFEND_WIN_JADE = 20;
 export const ONLINE_DAILY_WIN_LIMIT = 3;
 export const HUASHAN_ROUND_JADE = [180, 240, 360] as const;
 export const BREAKTHROUGH_FIRST_JADE = 120;

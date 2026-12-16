@@ -9,6 +9,7 @@ import { equipGear, resolveGearCompare as resolveGearCompareAction } from '@core
 import { sanitizePlayerLine } from '@core/life/playerText';
 import { ensureNewbieReward, startNewbieTrial } from '@core/life/goals';
 import { startChapterDuel } from '@core/life/qiandeng';
+import { claimBanditRewards } from '@core/life/banditRewards';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
 import { newbieActive } from '@core/life/goals';
 import type { LifeStore } from '../lifeStore';
@@ -24,7 +25,7 @@ export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat'> {
   return {
     worldBossSharedWin: () => {
       const { state } = get();
@@ -41,6 +42,17 @@ export function createCharacterSlice(
       if (!state || state.phase !== 'playing' || !rewards?.length) return [];
       let lines: string[] = [];
       const next = produce(state, (draft) => { lines = claimSeasonRewards(draft, rewards); });
+      if (!lines.length) return [];
+      save(next);
+      set({ state: next });
+      return lines;
+    },
+
+    banditRewardClaim: (rewards) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !rewards?.length) return [];
+      let lines: string[] = [];
+      const next = produce(state, (draft) => { lines = claimBanditRewards(draft, rewards); });
       if (!lines.length) return [];
       save(next);
       set({ state: next });
