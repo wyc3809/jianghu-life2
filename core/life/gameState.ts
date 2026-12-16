@@ -1,3 +1,4 @@
+import { memoryLines } from './qiandengOrigin';
 import { LEGACY_FEATURES_ENABLED, isLegacyEventPaused } from '@data/redesign/legacyFeatures';
 import { syncForgedRegistry } from './forge';
 import { ensureCombatPreset } from './loadoutPresets';
@@ -45,6 +46,7 @@ function createAttributes(rng: ReturnType<typeof getRng>): Record<WuxiaAttribute
 }
 
 export interface CreateLifeOptions {
+  openingMemories?: string;
   appearance?: import('@interfaces/appearance').CharacterAppearance;
   seed?: number;
   name?: string;
@@ -69,6 +71,7 @@ export interface CreateLifeOptions {
 export function createNewLife(options: CreateLifeOptions | number = {}): LifeGameState {
   const supplied: CreateLifeOptions = typeof options === 'number' ? { seed: options } : options;
   const opts = LEGACY_FEATURES_ENABLED ? supplied : {...supplied,ancestry:undefined,legacy:undefined};
+  const memories = memoryLines(opts.openingMemories ?? '');
   const s = opts.seed ?? (Date.now() & 0xffffffff);
   resetIdCounter(0);
   initRng(s);
@@ -131,6 +134,7 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
       ladder_v2: true,
       baseMaxHp: maxHealth,
       baseMaxQi: maxQi,
+      ...(memories.length ? { qd_page: memories.length, qd_origin: opts.openingMemories! } : {}),
       legacy_generation: opts.legacy?.generation ?? 1,
       ...(opts.skipCoach || opts.legacy ? { coach_done: true } : {}),
       // 新手流程（挑戰→得裝備→換裝→下個目標）只畀全新角色；接班後人同測試用 skipCoach 唔行
@@ -206,8 +210,9 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
   const year = 18;
   const month = 1;
   const lifeLog = [
+    ...memories,
     ...(opts.originBonuses?.chronicle ?? []),
-    `【${year}年${month}月·${birthplace}】${name}辭別父母，踏上江湖。`,
+    memories.length ? `【千燈鎮】${name}年滿十六，聽說周家武館丟了刀，便往武館看榜。` : `【${year}年${month}月·${birthplace}】${name}辭別父母，踏上江湖。`,
     `根骨 ${attrs.genGu} · 悟性 ${attrs.wuXing} · 福緣 ${attrs.fuYuan} · 魅力 ${attrs.meiLi} · 膽識 ${attrs.danShi}`,
     `心性 俠${character.nature.xia} · 邪${character.nature.xie} · 狂${character.nature.kuang} · 惡${character.nature.e}`,
     `氣血上限 ${character.maxHealth} · 內力上限 ${character.maxQi}`,
@@ -259,7 +264,7 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
   alignClanSurnames(state);
 
   ensureStarterNpcs(state);
-  state.lifeLog.push(
+  if (!memories.length) state.lifeLog.push(
     '鎮裡有幾張熟面孔：陸硯生執教、沈暮晴坐堂、岳長風把武館——因緣或自他們而起。',
   );
 

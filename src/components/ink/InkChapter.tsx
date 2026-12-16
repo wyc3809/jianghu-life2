@@ -1,3 +1,4 @@
+import { memoryLines } from '@core/life/qiandengOrigin';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -26,6 +27,7 @@ export function InkChapter({state, close, onAction}: {
   const [replay, setReplay] = useState<number | null>(null);
   const index = replay ?? page;
   const scene = chapterOne[index];
+  const memory = index < 3 ? memoryLines(String(state.character.flags.qd_origin ?? ''))[index] : null;
   const picked = answers[choiceIndex(index)] as Answer | undefined;
   const reply = picked && scene?.choice?.[picked];
   const done = page === chapterOne.length;
@@ -80,6 +82,7 @@ export function InkChapter({state, close, onAction}: {
           </div>
           <small>{index === 0 ? '第一章 · 一柄不值錢的刀' : `第一章 · ${labels[index]}`}</small><h2>{scene.title}</h2>
           {(!reply || replay !== null) && <p>{storyText(index, answers)}</p>}
+          {memory && <p>{memory}</p>}
           {reply && <><strong>{picked}　{reply[0]}</strong><p>{reply[1]}</p>
             {hints[index] && <aside>{hints[index]}</aside>}</>}
         </article>

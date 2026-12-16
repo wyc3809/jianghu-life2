@@ -120,7 +120,8 @@ export function createProgressionSlice(
       set({
         state,
         creating: false,
-        sealText: '生',
+        openingChapter: Boolean(state.character.flags.qd_origin),
+        sealText: state.character.flags.qd_origin ? null : '生',
         flashLines: [],
         lastResult: null,
       });

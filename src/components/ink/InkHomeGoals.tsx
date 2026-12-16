@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { InkChapter } from './InkChapter';
 import { InkAccountTasks } from './InkAccountTasks';
 import { useAncestryStore } from '../../store/ancestryStore';
@@ -30,12 +30,17 @@ type Props = {
  * 收益放喺演武台上方；目標喺演武台下方，詳情可展開。
  */
 export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
-  const [story, setStory] = useState(false);
+  const [story, setStory] = useState(() => section === 'task' && useLifeStore.getState().openingChapter);
+  useEffect(() => {
+    if (section === 'task' && useLifeStore.getState().openingChapter) {
+      useLifeStore.setState({openingChapter: false});
+    }
+  }, [section]);
   const [tasksOpen,setTasksOpen]=useState(false);
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
   const guide = newbieGuide(state);
-  const showGuide = useOnceCoach(state, section === 'task' && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
+  const showGuide = useOnceCoach(state, section === 'task' && !story && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
   const dismiss = useLifeStore(s => s.dismissCoach);
   const rate = effectiveCultivationRate(state);
   const stage = sparSavedStage(state);
