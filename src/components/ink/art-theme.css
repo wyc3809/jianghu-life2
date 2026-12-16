@@ -33,8 +33,8 @@ body .scroll-shell.ink-start { --ui-ink:#242d2c; --ui-red:#a34338; padding:calc(
 .ink-start-bg img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
 body .ink-start .ink-hero { padding:6px 0 0; text-align:center; flex:none; }
 body .ink-start .ink-eyebrow { color:var(--ui-red); font-size:15px; line-height:1.4; letter-spacing:.35em; text-shadow:none; }
-body .ink-start .ink-brand { margin:4px 0 0; font:400 clamp(44px,15.4vw,63px)/1.18 var(--ui-title); letter-spacing:.12em; color:var(--ui-ink); background:none; text-shadow:0 0 4px #fff4e1,0 0 10px #fff4e1; filter:none; }
-.ink-start-rule { display:block; width:216px; height:5px; margin:2px auto 10px; background:var(--ui-underline) center/100% 100% no-repeat; }
+body .ink-start .ink-brand { margin:4px auto 7px; width:min(83%, 286px); background:none; }
+body .ink-start .ink-brand img { display:block; width:100%; height:auto; }
 body .ink-start .ink-tagline { color:#4b5d4e; font-size:14px; letter-spacing:.14em; text-shadow:0 0 2px #fff5e5,0 0 4px #fff5e5,0 0 8px #fff5e5; }
 .ink-start-keyart { position:relative; flex:1 1 0; min-height:100px; pointer-events:none; }
 body .ink-start .ink-verse { position:absolute; top:5px; left:2%; margin:0; padding-bottom:9px; writing-mode:horizontal-tb; text-align:start; font:400 15px/1.6 var(--ui-title); letter-spacing:.1em; color:#344c46; text-shadow:none; }
@@ -49,8 +49,7 @@ body .ink-start .ink-btn--quiet { font-size:13px; min-height:44px; color:var(--i
 @media(max-height:650px) {
   body .scroll-shell.ink-start { padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); gap:6px; }
   body .ink-start .ink-hero { padding-top:0; }
-  body .ink-start .ink-brand { font-size:42px; }
-  .ink-start-rule { margin:7px auto; }
+  body .ink-start .ink-brand { width:min(76%, 218px); }
   .ink-start-keyart { min-height:80px; }
   body .ink-start .ink-verse { top:18px; font-size:13px; }
   body .ink-start .ink-tagline { font-size:12px; }
