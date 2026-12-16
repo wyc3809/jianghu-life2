@@ -159,7 +159,7 @@ for (const [name, list] of groups) {
   }
 }
 
-const header = `# 江湖一生 · 事件／奇遇一覽
+const header = `# 江湖未央 · 事件／奇遇一覽
 
 合計條目 **${total}**（去重 id **${seen.size}**）。
 

@@ -17,10 +17,10 @@ export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, o
         <img src={inkArtUrl('art/theme/town-manhua.webp')} alt="" decoding="async" />
       </div>
       <header className="ink-hero">
-        <p className="ink-eyebrow">武俠人生</p>
-        <h1 className="ink-brand">江湖一生</h1>
+        <p className="ink-eyebrow">卷一 · 風起千燈</p>
+        <h1 className="ink-brand">江湖未央</h1>
         <span className="ink-start-rule" aria-hidden />
-        <p className="ink-tagline">習武、闖蕩、快意江湖</p>
+        <p className="ink-tagline">人有歸期，江湖未央。</p>
       </header>
 
       <div className="ink-start-keyart">
