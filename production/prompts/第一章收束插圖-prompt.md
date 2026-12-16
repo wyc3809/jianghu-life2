@@ -40,8 +40,18 @@
 - 每張出完自己對比 0.webp 至 11.webp，確認畫風一致先交。
 ```
 
-## 接入檢查（圖到之後）
+## 交俾 Codex：出圖、接入同上線（玩家 2026-12-16 指定由 Codex 加圖後一次過上線）
 
-- 四個檔案存在，764×508。
-- `npm run build` 後喺 390×844 打開第十一至十三幕同章末，插圖正常、冇裁走人物頭部。
-- 版本號、redesign-scope 項目、上線。
+程式已經喺分支 `claude/ui-svg-optimization-nmga3m` 寫好（commit 6f3c1080、dd6363c2），只欠四張圖。Codex 喺呢個分支上做：
+
+1. 按上面 prompt 出 `public/ink/art/qiandeng/12.webp`–`15.webp`（764×508）。程式已經用以下路徑，唔使改碼：
+   - 第十一至十三幕：`InkChapter.tsx` 用 `art/qiandeng/<頁數 − 3>.webp`（第 15、16、17 頁 → 12、13、14）
+   - 終幕〈燈下〉（第 18 頁 → 15.webp）同章末總結頁都用 `15.webp`
+2. 驗證：
+   - `npx vitest run`、`npm run audit:copy`、`npm run audit:narrate`、`npm run build` 全部通過
+   - `node scripts/buildOnlineEdge.mjs`（伺服器有改：山賊、玉石數、名帖戰力）
+   - 390×844 打開第十一幕至章末，插圖正常、冇裁走人物頭部；任務欄撳開詳情係彈窗，演武台位置同大細不變（`.claude/rules/no-layout-shift.md`）
+3. 版本號升一個小版（例如 EA0.134.0），同時改：`src/version.ts`、`tests/version.test.ts`、`package.json`、`package-lock.json` 頭兩個 version、`production/ios/release-readiness.json`、`production/ios/testflight-metadata.zh-Hant.md`
+4. `production/redesign-scope.md` 最尾「第一章收束同多人江湖改進」一節：標題改成「（玩家已確認，EA0.134.0 上線）」，加截圖證據連結（放 `production/qa/evidence/redesign/qiandeng-ending/`）
+5. 開 PR 去 `main`，CI 綠先合併
+6. 提醒玩家：多人部分（山賊、玉石數、名帖戰力）要重新部署 Supabase Edge Function `jianghu-live`、`jianghu-world` 先生效；未部署前前端唔顯示山賊卡，其他照常
