@@ -10,6 +10,7 @@ import { InkModal } from './InkModal';
 import { InkPersonSheet } from './InkPersonSheet';
 import { usePrefersReducedMotion } from '../../hooks/useStillMode';
 import './live-world.css';
+import { useBgmScene } from '../../audio/bgm';
 import { InkBattleFlow } from './InkBattleFlow';
 import { BATTLE_VS_MS } from '@data/redesign/battleBookendParams';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, SECT_ROOM_PREFIX, WILD_SILVER_MUL, liveRoom } from '@data/redesign/liveRoomParams';
@@ -60,6 +61,8 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  const me=snapshot?.me,joined=Boolean(me?.live?.joined);
  const myRoom=liveRoom(me?.live?.room??LIVE_SAFE_ROOM);
  const mySect=me?.character.sectId??null;
+ // 背景音樂：野外頻道換肅殺曲
+ useBgmScene(myRoom.wild?'wild':'live');
  // 目前聊天頻道：此地＝所在地點、江湖＝公頻、門派＝同門、私訊＝指定對象
  // 「此地」用伺服器最新回報（或啱啱換頻道成功）嘅地點，讀取當刻先計，免得換頻道後用舊地點讀
  const hereRoom=useRef(myRoom.id);

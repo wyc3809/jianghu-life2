@@ -97,6 +97,7 @@ import { useRollingNumber } from '../../hooks/useRollingNumber';
 import { HighlightFxLazy, canUseWebGL, prefetchHighlight } from '../../fx/highlight';
 import { createVisualLoop, scheduleVisualPreload, watchVisualActivity } from '../../ui/visualActivity';
 import { breakthroughHighlight, momentHighlight } from '../../fx/highlight/fromGame';
+import { useBgmScene } from '../../audio/bgm';
 
 type Props = {
   state: LifeGameState;
@@ -108,6 +109,7 @@ const InkOnlinePanel = import.meta.env.VITE_ONLINE_PUBLIC === '1' || (import.met
 const InkSectWar = InkOnlinePanel ? lazy(() => import('./InkSectWar')) : null;
 
 export function InkPlayScreen({ state }: Props) {
+  useBgmScene('home');
   const choose = useLifeStore((s) => s.choose);
   const dismissEvent = useLifeStore((s) => s.dismissEvent);
   const dismissCoach = useLifeStore((s) => s.dismissCoach);

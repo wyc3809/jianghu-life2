@@ -24,6 +24,7 @@ import { combatRating } from '@core/life/combatRating';
 import { appearanceOf } from '@interfaces/appearance';
 import { WORLD_BOSS_ALLY_COUNT } from '@data/redesign/battleBookendParams';
 import './world-boss.css';
+import { useBgmScene } from '../../audio/bgm';
 
 const legends: Record<WorldBossSkin['id'], string> = {
   world_qilin: '鎮上最後一盞燈熄了，石橋下才響起蹄聲。船家說，牠每回過橋，河水便要倒流三尺。',
@@ -91,6 +92,7 @@ interface Shown {
 }
 
 export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
+  useBgmScene('boss');
   const live = worldBossStatus(state);
   // 跳字期間沿用挑戰前嘅數字，揭曉先更新，免得提早洩露結果
   const [frozen, setFrozen] = useState<typeof live | null>(null);

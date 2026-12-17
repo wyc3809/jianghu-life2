@@ -10,6 +10,7 @@ import { inkArtUrl } from '../../ui/inkAssets';
 import { useLifeStore } from '../../store/lifeStore';
 import { InkModal } from './InkModal';
 import './chapter.css';
+import { useBgmScene } from '../../audio/bgm';
 
 /** 收束四幕插圖（12–15）未到時借用舊圖；Codex 出圖放入同一路徑即自動替換 */
 const ART_FALLBACK: Record<number, number> = { 12: 9, 13: 4, 14: 7, 15: 11 };
@@ -29,6 +30,7 @@ const hints: Record<number, string> = {
 export function InkChapter({state, close, onAction}: {
   state: LifeGameState; close: () => void; onAction: (action: GoalAction) => void;
 }) {
+  useBgmScene('story');
   const read = useLifeStore(s => s.readChapter);
   const {page, answers, action} = storyProgress(state);
   const [archive, setArchive] = useState(false);
