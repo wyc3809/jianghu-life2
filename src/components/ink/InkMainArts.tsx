@@ -25,13 +25,16 @@ export function InkMainArts({ state, selected, busy, onCancel, onChoose }: Props
   const slotCard=(id:string|null,index:number,label:string,kind:'external'|'internal'|'qinggong')=>{
     const def=id?getSkillDef(id):null, count=id?ownedVolumes(c,id).length:0;
     const compatible=!chosen||chosen.kind===kind;
+    const choosing = chosen && compatible;
+    const detail = def
+      ? kind === 'external' ? `${count}/7卷 · ${def.move?.qiCost ?? 0}內` : rankName(c.skillRanks[id!] ?? 0)
+      : kind === 'external' ? '＋' : '點選裝入';
     return <li key={index} className={`ink-martial-slot${id?'':' is-empty'}`} data-martial-slot={index} data-kind={kind} data-premium={def?.premium?'1':'0'}>
       <button type="button" disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}`} onClick={()=>onChoose(index)}>
         <span className="ink-martial-slot-label">{kind==='external'?`外功${label}`:label}</span>
-        {def?<img src={codexCoverUrl(def.premium===true)} alt="" width="48" height="72"/>:<InkIcon name="scroll" size={48}/>}
+        {def||kind==='external'?<img src={codexCoverUrl(def?.premium===true)} alt="" width="48" height="72"/>:<InkIcon name="scroll" size={48}/>}
         <strong>{id?skillLabel(id):`選擇${kind==='external'?'外功':label}`}</strong>
-        <small>{def?(kind==='external'?`${count}/7卷 · ${def.move?.qiCost??0}內`:rankName(c.skillRanks[id!]??0)):'點選裝入'}</small>
-        {chosen&&compatible&&<span className="ink-martial-target">選此欄位</span>}
+        {choosing ? <span className="ink-martial-target">選此欄位</span> : <small>{detail}</small>}
       </button>
     </li>;
   };
