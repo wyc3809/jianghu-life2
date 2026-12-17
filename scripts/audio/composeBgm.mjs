@@ -73,9 +73,9 @@ class Song {
     const trks = this.tracks.map(t => {
       const head = [{ tick: 0, data: [0xC0 | t.ch, t.program] }, { tick: 0, data: [0xB0 | t.ch, 7, t.vol] }, { tick: 0, data: [0xB0 | t.ch, 10, t.pan] },
         { tick: 0, data: [0xB0 | t.ch, 91, t.rev] }, { tick: 0, data: [0xB0 | t.ch, 93, t.cho] }, { tick: 0, data: [0xB0 | t.ch, 11, 104] }];
-      const ev = [...head, ...t.ev].sort((a, b) => a.tick - b.tick || ((a.data[0] & 0xF0) === 0x80 ? -1 : 1));
+      const ev = [...head, ...t.ev.map(e => ({ ...e, tick: Math.max(0, e.tick) }))].sort((a, b) => a.tick - b.tick || ((a.data[0] & 0xF0) === 0x80 ? -1 : 1));
       const bytes = []; let last = 0;
-      for (const e of ev) { bytes.push(...vlq(e.tick - last), ...e.data); last = e.tick; }
+      for (const e of ev) { const tick = Math.max(last, e.tick); bytes.push(...vlq(tick - last), ...e.data); last = tick; }
       bytes.push(0, 0xFF, 0x2F, 0);
       return chunk('MTrk', bytes);
     });
