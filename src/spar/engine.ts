@@ -477,7 +477,7 @@ const ATTACK_COOLDOWN = 0.18; // 收招後幾耐再出手（射程內有敵即�
 
 export class SparStage {
   private battleBackdrop: HTMLImageElement | null;
-  private presentation: 'stage' | 'battle';
+  private presentation: 'stage' | 'challenge' | 'battle';
   private canvas: HTMLCanvasElement;
   private uiFontFamily: string;
   private ctx: CanvasRenderingContext2D;
@@ -661,7 +661,8 @@ export class SparStage {
   }
 
   /** 同一Canvas喺主頁同全屏之間換攝影機，唔重開角色／敵人／攻擊。 */
-  setPresentation(mode: 'stage' | 'battle', backdrop: HTMLImageElement | null = null) {
+  setPresentation(mode: 'stage' | 'challenge' | 'battle', backdrop: HTMLImageElement | null = null) {
+    if (mode === 'challenge') this.floaters = [];
     this.presentation = mode;
     this.battleBackdrop = backdrop;
   }
@@ -872,6 +873,7 @@ export class SparStage {
 
   /** 推進一幀；dt 以秒計 */
   update(rawDt: number) {
+    if (this.presentation === 'challenge') return;
     let dt = Math.min(rawDt, 0.05);
     // 外功慢鏡（穿雲槍貫穿嗰刻）
     if (this.slowLeft > 0) {
@@ -1747,6 +1749,11 @@ export class SparStage {
     const g = this.geom();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.cssW, this.cssH);
+    // 等候挑戰時只保留當關山水，唔定格上一擊嘅人物、殘影同浮字。
+    if (this.presentation === 'challenge') {
+      this.renderBackgroundLayer(0, 0);
+      return;
+    }
     let shakeX = 0, shakeY = 0;
     if (this.presentation !== 'battle' && this.shake > 0 && !this.reviewEffectsOff) {
       shakeX = (this.visualRng() - 0.5) * this.shake;

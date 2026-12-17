@@ -8,13 +8,20 @@ describe('演武全屏攝影機', () => {
     const canvas = { getContext: () => ctx, width: 0, height: 0 } as unknown as HTMLCanvasElement;
     const img = { width: 616, height: 788 } as HTMLImageElement;
     let strikes = 0;
+    let elapsed = 0;
     const stage = new SparStage({ canvas, images: { heroIdle: img, heroAttack: img, enemies: [img], splash: img },
-      combat: { heroStrike: () => { strikes++; return { dmg: 1, crit: false, heal: 0, killed: false }; },
+      combat: { stageTime: dt => { elapsed += dt; return false; }, heroStrike: () => { strikes++; return { dmg: 1, crit: false, heal: 0, killed: false }; },
         foeStrike: () => ({ dmg: 0, heroDown: false }), nextFoe: () => ({ boss: true }),
         foeDefeated: () => ({ coins: 0 }), heroRecovered: () => {} } });
     stage.resize(390, 218, 1);
     stage.settleIntro();
+    stage.setPresentation('challenge');
+    for (let i = 0; i < 600; i++) stage.update(1 / 60);
+    expect(elapsed).toBe(0);
+    expect(strikes).toBe(0);
+    stage.setPresentation('battle', img);
     for (let i = 0; i < 150; i++) stage.update(1 / 60);
+    expect(elapsed).toBeGreaterThan(0);
     const live = stage as unknown as { heroX: number; enemies: object[]; walkT: number; attackT: number | null };
     const before = { heroX: live.heroX, enemies: live.enemies, walkT: live.walkT, attackT: live.attackT, strikes };
     stage.setPresentation('battle', img);
