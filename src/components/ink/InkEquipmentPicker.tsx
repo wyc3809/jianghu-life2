@@ -46,7 +46,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const compareColumn = (def: GearDef | null | undefined, candidate: boolean) => <div className="ink-equipment-column">
     <h3>{candidate ? '選中裝備' : '目前裝備'}</h3>
     <div className="ink-equipment-column-body">
-      {def ? <img src={equipmentArtUrl(def)} alt="" width="72" height="72" /> : <span className="ink-equipment-empty-art">空</span>}
+      {def ? <img src={equipmentArtUrl(def)} alt="" width="72" height="72" /> : null}
       <div className="ink-equipment-column-values">
         <button type="button" className="ink-equipment-name" disabled={!def} title={def ? displayGearName(def) : undefined}
           aria-label={candidate ? '查看選中裝備詳情' : '查看目前裝備詳情'} onClick={() => {setDetailTarget(candidate?'selected':'current');setDetails(true);setChooser(null);grid.current?.scrollTo({top:0});}}>

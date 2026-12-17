@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import './components/ink/parchment-ui.css';
 import './components/ink/art-theme.css';
+import './components/ink/ink-lettering.css';
 import { installPressFeedback } from './ui/pressFeedback';
 import { bootCloud } from './cloud/sync';
 import { readLocalSavedAt, writeLocal } from './cloud/localBridge';

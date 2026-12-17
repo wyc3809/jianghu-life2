@@ -17,9 +17,6 @@ body .ink-martial-screen[data-martial-view='loadout'] .ink-person-detail-body { 
 .ink-martial-intro>strong { font:700 18px/1.3 var(--ui-title); }
 .ink-martial-intro>span { color:#6e6556; font-size:12px; }
 .ink-martial-external,.ink-martial-support { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-.ink-martial-external { grid-template-columns:repeat(6,minmax(0,1fr)); flex:1; min-height:0; grid-template-rows:repeat(2,minmax(0,1fr)); }
-.ink-martial-external>.ink-martial-slot { grid-column:span 2; }
-.ink-martial-external>.ink-martial-slot:nth-child(4) { grid-column:2/span 2; }
 .ink-martial-support { grid-template-columns:repeat(2,minmax(0,1fr)); flex:none; }
 .ink-martial-slot { min-height:0; min-width:0; position:relative; background:var(--ui-card) center/cover; border:5px solid transparent; border-image:var(--ui-frame) 48/1/0 stretch; }
 .ink-martial-slot.is-empty { background:var(--ui-fiber) center/384px,#f6f0e3; }
@@ -115,7 +112,6 @@ body .ink-martial-sheet { height:min(90dvh,780px); padding:9px 12px max(10px,env
 }
 /* 題字不受正文全域字體覆蓋；短屏保留名稱及成本行的空間。 */
 .ink-martial-page-title h2,.ink-martial-intro>strong,.ink-martial-details h3,.ink-martial-volume-number,.ink-martial-info-body h3 { font-family:var(--ui-title)!important; }
-@media(min-height:701px) { .ink-martial-external .ink-martial-slot button>img { width:60px; height:90px; } }
 @media(max-height:700px) {
  .ink-martial-screen .ink-preset-select>.ink-note { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
  .ink-martial-slot button { padding:10px 1px 3px; gap:1px; }
@@ -127,3 +123,49 @@ body .ink-martial-sheet { height:min(90dvh,780px); padding:9px 12px max(10px,env
 .ink-martial-screen .ink-tap-card-open { gap:12px; }
 .ink-martial-library-cover { width:36px; height:54px; object-fit:contain; flex:none; }
 .ink-martial-screen .ink-tap-card-open>span:first-of-type { flex:1; min-width:0; }
+
+/* 五門外功各佔一行。短屏只捲配搭區，避免按鈕互相遮擋。 */
+.ink-martial-screen .ink-martial-loadout { overflow-y: auto; }
+.ink-martial-intro strong { font-size: 21px; color: #97382b; }
+.ink-martial-external {
+  flex: 1 0 236px;
+  grid-template-rows: repeat(5, minmax(44px, 1fr));
+  gap: 4px;
+}
+.ink-martial-external .ink-martial-slot {
+  background: var(--ui-brush) center/100% 98% no-repeat;
+  border: none;
+  --wash-color: linear-gradient(105deg, #9cc1adbb, #e3e9d6bb);
+}
+.ink-martial-external .ink-martial-slot button {
+  display: grid;
+  grid-template-columns: clamp(24px, 9vw, 40px) auto minmax(0, 1fr) auto;
+  gap: clamp(4px, 2vw, 10px);
+  padding: 0 6%;
+}
+.ink-martial-external .ink-martial-slot button > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: min(44px, 6vh);
+  margin: 0;
+}
+.ink-martial-external .is-empty img { filter: grayscale(1); opacity: .47; }
+.ink-martial-external .ink-martial-slot-label {
+  position: static;
+  color: #4e5943;
+  font: 700 clamp(13px, 4vw, 15px) var(--ink-pen);
+}
+.ink-martial-external .ink-martial-slot strong {
+  color: var(--ink-pine);
+  text-align: left;
+  font-size: clamp(14px, 4.6vw, 18px);
+  line-height: 1.15;
+}
+.ink-martial-external .ink-martial-slot small { font-size: clamp(12px, 3.4vw, 13px); }
+.ink-martial-external .ink-martial-slot.is-empty small { font-size: 24px; color: #35644f; }
+.ink-martial-external .ink-martial-slot:not(.is-empty) button > * { color: #fff8ee; }
+@media (max-height: 620px) {
+  .ink-martial-loadout { gap: 2px; }
+  .ink-martial-external { flex-basis: 228px; gap: 2px; }
+  .ink-martial-intro strong { font-size: 18px; }
+}
