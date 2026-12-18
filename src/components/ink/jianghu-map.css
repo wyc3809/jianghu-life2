@@ -49,37 +49,39 @@
 @keyframes ink-map-breathe { 0%, 100% { opacity: .14; } 50% { opacity: .27; } }
 /* 動畫位置用原圖比例，薄霧留喺山腰，水光裁喺橋下河道。 */
 .ink-map-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.ink-map-mist,
-.ink-map-water { position: absolute; display: block; overflow: hidden; }
-.ink-map-mist { left: 40%; top: 26%; width: 34%; height: 10%; }
+/* 雲帶闊兩幅圖，向右行一個週期。斜切後再按地圖比例定位，題字及命中區保持原位。 */
+.ink-map-cloud {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  transform-origin: 0 0;
+  background-repeat: repeat-x;
+  background-size: var(--cloud-step) 100%;
+  animation: ink-map-cloud-drift 12s linear infinite;
+}
+@keyframes ink-map-cloud-drift {
+  from { transform: matrix(1, var(--cloud-slope), 0, 1, 0, 0) translateX(calc(-1 * var(--cloud-step))); }
+  to { transform: matrix(1, var(--cloud-slope), 0, 1, 0, 0) translateX(0); }
+}
 .ink-map-water {
+  position: absolute; overflow: hidden;
   left: 51%; top: 75%; width: 24%; height: 7%;
   clip-path: polygon(0 2%, 16% 4%, 28% 21%, 46% 31%, 57% 49%, 76% 47%, 92% 67%, 100% 89%, 82% 93%, 66% 74%, 39% 72%, 19% 54%, 7% 32%);
 }
-.ink-map-mist::before,
 .ink-map-water::before { content: ''; position: absolute; inset: 0; }
-.ink-map-mist::before {
-  background: radial-gradient(ellipse at 28% 62%, #f9f5e8b3, transparent 55%),
-    radial-gradient(ellipse at 58% 43%, #fffaf0ab, transparent 56%);
-  animation: ink-map-mist-drift 14s ease-in-out -5s infinite;
-}
 .ink-map-water::before {
   background: radial-gradient(ellipse 17% 3% at 23% 26%, #fffef6de 25%, transparent),
     radial-gradient(ellipse 24% 3% at 42% 46%, #fffef6cc 22%, transparent),
     radial-gradient(ellipse 13% 3% at 58% 59%, #fffef6eb 22%, transparent);
   animation: ink-map-water-flow 5s ease-in-out -1.5s infinite;
 }
-@keyframes ink-map-mist-drift {
-  0%, 100% { transform: translate(-18%, 4%); opacity: 0; }
-  42% { opacity: .65; }
-  76% { transform: translate(17%, -8%); opacity: .23; }
-}
 @keyframes ink-map-water-flow {
   0%, 100% { transform: translate(-12%, -10%); opacity: 0; }
   40% { opacity: .56; }
   82% { transform: translate(22%, 24%); opacity: 0; }
 }
-.ink-jianghu-map:not([data-ambient-active]) :is(.ink-map-mist, .ink-map-water)::before,
+.ink-jianghu-map:not([data-ambient-active]) .ink-map-cloud,
+.ink-jianghu-map:not([data-ambient-active]) .ink-map-water::before,
 .ink-jianghu-map:not([data-ambient-active]) .ink-map-destination-light { animation-play-state: paused; }
 @media (max-width: 350px) {
   .ink-map-destination-face { font-size: 16px; padding-inline: 8px; gap: 5px; }
