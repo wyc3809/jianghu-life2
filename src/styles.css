@@ -10779,3 +10779,11 @@ html.native-ios .ink-bottom-dock .ink-nav-center-xp { top: -18px; }
 
 /* 彈窗本身攞焦點（showModalStable）：唔畫聚焦框，入面按鈕照舊有 focus-visible */
 dialog:focus { outline: none; }
+
+/* 手機長按、滑鼠拖選同圖片拖拉。包含原生 dialog、Portal 及其後加入嘅內容。 */
+html, body, body * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}

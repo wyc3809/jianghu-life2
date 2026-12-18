@@ -128,7 +128,7 @@ export function InkCloudSection({ onOpenBoard }: Props) {
         <>
           <input
             className="ink-cloud-input"
-            type="email"
+            type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             inputMode="email"
             autoComplete="email"
             placeholder="電郵（綁定或換機登入）"
