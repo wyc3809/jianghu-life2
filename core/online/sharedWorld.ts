@@ -1,3 +1,4 @@
+import { holdsTopFour, rankedCharacter, topFour } from './rankTitles';
 import { onlineTitleLabels } from '../life/titles';
 import { appearanceOf } from '../../interfaces/appearance';
 import { duelPreset } from '../life/loadoutPresets';
@@ -62,6 +63,7 @@ export class SharedWorldService {
           if (players.length >= ONLINE_TEST.maxPublicPlayers) throw new OnlineError(429, '共用江湖已達今輪封測人數上限。');
           const player = createOnlineFixture(now).players.river;
           player.id = user; player.rank = Math.max(0, ...players.map(p => p.rank)) + 1;
+          player.topFourWon = false;
           player.character.name = name; player.character.martial = 80;
           player.character.maxHealth = player.character.health = 360;
           player.character.skillRanks = Object.fromEntries(player.character.skills.map(id => [id, 3]));
@@ -99,16 +101,22 @@ export class SharedWorldService {
       }
       // 名冊／收成預覽只投影目前時間；有到期戰鬥才走原子結算。
       // 收成只在claim／心跳等寫入指令真正保存，避免每次讀名冊競爭全服CAS。
-      // 舊版戰報可證明現任榜首曾經以排位勝仗取得第一。
+      // 舊版戰報補認，在同一個交易保存。跌出前四即使有舊勝仗亦唔可佩戴。
       let history: OnlineBattle[] | undefined;
-      let restoredRankOne = false;
-      if (me.rank === 1 && !me.rankOneEarned) {
+      let restored = false;
+      const needsCrown = me.rank === 1 && !me.rankOneEarned;
+      if (needsCrown || (topFour(me.rank) && me.topFourWon === undefined)) {
         history = await this.repo.history(user);
-        restoredRankOne = history.some(battle => battle.settledAt !== null
-          && battle.winner === user && battle.after?.[user] === 1);
-        if (restoredRankOne) me.rankOneEarned = true;
+        if (needsCrown && history.some(b => b.settledAt != null && b.winner === user && b.after?.[user] === 1)) {
+          me.rankOneEarned = true;
+          restored = true;
+        }
+        if (me.topFourWon === undefined && holdsTopFour(me, history)) {
+          me.topFourWon = true;
+          restored = true;
+        }
       }
-      if(input.action==='world'&&!dueBattle&&!restoredRankOne){
+      if(input.action==='world'&&!dueBattle&&!restored){
         const [reports,confirmed]=await Promise.all([history ?? this.repo.history(user),this.repo.confirmed(user)]);
         return sharedSnapshot(world,user,now,reports,confirmed);
       }
@@ -172,6 +180,7 @@ export class SharedWorldService {
       world.battles = battles.filter(b => b.settledAt === null);
       world.revision = state.revision = expected + 1;
       if (!await this.repo.save(state, expected, battles, receipt)) continue;
+      if (dueBattle) history = undefined; // 結算前讀取嘅舊戰報未有最新排名及賽季分數。
       if (input.action === 'leave' || input.action === 'logout' || input.action === 'titles') return { ok: true };
       if (result !== undefined) return result;
       const [reports,confirmed]=await Promise.all([history ?? this.repo.history(user),this.repo.confirmed(user)]);
@@ -182,17 +191,16 @@ export class SharedWorldService {
 }
 
 /** 聊天室名帖戰力（同主畫面戰力同一公式）；舊角色資料唔齊就唔顯示 */
-function peerPower(c: LifeCharacter, verified: boolean): number | undefined {
+function peerPower(character: LifeCharacter): number | undefined {
   try {
-    const character: LifeCharacter = { ...c, flags: { ...c.flags, online_rank_one_verified: verified } };
     return combatRating({ character } as LifeGameState);
   } catch { return undefined; }
 }
 
 /** 只回傳自己戰報／收據及其他玩家可公開嘅身份與排名。 */
 export function sharedSnapshot(world: OnlineWorld, user: string, now: number, battles: OnlineBattle[], confirmedRequests: string[]): OnlineSnapshot {
-  return structuredClone({ serverNow: now, revision: world.revision, me: { ...world.players[user], rankOneEarned: world.players[user].rankOneEarned === true }, population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now), bandit: banditView(world, user, now),
-    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: onlineTitleLabels(p.character, p.rankOneEarned === true), live:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(p.character, p.rankOneEarned === true), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
+  return structuredClone({ serverNow: now, revision: world.revision, me: { ...world.players[user], rankOneEarned: world.players[user].rankOneEarned === true, topFourWon: holdsTopFour(world.players[user]) }, population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now), bandit: banditView(world, user, now),
+    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: onlineTitleLabels(rankedCharacter(p)), live:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
     liveBattles: world.battles.filter(b=>b.mode==='red').map(b=>({id:b.id,attacker:b.attacker,defender:b.defender,startedAt:b.startedAt,endsAt:b.endsAt,names:[b.characters[b.attacker].name,b.characters[b.defender].name]})),
     battles: [...world.battles.filter(b=>b.attacker===user||b.defender===user),...battles].filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i), confirmedRequests, params: { protectionMs: ONLINE_TEST.protectionMs, onlineSilverPerMinute: ONLINE_TEST.onlineSilverPerMinute, offlineSilverPerMinute: ONLINE_TEST.offlineSilverPerMinute, offlineCapMs: ONLINE_TEST.offlineCapMs },
   });

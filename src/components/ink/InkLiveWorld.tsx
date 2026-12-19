@@ -1,4 +1,4 @@
-import { rankOneProof } from '../../ui/rankOneProof';
+import { rankTitleProof } from '../../ui/rankOneProof';
 import { InkOnlineTitles } from './InkOnlineTitles';
 import { motionReduced } from '../../ui/inkMotion';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -107,7 +107,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
     joinedRef.current=Boolean(s.me.live?.joined);
     // 伺服器確認身處野外：續期修為加成；否則即停
     if(s.me.live?.joined&&liveRoom(s.me.live.room).wild)markWildPresence(Date.now()+WILD_XP_GRACE_MS);else clearWildPresence();
-    useLifeStore.getState().receiveRankOneTitle(rankOneProof(s));
+    useLifeStore.getState().receiveRankTitles(rankTitleProof(s));
     offset.current=s.serverNow-(sent+Date.now())/2;setSnapshot(previous=>!previous||s.revision>=previous.revision?s:previous);setConnected(true);setNetworkError('');
     if(s.me.live?.joined){
      // 伺服器話我身處嘅地點換咗（例如離線回安全頻道），此地頻道跟住重讀

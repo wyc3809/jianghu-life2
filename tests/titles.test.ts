@@ -86,7 +86,8 @@ describe('title (稱號) system', () => {
     const boosted = createNewLife({ seed: 5 });
     boosted.character.martial = 95;
     boosted.character.stats.combatsWon = 60;
-    boosted.character.reputation = 250; // qualifies for title_top4 (+8 attack)
+    boosted.character.reputation = 250;
+    boosted.character.flags.online_top_four_verified = true;
     syncTitles(boosted);
 
     const baseFighter = buildPlayerFighter(base);
@@ -118,6 +119,7 @@ describe('title (稱號) system', () => {
   it('keeps at most three owned titles in the player’s chosen order, including across reload', () => {
     const state = createNewLife({ seed: 7 });
     state.character.flags.titles = 'title_ink_hand,title_blade_scar,title_master,title_top4';
+    state.character.flags.online_top_four_verified = true;
     expect(topTitles(state)).toEqual(['天下四絕之一', '一派高手', '刀疤客']);
     expect(setEquippedTitles(state, ['title_ink_hand', 'title_blade_scar', 'title_master'])).toBe(true);
     const saved = JSON.parse(JSON.stringify(state)) as typeof state;
@@ -179,4 +181,40 @@ describe('title (稱號) system', () => {
     // unknown tier falls back to tier 1's class rather than throwing
     expect(titleTierColorClass(99)).toBe(TITLE_TIER_COLOR_CLASS[1]);
   });
+});
+
+it('舊檔四絕及單機戰績無效，失去席位會停用加成，保留其餘稱號', () => {
+  const s = createNewLife({seed: 17});
+  const c = s.character;
+  c.martial = 99;
+  c.reputation = 999;
+  c.stats.combatsWon = 500;
+  syncTitles(s);
+  expect(allTitles(s).map(t => t.id)).not.toContain('title_top4');
+  c.flags.titles = c.flags.equipped_titles = 'title_top4,title_ink_hand';
+  expect(setEquippedTitles(s, ['title_top4'])).toBe(false);
+  expect(topTitles(s)).toEqual(['墨手']);
+  const before = titleBonusTotals(s);
+  c.flags.online_top_four_verified = true;
+  expect(titleBonusTotals(s).attack).toBe(before.attack + 8);
+  delete c.flags.online_top_four_verified;
+  expect(titleBonusTotals(s)).toEqual(before);
+  expect(topTitles(s)).toEqual(['墨手']);
+});
+
+it('宗師、百法歸宗及一閣神藏要求足夠不同武學及對應神兵部位', () => {
+  const s = createNewLife({seed: 18});
+  const c = s.character;
+  const labels = () => { syncTitles(s); return allTitles(s).map(t => t.label); };
+  c.skills = Object.keys(SKILL_DEFS).slice(0, 8);
+  for (const [i,id] of c.skills.entries()) {
+    c.skillRanks[id] = MARTIAL_RANKS.length - 1;
+    const earned = labels();
+    expect(earned.includes('一代宗師')).toBe(i >= 2);
+    expect(earned.includes('百法歸宗')).toBe(i >= 7);
+  }
+  c.gear = ['taiya-sword','divine-silk-armor','divine-moon-pendant'];
+  expect(labels()).not.toContain('一閣神藏');
+  c.gear.push('divine-xuan-sword');
+  expect(labels()).toContain('一閣神藏');
 });

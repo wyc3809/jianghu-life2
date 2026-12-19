@@ -26,7 +26,7 @@ export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankOneTitle'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
   return {
     setTitles: ids => {
       const { state, combatReplay } = get();
@@ -48,17 +48,19 @@ export function createCharacterSlice(
       void save(next);
       set({ state: next });
     },
-    receiveRankOneTitle: earned => {
+    receiveRankTitles: ({ crown, four }) => {
       const { state, combatReplay } = get();
-      if (earned === undefined || !state || state.phase !== 'playing' || !state.character.alive) return;
-      if (earned === (state.character.flags.online_rank_one_verified === true)) return;
+      if (!state || state.phase !== 'playing' || !state.character.alive) return;
+      const flags = state.character.flags;
+      if ((crown === undefined || crown === (flags.online_rank_one_verified === true))
+        && four === (flags.online_top_four_verified === true)) return;
       const verify = (life: LifeGameState) => produce(life, draft => {
-        if (earned) {
-          draft.character.flags.online_rank_one_verified = true;
-          syncTitles(draft, false);
-        } else if (draft.character.flags.online_rank_one_verified === true) {
-          delete draft.character.flags.online_rank_one_verified;
-        }
+        const current = draft.character.flags;
+        if (crown) current.online_rank_one_verified = true;
+        if (crown === false) delete current.online_rank_one_verified;
+        if (four) current.online_top_four_verified = true;
+        else delete current.online_top_four_verified;
+        if (four || crown) syncTitles(draft, false);
       });
       const next = verify(state);
       if (next === state) return;

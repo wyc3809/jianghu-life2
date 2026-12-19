@@ -1,4 +1,4 @@
-import { rankOneProof } from '../../ui/rankOneProof';
+import { rankTitleProof } from '../../ui/rankOneProof';
 import { buildLifeSummary } from '@core/life/summary';
 import { InkWorldBossPanel } from './InkWorldBossPanel';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
@@ -204,7 +204,7 @@ export function InkPlayScreen({ state }: Props) {
         const {worldJoined,publicOnlineRequest}=await import('../../cloud/online');
         if(!worldJoined()||stopped)return;
         const response=await publicOnlineRequest('world',{},false);
-        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useLifeStore.getState().receiveRankOneTitle(rankOneProof(snapshot));useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0,snapshot.me.paidJadeGrantTotal??0);}
+        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useLifeStore.getState().receiveRankTitles(rankTitleProof(snapshot));useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0,snapshot.me.paidJadeGrantTotal??0);}
       }catch{ /* 下次回到前景或開江湖時重試。 */ }
     };
     const visible=()=>{if(document.visibilityState==='visible')void collect();};
