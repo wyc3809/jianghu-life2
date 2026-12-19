@@ -1,4 +1,4 @@
-import { rankOneProof } from '../../ui/rankOneProof';
+import { rankTitleProof } from '../../ui/rankOneProof';
 import { InkOnlineTitles } from './InkOnlineTitles';
 import { ONLINE_ATTACK_WIN_JADE, ONLINE_DAILY_WIN_LIMIT, ONLINE_DEFEND_WIN_JADE } from '@data/redesign/martialEconomyParams';
 import { inkSurfaceIn } from '../../ui/inkMotion';
@@ -52,7 +52,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
     confirmOnlineCommands(next.confirmedRequests);
     setSnapshot(next); setConnected(true);
     if (publicOnline && !standalone) {
-      useLifeStore.getState().receiveRankOneTitle(rankOneProof(next));
+      useLifeStore.getState().receiveRankTitles(rankTitleProof(next));
       useAncestryStore.getState().receiveOnlineJade(`public:${next.me.id}`,next.me.jadeEarnedTotal??0,next.me.paidJadeGrantTotal??0);
     }
     setError(current => current.startsWith('暫時無法連接江湖') ? '' : current);

@@ -272,25 +272,15 @@ const TITLE_RULES: TitleDef[] = [
   ),
   {
     id: 'title_grandmaster',
-    requirement: '有兩門武學修至「神乎其技」',
+    requirement: '有三門武學修至「神乎其技」',
     tier: 4,
     category: 'legend',
     label: '一代宗師',
     bonus: { attack: 5 },
-    test: (s) => masteredSkills(s).length >= 2,
+    test: (s) => masteredSkills(s).length >= 3,
   },
 
   // tier 5 — 巔峰／傳說
-  {
-    id: 'title_top4',
-    requirement: '武藝達到 95、贏 60 場江湖戰鬥，聲名達到 250',
-    tier: 5,
-    category: 'legend',
-    label: '天下四絕之一',
-    bonus: { attack: 8, defense: 4, hitBonus: 0.05 },
-    test: (s) =>
-      s.character.martial >= 95 && (s.character.stats.combatsWon ?? 0) >= 60 && s.character.reputation >= 250,
-  },
   {
     id: RANK_ONE_TITLE_ID,
     requirement: '在多人對戰勝出，結算後排全服第 1 名',
@@ -299,6 +289,15 @@ const TITLE_RULES: TitleDef[] = [
     label: '天下第一',
     bonus: { attack: 12, defense: 6, evasion: 0.05 },
     test: (s) => s.character.flags.online_rank_one_verified === true,
+  },
+  {
+    id: 'title_top4',
+    requirement: '多人對戰勝出後躋身全服前四，跌出前四即失去資格',
+    tier: 5,
+    category: 'legend',
+    label: '天下四絕之一',
+    bonus: { attack: 8, defense: 4, hitBonus: 0.05 },
+    test: s => s.character.flags.online_top_four_verified === true,
   },
 
   // 開宗立派
@@ -376,9 +375,9 @@ const TITLE_RULES: TitleDef[] = [
   },
   {
     id: 'title_five_masteries', tier: 5, category: 'combat', label: '百法歸宗',
-    requirement: '有五門武學修至「神乎其技」',
+    requirement: '有八門武學修至「神乎其技」',
     bonus: { attack: 6, hitBonus: 0.03 },
-    test: s => masteredSkills(s).length >= 5,
+    test: s => masteredSkills(s).length >= 8,
   },
   {
     id: 'title_manual_library', tier: 3, category: 'fame', label: '萬卷藏鋒',
@@ -394,9 +393,12 @@ const TITLE_RULES: TitleDef[] = [
   },
   {
     id: 'title_treasury', tier: 5, category: 'wealth', label: '一閣神藏',
-    requirement: '收藏曠品或神兵級武器、護甲及飾品各一件',
+    requirement: '收藏神兵級武器、護甲及飾品各一件',
     bonus: { defense: 5, hitBonus: 0.03 },
-    test: s => new Set(rareGear(s).map(g => g?.slot)).size >= 3,
+    test: s => {
+      const slots = new Set(rareGear(s).filter(g => g?.rarity === 'divine').map(g => g?.slot));
+      return slots.has('weapon') && slots.has('armor') && slots.has('accessory');
+    },
   },
   {
     id: 'title_huashan_champion', tier: 5, category: 'combat', label: '華山折桂',
@@ -452,9 +454,13 @@ function resolveLabel(rule: TitleDef, character: LifeCharacter): string {
   return typeof rule.label === 'function' ? rule.label(character) : rule.label;
 }
 
-function earnedTitles(character: LifeCharacter, rankOneEarned: boolean): EarnedTitle[] {
+function earnedTitles(character: LifeCharacter): EarnedTitle[] {
   const ids = new Set(readTitleIds(character.flags.titles));
-  return TITLE_RULES.filter(rule => rule.id === RANK_ONE_TITLE_ID ? rankOneEarned : ids.has(rule.id))
+  return TITLE_RULES.filter(rule => {
+    if (rule.id === RANK_ONE_TITLE_ID) return character.flags.online_rank_one_verified === true;
+    if (rule.id === 'title_top4') return character.flags.online_top_four_verified === true;
+    return ids.has(rule.id);
+  })
     .map(rule => ({ id: rule.id, label: resolveLabel(rule, character), tier: rule.tier, bonus: rule.bonus }))
     .sort((a, b) => b.tier - a.tier);
 }
@@ -468,8 +474,8 @@ function selectedTitles(character: LifeCharacter, earned: EarnedTitle[]): Earned
 }
 
 /** 公開資料只能使用伺服器的排行資格。 */
-export function onlineTitleLabels(character: LifeCharacter, rankOneEarned: boolean): string[] {
-  return selectedTitles(character, earnedTitles(character, rankOneEarned)).map(title => title.label);
+export function onlineTitleLabels(character: LifeCharacter): string[] {
+  return selectedTitles(character, earnedTitles(character)).map(title => title.label);
 }
 
 export function titleCollection(state: LifeGameState) {
@@ -517,7 +523,7 @@ export function syncTitles(state: LifeGameState, announce = true): string[] {
 
 /** 已取得的稱號，依稀有度排列。 */
 export function allTitles(state: LifeGameState): EarnedTitle[] {
-  return earnedTitles(state.character, state.character.flags.online_rank_one_verified === true);
+  return earnedTitles(state.character);
 }
 
 export function topTitles(state: LifeGameState, count = TITLE_SLOT_LIMIT): string[] {

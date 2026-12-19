@@ -1,3 +1,4 @@
+import { topFour } from './rankTitles';
 import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
 import { WILD_SILVER_MUL, liveRoom } from '@data/redesign/liveRoomParams';
@@ -38,6 +39,8 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
       const loserId = battle.winner === battle.attacker ? battle.defender : battle.attacker;
       const winner = world.players[battle.winner], loser = world.players[loserId];
       if (winner.rank > loser.rank) [winner.rank, loser.rank] = [loser.rank, winner.rank];
+      if (topFour(winner.rank)) winner.topFourWon = true;
+      if (!topFour(loser.rank)) loser.topFourWon = false;
       if (winner.rank === 1) winner.rankOneEarned = true;
       loser.protectedUntil = battle.endsAt + ONLINE_TEST.protectionMs;
       // 賽季段位（第 104 項第二期）：按結算時段位計分；復仇贏分 ×1.5

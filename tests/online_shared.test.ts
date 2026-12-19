@@ -1,4 +1,4 @@
-import { rankOneProof } from '../src/ui/rankOneProof';
+import { rankOneProof, rankTitleProof } from '../src/ui/rankOneProof';
 import { createNewLife } from '../core/life/gameState';
 import { normalPreset } from '../core/life/loadoutPresets';
 import type { LifeCharacter } from '../interfaces/lifeEngine';
@@ -172,6 +172,7 @@ it('projects at most three validated titles in order and ignores a forged crown 
  person.flags.titles = 'title_number_one,title_blade_scar,title_ink_hand,title_master,title_top4';
  person.flags.equipped_titles = 'title_number_one,title_ink_hand,title_blade_scar,title_ink_hand,title_master,title_top4';
  person.flags.online_rank_one_verified = true;
+ person.flags.online_top_four_verified = true;
  const f = fixture(profiles);
  await f.call(a, 'register', { name: person.name });
  await f.call(b, 'register', { name: '乙' });
@@ -184,8 +185,39 @@ it('projects at most three validated titles in order and ignores a forged crown 
  person.flags.equipped_titles = 'title_top4,title_ink_hand';
  await f.call(a, 'titles');
  const after = await f.call(b, 'world') as OnlineSnapshot;
- expect(after.peers.find(peer => peer.id === a)?.titles).toEqual(['天下四絕之一', '墨手']);
+ expect(after.peers.find(peer => peer.id === a)?.titles).toEqual(['墨手']);
  person.flags.equipped_titles = '';
  await f.call(a, 'titles');
  expect((await f.call(b, 'world') as OnlineSnapshot).peers.find(peer => peer.id === a)?.titles).toEqual([]);
+});
+
+it('第四席由已結算勝方取得，跌至第五即時停用，舊公服亦只認勝局', async () => {
+ const f=fixture();
+ await f.setup();
+ const p=f.state().payload.world.players;
+ p[c].protectedUntil=1_000_000;
+ p[a].rank=4;
+ p[b].rank=5;
+ p[a].topFourWon=true;
+ p[a].character.martial=1;
+ p[b].character.martial=500;
+ p[b].character.skillRanks.art_river_fist=7;
+ for(const id of [a,b]) p[id].character.flags.equipped_titles='title_top4';
+ await f.call(b,'challenge',{requestId:'challenge-top-four'});
+ const pending=await f.call(b,'world') as OnlineSnapshot;
+ expect(rankTitleProof(pending).four).toBe(false);
+ f.advance(2000);
+ const s=await f.call(b,'world') as OnlineSnapshot;
+ expect(s.me.rank).toBe(4);
+ expect(rankTitleProof(s)).toEqual({crown:false,four:true});
+ expect(s.peers.find(v=>v.id===b)?.titles).toEqual(['天下四絕之一']);
+ expect(s.peers.find(v=>v.id===a)).toMatchObject({rank:5,titles:[]});
+ expect(f.state().payload.world.players[a].topFourWon).toBe(false);
+ const legacy={...s,me:{...s.me,topFourWon:undefined}};
+ expect(rankTitleProof(legacy).four).toBe(true);
+ expect(rankTitleProof({...legacy,battles:[]}).four).toBe(false);
+ expect(rankTitleProof({...legacy,me:{...legacy.me,rank:5}}).four).toBe(false);
+ expect(rankTitleProof({...legacy,battles:s.battles.map(v=>({...v,settledAt:null}))}).four).toBe(false);
+ delete f.state().payload.world.players[b].topFourWon;
+ expect((await f.call(b,'world') as OnlineSnapshot).me.topFourWon).toBe(true);
 });

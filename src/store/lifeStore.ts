@@ -91,7 +91,7 @@ export interface LifeStore {
   /** 五格外功＋獨立內功及身法；指定欄位先替換，收藏武學可同時習得。 */
   setTitles: (ids: readonly string[]) => boolean;
   checkTitles: (announce: boolean) => void;
-  receiveRankOneTitle: (earned: boolean | undefined) => void;
+  receiveRankTitles: (proof: { crown: boolean | undefined; four: boolean }) => void;
   setMartialSlot: (slot: number, skillId: string | null, preset?: 'normal' | 'duel') => boolean;
   /** 舊入口兼容，人物介面改用五格裝備。 */
   /** 新手試煉：開打（贏咗得有用裝備） */
