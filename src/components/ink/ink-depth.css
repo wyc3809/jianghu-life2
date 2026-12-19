@@ -12,7 +12,7 @@ body {
   border-radius: 3px 3px 12px 12px;
   box-shadow: 0 4px #bfbfba, 0 5px #646466, 0 8px 8px #30303230, inset 0 -12px 23px #3333350d;
 }
-:is(.scroll-shell--home, .scroll-shell:has(.ink-practice)) .ink-hud::after, .ink-home-scene::after, .ink-person-overview::after,
+:is(.scroll-shell--home, .scroll-shell:has(.ink-practice)) .ink-hud::after, .ink-person-overview::after,
 .ink-panel.ink-practice::after, .ink-jianghu-map::before, .ink-jianghu-map::after {
   content: '';
   position: absolute;
@@ -30,8 +30,7 @@ body .ink-home-scene, body .ink-panel.ink-practice {
   box-shadow: 0 0 0 1px #edece8, 0 0 0 2px #555557, 0 2px 0 2px #39393b, 0 5px 6px #18181a52;
   border-radius: 5px;
 }
-.ink-home-scene::after { --ink-trim: url('/ink/art/ink-depth/spar.webp'); }
-.ink-home-scene canvas[data-spar-bg], .ink-jianghu-map .ink-jianghu-map-art {
+.ink-jianghu-map .ink-jianghu-map-art {
   filter: saturate(.38) contrast(1.11);
 }
 body .ink-quick, body .ink-task-bar {
