@@ -1,3 +1,4 @@
+import { gearShine } from '../../ui/gearShine';
 /**
  * 特效時刻：學新武學／武學升階／稱號晉升／受傷／醫殘嘅全屏儀式。
  * 資料來源：state.moments（core/life/moments.ts 入隊）；播完或撳一下 → onDone（store.ackMoment）。
@@ -165,7 +166,7 @@ export function InkMomentFx({ moment, onDone, sectId }: Props) {
           </span>
         )}
         <p className="ink-moment__kicker">{view.kicker}</p>
-        {loot&&<img className="ink-moment__loot-art" src={equipmentArtUrl(loot)} data-gear-art={loot.id} alt=""/>}
+        {loot&&<img key={loot.id} className="ink-moment__loot-art" ref={gearShine} data-gear-shine={loot.rarity} src={equipmentArtUrl(loot)} data-gear-art={loot.id} alt=""/>}
         {/* 逐字直排（唔用 writing-mode：部分瀏覽器字型直書度量唔穩） */}
         <p className="ink-moment__name">
           {Array.from(view.name).map((ch, i) => (

@@ -19,7 +19,7 @@ import { highlightCoversPage } from '../../ui/highlightVisibility';
 import { watchVisualActivity } from '../../ui/visualActivity';
 import { SparStage, loadSparImages, loadSparImage, loadSparUiImages, type SparCombatHooks } from '../../spar/engine';
 import { sparArtAt, sparArtOrder } from '../../spar/artCycle';
-import { SparDuel, formatSparNumber, sparHeroStats, sparRand, sparSavedStage, type SparDuelSnapshot } from '@core/life/sparDuel';
+import { SPAR_CAMPAIGN_END, SPAR_SCENE_SPAN, SparDuel, formatSparNumber, sparHeroStats, sparRand, sparSavedStage, type SparDuelSnapshot } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
 import { inkPopIn, inkRevealChars, inkShake, inkTweenVar } from '../../ui/inkMotion';
 import {
@@ -262,7 +262,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       sync();
       if (!r.stageCleared) return false;
       const reward = useLifeStore.getState().sparStageClear(r.clearedStage);
-      setClearNote(`第 ${r.clearedStage} 關 過關　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
+      const cleared = r.clearedStage === SPAR_CAMPAIGN_END ? '演武主線通關' : `第 ${r.clearedStage} 關 過關`;
+      setClearNote(`${cleared}　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
       if (noteTimer) clearTimeout(noteTimer);
       noteTimer = setTimeout(() => setClearNote(null), 2400);
       return true;
@@ -582,6 +583,9 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   // ───── anime.js 浮層動效 ─────
   const heroPct = snap ? (snap.heroHp / Math.max(1, snap.heroMaxHp)) * 100 : 0;
   const foePct = snap?.foe ? (snap.foeHp / Math.max(1, snap.foe.maxHp)) * 100 : 0;
+  const stageLabel = snap && (snap.stage <= SPAR_CAMPAIGN_END
+    ? `第${snap.stage}／${SPAR_CAMPAIGN_END}關`
+    : `延伸第 ${snap.stage} 關`);
   const foeKey = snap?.foe ? `${snap.stage}|${snap.minionsLeft}|${snap.foe.name}` : '';
   useBarMotion(heroInnerRef, heroGhostRef, heroPct, String(snap?.stage ?? ''));
   useBarMotion(foeInnerRef, foeGhostRef, foePct, foeKey);
@@ -668,7 +672,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         trait={snap.foe.trait ? <span title={FOE_TRAITS[snap.foe.trait].blurb} aria-label={`${FOE_TRAITS[snap.foe.trait].name}：${FOE_TRAITS[snap.foe.trait].blurb}`}>
           {FOE_TRAITS[snap.foe.trait].glyph} · {FOE_TRAITS[snap.foe.trait].name}{snap.foeCharging ? ' · 蓄力' : ''}{snap.foeEnraged ? ' · 狂怒' : ''}
         </span> : undefined}
-        title={`演武台 · 第 ${snap.stage} 關 · ${snap.place}`} round={Math.max(1, bossRound)} fast={fast}
+        title={`演武台 · ${stageLabel} · ${snap.place}`} round={Math.max(1, bossRound)} fast={fast}
         hero={{ name: character?.name ?? '俠客', hp: snap.heroHp, maxHp: snap.heroMaxHp }}
         foe={{ name: snap.foe.name, hp: snap.foeHp, maxHp: snap.foe.maxHp }} boss
         onSpeed={() => { const next = !fast; setFast(next); speedRef.current = next ? 2 : 1; }}
@@ -677,7 +681,10 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           reduceMotion={reduceMotion || motionReduced()} onEntered={() => {
             if (bossKeyRef.current === bossKey) { enteredKeyRef.current = bossKey; setEnteredKey(bossKey); }
           }} /> : undefined}
-        scene={<div className="ink-unified-canvas-host" ref={sceneSlotRef} />}
+        scene={<>
+          <div className="ink-unified-canvas-host" ref={sceneSlotRef} />
+          {snap.foe.weakness && <p className="ink-spar-boss-clue">{snap.foe.weakness.clue}</p>}
+        </>}
         callout={<span>{callout}</span>}
         skills={<InkBattleArts artId={displayedArt ?? undefined} volumes={character && displayedArt ? ownedVolumes(character, displayedArt) : []}
           activeVolume={activeVolume}
@@ -697,10 +704,10 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         挑戰首領
       </button>}
       {!bossBattle && <div className="ink-spar-info" ref={infoRef} data-still={reduceMotion || undefined}>
-        <p className="ink-spar-caption">{snap && snap.sceneBg !== 'town' ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
+        <p className="ink-spar-caption">{snap && snap.stage > SPAR_SCENE_SPAN ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
         {snap && <div className="ink-spar-info-right">
           <div className="ink-spar-hud">
-            <span className="ink-spar-hud-stage">第 {snap.stage} 關</span>
+            <span className="ink-spar-hud-stage">{stageLabel}</span>
             <span className="ink-spar-hud-theme">{snap.theme}</span>
             <span className="ink-spar-hud-left">餘敵 <strong ref={leftRef}>{remaining}</strong></span>
           </div>

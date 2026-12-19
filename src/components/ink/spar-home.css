@@ -55,7 +55,7 @@
   line-height: 1.4;
 }
 .ink-spar-info .ink-spar-hud > .ink-spar-hud-stage {
-  padding: 3px 7px 4px;
+  padding: 3px 12px 4px;
   white-space: nowrap;
   color: #fff7e7;
   background: var(--ui-brush) center/100% 100% no-repeat;
@@ -201,4 +201,19 @@ body .ink-spar-stage .ink-spar-challenge {
 }
 @media (max-height: 680px) {
   .ink-spar-challenger { height:44%; right:11%; bottom:6%; }
+}
+
+.ink-spar-boss-clue {
+  position: absolute;
+  z-index: 2;
+  inset: 8px 14px auto;
+  margin: 0 auto;
+  width: fit-content;
+  padding: 4px 9px;
+  border-inline-start: 2px solid #a33a32;
+  color: #473a2d;
+  background: #f3ede2;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
 }

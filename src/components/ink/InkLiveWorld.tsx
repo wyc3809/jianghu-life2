@@ -1,3 +1,5 @@
+import { rankOneProof } from '../../ui/rankOneProof';
+import { InkOnlineTitles } from './InkOnlineTitles';
 import { motionReduced } from '../../ui/inkMotion';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { OnlinePeer, OnlineSnapshot } from '@interfaces/online';
@@ -105,6 +107,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
     joinedRef.current=Boolean(s.me.live?.joined);
     // 伺服器確認身處野外：續期修為加成；否則即停
     if(s.me.live?.joined&&liveRoom(s.me.live.room).wild)markWildPresence(Date.now()+WILD_XP_GRACE_MS);else clearWildPresence();
+    useLifeStore.getState().receiveRankOneTitle(rankOneProof(s));
     offset.current=s.serverNow-(sent+Date.now())/2;setSnapshot(previous=>!previous||s.revision>=previous.revision?s:previous);setConnected(true);setNetworkError('');
     if(s.me.live?.joined){
      // 伺服器話我身處嘅地點換咗（例如離線回安全頻道），此地頻道跟住重讀
@@ -237,11 +240,12 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    </section>)}</div>
   </InkPersonSheet>}
   {peersOpen&&me&&<InkPersonSheet title={`${myRoom.name} · ${hereOnline} 人在線`} onClose={()=>setPeersOpen(false)}>
-   <div className="live-peer-list">{here.filter(p=>p.id!==me.id).map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><small>{tierName(p.tier)}{p.power!==undefined?` · 戰力 ${p.power.toLocaleString('zh-Hant')}`:''} · 第 {p.rank} 名 · {p.online?'在線':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
+   <div className="live-peer-list">{here.filter(p=>p.id!==me.id).map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><InkOnlineTitles titles={p.titles}/><small>{tierName(p.tier)}{p.power!==undefined?` · 戰力 ${p.power.toLocaleString('zh-Hant')}`:''} · 第 {p.rank} 名 · {p.online?'在線':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
     <div className="live-peer-actions"><button type="button" className="online-frame" onClick={()=>openPm(p.id)}>私訊</button>{myRoom.wild&&<button type="button" className="online-frame is-hot" disabled={pending||!canFight(p)} onClick={()=>setConfirm(p)}>切磋</button>}</div></article>)}
     {here.length<=1&&<p className="live-chat-empty">此地暫無其他俠客。</p>}</div>
   </InkPersonSheet>}
   {actor&&me&&<InkPersonSheet title={actor.peer.name} onClose={()=>setActor(null)}>
+   <InkOnlineTitles titles={actor.peer.titles}/>
    <div className="live-card">
     <AppearanceBadge character={actor.peer} size={64} seasonTier={actor.peer.seasonTier}/>
     <dl>

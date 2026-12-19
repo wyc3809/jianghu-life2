@@ -1,3 +1,4 @@
+import { gearShine } from '../../ui/gearShine';
 import { InkModal } from './InkModal';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -33,7 +34,7 @@ export function InkGearCompareModal({ state, onEquip, onKeep, onCompare }: Props
           <div className="ink-forge-result">
             <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{rarityLabel[def.rarity]} · {result.slotLabel}</p>
             <h3 className={RARITY_COLOR_CLASS[def.rarity]}>{displayGearName(def)}</h3>
-            <img className="ink-forge-result-icon" src={equipmentArtUrl(def)} alt="" width={96} height={96} />
+            <img key={def.id} className="ink-forge-result-icon" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width={96} height={96} />
             <InkEquipmentResultStats result={result} />
           </div>
           {equippedDef && <details className="ink-gear-compare-current">

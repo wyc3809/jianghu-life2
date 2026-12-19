@@ -25,7 +25,7 @@ body .ink-task-bar .ink-goal-btn {
 }
 
 /* 用同一張墨跡遮罩，保留按鈕原有觸控範圍。 */
-body :is(.ink-equipment-picker .ink-equipment-filters button,
+body :is(.ink-title-collection button, .ink-equipment-picker .ink-equipment-filters button,
   .ink-practice-lines .ink-practice-choice, .ink-practice-links .ink-practice-choice,
   .ink-martial-support .ink-martial-slot, .ink-martial-external .ink-martial-slot.is-empty) {
   position: relative;
@@ -34,7 +34,7 @@ body :is(.ink-equipment-picker .ink-equipment-filters button,
   border: 0;
   box-shadow: none;
 }
-body :is(.ink-equipment-picker .ink-equipment-filters button,
+body :is(.ink-title-collection button, .ink-equipment-picker .ink-equipment-filters button,
   .ink-practice-lines .ink-practice-choice, .ink-practice-links .ink-practice-choice,
   .ink-martial-support .ink-martial-slot, .ink-martial-external .ink-martial-slot.is-empty)::before {
   content: '';
