@@ -2136,3 +2136,7 @@ EA0.132.1 改寫〈客棧熄燈〉全線文案，涵蓋開場、夜守、石橋�
 - 一代宗師要求三門武學達神乎其技，百法歸宗要求八門。一閣神藏要神兵級武器、護甲及飾品各一件。已收藏嘅非排名稱號保留。
 - 共用江湖喺結算、名冊同開戰時核對席位。Pages 唔會更新 Supabase，舊公服暫以本人的近期結算戰報同現排名核對。
 - 手機畫面見 production/qa/evidence/redesign/top-four/。隔離舊檔持有四絕字串同墨手，未獲排名資格時只保留墨手。測試涵蓋第四與第五互換、未結算戰報、舊服補認及武學、裝備門檻。
+
+## EA0.135.2　背景音樂（玩家試聽後揀定，上線）
+
+玩家否決三版程式合成曲（似電子琴），改用 OpenGameArt 真人製作曲目，試聽二十首後揀定：鎮居 Misty Mountains（Hitctrl，CC-BY 3.0）、主線 Liyan（elerya，CC-BY 3.0）、交手 Samurai（TAD，CC-BY 4.0）、首領 Taiko Drums（jobro，CC-BY 3.0）、同遊 Asian Oriental 1（Tozan，CC0）、野外 Mysterious Sparrow Lake（Tozan，CC0）。只調音量同首尾淡入淡出，轉 128 kbps MP3。設定頁「聲音」列出音樂鳴謝（CC-BY 規定）。播放器按畫面揀曲、淡入淡出、跟音樂開關同音量。
