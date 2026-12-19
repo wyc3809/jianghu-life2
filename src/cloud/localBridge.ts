@@ -19,10 +19,7 @@ export async function writeLocal(life: LifeGameState | null, ancestry: string | 
     ]);
     await persistLife(migrateLifeState(life));
   }
-  if (!life) {
-    const { clearLifeSave } = await import('@core/life/saveIndexedDb');
-    await clearLifeSave();
-  }
+  // 舊版曾上傳空白卷，不能用佢清除裝置上嘅角色。
   if (ancestry) {
     try {
       localStorage.setItem(ANCESTRY_KEY, ancestry);

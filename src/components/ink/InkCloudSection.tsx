@@ -17,6 +17,7 @@ import {
   queueCloudSync,
 } from '../../cloud/sync';
 import { useLifeStore } from '../../store/lifeStore';
+import { deleteGameAccount } from '../../store/accountDeletion';
 import { writeLocal } from '../../cloud/localBridge';
 import { getLastLocalSaveAt, subscribeLifeSaveStatus } from '@core/life/saveIndexedDb';
 import { formatSaveTime } from '../../ui/formatSaveTime';
@@ -32,6 +33,8 @@ type Props = { onOpenBoard: () => void };
 export function InkCloudSection({ onOpenBoard }: Props) {
   const [id, setId] = useState<CloudIdentity | null>(null);
   const [checking, setChecking] = useState(true);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmation, setConfirmation] = useState('');
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -128,7 +131,7 @@ export function InkCloudSection({ onOpenBoard }: Props) {
         <>
           <input
             className="ink-cloud-input"
-            type="email"
+            type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             inputMode="email"
             autoComplete="email"
             placeholder="電郵（綁定或換機登入）"
@@ -178,6 +181,37 @@ export function InkCloudSection({ onOpenBoard }: Props) {
             </button>
           </div>
         </>
+      )}
+      {confirmDelete ? (
+        <div className="ink-account-delete">
+          <p className="ink-settings-note">刪除後，{configured ? '雲端帳戶、' : '本機帳戶、'}角色、裝備及玉石將永久失去，無法復原。只有刪除帳戶才可另開新卷。</p>
+          <label>請輸入「刪除帳戶」確認
+            <input type="text" className="ink-cloud-input" autoComplete="off" disabled={busy}
+              value={confirmation} onChange={e => setConfirmation(e.target.value)} />
+          </label>
+          <div className="ink-cloud-actions">
+            <button type="button" className="ink-settings-seg-btn" disabled={busy}
+              onClick={() => { setConfirmation(''); setConfirmDelete(false); setMsg(''); }}>保留帳戶</button>
+            <button type="button" className="ink-settings-seg-btn" disabled={busy || confirmation !== '刪除帳戶'}
+              onClick={async () => {
+                setBusy(true);
+                setMsg('正在核對帳戶…');
+                try {
+                  if (await deleteGameAccount(id?.userId)) {
+                    window.location.reload();
+                    return;
+                  }
+                  setMsg('雲端未確認刪除，已保留本機存檔。請稍後再試。');
+                } catch {
+                  setMsg('未能確認刪除結果，請重新載入核對帳戶。');
+                }
+                setBusy(false);
+              }}>永久刪除</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="ink-btn ink-btn--quiet" disabled={busy || checking || (configured && !id)}
+          onClick={() => { setConfirmDelete(true); setMsg(''); }}>刪除帳戶</button>
       )}
       {msg && <p className="ink-cloud-msg" role="status">{msg}</p>}
     </section>

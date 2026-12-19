@@ -163,3 +163,42 @@ body .ink-spar-info :is(.ink-spar-caption, .ink-spar-hud-theme, .ink-spar-enemy-
 .ink-idle-note { color: var(--ink-soft); font-size: 12px; line-height: 1.8; margin: 10px 0 18px; }
 .ink-idle-collect { width: 100%; padding: 6px 12px; border: 10px solid transparent; border-image: var(--wuxia-frame-selected) 128 / 1 stretch; background: rgba(163, 58, 50, .07); background-clip: padding-box; color: var(--cinnabar); font-size: 16px; font-weight: 600; }
 .ink-idle-collect:disabled { cursor: default; color: var(--ink-soft); border-image-source: var(--wuxia-frame-neutral); background: none; }
+
+/* 等玩家應戰時保留原有演武台及左下角收成入口。 */
+body .ink-spar-stage .ink-spar-challenge {
+  position:absolute;
+  z-index:6;
+  top:55%;
+  left:5%;
+  translate:0 -50%;
+  width:47%;
+  min-height:48px;
+  padding:8px 12px;
+  border:0;
+  background:var(--ui-brush) center/100% 100% no-repeat;
+  color:#fff9ea;
+  font:400 22px/1.35 var(--ui-title);
+  font-family:var(--ui-title) !important;
+  letter-spacing:.1em;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+.ink-spar-challenge:active { filter:brightness(.86); }
+.ink-spar-challenge:focus-visible { outline:2px solid var(--ui-ink); outline-offset:2px; }
+
+.ink-spar-challenger {
+  position:absolute;
+  pointer-events:none;
+  z-index:2;
+  width:42%;
+  height:56%;
+  object-fit:contain;
+  object-position:center bottom;
+  bottom:9%;
+  right:5%;
+  filter:drop-shadow(0 3px 4px #63241742);
+}
+@media (max-height: 680px) {
+  .ink-spar-challenger { height:44%; right:11%; bottom:6%; }
+}

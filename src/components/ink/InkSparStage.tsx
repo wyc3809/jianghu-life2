@@ -146,7 +146,11 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   // 對打狀態（純邏輯）＋血條浮層
   const duelRef = useRef<SparDuel | null>(null);
   const [snap, setSnap] = useState<SparDuelSnapshot | null>(null);
-  const bossBattle = Boolean(snap?.foe?.boss && homeVisible && !failed);
+  // 每次敗退或過關都會重建敵陣。只認今次遇到嘅首領，唔沿用上一場嘅點擊。
+  const [challenged, setChallenged] = useState<SparDuelSnapshot['foe']>(null);
+  const boss = snap?.foe?.boss && homeVisible && !failed ? snap.foe : null;
+  const bossBattle = boss !== null && boss === challenged;
+  const waitingBoss = boss && !bossBattle ? boss : null;
   const bossKey = bossBattle ? `${snap!.stage}:${snap!.foe!.name}` : '';
   const bossRef = useRef(bossBattle); bossRef.current = bossBattle;
   const bossKeyRef = useRef(bossKey); bossKeyRef.current = bossKey;
@@ -387,7 +391,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       }
       const liveKey = duel?.foe?.boss ? `${duel.stage}:${duel.foe.name}` : '';
       // 同一即時對戰等揭幕先繼續；其他頁面／事件期間唔喺背後派演武獎勵。
-      if (homeRef.current && (!liveKey || enteredKeyRef.current === liveKey)) {
+      if (homeRef.current && (!liveKey || (bossRef.current && enteredKeyRef.current === liveKey))) {
         if (liveKey) {
           let budget = skipRef.current ? 12 : Math.min(.15, dt) * speedRef.current;
           while (budget > 1e-9) {
@@ -638,7 +642,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     sceneSlotRef.current?.appendChild(sceneHost);
     const stage = stageRef.current;
     if (stage) {
-      stage.setPresentation(bossBattle ? 'battle' : 'stage');
+      stage.setPresentation(bossBattle ? 'battle' : waitingBoss ? 'challenge' : 'stage');
       const rect = wrapRef.current?.getBoundingClientRect();
       if (rect) stage.resize(rect.width, rect.height || STAGE_HEIGHT, dprRef.current);
       stage.render();
@@ -653,7 +657,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       stage.setPresentation('battle', image); stage.render(); setBackdropKey(bossKey);
     });
     return () => { cancelled = true; };
-  }, [bossKey, bossBattle, stageReady, season, sceneHost]);
+  }, [bossKey, bossBattle, waitingBoss, stageReady, season, sceneHost]);
 
   if (failed) return null; // 素材載入唔到就靜靜哋隱藏，唔好阻住遊戲
 
@@ -682,6 +686,16 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {createPortal(<div className={bossBattle ? 'ink-spar-battle-canvas' : 'ink-spar-stage'} ref={wrapRef} aria-label="切磋演武">
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
       {!bossBattle && overlay}
+      {waitingBoss && enemies[waitingBoss.look] && (
+        <img className="ink-spar-challenger" src={enemies[waitingBoss.look].part.src} alt="" draggable={false} />
+      )}
+      {waitingBoss && <button type="button" className="ink-spar-challenge"
+        aria-label={`挑戰首領：${waitingBoss.name}`}
+        onClick={() => {
+          if (homeRef.current && duelRef.current?.foe === waitingBoss) setChallenged(waitingBoss);
+        }}>
+        挑戰首領
+      </button>}
       {!bossBattle && <div className="ink-spar-info" ref={infoRef} data-still={reduceMotion || undefined}>
         <p className="ink-spar-caption">{snap && snap.sceneBg !== 'town' ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
         {snap && <div className="ink-spar-info-right">
@@ -692,7 +706,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           </div>
           {snap.foe && <div className="ink-spar-enemy-info" aria-label="敵人資料">
             <span key={foeKey} className={`ink-spar-enemy-name${snap.foe.tier === 'elite' ? ' is-elite' : ''}`}>
-              {snap.foe.tier === 'elite' && <small>精英</small>}{snap.foe.name}
+              {waitingBoss ? <small>首領</small> : snap.foe.tier === 'elite' && <small>精英</small>}{snap.foe.name}
             </span>
             <div className="ink-spar-bar ink-spar-bar--foe" role="meter" aria-label={`${snap.foe.name}氣血`}
               aria-valuemin={0} aria-valuemax={snap.foe.maxHp} aria-valuenow={Math.max(0, snap.foeHp)}>
@@ -721,7 +735,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           {conditions.map(cond => <span key={cond.id} className="ink-spar-condition-chip">{cond.name}·{cond.monthsLeft}月</span>)}
         </div>}
       </div>}
-      {!bossBattle && snap && (
+      {!bossBattle && !waitingBoss && snap && (
         <>
           <div className="ink-spar-bar ink-spar-bar--hero" ref={heroBarRef} aria-label={`演武氣血 ${snap.heroHp}/${snap.heroMaxHp}`}>
             <div className="ink-spar-bar-inner" ref={heroInnerRef}>

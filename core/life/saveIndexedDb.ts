@@ -96,14 +96,16 @@ export async function saveLifeToIndexedDb(state: LifeGameState): Promise<void> {
   await writeIndexedDb(makePayload(state));
 }
 
-export async function loadLifeFromIndexedDb(): Promise<LifePersistedSave | null> {
+export async function loadLifeFromIndexedDb(strict = false): Promise<LifePersistedSave | null> {
   if (typeof indexedDB === 'undefined') return null;
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readonly');
     const req = tx.objectStore(STORE).get(KEY);
     req.onsuccess = () => {
-      resolve(parsePayload(req.result));
+      const save = parsePayload(req.result);
+      if (strict && req.result !== undefined && !save) reject(new Error('存檔無法辨認'));
+      else resolve(save);
     };
     req.onerror = () => reject(req.error);
     tx.oncomplete = tx.onabort = () => db.close();
@@ -157,18 +159,22 @@ export async function persistLife(state: LifeGameState): Promise<void> {
   throw new Error(message);
 }
 
-export async function loadLifeSave(): Promise<LifePersistedSave | null> {
+/** 開卷前要分清「沒有存檔」和「暫時讀不到」。任一有效副本仍可續玩。 */
+export async function loadLifeSave(strict = false): Promise<LifePersistedSave | null> {
   const local = loadLifeFromLocalStorage();
   try {
-    const idb = await loadLifeFromIndexedDb();
+    const idb = await loadLifeFromIndexedDb(strict);
+    if (strict && !local && !idb && typeof localStorage !== 'undefined' && localStorage.getItem(LS_KEY) != null) {
+      throw new Error('存檔無法辨認');
+    }
     const newest = !idb ? local : !local || idb.savedAt >= local.savedAt ? idb : local;
     if (newest) {
       lastSavedAt = Math.max(lastSavedAt, newest.savedAt);
       markSavedOk(newest.savedAt);
     }
     return newest;
-  } catch {
-    /* fall through */
+  } catch (error) {
+    if (strict && !local) throw error;
   }
   if (local) {
     lastSavedAt = Math.max(lastSavedAt, local.savedAt);
@@ -177,13 +183,12 @@ export async function loadLifeSave(): Promise<LifePersistedSave | null> {
   return local;
 }
 
-export async function clearLifeSave(): Promise<void> {
+export async function clearLifeSave(strict = false): Promise<void> {
   await idbWrites.catch(() => {});
-  try { localStorage.removeItem(LS_KEY); } catch { /* IndexedDB still needs clearing */ }
-  try {
-    await clearLifeIndexedDb();
-  } catch {
-    /* ignore */
-  }
+  let failed = false;
+  try { if (typeof localStorage !== 'undefined') localStorage.removeItem(LS_KEY); } catch { failed = true; }
+  try { await clearLifeIndexedDb(); } catch { failed = true; }
+  if (failed && strict) throw new Error('本機清除未完成');
+  lastOkAt = 0;
   setSaveError(null);
 }

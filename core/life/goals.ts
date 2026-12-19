@@ -45,7 +45,7 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
       return {
         id: 'newbie_trial',
         kicker: '主線 · 第二幕 牆頭上的熟客',
-        title: `與周家武館的${NEWBIE_TRIAL.foeName}過兩招`,
+        title: `與${NEWBIE_TRIAL.foeName}過兩招`,
         detail: `獲勝後周百川會贈你「${reward.name}」，可提升目前裝備的攻擊。`,
         action: 'trial',
         actionLabel: '應戰',

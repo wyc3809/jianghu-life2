@@ -8,6 +8,26 @@ import './jianghu-map.css';
 
 const MAP_SRC = inkArtUrl('art/jianghu/jianghu-map-watercolor.webp');
 // 百分比座標對應已確認的 1024×1536 原圖；文字、觸控範圍與位圖分離。
+// 預覽基準 390 × 585。每條雲帶沿山勢移動一個圖案寬度，再無縫接續。
+const CLOUDS = [
+  { id: 'ridge',   top: -3.36,   height: 51, period: 156, slope: -0.055 },
+  { id: 'summit',  top: 59.91,   height: 51, period: 208, slope:  0.025 },
+  { id: 'huashan', top: 126.95,  height: 72, period: 312, slope: -0.13 },
+  { id: 'library', top: 186.07,  height: 42, period: 312, slope: -0.05 },
+  { id: 'river',   top: 266.99,  height: 65, period: 234, slope:  0.13 },
+  { id: 'bridge',  top: 362.455, height: 52, period: 390, slope: -0.035 },
+  { id: 'harbour', top: 453.36,  height: 72, period: 390, slope: -0.12 },
+].map(({ id, top, height, period, slope }) => ({
+  id,
+  style: {
+    top: `${top / 585 * 100}%`,
+    height: `${height / 585 * 100}%`,
+    backgroundImage: `url("${inkArtUrl('art/jianghu/cloud-' + id + '.webp')}")`,
+    '--cloud-slope': slope,
+    '--cloud-step': `${period / 780 * 100}%`,
+  } as CSSProperties,
+}));
+
 const LANDMARKS = [
   { id: 'online', title: '江湖風雲', x: 2, y: 70, w: 56, h: 23,
     clip: 'polygon(2% 76%, 8% 71%, 16% 70%, 20% 76%, 30% 74%, 36% 78%, 45% 79%, 49% 85%, 57% 89%, 50% 93%, 24% 93%, 6% 88%)' },
@@ -44,7 +64,7 @@ export function InkJianghuMap({ online, onOpen, onBack }: { online: boolean; onO
     <div className="ink-jianghu-map-stage">
       <img className="ink-jianghu-map-art" src={MAP_SRC} width={1024} height={1536} alt="山寺、華山論劍台、門派山莊與河畔城鎮，以山徑和石橋相連。" fetchPriority="high" decoding="async" onError={() => setImageFailed(true)} />
       {!imageFailed && <div className="ink-map-atmosphere" aria-hidden="true">
-        <span className="ink-map-mist" />
+        {CLOUDS.map(({ id, style }) => <span key={id} className="ink-map-cloud" style={style} />)}
         <span className="ink-map-water" />
       </div>}
       <nav aria-label="江湖功能">

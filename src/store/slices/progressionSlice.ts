@@ -17,7 +17,9 @@ import {
   resolvePendingEvent,
   startMonth,
 } from '@core/life/eventEngine';
-import { loadLifeSave } from '@core/life/saveIndexedDb';
+import { claimCloudSlot } from '../../cloud/cloud';
+import { queueCloudSync } from '../../cloud/sync';
+import { loadLifeSave, persistLife } from '@core/life/saveIndexedDb';
 import { installPersistLifecycle } from '../persistSchedule';
 import {
   startHuashanBracket,
@@ -30,7 +32,7 @@ import {
   recruitDisciple as recruitDiscipleAction,
   teachDisciple as teachDiscipleAction,
 } from '@core/life/foundedSect';
-import { extractLegacy } from '@core/life/legacy';
+import { withEmptySlot } from '../saveSlot';
 import { loadAncestry } from '../ancestryMeta';
 import { partitionStoryAndDeltas, sanitizePlayerLine } from '@core/life/playerText';
 import {
@@ -64,7 +66,6 @@ export function createProgressionSlice(
   | 'beginCreate'
   | 'cancelCreate'
   | 'newLife'
-  | 'reincarnate'
   | 'continueLife'
   | 'advanceMonth'
   | 'retire'
@@ -106,14 +107,19 @@ export function createProgressionSlice(
       set({ bootstrapped: true });
     },
 
-    beginCreate: () => set({ creating: true }),
+    beginCreate: () => { if (!get().state) set({ creating: true }); },
     cancelCreate: () => set({ creating: false }),
 
-    newLife: (opts?: CreateLifeOptions | number) => {
+    newLife: async (opts?: CreateLifeOptions | number) => withEmptySlot(async () => {
+      if (get().state || !get().creating) return false;
       // 暫停期間不讀取／套用舊祖蔭；原帳戶資料留存。
       const base: CreateLifeOptions = typeof opts === 'number' ? { seed: opts } : (opts ?? {});
       const state = createNewLife({ ...base, ancestry: LEGACY_FEATURES_ENABLED ? (base.ancestry ?? loadAncestry()) : undefined });
-      void save(state);
+      let ancestry: string | null = null;
+      try { ancestry = localStorage.getItem('jianghu_ancestry_v1'); } catch { /* 可能只有 IndexedDB 可用 */ }
+      if (!await claimCloudSlot(state, ancestry)) return false;
+      await persistLife(state);
+      queueCloudSync(state);
       track('life_create', {
         seed: state.seed,
         hasLegacy: LEGACY_FEATURES_ENABLED && Boolean(typeof opts === 'object' && opts && 'legacy' in opts && opts.legacy),
@@ -125,28 +131,8 @@ export function createProgressionSlice(
         flashLines: [],
         lastResult: null,
       });
-    },
-
-    reincarnate: () => {
-      if(!LEGACY_FEATURES_ENABLED){get().newLife();set({succession:null});return;}
-      const prev = get().state;
-      if (!prev || prev.phase !== 'summary') {
-        get().newLife();
-        return;
-      }
-      const legacy = extractLegacy(prev);
-      // 無子女都唔會斷：由旁支承祧（design/agreed-design-2026-10.md §1）
-      track('life_reincarnate', {
-        generation: legacy.generation,
-        family: legacy.familyLegacy,
-        teacher: legacy.teacherLegacy,
-        collateral: Boolean(legacy.collateral),
-      });
-      get().newLife({ legacy });
-      const born = get().state;
-      const lines = born ? successionLines(born.lifeLog) : [];
-      set({ succession: lines.length ? lines : null });
-    },
+      return true;
+    }),
 
     continueLife: async () => {
       const loaded = await loadLifeSave();

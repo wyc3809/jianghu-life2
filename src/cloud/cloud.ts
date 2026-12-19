@@ -176,8 +176,9 @@ export async function uploadSave(payload: CloudSavePayload): Promise<boolean> {
   }
 }
 
-export async function downloadSave(): Promise<CloudSaveRow | null> {
+export async function downloadSave(strict = false): Promise<CloudSaveRow | null> {
   const id = await ensureIdentity();
+  if (!id && strict) throw new Error('未能核對雲端帳戶');
   if (!id) return null;
   try {
     const sb = await client();
@@ -187,8 +188,10 @@ export async function downloadSave(): Promise<CloudSaveRow | null> {
       .eq('user_id', id.userId)
       .maybeSingle();
     if (error) throw error;
+    if (strict && data && (!data.payload || !('life' in data.payload))) throw new Error('雲端存檔無法辨認');
     return (data as CloudSaveRow | null) ?? null;
   } catch (e) {
+    if (strict) throw e;
     noteError(e);
     return null;
   }
@@ -269,4 +272,34 @@ export async function fetchBoard(kind: BoardKind): Promise<BoardRow[] | null> {
     noteError(e);
     return null;
   }
+}
+
+/** 只刪除玩家確認嗰個身份，登入已變或服務未就緒都保留本機存檔。 */
+export async function deleteCloudAccount(expectedUser: string): Promise<boolean> {
+  const sb = await client();
+  const { data, error } = await sb.rpc('delete_own_jianghu_account', { expected_user: expectedUser });
+  if (error || data !== true) return false;
+  identityPromise = null;
+  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  return true;
+}
+
+/** 立卷只准新增，或填補舊版 life 為 null 嘅空位。兩部機同時建立角色時唔會互相覆蓋。 */
+export async function claimCloudSlot(life: LifeGameState, ancestry: string | null): Promise<boolean> {
+  if (!cloudConfigured()) return true;
+  const id = await ensureIdentity();
+  if (!id) throw new Error('未能核對帳戶');
+  const sb = await client();
+  const savedAt = Date.now();
+  const row = {
+    user_id: id.userId, app_version: APP_VERSION, saved_at: new Date(savedAt).toISOString(),
+    payload: { version: 1, savedAt, life, ancestry },
+  };
+  const { error } = await sb.from('saves').insert(row);
+  if (!error) return true;
+  if (error.code !== '23505') throw error;
+  const result = await sb.from('saves').update(row).eq('user_id', id.userId)
+    .contains('payload', { life: null }).select('user_id').maybeSingle();
+  if (result.error) throw result.error;
+  return Boolean(result.data);
 }

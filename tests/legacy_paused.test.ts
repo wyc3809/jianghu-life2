@@ -101,15 +101,18 @@ describe('paused ancestral features in production paths', () => {
     expect(useLifeStore.getState().state).toEqual(original);
     expect(buildLifeSummary(life)).not.toMatch(/可傳後世|家族銀庫|裝備庫|繼承人|族譜/);
   });
-  it('test_restart_does_not_carry_estate_or_show_succession', () => {
+  it('test_summary_blocks_restart_and_fresh_character_has_no_estate_or_succession', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000);
     const old = createNewLife({ seed: 7 });
     old.phase = 'summary'; old.character.money = 999999;
     old.character.flags.family_legacy = true;
     useLifeStore.setState({ state: old, succession: null });
     const meta = structuredClone(useAncestryStore.getState().meta);
-    useLifeStore.getState().reincarnate();
-    const next = useLifeStore.getState();
+    useLifeStore.getState().beginCreate();
+    expect(useLifeStore.getState().creating).toBe(false);
+    expect(await useLifeStore.getState().newLife()).toBe(false);
+    expect(useLifeStore.getState().state).toEqual(old);
+    const next = { state: createNewLife({ seed: 8 }), succession: useLifeStore.getState().succession };
     expect(next.state?.phase).toBe('playing');
     expect(next.state?.character.money).toBeLessThan(999999);
     expect(next.state?.character.flags.born_with_family_legacy).toBeUndefined();
