@@ -1,7 +1,7 @@
 [
   {"id": "npc_lu_yansheng", "name": "陸硯生", "role": "塾師", "location_id": "loc_qiandeng_town", "gender": "male"},
   {"id": "npc_shen_muqing", "name": "沈暮晴", "role": "醫館學徒", "location_id": "loc_healing_hall", "gender": "female"},
-  {"id": "npc_yue_changfeng", "name": "岳長風", "role": "武館教頭", "location_id": "loc_training_hall", "gender": "male"},
+  {"id": "npc_yue_changfeng", "name": "岳長風", "role": "周家武館教頭", "location_id": "loc_training_hall", "gender": "male"},
   {"id": "npc_xiao_tieliang", "name": "蕭鐵樑", "role": "老捕頭", "location_id": "loc_yamen", "gender": "male"},
   {"id": "npc_li_tiansheng", "name": "黎天生", "role": "斷刀鏢頭", "location_id": "loc_escort_agency", "gender": "male"},
   {"id": "npc_liu_jingshu", "name": "柳靜姝", "role": "繡莊啞女", "location_id": "loc_qiandeng_town", "gender": "female"},
@@ -31,5 +31,9 @@
   {"id": "npc_ran_qiaoyan", "name": "冉巧言", "role": "媒婆", "location_id": "loc_qiandeng_town", "gender": "female"},
   {"id": "npc_guan_shitong", "name": "關世通", "role": "冒認族親", "location_id": "loc_qiandeng_town", "gender": "male"},
   {"id": "npc_gong_shouyi", "name": "龔守義", "role": "父輩故交", "location_id": "loc_qiandeng_town", "gender": "male"},
-  {"id": "npc_shi_zhong", "name": "石忠", "role": "家將遺孤", "location_id": "loc_qiandeng_town", "gender": "male"}
+  {"id": "npc_shi_zhong", "name": "石忠", "role": "家將遺孤", "location_id": "loc_qiandeng_town", "gender": "male"},
+  {"id": "npc_zhou_baichuan", "name": "周百川", "role": "武館館主", "location_id": "loc_training_hall", "gender": "male"},
+  {"id": "npc_shen_changgeng", "name": "沈長庚", "role": "打鐵匠", "location_id": "loc_smithy", "gender": "male"},
+  {"id": "npc_su_wenchun", "name": "蘇問春", "role": "百草堂大夫", "location_id": "loc_clinic", "gender": "female"},
+  {"id": "npc_han_qi", "name": "韓七", "role": "雁門來客", "location_id": "loc_ferry", "gender": "male"}
 ]

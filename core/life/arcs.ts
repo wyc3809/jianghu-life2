@@ -4,6 +4,7 @@ import { rememberNpc, ensureStarterNpcs } from './npcCatalog';
 import { pushChronicle } from './chronicle';
 import { preferredArcIds } from './lifeVariance';
 import { dominantNature } from './nature';
+import { QD_ARC_PRIORITY, QD_ARC_UNLOCK, QD_NPC } from '@data/redesign/qiandengBonds';
 
 /** 短弧：5–6 拍人生片段，可絕交／結緣分岔 */
 export interface LifeArcState {
@@ -50,6 +51,8 @@ type ArcDef = {
   reward: ArcReward;
   /** 完成旗標名；預設 `arc_done_${id}` */
   doneFlag?: string;
+  /** 千燈鎮主線人物：有得開時優先（data/redesign/qiandengBonds.ts） */
+  qiandeng?: boolean;
 };
 
 function applyArcReward(state: LifeGameState, reward: ArcReward): string {
@@ -78,6 +81,213 @@ function arcDoneFlag(def: ArcDef): string {
 }
 
 const ARC_DEFS: ArcDef[] = [
+  // ———— 千燈鎮主線人物（2026-12-19）————
+  {
+    id: 'arc_qd_zhou',
+    title: '斷水餘音',
+    npcId: QD_NPC.zhou,
+    maxBeats: 5,
+    severAtBeats: [2],
+    severMemory: '不再叫你進院掃地',
+    bondMemory: '把你當自家武館的人',
+    reward: { kind: 'martial', amount: 3, label: '武學＋3' },
+    doneFlag: 'arc_done_qd_zhou',
+    qiandeng: true,
+    // 周百川北上之前：贈刀之後至第十一幕前
+    canStart: (s) => !s.character.flags.arc_done_qd_zhou && Number(s.character.flags.qd_page ?? 0) >= QD_ARC_UNLOCK.zhou && Number(s.character.flags.qd_page ?? 0) < 15,
+    beats: [
+      {
+        opening: '天剛亮，周百川蹲在武館門口剝花生，殼丟了一地。見你經過，他把掃帚往你那邊一推。',
+        approach: '接過掃帚掃院子',
+        result: '你掃到槐樹底下，他才慢吞吞站起來。「掃地也講腳步。左腳先，別讓塵往人臉上飛。」',
+        memory: '替他掃了一回院子',
+        affinity: 6,
+        location: '周家武館',
+      },
+      {
+        opening: '院裡只剩你一個。周百川端着茶碗出來，看你劈了半天柴，忽然叫停。',
+        approach: '問他哪裡劈得不對',
+        result: '「力氣全用在手上了。」他接過柴刀，刀背輕輕一壓，木柴自己裂成兩半。「刀是腰送出去的。」',
+        memory: '教你用腰送刀',
+        affinity: 8,
+      },
+      {
+        opening: '入夜，武館後院亮着一盞燈。周百川把那柄鏽刀橫在膝上，用舊布一寸寸地擦。',
+        approach: '坐到他身邊',
+        result: '他沒趕你走，只把燈芯撥亮些。「這刀當年斬過一條河的水。說出去沒人信，你聽聽就算。」',
+        memory: '陪他擦了一夜舊刀',
+        affinity: 10,
+      },
+      {
+        opening: '岳長風帶着幾個弟子在場邊練樁。周百川朝你招手，往場中扔了兩根木棍。',
+        approach: '下場陪他走兩招',
+        result: '你連攻三下，三下都打在他擋好的地方。他收棍時有點喘，卻笑了。「再過兩年，我就打不過你了。」',
+        memory: '在場上陪他走了兩招',
+        affinity: 12,
+      },
+      {
+        opening: '周百川把一塊寫着「周」字的木牌掛到牆上，下面空着一個釘子。',
+        approach: '問那個空釘子留給誰',
+        result: '「留給往後不想走的人。」他拍拍手上的灰。「你要是哪天走了，牌子我替你收着。」',
+        memory: '在牆上給你留了一個釘子',
+        affinity: 14,
+      },
+    ],
+  },
+  {
+    id: 'arc_qd_shen',
+    title: '爐邊帳簿',
+    npcId: QD_NPC.shen,
+    maxBeats: 5,
+    severAtBeats: [2],
+    severMemory: '把你從帳簿上劃掉了',
+    bondMemory: '准你隨時來打鐵',
+    reward: { kind: 'money', amount: 40, label: '銀兩＋40' },
+    doneFlag: 'arc_done_qd_shen',
+    qiandeng: true,
+    canStart: (s) => !s.character.flags.arc_done_qd_shen && Number(s.character.flags.qd_page ?? 0) >= QD_ARC_UNLOCK.shen,
+    beats: [
+      {
+        opening: '鐵匠鋪的爐火正旺。沈長庚一手拉風箱，一手翻帳簿，見你進門便把帳簿遞過來。',
+        approach: '替他念帳',
+        result: '你念到第三頁，他喊停。「周百川三兩七錢，劉屠戶一兩二錢，餘下的都是好人。」他在周百川的名字上又畫了一圈。',
+        memory: '替他念過一回帳',
+        affinity: 6,
+        location: '沈記鐵匠鋪',
+      },
+      {
+        opening: '沈長庚把一塊燒紅的鐵夾上砧，讓你掄錘。第一錘就砸歪了。',
+        approach: '穩住再掄',
+        result: '你砸到第十錘，鐵才有個刀胚的樣子。他把刀胚丟進水裡，嘶的一聲。「手上有繭了，以後別說自己沒幹過活。」',
+        memory: '陪你打出第一塊刀胚',
+        affinity: 8,
+      },
+      {
+        opening: '一個外地客人嫌刀貴，拍着櫃台要沈長庚減價。沈長庚不吭聲，只看了你一眼。',
+        approach: '替他把刀的好處說清',
+        result: '你把刀刃對着光，指出回火的紋路。客人掏了全數銀子。沈長庚等人走遠，才把一角碎銀推給你。「嘴比錘子好用。」',
+        memory: '幫他守住了一把刀的價錢',
+        affinity: 10,
+      },
+      {
+        opening: '入夜收爐，沈長庚從爐灰裡扒出一塊黑鐵，說是十幾年前從周百川那柄刀上崩下來的。',
+        approach: '問他為甚麼留着',
+        result: '「替人修刀，碎片不能丟。哪天刀的主人回來，得讓他知道刀受過多少苦。」他把黑鐵用油紙包好，放回原處。',
+        memory: '讓你看過那塊崩下的刀鐵',
+        affinity: 12,
+      },
+      {
+        opening: '沈長庚翻開帳簿最後一頁，那裡寫着你的名字，後面一個數也沒有。',
+        approach: '問他這筆帳怎麼算',
+        result: '「不算。」他把帳簿合上，擱到樑上。「鎮上總得有一個人，我不跟他記帳。」',
+        memory: '帳簿上你那一欄永遠空着',
+        affinity: 14,
+      },
+    ],
+  },
+  {
+    id: 'arc_qd_su',
+    title: '百草堂夜診',
+    npcId: QD_NPC.su,
+    maxBeats: 5,
+    severAtBeats: [2],
+    severMemory: '只當你是尋常病人',
+    bondMemory: '把百草堂後門的鑰匙給你',
+    reward: { kind: 'health', amount: 30, label: '氣血回復' },
+    doneFlag: 'arc_done_qd_su',
+    qiandeng: true,
+    canStart: (s) => !s.character.flags.arc_done_qd_su && Number(s.character.flags.qd_page ?? 0) >= QD_ARC_UNLOCK.su,
+    beats: [
+      {
+        opening: '百草堂的藥櫃有一百零八格。蘇問春站在梯上，叫你把第三排左數第七格的藥遞上去。',
+        approach: '替她遞藥',
+        result: '你遞錯了兩回。第三回對了，她才把藥倒進秤盤。「當歸和獨活長得像，用起來差得遠。記住氣味。」',
+        memory: '替她遞過一回藥',
+        affinity: 6,
+        location: '百草堂',
+      },
+      {
+        opening: '半夜有人拍門。一個漁家孩子發高燒，母親抱着他跪在門口。蘇問春披着外衣，叫你去燒水。',
+        approach: '燒水守火',
+        result: '你守着爐子到天亮。孩子的燒退了，母親留下一串小魚。蘇問春把魚分你一半。「熬夜的人，先吃。」',
+        memory: '陪她守過一夜病人',
+        affinity: 8,
+      },
+      {
+        opening: '蘇問春翻出一張舊方子，紙邊燒焦了一角。她說這是她師父臨終留下的，缺了最後一味藥。',
+        approach: '陪她一味一味試',
+        result: '你們試到第五味，她在紙上補了兩個字，又劃掉。「師父寫方子，從不寫自己用不起的藥。」她把方子收進抽屜。',
+        memory: '陪她試過師父的舊方',
+        affinity: 10,
+      },
+      {
+        opening: '周百川又來討回元丹下酒。蘇問春板着臉，把藥瓶塞到你手裡，叫你看着他吃。',
+        approach: '盯着周百川吃藥',
+        result: '周百川吃一顆，嘆一口氣。蘇問春在櫃台後偷偷笑了。「鎮上的人，只有你管得住他。」',
+        memory: '替她管住了周百川',
+        affinity: 12,
+      },
+      {
+        opening: '蘇問春把一把舊銅鑰匙放在桌上，說是百草堂後門的。',
+        approach: '收下鑰匙',
+        result: '「哪天你在外頭受了傷，別等天亮，從後門進來。」她頓了頓。「藥錢照算，一文也不能少。」',
+        memory: '把後門鑰匙交給你',
+        affinity: 14,
+      },
+    ],
+  },
+  {
+    id: 'arc_qd_han',
+    title: '缺指信差',
+    npcId: QD_NPC.han,
+    maxBeats: 5,
+    severAtBeats: [2],
+    severMemory: '不再替你捎信',
+    bondMemory: '認你做雁門的自己人',
+    reward: { kind: 'danShi', amount: 1, label: '膽識＋1' },
+    doneFlag: 'arc_done_qd_han',
+    qiandeng: true,
+    // 第一章讀完：韓七每隔幾月南下替周百川送信
+    canStart: (s) => !s.character.flags.arc_done_qd_han && Boolean(s.character.flags.qd_ending),
+    beats: [
+      {
+        opening: '渡口又泊了那條小船。韓七赤着腳坐在船頭，朝你揚了揚手裡的信。「周百川寫的。字醜，你將就着看。」',
+        approach: '接過信',
+        result: '信上只有三行：雁門雪大，霍長風還在，叫你院子記得掃。韓七看你讀完，才伸手要回信紙。「他說讀完要燒掉。」',
+        memory: '替周百川捎來第一封信',
+        affinity: 6,
+        location: '千燈渡口',
+      },
+      {
+        opening: '韓七在茶樓請你喝酒，喝到第三碗，把缺了一指的右手攤在桌上。',
+        approach: '問他手指怎麼沒的',
+        result: '「雁門關外，替霍大哥擋了一刀。」他把手收回去。「那刀是周百川砍的。他不知道，你也別告訴他。」',
+        memory: '把缺指的來歷告訴你',
+        affinity: 8,
+      },
+      {
+        opening: '韓七要北上，船錢卻不夠。他蹲在渡口數銅板，數了兩遍都差一點。',
+        approach: '替他補上船錢',
+        result: '他沒道謝，只把一枚雁形銅扣塞給你。「到了雁門，拿這個找人，沒人敢攔你。」',
+        memory: '替他補過一回船錢',
+        affinity: 10,
+      },
+      {
+        opening: '這回韓七帶來的不是信，是一小包雁門的土。他說是霍長風叫他帶的。',
+        approach: '問霍長風的近況',
+        result: '「能下床了，天天坐在關口看南邊。」韓七把土包交給你。「他說千燈鎮的人收了他的難民，這包土算是謝禮。」',
+        memory: '帶來霍長風的謝禮',
+        affinity: 12,
+      },
+      {
+        opening: '天還沒亮，韓七在渡口等你，船上多放了一雙新草鞋。',
+        approach: '到渡口送他',
+        result: '「下回不是我來送信了。」他把草鞋往你懷裡一塞。「雁門關外見。」小船轉過山腳，你才發覺草鞋裡夾着一張路線圖。',
+        memory: '在渡口約你雁門關外見',
+        affinity: 14,
+      },
+    ],
+  },
   {
     id: 'arc_lu_ink',
     title: '硯生授字',
@@ -191,12 +401,12 @@ const ARC_DEFS: ArcDef[] = [
     canStart: (s) => s.character.martial >= 10 && !s.character.flags.arc_done_yue,
     beats: [
       {
-        opening: "武館教頭岳長風把練棍橫在臂上，看你在門前停步。",
+        opening: "周家武館的教頭岳長風把練棍橫在臂上，看你在門前停步。",
         approach: "下場給教頭試招",
         result: "他把棍擲給你。「站穩再接。人還沒站住，兵器急甚麼？」",
         memory: '以木棍試你拳腳',
         affinity: 5,
-        location: '千燈武館',
+        location: '周家武館',
       },
       {
         opening: "長風轉到你側後方，等你又打出昨日那一式。",
@@ -546,7 +756,7 @@ const ARC_DEFS: ArcDef[] = [
         result: "你進到她身前，她移劍讓出半步，又把空處封了。兩人收劍時，誰也沒有再進。",
         memory: '應她比武之邀',
         affinity: 6,
-        location: '千燈武館',
+        location: '周家武館',
       },
       {
         opening: "展驚鴻把第一次沒分高下的那片空地掃乾淨，插了半截枯枝當界。",
@@ -1872,7 +2082,10 @@ export function maybeStartLifeArc(state: LifeGameState): string[] {
   let candidates = ARC_DEFS.filter((d) => d.canStart(state) && state.npcs[d.npcId]?.alive);
   if (!candidates.length) return [];
   const preferred = candidates.filter((d) => prefer.includes(d.id));
-  if (preferred.length && rng.chance(0.7)) candidates = preferred;
+  // 千燈鎮主線人物優先（2026-12-19）；冇得開先行原有偏好
+  const town = candidates.filter((d) => d.qiandeng);
+  if (town.length && rng.chance(QD_ARC_PRIORITY)) candidates = town;
+  else if (preferred.length && rng.chance(0.7)) candidates = preferred;
   const def = rng.pick(candidates);
   state.lifeArc = {
     id: def.id,

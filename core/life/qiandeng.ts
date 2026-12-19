@@ -3,6 +3,8 @@ import { newbieActive, type CurrentGoal } from './goals';
 import { newbieEquipmentDone } from './equipment';
 import { startCombat } from './combat';
 import { syncTitles } from './titles';
+import { rememberNpc } from './npcCatalog';
+import { QD_CHOICE_BONDS, QD_ENDING_BONDS } from '@data/redesign/qiandengBonds';
 import { ENDING_CLUES, ENDING_NAME, ENDING_TITLE, type Ending } from '@data/redesign/qiandengEndings';
 export { ENDING_NAME, ENDING_TITLE, type Ending };
 
@@ -122,6 +124,8 @@ export function advanceStory(state: LifeGameState, expected: number, answer?: An
   if (answer) {
     if (!sceneChoice(page, answers)?.[answer] || answers.length !== choiceIndex(page)) return;
     state.character.flags.qd_choices = answers + answer;
+    // 主線甲乙記入千燈鎮人物情誼（只改好感，唔加屬性）
+    for (const b of QD_CHOICE_BONDS[page]?.[answer] ?? []) rememberNpc(state, b.npc, b.memory, b.delta);
   } else if (!sceneChoice(page, answers) || (!action && answers[choiceIndex(page)])) {
     state.character.flags.qd_page = page + 1;
     if (page === chapterOne.length - 1) finishChapterOne(state);
@@ -133,6 +137,7 @@ export function finishChapterOne(state: LifeGameState) {
   const c = state.character;
   if (c.flags.qd_ending) return;
   c.flags.qd_ending = chapterEnding(String(c.flags.qd_choices ?? ''));
+  for (const b of QD_ENDING_BONDS[c.flags.qd_ending as Ending]) rememberNpc(state, b.npc, b.memory, b.delta);
   c.gear ??= [];
   if (!c.gear.includes(CHAPTER_ONE_BLADE)) c.gear.push(CHAPTER_ONE_BLADE);
   syncTitles(state);

@@ -33,7 +33,11 @@ it('十三幕均只有甲乙，選擇可存檔，重讀不改獎勵或推進月�
   expect(storyProgress(loaded)).toEqual({page:19, answers:'乙'.repeat(13), action:null});
   advanceStory(loaded,19);
   expect(loaded.character.gear.filter(g => g === CHAPTER_ONE_BLADE)).toHaveLength(1);
+  // 主線甲乙只改千燈鎮人物情誼，其餘不變
+  expect(state.npcs.npc_zhou_baichuan.affinity).toBeGreaterThan(before.npcs.npc_zhou_baichuan?.affinity ?? 25);
+  expect(state.npcs.npc_han_qi.memories.join('')).toContain('說自己不是周百川的徒弟');
   for (const k of ['qd_choices','qd_page','qd_duel_won']) delete state.character.flags[k];
+  state.npcs = before.npcs;
   expect(state).toEqual(before);
 });
 
