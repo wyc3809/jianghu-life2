@@ -9,6 +9,7 @@ import './components/ink/ink-lettering.css';
 import './components/ink/ink-depth.css';
 import { installGameSelectionGuard } from './ui/gameSelection';
 import { installPressFeedback } from './ui/pressFeedback';
+import { watchAccountDeletion } from './store/accountDeletion';
 import { bootCloud } from './cloud/sync';
 import { readLocalSavedAt, writeLocal } from './cloud/localBridge';
 import { useAncestryStore } from './store/ancestryStore';
@@ -18,6 +19,7 @@ import { loadAncestry } from './store/ancestryMeta';
 // 原生安全區由獨立樣式處理；瀏覽器版本沿用現有排版。
 if (Capacitor.getPlatform() === 'ios') document.documentElement.classList.add('native-ios');
 
+watchAccountDeletion();
 installGameSelectionGuard();
 installPressFeedback();
 

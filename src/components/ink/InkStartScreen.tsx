@@ -1,16 +1,53 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { inspectSlot } from '../../store/saveSlot';
 import { inkArtUrl } from '../../ui/inkAssets';
 
 type Props = {
   onStart: () => void;
-  onContinue: () => void;
-  resumeHint?: string;
+  onContinue: () => Promise<boolean>;
   onSeedDebug?: () => void;
   onOpenEditor?: () => void;
 };
 
 /** 已確認青綠暖金漫畫晨景作開卷封面；不放人物立繪，黑金題字保留語義標題。 */
-export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, onOpenEditor }: Props) {
+export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor }: Props) {
+  const [slot, setSlot] = useState<'checking' | 'empty' | 'saved' | 'error'>('checking');
+  const [hint, setHint] = useState('');
+  useEffect(() => {
+    let active = true;
+    let check = 0;
+    async function refresh() {
+      const ticket = ++check;
+      setSlot('checking');
+      try {
+        const save = await inspectSlot();
+        if (!active || ticket !== check) return;
+        setHint(save?.state.phase === 'summary' ? '一生總結' : save?.state.character.name ?? '');
+        setSlot(save ? 'saved' : 'empty');
+      } catch {
+        if (active && ticket === check) setSlot('error');
+      }
+    }
+    void refresh();
+    window.addEventListener('focus', refresh);
+    return () => { active = false; window.removeEventListener('focus', refresh); };
+  }, []);
+
+  const proceed = async () => {
+    if (slot === 'error') return window.location.reload();
+    if (slot === 'checking') return;
+    setSlot('checking');
+    try {
+      if (slot === 'saved') {
+        if (!await onContinue()) setSlot('error');
+        return;
+      }
+      const save = await inspectSlot();
+      if (!save) return onStart();
+      setHint(save.state.character.name);
+      setSlot('saved');
+    } catch { setSlot('error'); }
+  };
   return (
     <div className="scroll-shell ink-enter ink-start">
       <div className="ink-start-bg" aria-hidden>
@@ -29,28 +66,11 @@ export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, o
       </div>
 
       <div className="ink-cta-stack">
-        {resumeHint && (
-          <button
-            type="button"
-            className="ink-btn ink-btn--primary"
-            onClick={() => {
-              onContinue();
-            }}
-          >
-            續寫前緣
-            <span className="ink-btn-sub">{resumeHint}</span>
-          </button>
-        )}
-        <button
-          type="button"
-          className={
-            resumeHint ? 'ink-btn ink-btn--ghost' : 'ink-btn ink-btn--primary'
-          }
-          onClick={() => {
-            onStart();
-          }}
-        >
-          {resumeHint ? '開卷新篇' : '開卷'}
+        <button type="button" className="ink-btn ink-btn--primary"
+          disabled={slot === 'checking'} onClick={() => void proceed()}>
+          {slot === 'checking' ? '查閱存檔中…' : slot === 'saved' ? '續寫前緣' : slot === 'error' ? '重新讀取' : '開卷'}
+          {slot === 'saved' && hint && <span className="ink-btn-sub">{hint}</span>}
+          {slot === 'error' && <span className="ink-btn-sub">未能確認存檔，請稍後再試</span>}
         </button>
         {/* 開發工具：事件一覽／編輯器／定種子只喺開發版顯示 */}
         {import.meta.env.DEV && (
@@ -69,7 +89,7 @@ export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, o
             手機改內容 · 事件／裝備／結果
           </button>
         )}
-        {import.meta.env.DEV && onSeedDebug && (
+        {import.meta.env.DEV && slot === 'empty' && onSeedDebug && (
           <button
             type="button"
             className="ink-btn ink-btn--quiet"
@@ -83,32 +103,4 @@ export function InkStartScreen({ onStart, onContinue, resumeHint, onSeedDebug, o
       </div>
     </div>
   );
-}
-
-export function InkStartGate({
-  onReady,
-}: {
-  onReady: (hasResume: boolean, hint?: string) => void;
-}) {
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { loadLifeSave } = await import('@core/life/saveIndexedDb');
-      const save = await loadLifeSave();
-      if (cancelled) return;
-      if (save?.state.character.alive && save.state.phase === 'playing') {
-        const c = save.state.character;
-        onReady(true, c.name);
-      } else if (save?.state.phase === 'summary') {
-        onReady(true, '本世已結束 · 查看總結或開始新生');
-      } else {
-        onReady(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [onReady]);
-
-  return null;
 }

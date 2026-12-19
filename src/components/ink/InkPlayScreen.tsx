@@ -113,7 +113,6 @@ export function InkPlayScreen({ state }: Props) {
   const dismissCoach = useLifeStore((s) => s.dismissCoach);
   const resumeCoach = useLifeStore((s) => s.resumeCoach);
   const advanceMonth = useLifeStore((s) => s.advanceMonth);
-  const reincarnate = useLifeStore((s) => s.reincarnate);
   const practice = useLifeStore((s) => s.practice);
   const combatMove = useLifeStore((s) => s.combatMove);
   const combatAuto = useLifeStore((s) => s.combatAuto);
@@ -1093,8 +1092,8 @@ export function InkPlayScreen({ state }: Props) {
               江湖榜 · 一生總結 {lifeScore(state).toLocaleString('zh-Hant')} 分
             </button>
           )}
-          <button type="button" className="ink-btn ink-btn--primary" onClick={() => reincarnate()}>
-            另起新生 · 再入江湖
+          <button type="button" className="ink-btn ink-btn--primary" onClick={() => setSettingsOpen(true)}>
+            設定 · 帳戶與存檔
           </button>
 
         </section>

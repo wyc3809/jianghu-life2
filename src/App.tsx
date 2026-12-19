@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { useLifeStore, resetLifeSave } from './store/lifeStore';
+import { useLifeStore } from './store/lifeStore';
 import { InkPlayScreen } from './components/ink/InkPlayScreen';
-import { InkStartGate, InkStartScreen } from './components/ink/InkStartScreen';
+import { InkStartScreen } from './components/ink/InkStartScreen';
 import { InkCreateScreen } from './components/ink/InkCreateScreen';
 import { InkTapFx } from './components/ink/InkTapFx';
 import { loadEventOverrides } from '@core/life/eventOverrides';
@@ -24,8 +24,6 @@ function AppContent() {
   const beginCreate = useLifeStore((s) => s.beginCreate);
   const continueLife = useLifeStore((s) => s.continueLife);
   const bootstrap = useLifeStore((s) => s.bootstrap);
-  const [canResume, setCanResume] = useState(false);
-  const [resumeHint, setResumeHint] = useState<string | undefined>();
   const [route, setRoute] = useState<'editor' | 'home'>(() =>
     typeof window !== 'undefined' ? readHashRoute() : 'home',
   );
@@ -40,26 +38,6 @@ function AppContent() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-
-  const onReady = useCallback((has: boolean, hint?: string) => {
-    setCanResume(has);
-    setResumeHint(hint);
-  }, []);
-
-  const handleStart = useCallback(async () => {
-    await resetLifeSave();
-    beginCreate();
-  }, [beginCreate]);
-
-  const handleSeed = useCallback(async () => {
-    await resetLifeSave();
-    newLife({ seed: 42, birthplace: '千燈鎮', name: '沈雲舟' });
-  }, [newLife]);
-
-  const handleContinue = useCallback(async () => {
-    const ok = await continueLife();
-    if (!ok) setCanResume(false);
-  }, [continueLife]);
 
   const closeEditor = useCallback(() => {
     if (window.location.hash) {
@@ -86,22 +64,24 @@ function AppContent() {
   }
 
   return (
-    <>
-      <InkStartGate onReady={onReady} />
-      <InkStartScreen
-        onStart={() => void handleStart()}
-        onContinue={() => void handleContinue()}
-        resumeHint={canResume ? resumeHint : undefined}
-        onSeedDebug={import.meta.env.DEV ? () => void handleSeed() : undefined}
-        onOpenEditor={
-          import.meta.env.DEV
-            ? () => {
-                window.location.hash = 'editor';
-              }
-            : undefined
-        }
-      />
-    </>
+    <InkStartScreen
+      onStart={beginCreate}
+      onContinue={continueLife}
+      onSeedDebug={import.meta.env.DEV ? async () => {
+        beginCreate();
+        try {
+          if (await newLife({ seed: 42, birthplace: '千燈鎮', name: '沈雲舟' })) return;
+        } catch { /* 返回封面重新核對 */ }
+        useLifeStore.getState().cancelCreate();
+      } : undefined}
+      onOpenEditor={
+        import.meta.env.DEV
+          ? () => {
+              window.location.hash = 'editor';
+            }
+          : undefined
+      }
+    />
   );
 }
 

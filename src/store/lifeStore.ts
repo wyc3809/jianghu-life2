@@ -1,4 +1,3 @@
-import { queueCloudSync } from '../cloud/sync';
 import type { ForgeFailReason, ForgeRequest } from '@core/life/forge';
 import type { WorldBossFightResult } from '@core/life/worldBoss';
 import { create } from 'zustand';
@@ -9,8 +8,7 @@ import type { BreakthroughResult } from '@core/life/cultivation';
 import type { CoachHint } from '@core/life/coachHints';
 import { fullCatalog } from '@core/life/eventEngine';
 import { subscribeEventOverrides } from '@core/life/eventOverrides';
-import { clearLifeSave } from '@core/life/saveIndexedDb';
-import { discardPendingPersist, flushPersist, schedulePersist } from './persistSchedule';
+import { schedulePersist } from './persistSchedule';
 import { type PracticeActionId } from '@core/life/actions';
 import { type CombatFoeDisposition } from '@core/life/combat';
 import { createCharacterSlice } from './slices/characterSlice';
@@ -61,9 +59,7 @@ export interface LifeStore {
   bootstrap: () => Promise<void>;
   beginCreate: () => void;
   cancelCreate: () => void;
-  newLife: (opts?: import('@core/life/gameState').CreateLifeOptions | number) => void;
-  /** 帶前世墨跡轉世 */
-  reincarnate: () => void;
+  newLife: (opts?: import('@core/life/gameState').CreateLifeOptions | number) => Promise<boolean>;
   continueLife: () => Promise<boolean>;
   advanceMonth: () => void;
   /** 主動歸隱傳位（第 8 境起）：結束今世入總結頁，傳承同死亡一樣 */
@@ -187,12 +183,5 @@ export const useLifeStore = create<LifeStore>()(
     ...createCharacterSlice(set, get, save),
   })),
 );
-
-export async function resetLifeSave() {
-  flushPersist();
-  discardPendingPersist();
-  await clearLifeSave();
-  queueCloudSync(null);
-}
 
 export { CATALOG as LIFE_CATALOG };
