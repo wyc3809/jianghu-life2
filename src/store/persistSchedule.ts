@@ -4,6 +4,7 @@ import { flushCloudSync, queueCloudSync } from '../cloud/sync';
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingState: LifeGameState | null = null;
+let stopped = false;
 let latestState: LifeGameState | null = null;
 
 async function writeNow(state: LifeGameState): Promise<void> {
@@ -22,6 +23,7 @@ export function schedulePersist(
   state: LifeGameState,
   opts?: { immediate?: boolean; delayMs?: number },
 ): void {
+  if (stopped) return;
   latestState = state;
   pendingState = state;
   if (opts?.immediate) {
@@ -45,6 +47,12 @@ export function discardPendingPersist(): void {
   pendingState = null;
   if (persistTimer != null) clearTimeout(persistTimer);
   persistTimer = null;
+}
+
+/** 成功刪帳後停寫，直至重新載入。 */
+export function stopPersistence(): void {
+  stopped = true;
+  discardPendingPersist();
 }
 
 /** 頁面隱藏／卸載前沖刷 */

@@ -55,6 +55,15 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let inFlight: Promise<void> | null = null;
 let flushRequested = false;
 let restoring = false;
+let stopped = false;
+
+/** 成功刪帳後，取消離頁同步同重試，直至重新載入。 */
+export function stopCloudSync(): void {
+  stopped = true;
+  pending = null;
+  if (timer) clearTimeout(timer);
+  timer = null;
+}
 let lastUploadAt = 0;
 const submittedLives = new Set<string>();
 
@@ -67,7 +76,7 @@ function scheduleUpload(delay: number): void {
 }
 
 async function uploadNow(): Promise<void> {
-  if (inFlight || restoring || !pending) return;
+  if (stopped || inFlight || restoring || !pending) return;
   const payload = pending;
   pending = null;
   setCloudSyncStatus('uploading');
@@ -94,6 +103,7 @@ async function uploadNow(): Promise<void> {
   })();
   await inFlight;
   inFlight = null;
+  if (stopped) return;
   if (!succeeded && !pending) pending = payload;
   if (succeeded) {
     lastSyncedAt = Date.now();
@@ -107,7 +117,7 @@ async function uploadNow(): Promise<void> {
 
 /** Snapshot 喺排隊時固定，失敗保留，單一上傳避免舊進度最後蓋過新進度。 */
 export function queueCloudSync(state: LifeGameState | null): void {
-  if (!cloudConfigured()) return;
+  if (stopped || !cloudConfigured()) return;
   lastQueuedAt = Math.max(Date.now(), lastQueuedAt + 1);
   pending = { version: 1, savedAt: lastQueuedAt, life: state, ancestry: readAncestryRaw() };
   if (inFlight) return;
@@ -117,7 +127,7 @@ export function queueCloudSync(state: LifeGameState | null): void {
 }
 
 export function flushCloudSync(): void {
-  if (!cloudConfigured()) return;
+  if (stopped || !cloudConfigured()) return;
   if (timer) { clearTimeout(timer); timer = null; }
   if (inFlight) { flushRequested = true; return; }
   void uploadNow();
@@ -190,7 +200,7 @@ export async function restoreFromCloud(
   try {
     await inFlight;
     const row = await downloadSave();
-    if (!row?.payload) return false;
+    if (!row?.payload?.life) return false;
     await writeLocal(row.payload.life, row.payload.ancestry);
     pending = null;
     return true;

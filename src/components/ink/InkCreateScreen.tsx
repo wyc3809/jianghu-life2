@@ -13,6 +13,8 @@ import './opening.css';
 export function InkCreateScreen() {
   const newLife = useLifeStore(s => s.newLife);
   const cancelCreate = useLifeStore(s => s.cancelCreate);
+  const [retry, setRetry] = useState<Answer | null>(null);
+  const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
   const [appearance, setAppearance] = useState<CharacterAppearance>({...DEFAULT_APPEARANCE});
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -22,14 +24,24 @@ export function InkCreateScreen() {
   const memory = memories[round];
   const intro = chapterOne[round];
   const back = () => {
+    if (retry) { setRetry(null); return; }
     if (picks === null) cancelCreate();
     else setPicks(picks.length ? picks.slice(0, -1) : null);
   };
-  const choose = (answer: Answer) => {
+  const choose = async (answer: Answer) => {
     if (picks === null) return;
     const answers = picks + answer;
     if (answers.length < memories.length) return setPicks(answers);
-    newLife({ name: name.trim() || undefined, appearance, birthplace: '千燈鎮', openingMemories: answers });
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (await newLife({ name: name.trim() || undefined, appearance, birthplace: '千燈鎮', openingMemories: answers })) return;
+    } catch {
+      setSaving(false);
+      setRetry(answer);
+      return;
+    }
+    cancelCreate();
   };
   const art = picks === null ? 'art/theme/town-manhua.webp' : [
     'ai/banners/banner-mountain-road.webp',
@@ -39,13 +51,16 @@ export function InkCreateScreen() {
   return (
     <main className="qd-paper qd-create ink-create">
       <header>
-        <button type="button" onClick={back}>{picks === null ? '回卷' : '上一頁'}</button>
+        <button type="button" disabled={saving} onClick={back}>{picks === null ? '回卷' : '上一頁'}</button>
         <span>卷一 · 風起千燈</span>
         <button type="button" onClick={() => setAppearanceOpen(true)} aria-label="衣著與造型">
           <AppearanceBadge character={{appearance}} size={38}/>造型
         </button>
       </header>
-      {picks === null ? <>
+      {saving ? <p role="status">正在核對存檔…</p> : retry ? <>
+        <article><p role="alert">未能確認存檔，請檢查連線後再試。</p></article>
+        <footer><button type="button" onClick={() => void choose(retry)}>重新核對</button></footer>
+      </> : picks === null ? <>
       <article>
         <div className="qd-art"><img src={inkArtUrl(art)} alt=""/></div>
           <small>立卷 · 千燈鎮</small>
