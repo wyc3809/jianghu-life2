@@ -6,6 +6,7 @@ import './styles.css';
 import './components/ink/parchment-ui.css';
 import './components/ink/art-theme.css';
 import './components/ink/ink-lettering.css';
+import './components/ink/ink-depth.css';
 import { installGameSelectionGuard } from './ui/gameSelection';
 import { installPressFeedback } from './ui/pressFeedback';
 import { bootCloud } from './cloud/sync';
