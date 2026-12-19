@@ -5,7 +5,7 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_market',
     title: '市集米價',
-    body: '米舖夥計擦掉價牌上的舊字。「南邊的米船晚了兩日。要買做飯的，趁這袋還沒見底。」',
+    body: '石橋邊米舖的夥計擦掉價牌上的舊字。「南邊的米船晚了兩日。要買做飯的，趁這袋還沒見底。」',
     tags: ['ordinary', 'economy'],
     weight: 20,
     choices: [
@@ -67,7 +67,7 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_alley',
     title: '巷口爭執',
-    body: '巷口一車柴翻倒，兩戶人家都說碾壞了自家的門檻。趕車人捏着韁繩，半句也插不上。',
+    body: '千燈鎮東頭的巷口，一車柴翻倒，兩戶人家都說碾壞了自家的門檻。趕車人捏着韁繩，半句也插不上。',
     tags: ['ordinary'],
     weight: 16,
     choices: [
@@ -125,7 +125,7 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_clinic',
     title: '醫館藥香',
-    body: '醫館門口排着病人，爐上三把藥壺同時翻滾。老醫師掀簾望出來。「哪一壺先煮的？誰幫我看一眼火？」',
+    body: '百草堂門口排着病人，爐上三把藥壺同時翻滾。蘇問春掀簾望出來。「哪一壺先煮的？誰幫我看一眼火？」',
     tags: ['ordinary', 'health'],
     weight: 14,
     choices: [
@@ -183,7 +183,7 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_dojo',
     title: '武館夜燈',
-    body: '武館半夜仍開着門。廊下有兩雙鞋，一雙已穿好，另一雙的主人還不肯收招。',
+    body: '周家武館半夜仍開着門。廊下有兩雙鞋，一雙已穿好，另一雙的主人還不肯收招。',
     tags: ['ordinary', 'martial'],
     weight: 16,
     choices: [
@@ -365,7 +365,7 @@ const RAW: GameEvent[] = [
   {
     id: 'ord_rumor',
     title: '門前傳聞',
-    body: '茶客說糧船昨夜撞了暗樁。賣茶的把碗一擱。「北埠那艘今早還在卸貨。你說的是哪艘？」',
+    body: '渡口茶棚的茶客說糧船昨夜撞了暗樁。賣茶的把碗一擱。「北埠那艘今早還在卸貨。你說的是哪艘？」',
     tags: ['ordinary'],
     weight: 14,
     choices: [

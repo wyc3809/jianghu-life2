@@ -5,7 +5,7 @@ export const PLAYABILITY_EVENTS: GameEvent[] = [
   {
     id: 'play_career_offer',
     title: '行當招手',
-    body: '鎮口貼着三張招工紙，鏢局、衙門、醫館各佔一處。牆腳有人兜售舊羅盤，見你停步，低聲問：「要找差事，還是要自己找東西？」',
+    body: '千燈鎮口貼着三張招工紙，鏢局、衙門、醫館各佔一處。牆腳有人兜售舊羅盤，見你停步，低聲問：「要找差事，還是要自己找東西？」',
     tags: ['ordinary', 'career'],
     weight: 9,
     requirements: { minAge: 18, notFlags: ['career_id'] },

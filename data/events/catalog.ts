@@ -5,7 +5,7 @@ export const EVENT_CATALOG: GameEvent[] = [
   {
     id: 'life_birth',
     title: '降生',
-    body: '穩婆把你裹進舊棉襖，騰出一隻手去接熱水。「好了，讓我瞧瞧，是個甚麼脾氣。」',
+    body: '千燈鎮的穩婆把你裹進舊棉襖，騰出一隻手去接熱水。「好了，讓我瞧瞧，是個甚麼脾氣。」',
     weight: 100,
     requirements: { maxAge: 0, once: true },
     choices: [

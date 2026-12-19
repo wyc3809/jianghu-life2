@@ -970,7 +970,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_poison_finger',
     title: '指上劇毒',
-    body: '袖口中了毒針，指頭已見青。老大夫攤開針囊：「我有重藥。若不肯試，這截指頭便留不得。」',
+    body: '袖口中了毒針，指頭已見青。蘇問春攤開針囊：「我有重藥。若不肯試，這截指頭便留不得。」',
     tags: ['ordinary', 'jinyong', 'risk'],
     weight: 9,
     requirements: { minAge: 16, once: true },
@@ -1034,7 +1034,7 @@ const RAW: GameEvent[] = [
   {
     id: 'jy_blind_zither',
     title: '盲者鼓琴',
-    body: '渡口的琴師彈到半曲，按住一根弦。「你走路每三步便重一下。等船還早，坐下聽。」',
+    body: '千燈渡口的琴師彈到半曲，按住一根弦。「你走路每三步便重一下。等船還早，坐下聽。」',
     tags: ['ordinary', 'martial', 'jinyong', 'story'],
     weight: 12,
     requirements: { minAge: 14 },
