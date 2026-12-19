@@ -49,7 +49,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
   const accept = useCallback((next: OnlineSnapshot) => {
     confirmOnlineCommands(next.confirmedRequests);
     setSnapshot(next); setConnected(true);
-    if(publicOnline&&!standalone)useAncestryStore.getState().receiveOnlineJade(`public:${next.me.id}`,next.me.jadeEarnedTotal??0);
+    if(publicOnline&&!standalone)useAncestryStore.getState().receiveOnlineJade(`public:${next.me.id}`,next.me.jadeEarnedTotal??0,next.me.paidJadeGrantTotal??0);
     setError(current => current.startsWith('暫時無法連接江湖') ? '' : current);
     const settled = next.battles.filter(b => b.settledAt !== null&&b.mode!=='red');
     if (!seen.current) seen.current = new Set(settled.map(b => b.id));

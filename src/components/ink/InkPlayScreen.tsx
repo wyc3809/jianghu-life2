@@ -190,7 +190,7 @@ export function InkPlayScreen({ state }: Props) {
         const {worldJoined,publicOnlineRequest}=await import('../../cloud/online');
         if(!worldJoined()||stopped)return;
         const response=await publicOnlineRequest('world',{},false);
-        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0);}
+        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0,snapshot.me.paidJadeGrantTotal??0);}
       }catch{ /* 下次回到前景或開江湖時重試。 */ }
     };
     const visible=()=>{if(document.visibilityState==='visible')void collect();};
