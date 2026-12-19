@@ -117,7 +117,7 @@ export const COMBAT_RATING_TIERS = [
   { min: 16000, label: '一代高手' }, { min: 32000, label: '宗師之境' },
 ] as const;
 /**
- * 第38項演武完整回合候選曲線（待玩家驗收）。
+ * 演武主線 260 關分段曲線。
  * 每門已學招式按卷序連出，敵人再還擊一次；後續關卡的HP／攻擊成長提高。
  * 前三關以攻擊緩衝保留新角色入門，之後固定按關數成長，不跟玩家配裝偷偷同步加強。
  */
@@ -125,10 +125,10 @@ export const SPAR_FOE_HP_GROWTH = 1.21;
 export const SPAR_FOE_ATK_GROWTH = 1.045;
 /**
  * 後段放緩（2026-11-28 平衡檢視 B1，玩家揀「放緩後段成長」）：
- * 第 SPAR_FOE_HP_LATE_START 關之後，血量每關只 ×SPAR_FOE_HP_LATE_GROWTH，免第 40 關變成永久嘅牆。
+ * 第 10 至 30 關之間按 SPAR_FOE_HP_LATE_GROWTH 成長，之後按 sparDuel 分段插值。
  */
-export const SPAR_FOE_HP_LATE_START = 40;
-export const SPAR_FOE_HP_LATE_GROWTH = 1.06;
+export const SPAR_FOE_HP_LATE_START = 10;
+export const SPAR_FOE_HP_LATE_GROWTH = SPAR_FOE_HP_GROWTH ** .55;
 /** 第四關起逐關加強還擊，額外攻擊倍率最多 +24%。 */
 export const SPAR_FOE_ATK_PRESSURE = { perStage: 0.008, cap: 0.24 } as const;
 /** 首領血量、攻擊倍率（相對小兵）；第38項候選血量4.4，攻擊倍率2.2沿用。 */

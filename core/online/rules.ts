@@ -38,6 +38,7 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
       const loserId = battle.winner === battle.attacker ? battle.defender : battle.attacker;
       const winner = world.players[battle.winner], loser = world.players[loserId];
       if (winner.rank > loser.rank) [winner.rank, loser.rank] = [loser.rank, winner.rank];
+      if (winner.rank === 1) winner.rankOneEarned = true;
       loser.protectedUntil = battle.endsAt + ONLINE_TEST.protectionMs;
       // 賽季段位（第 104 項第二期）：按結算時段位計分；復仇贏分 ×1.5
       ensureSeason(winner, battle.endsAt); ensureSeason(loser, battle.endsAt);

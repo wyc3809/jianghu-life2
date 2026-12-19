@@ -1,3 +1,4 @@
+import { gearShine } from '../../ui/gearShine';
 /**
  * 鍛造台（2026-11-28，設計見 design/gdd/forge-system.md）。
  *
@@ -343,7 +344,7 @@ function ForgeDone({ state, onAgain, onClose }: { state: LifeGameState; onAgain:
         <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{RARITY_SHORT[def.rarity]}品 · {result.slotLabel}</p>
         <h3 ref={nameRef} className={RARITY_COLOR_CLASS[def.rarity]}>{def.name}</h3>
         {reveal ? <ForgeReveal key={def.id} def={def} /> : (
-          <img className="ink-forge-result-icon" src={equipmentArtUrl(def, def.slot)} alt="" width={96} height={96} draggable={false} />
+          <img key={def.id} className="ink-forge-result-icon" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def, def.slot)} alt="" width={96} height={96} draggable={false} />
         )}
         <InkEquipmentResultStats result={result} scoreRef={scoreRef} />
       </div>

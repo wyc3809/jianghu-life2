@@ -1,0 +1,2830 @@
+{
+  "seeds": [
+    42,
+    1379,
+    2716,
+    4053,
+    5390,
+    6727,
+    8064,
+    9401,
+    10738,
+    12075,
+    13412,
+    14749
+  ],
+  "note": "真戰鬥及修為結算；時長按出招編排、倒地、進場估算。角色由長河拳一卷起步。輕量組保留一卷，另外兩組用突破與過關玉石抽卷、兌換書頁。積極組亦用已賺取銀兩及原有三次修煉額度鑄器。三次敗退後結束當節推關，餘下時間計上線掛機修為。固定配搭，不按章末破綻更換外功。",
+  "chapters": [
+    {
+      "start": 1,
+      "end": 10,
+      "place": "千燈鎮",
+      "boss": "鎮上惡霸",
+      "hp": 3423,
+      "attack": 55
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "place": "山道",
+      "boss": "赤髮寨主",
+      "hp": 11141,
+      "attack": 90
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "place": "竹林",
+      "boss": "影門門主",
+      "hp": 31781,
+      "attack": 133
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "place": "雨夜客棧",
+      "boss": "鐵面影魁",
+      "hp": 40981,
+      "attack": 150
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "place": "山門",
+      "boss": "鬼面頭陀",
+      "hp": 59327,
+      "attack": 166
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "place": "夜山",
+      "boss": "黑風寨主",
+      "hp": 68127,
+      "attack": 185
+    },
+    {
+      "start": 61,
+      "end": 70,
+      "place": "回雁驛",
+      "boss": "回雁總鏢頭",
+      "hp": 82438,
+      "attack": 192
+    },
+    {
+      "start": 71,
+      "end": 80,
+      "place": "沙河渡",
+      "boss": "飛索舵主",
+      "hp": 99748,
+      "attack": 202
+    },
+    {
+      "start": 81,
+      "end": 90,
+      "place": "青蘆澤",
+      "boss": "青蘆寨主",
+      "hp": 120695,
+      "attack": 211
+    },
+    {
+      "start": 91,
+      "end": 100,
+      "place": "分劍臺",
+      "boss": "雙脈仲裁人",
+      "hp": 163976,
+      "attack": 221
+    },
+    {
+      "start": 101,
+      "end": 110,
+      "place": "獨炬寨",
+      "boss": "獨炬寨首",
+      "hp": 168487,
+      "attack": 230
+    },
+    {
+      "start": 111,
+      "end": 120,
+      "place": "青瓦街",
+      "boss": "青瓦街盟主",
+      "hp": 194380,
+      "attack": 240
+    },
+    {
+      "start": 121,
+      "end": 130,
+      "place": "暮雨樓",
+      "boss": "暮雨樓主",
+      "hp": 224255,
+      "attack": 252
+    },
+    {
+      "start": 131,
+      "end": 140,
+      "place": "響石峽",
+      "boss": "響石刀魁",
+      "hp": 258720,
+      "attack": 261
+    },
+    {
+      "start": 141,
+      "end": 150,
+      "place": "藥廬後谷",
+      "boss": "後谷毒郎中",
+      "hp": 335138,
+      "attack": 271
+    },
+    {
+      "start": 151,
+      "end": 160,
+      "place": "聽松院",
+      "boss": "聽松院主",
+      "hp": 344358,
+      "attack": 280
+    },
+    {
+      "start": 161,
+      "end": 170,
+      "place": "白鹿隘",
+      "boss": "雪隘鎮將",
+      "hp": 397282,
+      "attack": 290
+    },
+    {
+      "start": 171,
+      "end": 180,
+      "place": "三旗關",
+      "boss": "三旗盟主",
+      "hp": 458342,
+      "attack": 299
+    },
+    {
+      "start": 181,
+      "end": 190,
+      "place": "問潮港",
+      "boss": "問潮提舵",
+      "hp": 554594,
+      "attack": 307
+    },
+    {
+      "start": 191,
+      "end": 200,
+      "place": "霧弦林",
+      "boss": "霧弦領主",
+      "hp": 753466,
+      "attack": 314
+    },
+    {
+      "start": 201,
+      "end": 210,
+      "place": "金橋市",
+      "boss": "金橋帖主",
+      "hp": 811980,
+      "attack": 321
+    },
+    {
+      "start": 211,
+      "end": 220,
+      "place": "石鐘庭",
+      "boss": "石鐘堂主",
+      "hp": 982494,
+      "attack": 328
+    },
+    {
+      "start": 221,
+      "end": 230,
+      "place": "雙崖索道",
+      "boss": "雙崖鎮首",
+      "hp": 1133491,
+      "attack": 335
+    },
+    {
+      "start": 231,
+      "end": 240,
+      "place": "折戟坡",
+      "boss": "坡上守盟人",
+      "hp": 1307696,
+      "attack": 342
+    },
+    {
+      "start": 241,
+      "end": 250,
+      "place": "青隱臺",
+      "boss": "青隱臺主",
+      "hp": 1693954,
+      "attack": 349
+    },
+    {
+      "start": 251,
+      "end": 260,
+      "place": "照世峰",
+      "boss": "照世峰盟主",
+      "hp": 1954298,
+      "attack": 356
+    }
+  ],
+  "profiles": [
+    {
+      "account": {
+        "label": "輕量",
+        "minutes": 15,
+        "library": false,
+        "forge": false,
+        "sessions": 1
+      },
+      "progression": [
+        {
+          "day": 1,
+          "low": 1,
+          "median": 1,
+          "high": 1
+        },
+        {
+          "day": 3,
+          "low": 4,
+          "median": 5,
+          "high": 6
+        },
+        {
+          "day": 7,
+          "low": 13,
+          "median": 16,
+          "high": 17
+        },
+        {
+          "day": 14,
+          "low": 29,
+          "median": 29,
+          "high": 38
+        },
+        {
+          "day": 30,
+          "low": 53,
+          "median": 56,
+          "high": 59
+        },
+        {
+          "day": 60,
+          "low": 91,
+          "median": 95,
+          "high": 97
+        },
+        {
+          "day": 90,
+          "low": 136,
+          "median": 138,
+          "high": 139
+        },
+        {
+          "day": 120,
+          "low": 159,
+          "median": 166,
+          "high": 166
+        }
+      ],
+      "checkpoints": [
+        {
+          "stage": 10,
+          "reached": 12,
+          "medianElapsedDays": 5.001,
+          "medianBattleHours": 0.35
+        },
+        {
+          "stage": 30,
+          "reached": 12,
+          "medianElapsedDays": 14.001,
+          "medianBattleHours": 0.98
+        },
+        {
+          "stage": 60,
+          "reached": 12,
+          "medianElapsedDays": 36,
+          "medianBattleHours": 2.13
+        },
+        {
+          "stage": 100,
+          "reached": 12,
+          "medianElapsedDays": 72.002,
+          "medianBattleHours": 4.15
+        },
+        {
+          "stage": 140,
+          "reached": 12,
+          "medianElapsedDays": 92.003,
+          "medianBattleHours": 5.38
+        },
+        {
+          "stage": 180,
+          "reached": 0,
+          "medianElapsedDays": null,
+          "medianBattleHours": null
+        },
+        {
+          "stage": 220,
+          "reached": 0,
+          "medianElapsedDays": null,
+          "medianBattleHours": null
+        },
+        {
+          "stage": 260,
+          "reached": 0,
+          "medianElapsedDays": null,
+          "medianBattleHours": null
+        }
+      ],
+      "runs": [
+        {
+          "seed": 42,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 19,
+            "14": 29,
+            "30": 53,
+            "60": 92,
+            "90": 139,
+            "120": 166
+          },
+          "reached": {
+            "10": {
+              "day": 4.001,
+              "activeHours": 0.31,
+              "tier": 4
+            },
+            "30": {
+              "day": 15.002,
+              "activeHours": 1.05,
+              "tier": 8
+            },
+            "60": {
+              "day": 42.001,
+              "activeHours": 2.59,
+              "tier": 10
+            },
+            "100": {
+              "day": 72,
+              "activeHours": 4.3,
+              "tier": 12
+            },
+            "140": {
+              "day": 96.001,
+              "activeHours": 5.72,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 1379,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 17,
+            "14": 28,
+            "30": 53,
+            "60": 89,
+            "90": 136,
+            "120": 159
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.35,
+              "tier": 4
+            },
+            "30": {
+              "day": 17.001,
+              "activeHours": 1.01,
+              "tier": 9
+            },
+            "60": {
+              "day": 36.001,
+              "activeHours": 2.07,
+              "tier": 10
+            },
+            "100": {
+              "day": 71,
+              "activeHours": 3.91,
+              "tier": 12
+            },
+            "140": {
+              "day": 96.001,
+              "activeHours": 5.44,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 2716,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 17,
+            "14": 39,
+            "30": 57,
+            "60": 96,
+            "90": 149,
+            "120": 166
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.34,
+              "tier": 4
+            },
+            "30": {
+              "day": 13.001,
+              "activeHours": 0.9,
+              "tier": 9
+            },
+            "60": {
+              "day": 32.002,
+              "activeHours": 1.97,
+              "tier": 10
+            },
+            "100": {
+              "day": 67.001,
+              "activeHours": 3.79,
+              "tier": 12
+            },
+            "140": {
+              "day": 88.001,
+              "activeHours": 5.17,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 4053,
+          "daily": {
+            "1": 1,
+            "3": 4,
+            "7": 16,
+            "14": 29,
+            "30": 59,
+            "60": 90,
+            "90": 137,
+            "120": 165
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.34,
+              "tier": 4
+            },
+            "30": {
+              "day": 14.001,
+              "activeHours": 0.9,
+              "tier": 8
+            },
+            "60": {
+              "day": 36,
+              "activeHours": 2.18,
+              "tier": 10
+            },
+            "100": {
+              "day": 78.001,
+              "activeHours": 4.32,
+              "tier": 13
+            },
+            "140": {
+              "day": 92.003,
+              "activeHours": 5.38,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 5390,
+          "daily": {
+            "1": 1,
+            "3": 6,
+            "7": 18,
+            "14": 29,
+            "30": 63,
+            "60": 98,
+            "90": 139,
+            "120": 167
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 14.001,
+              "activeHours": 1.03,
+              "tier": 9
+            },
+            "60": {
+              "day": 28.002,
+              "activeHours": 1.99,
+              "tier": 10
+            },
+            "100": {
+              "day": 67,
+              "activeHours": 3.97,
+              "tier": 12
+            },
+            "140": {
+              "day": 90.001,
+              "activeHours": 5.38,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 6727,
+          "daily": {
+            "1": 1,
+            "3": 4,
+            "7": 16,
+            "14": 29,
+            "30": 55,
+            "60": 93,
+            "90": 139,
+            "120": 159
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.31,
+              "tier": 4
+            },
+            "30": {
+              "day": 16.001,
+              "activeHours": 1.03,
+              "tier": 9
+            },
+            "60": {
+              "day": 37.001,
+              "activeHours": 2.13,
+              "tier": 10
+            },
+            "100": {
+              "day": 74,
+              "activeHours": 4.02,
+              "tier": 12
+            },
+            "140": {
+              "day": 97.001,
+              "activeHours": 5.42,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 8064,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 12,
+            "14": 29,
+            "30": 49,
+            "60": 91,
+            "90": 132,
+            "120": 159
+          },
+          "reached": {
+            "10": {
+              "day": 6.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 15.001,
+              "activeHours": 1,
+              "tier": 9
+            },
+            "60": {
+              "day": 39.002,
+              "activeHours": 2.3,
+              "tier": 10
+            },
+            "100": {
+              "day": 81.001,
+              "activeHours": 4.35,
+              "tier": 13
+            },
+            "140": {
+              "day": 97.001,
+              "activeHours": 5.41,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 9401,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 15,
+            "14": 38,
+            "30": 56,
+            "60": 97,
+            "90": 139,
+            "120": 166
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.34,
+              "tier": 4
+            },
+            "30": {
+              "day": 13.001,
+              "activeHours": 0.97,
+              "tier": 9
+            },
+            "60": {
+              "day": 38.001,
+              "activeHours": 2.34,
+              "tier": 10
+            },
+            "100": {
+              "day": 75.001,
+              "activeHours": 4.21,
+              "tier": 12
+            },
+            "140": {
+              "day": 91.001,
+              "activeHours": 5.34,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 10738,
+          "daily": {
+            "1": 1,
+            "3": 3,
+            "7": 13,
+            "14": 29,
+            "30": 59,
+            "60": 96,
+            "90": 138,
+            "120": 166
+          },
+          "reached": {
+            "10": {
+              "day": 6.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 15.001,
+              "activeHours": 0.98,
+              "tier": 9
+            },
+            "60": {
+              "day": 35.001,
+              "activeHours": 2.12,
+              "tier": 10
+            },
+            "100": {
+              "day": 74.001,
+              "activeHours": 4.14,
+              "tier": 12
+            },
+            "140": {
+              "day": 95,
+              "activeHours": 5.4,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 12075,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 18,
+            "14": 39,
+            "30": 59,
+            "60": 98,
+            "90": 137,
+            "120": 166
+          },
+          "reached": {
+            "10": {
+              "day": 4.001,
+              "activeHours": 0.36,
+              "tier": 4
+            },
+            "30": {
+              "day": 12.001,
+              "activeHours": 1,
+              "tier": 9
+            },
+            "60": {
+              "day": 32.001,
+              "activeHours": 2.16,
+              "tier": 10
+            },
+            "100": {
+              "day": 72.002,
+              "activeHours": 4.17,
+              "tier": 12
+            },
+            "140": {
+              "day": 90.002,
+              "activeHours": 5.36,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 13412,
+          "daily": {
+            "1": 1,
+            "3": 3,
+            "7": 12,
+            "14": 32,
+            "30": 55,
+            "60": 95,
+            "90": 136,
+            "120": 165
+          },
+          "reached": {
+            "10": {
+              "day": 6.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 12.004,
+              "activeHours": 0.88,
+              "tier": 8
+            },
+            "60": {
+              "day": 38,
+              "activeHours": 2.25,
+              "tier": 10
+            },
+            "100": {
+              "day": 80.002,
+              "activeHours": 4.37,
+              "tier": 13
+            },
+            "140": {
+              "day": 96.001,
+              "activeHours": 5.49,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 14749,
+          "daily": {
+            "1": 2,
+            "3": 6,
+            "7": 17,
+            "14": 39,
+            "30": 58,
+            "60": 99,
+            "90": 146,
+            "120": 167
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 11.004,
+              "activeHours": 0.92,
+              "tier": 8
+            },
+            "60": {
+              "day": 31.001,
+              "activeHours": 2.05,
+              "tier": 10
+            },
+            "100": {
+              "day": 71,
+              "activeHours": 4.15,
+              "tier": 12
+            },
+            "140": {
+              "day": 87.001,
+              "activeHours": 5.22,
+              "tier": 13
+            }
+          },
+          "finalTier": 14,
+          "volumes": [
+            1
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        }
+      ]
+    },
+    {
+      "account": {
+        "label": "日常",
+        "minutes": 45,
+        "library": true,
+        "forge": false,
+        "sessions": 1
+      },
+      "progression": [
+        {
+          "day": 1,
+          "low": 1,
+          "median": 1,
+          "high": 1
+        },
+        {
+          "day": 3,
+          "low": 4,
+          "median": 5,
+          "high": 6
+        },
+        {
+          "day": 7,
+          "low": 15,
+          "median": 17,
+          "high": 19
+        },
+        {
+          "day": 14,
+          "low": 84,
+          "median": 92,
+          "high": 96
+        },
+        {
+          "day": 30,
+          "low": 134,
+          "median": 152,
+          "high": 156
+        },
+        {
+          "day": 60,
+          "low": 212,
+          "median": 212,
+          "high": 213
+        },
+        {
+          "day": 90,
+          "low": 260,
+          "median": 260,
+          "high": 260
+        },
+        {
+          "day": 120,
+          "low": 260,
+          "median": 260,
+          "high": 260
+        }
+      ],
+      "checkpoints": [
+        {
+          "stage": 10,
+          "reached": 12,
+          "medianElapsedDays": 5.001,
+          "medianBattleHours": 0.35
+        },
+        {
+          "stage": 30,
+          "reached": 12,
+          "medianElapsedDays": 10.002,
+          "medianBattleHours": 0.83
+        },
+        {
+          "stage": 60,
+          "reached": 12,
+          "medianElapsedDays": 12.002,
+          "medianBattleHours": 1.46
+        },
+        {
+          "stage": 100,
+          "reached": 12,
+          "medianElapsedDays": 16.004,
+          "medianBattleHours": 2.84
+        },
+        {
+          "stage": 140,
+          "reached": 12,
+          "medianElapsedDays": 27.004,
+          "medianBattleHours": 4.81
+        },
+        {
+          "stage": 180,
+          "reached": 12,
+          "medianElapsedDays": 37.003,
+          "medianBattleHours": 6.89
+        },
+        {
+          "stage": 220,
+          "reached": 12,
+          "medianElapsedDays": 76.004,
+          "medianBattleHours": 11.87
+        },
+        {
+          "stage": 260,
+          "reached": 12,
+          "medianElapsedDays": 83.012,
+          "medianBattleHours": 13.95
+        }
+      ],
+      "runs": [
+        {
+          "seed": 42,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 20,
+            "14": 92,
+            "30": 117,
+            "60": 212,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 4.001,
+              "activeHours": 0.31,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.003,
+              "activeHours": 0.75,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.005,
+              "activeHours": 1.42,
+              "tier": 8
+            },
+            "100": {
+              "day": 20.003,
+              "activeHours": 3.02,
+              "tier": 9
+            },
+            "140": {
+              "day": 31.01,
+              "activeHours": 4.81,
+              "tier": 10
+            },
+            "180": {
+              "day": 39.002,
+              "activeHours": 6.76,
+              "tier": 10
+            },
+            "220": {
+              "day": 78.002,
+              "activeHours": 11.88,
+              "tier": 13
+            },
+            "260": {
+              "day": 83.012,
+              "activeHours": 13.89,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 1379,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 17,
+            "14": 59,
+            "30": 134,
+            "60": 212,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.35,
+              "tier": 4
+            },
+            "30": {
+              "day": 10.002,
+              "activeHours": 0.85,
+              "tier": 7
+            },
+            "60": {
+              "day": 14.001,
+              "activeHours": 1.57,
+              "tier": 8
+            },
+            "100": {
+              "day": 18.002,
+              "activeHours": 2.84,
+              "tier": 9
+            },
+            "140": {
+              "day": 32.001,
+              "activeHours": 5.07,
+              "tier": 10
+            },
+            "180": {
+              "day": 40.007,
+              "activeHours": 6.95,
+              "tier": 10
+            },
+            "220": {
+              "day": 78.002,
+              "activeHours": 11.87,
+              "tier": 13
+            },
+            "260": {
+              "day": 87.006,
+              "activeHours": 14.06,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 2716,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 18,
+            "14": 92,
+            "30": 158,
+            "60": 218,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.34,
+              "tier": 4
+            },
+            "30": {
+              "day": 10.003,
+              "activeHours": 0.82,
+              "tier": 7
+            },
+            "60": {
+              "day": 12.009,
+              "activeHours": 1.38,
+              "tier": 8
+            },
+            "100": {
+              "day": 15.006,
+              "activeHours": 2.42,
+              "tier": 9
+            },
+            "140": {
+              "day": 26.007,
+              "activeHours": 4.23,
+              "tier": 10
+            },
+            "180": {
+              "day": 34.008,
+              "activeHours": 6.45,
+              "tier": 10
+            },
+            "220": {
+              "day": 73.001,
+              "activeHours": 11.65,
+              "tier": 13
+            },
+            "260": {
+              "day": 83.024,
+              "activeHours": 13.88,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 4053,
+          "daily": {
+            "1": 1,
+            "3": 4,
+            "7": 19,
+            "14": 89,
+            "30": 156,
+            "60": 212,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.34,
+              "tier": 4
+            },
+            "30": {
+              "day": 9.003,
+              "activeHours": 0.78,
+              "tier": 7
+            },
+            "60": {
+              "day": 11.01,
+              "activeHours": 1.47,
+              "tier": 8
+            },
+            "100": {
+              "day": 19.002,
+              "activeHours": 3.16,
+              "tier": 9
+            },
+            "140": {
+              "day": 29.005,
+              "activeHours": 4.82,
+              "tier": 10
+            },
+            "180": {
+              "day": 39.004,
+              "activeHours": 6.9,
+              "tier": 10
+            },
+            "220": {
+              "day": 76.001,
+              "activeHours": 11.55,
+              "tier": 13
+            },
+            "260": {
+              "day": 83.005,
+              "activeHours": 13.73,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 5390,
+          "daily": {
+            "1": 1,
+            "3": 6,
+            "7": 23,
+            "14": 96,
+            "30": 155,
+            "60": 213,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 10.003,
+              "activeHours": 0.87,
+              "tier": 7
+            },
+            "60": {
+              "day": 11.01,
+              "activeHours": 1.46,
+              "tier": 8
+            },
+            "100": {
+              "day": 20.002,
+              "activeHours": 3.15,
+              "tier": 9
+            },
+            "140": {
+              "day": 26.003,
+              "activeHours": 4.58,
+              "tier": 9
+            },
+            "180": {
+              "day": 37.003,
+              "activeHours": 6.71,
+              "tier": 10
+            },
+            "220": {
+              "day": 76.004,
+              "activeHours": 11.57,
+              "tier": 13
+            },
+            "260": {
+              "day": 87.004,
+              "activeHours": 13.95,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 6727,
+          "daily": {
+            "1": 1,
+            "3": 4,
+            "7": 17,
+            "14": 84,
+            "30": 151,
+            "60": 209,
+            "90": 249,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.31,
+              "tier": 4
+            },
+            "30": {
+              "day": 9.004,
+              "activeHours": 0.68,
+              "tier": 7
+            },
+            "60": {
+              "day": 12.009,
+              "activeHours": 1.39,
+              "tier": 8
+            },
+            "100": {
+              "day": 19.003,
+              "activeHours": 2.87,
+              "tier": 9
+            },
+            "140": {
+              "day": 28.005,
+              "activeHours": 4.61,
+              "tier": 10
+            },
+            "180": {
+              "day": 36.004,
+              "activeHours": 6.89,
+              "tier": 10
+            },
+            "220": {
+              "day": 79.002,
+              "activeHours": 12.2,
+              "tier": 13
+            },
+            "260": {
+              "day": 94.002,
+              "activeHours": 14.78,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 8064,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 15,
+            "14": 84,
+            "30": 134,
+            "60": 209,
+            "90": 248,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 6.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 12.003,
+              "activeHours": 1.04,
+              "tier": 7
+            },
+            "60": {
+              "day": 13.012,
+              "activeHours": 1.55,
+              "tier": 8
+            },
+            "100": {
+              "day": 16.004,
+              "activeHours": 2.64,
+              "tier": 9
+            },
+            "140": {
+              "day": 32.003,
+              "activeHours": 4.93,
+              "tier": 9
+            },
+            "180": {
+              "day": 42.006,
+              "activeHours": 7.18,
+              "tier": 10
+            },
+            "220": {
+              "day": 82.003,
+              "activeHours": 12.4,
+              "tier": 13
+            },
+            "260": {
+              "day": 91.002,
+              "activeHours": 14.49,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 9401,
+          "daily": {
+            "1": 1,
+            "3": 5,
+            "7": 15,
+            "14": 99,
+            "30": 152,
+            "60": 216,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.34,
+              "tier": 4
+            },
+            "30": {
+              "day": 10.003,
+              "activeHours": 0.81,
+              "tier": 7
+            },
+            "60": {
+              "day": 12.002,
+              "activeHours": 1.56,
+              "tier": 8
+            },
+            "100": {
+              "day": 14.003,
+              "activeHours": 2.67,
+              "tier": 9
+            },
+            "140": {
+              "day": 26.009,
+              "activeHours": 4.72,
+              "tier": 9
+            },
+            "180": {
+              "day": 38.014,
+              "activeHours": 7.54,
+              "tier": 10
+            },
+            "220": {
+              "day": 77.003,
+              "activeHours": 13.02,
+              "tier": 13
+            },
+            "260": {
+              "day": 83.011,
+              "activeHours": 15.3,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 10738,
+          "daily": {
+            "1": 1,
+            "3": 3,
+            "7": 15,
+            "14": 93,
+            "30": 156,
+            "60": 213,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 6.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 10.002,
+              "activeHours": 0.86,
+              "tier": 7
+            },
+            "60": {
+              "day": 12.01,
+              "activeHours": 1.5,
+              "tier": 8
+            },
+            "100": {
+              "day": 14.01,
+              "activeHours": 2.77,
+              "tier": 9
+            },
+            "140": {
+              "day": 27.004,
+              "activeHours": 4.82,
+              "tier": 10
+            },
+            "180": {
+              "day": 36.002,
+              "activeHours": 6.87,
+              "tier": 10
+            },
+            "220": {
+              "day": 72.001,
+              "activeHours": 11.91,
+              "tier": 12
+            },
+            "260": {
+              "day": 83.003,
+              "activeHours": 14.48,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 12075,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 23,
+            "14": 99,
+            "30": 156,
+            "60": 213,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 4.001,
+              "activeHours": 0.36,
+              "tier": 4
+            },
+            "30": {
+              "day": 9.003,
+              "activeHours": 0.98,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.008,
+              "activeHours": 1.55,
+              "tier": 8
+            },
+            "100": {
+              "day": 14.003,
+              "activeHours": 2.99,
+              "tier": 9
+            },
+            "140": {
+              "day": 24.009,
+              "activeHours": 4.83,
+              "tier": 10
+            },
+            "180": {
+              "day": 36.003,
+              "activeHours": 6.9,
+              "tier": 10
+            },
+            "220": {
+              "day": 74.004,
+              "activeHours": 11.51,
+              "tier": 13
+            },
+            "260": {
+              "day": 81.003,
+              "activeHours": 13.69,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 13412,
+          "daily": {
+            "1": 1,
+            "3": 3,
+            "7": 15,
+            "14": 90,
+            "30": 148,
+            "60": 212,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 6.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 10.003,
+              "activeHours": 0.83,
+              "tier": 7
+            },
+            "60": {
+              "day": 12.01,
+              "activeHours": 1.45,
+              "tier": 8
+            },
+            "100": {
+              "day": 22.001,
+              "activeHours": 3.4,
+              "tier": 9
+            },
+            "140": {
+              "day": 29.021,
+              "activeHours": 5.01,
+              "tier": 10
+            },
+            "180": {
+              "day": 39.003,
+              "activeHours": 7.22,
+              "tier": 10
+            },
+            "220": {
+              "day": 81.002,
+              "activeHours": 12.89,
+              "tier": 13
+            },
+            "260": {
+              "day": 89.002,
+              "activeHours": 15.02,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 14749,
+          "daily": {
+            "1": 2,
+            "3": 6,
+            "7": 19,
+            "14": 106,
+            "30": 153,
+            "60": 217,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 5.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 9.003,
+              "activeHours": 0.88,
+              "tier": 7
+            },
+            "60": {
+              "day": 11.01,
+              "activeHours": 1.45,
+              "tier": 8
+            },
+            "100": {
+              "day": 13.003,
+              "activeHours": 2.45,
+              "tier": 9
+            },
+            "140": {
+              "day": 25.008,
+              "activeHours": 4.39,
+              "tier": 10
+            },
+            "180": {
+              "day": 36.008,
+              "activeHours": 6.42,
+              "tier": 10
+            },
+            "220": {
+              "day": 74.001,
+              "activeHours": 11.83,
+              "tier": 13
+            },
+            "260": {
+              "day": 79.008,
+              "activeHours": 13.78,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        }
+      ]
+    },
+    {
+      "account": {
+        "label": "積極",
+        "minutes": 120,
+        "library": true,
+        "forge": true,
+        "sessions": 2
+      },
+      "progression": [
+        {
+          "day": 1,
+          "low": 2,
+          "median": 3,
+          "high": 3
+        },
+        {
+          "day": 3,
+          "low": 8,
+          "median": 8,
+          "high": 9
+        },
+        {
+          "day": 7,
+          "low": 25,
+          "median": 25,
+          "high": 26
+        },
+        {
+          "day": 14,
+          "low": 99,
+          "median": 107,
+          "high": 109
+        },
+        {
+          "day": 30,
+          "low": 158,
+          "median": 159,
+          "high": 175
+        },
+        {
+          "day": 60,
+          "low": 215,
+          "median": 217,
+          "high": 218
+        },
+        {
+          "day": 90,
+          "low": 260,
+          "median": 260,
+          "high": 260
+        },
+        {
+          "day": 120,
+          "low": 260,
+          "median": 260,
+          "high": 260
+        }
+      ],
+      "checkpoints": [
+        {
+          "stage": 10,
+          "reached": 12,
+          "medianElapsedDays": 3.001,
+          "medianBattleHours": 0.39
+        },
+        {
+          "stage": 30,
+          "reached": 12,
+          "medianElapsedDays": 8.002,
+          "medianBattleHours": 1.16
+        },
+        {
+          "stage": 60,
+          "reached": 12,
+          "medianElapsedDays": 9.504,
+          "medianBattleHours": 1.91
+        },
+        {
+          "stage": 100,
+          "reached": 12,
+          "medianElapsedDays": 12.503,
+          "medianBattleHours": 3.33
+        },
+        {
+          "stage": 140,
+          "reached": 12,
+          "medianElapsedDays": 23.009,
+          "medianBattleHours": 6.12
+        },
+        {
+          "stage": 180,
+          "reached": 12,
+          "medianElapsedDays": 32.002,
+          "medianBattleHours": 9.09
+        },
+        {
+          "stage": 220,
+          "reached": 12,
+          "medianElapsedDays": 65.502,
+          "medianBattleHours": 16.62
+        },
+        {
+          "stage": 260,
+          "reached": 12,
+          "medianElapsedDays": 75.008,
+          "medianBattleHours": 21.14
+        }
+      ],
+      "runs": [
+        {
+          "seed": 42,
+          "daily": {
+            "1": 5,
+            "3": 16,
+            "7": 26,
+            "14": 96,
+            "30": 156,
+            "60": 216,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 2.501,
+              "activeHours": 0.35,
+              "tier": 4
+            },
+            "30": {
+              "day": 7.002,
+              "activeHours": 1.16,
+              "tier": 7
+            },
+            "60": {
+              "day": 8.504,
+              "activeHours": 1.93,
+              "tier": 8
+            },
+            "100": {
+              "day": 15.502,
+              "activeHours": 4.15,
+              "tier": 9
+            },
+            "140": {
+              "day": 23.009,
+              "activeHours": 6.64,
+              "tier": 9
+            },
+            "180": {
+              "day": 33.02,
+              "activeHours": 9.65,
+              "tier": 10
+            },
+            "220": {
+              "day": 64.003,
+              "activeHours": 16.38,
+              "tier": 12
+            },
+            "260": {
+              "day": 73.509,
+              "activeHours": 20.11,
+              "tier": 12
+            }
+          },
+          "finalTier": 12,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "sunshot-bow",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 1379,
+          "daily": {
+            "1": 2,
+            "3": 8,
+            "7": 24,
+            "14": 99,
+            "30": 159,
+            "60": 217,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.001,
+              "activeHours": 0.39,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.003,
+              "activeHours": 1.09,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.503,
+              "activeHours": 1.87,
+              "tier": 8
+            },
+            "100": {
+              "day": 16.503,
+              "activeHours": 3.76,
+              "tier": 9
+            },
+            "140": {
+              "day": 25.501,
+              "activeHours": 6.08,
+              "tier": 10
+            },
+            "180": {
+              "day": 31.002,
+              "activeHours": 8.57,
+              "tier": 10
+            },
+            "220": {
+              "day": 65.502,
+              "activeHours": 16.23,
+              "tier": 12
+            },
+            "260": {
+              "day": 75.008,
+              "activeHours": 19.62,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "twin-hooks",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 2716,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 26,
+            "14": 107,
+            "30": 189,
+            "60": 247,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.002,
+              "activeHours": 1.16,
+              "tier": 7
+            },
+            "60": {
+              "day": 9.504,
+              "activeHours": 1.94,
+              "tier": 8
+            },
+            "100": {
+              "day": 12.503,
+              "activeHours": 3.36,
+              "tier": 9
+            },
+            "140": {
+              "day": 24.501,
+              "activeHours": 6.17,
+              "tier": 10
+            },
+            "180": {
+              "day": 29.503,
+              "activeHours": 8.38,
+              "tier": 10
+            },
+            "220": {
+              "day": 58.504,
+              "activeHours": 15.3,
+              "tier": 12
+            },
+            "260": {
+              "day": 62.01,
+              "activeHours": 17.48,
+              "tier": 12
+            }
+          },
+          "finalTier": 12,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "divine-xuan-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 4053,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 25,
+            "14": 99,
+            "30": 158,
+            "60": 217,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 7.502,
+              "activeHours": 1.12,
+              "tier": 7
+            },
+            "60": {
+              "day": 9.009,
+              "activeHours": 1.72,
+              "tier": 8
+            },
+            "100": {
+              "day": 14.501,
+              "activeHours": 3.48,
+              "tier": 9
+            },
+            "140": {
+              "day": 24.012,
+              "activeHours": 5.98,
+              "tier": 10
+            },
+            "180": {
+              "day": 31.507,
+              "activeHours": 8.66,
+              "tier": 10
+            },
+            "220": {
+              "day": 74.001,
+              "activeHours": 18.25,
+              "tier": 12
+            },
+            "260": {
+              "day": 79.504,
+              "activeHours": 21.14,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "dragonswim-whip",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 5390,
+          "daily": {
+            "1": 4,
+            "3": 9,
+            "7": 26,
+            "14": 109,
+            "30": 179,
+            "60": 217,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3,
+              "activeHours": 0.43,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.002,
+              "activeHours": 1.27,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.001,
+              "activeHours": 2.13,
+              "tier": 8
+            },
+            "100": {
+              "day": 12.001,
+              "activeHours": 3.32,
+              "tier": 9
+            },
+            "140": {
+              "day": 23.001,
+              "activeHours": 6.34,
+              "tier": 9
+            },
+            "180": {
+              "day": 30.504,
+              "activeHours": 9.17,
+              "tier": 10
+            },
+            "220": {
+              "day": 64.505,
+              "activeHours": 16.62,
+              "tier": 12
+            },
+            "260": {
+              "day": 74.021,
+              "activeHours": 20.16,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "prairie-spear",
+            "armor": "plain-robe",
+            "accessory": "jade-token"
+          }
+        },
+        {
+          "seed": 6727,
+          "daily": {
+            "1": 2,
+            "3": 8,
+            "7": 25,
+            "14": 107,
+            "30": 158,
+            "60": 212,
+            "90": 259,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.001,
+              "activeHours": 0.35,
+              "tier": 4
+            },
+            "30": {
+              "day": 7.503,
+              "activeHours": 0.98,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.002,
+              "activeHours": 1.83,
+              "tier": 8
+            },
+            "100": {
+              "day": 13.003,
+              "activeHours": 3.19,
+              "tier": 9
+            },
+            "140": {
+              "day": 23.506,
+              "activeHours": 5.95,
+              "tier": 10
+            },
+            "180": {
+              "day": 32.506,
+              "activeHours": 8.75,
+              "tier": 10
+            },
+            "220": {
+              "day": 72.502,
+              "activeHours": 17.57,
+              "tier": 12
+            },
+            "260": {
+              "day": 90.503,
+              "activeHours": 23.17,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "meteor-whip",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 8064,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 25,
+            "14": 109,
+            "30": 151,
+            "60": 215,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.501,
+              "activeHours": 0.41,
+              "tier": 4
+            },
+            "30": {
+              "day": 9.003,
+              "activeHours": 1.19,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.008,
+              "activeHours": 1.83,
+              "tier": 8
+            },
+            "100": {
+              "day": 12.502,
+              "activeHours": 3.1,
+              "tier": 9
+            },
+            "140": {
+              "day": 25.004,
+              "activeHours": 6.12,
+              "tier": 9
+            },
+            "180": {
+              "day": 38.003,
+              "activeHours": 9.66,
+              "tier": 10
+            },
+            "220": {
+              "day": 74.502,
+              "activeHours": 18.57,
+              "tier": 12
+            },
+            "260": {
+              "day": 82.005,
+              "activeHours": 22.08,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "old-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 9401,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 25,
+            "14": 99,
+            "30": 175,
+            "60": 218,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.001,
+              "activeHours": 0.38,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.002,
+              "activeHours": 1.2,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.501,
+              "activeHours": 2.15,
+              "tier": 8
+            },
+            "100": {
+              "day": 15.501,
+              "activeHours": 3.95,
+              "tier": 9
+            },
+            "140": {
+              "day": 21.501,
+              "activeHours": 6.16,
+              "tier": 9
+            },
+            "180": {
+              "day": 34.005,
+              "activeHours": 10.02,
+              "tier": 10
+            },
+            "220": {
+              "day": 74.001,
+              "activeHours": 19.46,
+              "tier": 13
+            },
+            "260": {
+              "day": 81.503,
+              "activeHours": 22.49,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "silverbell-whip",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 10738,
+          "daily": {
+            "1": 3,
+            "3": 9,
+            "7": 24,
+            "14": 115,
+            "30": 159,
+            "60": 213,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.5,
+              "activeHours": 0.43,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.003,
+              "activeHours": 1.12,
+              "tier": 7
+            },
+            "60": {
+              "day": 9.502,
+              "activeHours": 1.91,
+              "tier": 8
+            },
+            "100": {
+              "day": 11.507,
+              "activeHours": 3.33,
+              "tier": 9
+            },
+            "140": {
+              "day": 21.502,
+              "activeHours": 6.2,
+              "tier": 9
+            },
+            "180": {
+              "day": 32.002,
+              "activeHours": 9.09,
+              "tier": 10
+            },
+            "220": {
+              "day": 69.003,
+              "activeHours": 17.66,
+              "tier": 12
+            },
+            "260": {
+              "day": 78.002,
+              "activeHours": 21.2,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "snakebone-whip",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 12075,
+          "daily": {
+            "1": 5,
+            "3": 16,
+            "7": 25,
+            "14": 113,
+            "30": 159,
+            "60": 237,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 2.501,
+              "activeHours": 0.4,
+              "tier": 4
+            },
+            "30": {
+              "day": 7.502,
+              "activeHours": 1.19,
+              "tier": 7
+            },
+            "60": {
+              "day": 9.502,
+              "activeHours": 1.99,
+              "tier": 8
+            },
+            "100": {
+              "day": 11.005,
+              "activeHours": 3.18,
+              "tier": 9
+            },
+            "140": {
+              "day": 21.004,
+              "activeHours": 5.97,
+              "tier": 9
+            },
+            "180": {
+              "day": 32.009,
+              "activeHours": 9.15,
+              "tier": 10
+            },
+            "220": {
+              "day": 59.003,
+              "activeHours": 15.97,
+              "tier": 12
+            },
+            "260": {
+              "day": 70.505,
+              "activeHours": 20.3,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "yama-whip",
+            "armor": "pine-armor",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 13412,
+          "daily": {
+            "1": 2,
+            "3": 8,
+            "7": 26,
+            "14": 99,
+            "30": 158,
+            "60": 216,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.501,
+              "activeHours": 0.42,
+              "tier": 4
+            },
+            "30": {
+              "day": 8.002,
+              "activeHours": 1.25,
+              "tier": 7
+            },
+            "60": {
+              "day": 10.001,
+              "activeHours": 1.93,
+              "tier": 8
+            },
+            "100": {
+              "day": 16.003,
+              "activeHours": 3.91,
+              "tier": 9
+            },
+            "140": {
+              "day": 25.501,
+              "activeHours": 6.47,
+              "tier": 10
+            },
+            "180": {
+              "day": 35.002,
+              "activeHours": 9.54,
+              "tier": 10
+            },
+            "220": {
+              "day": 67.002,
+              "activeHours": 17.2,
+              "tier": 12
+            },
+            "260": {
+              "day": 79.005,
+              "activeHours": 21.44,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "plum-needles",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        },
+        {
+          "seed": 14749,
+          "daily": {
+            "1": 3,
+            "3": 8,
+            "7": 26,
+            "14": 114,
+            "30": 194,
+            "60": 238,
+            "90": 260,
+            "120": 260
+          },
+          "reached": {
+            "10": {
+              "day": 3.001,
+              "activeHours": 0.43,
+              "tier": 4
+            },
+            "30": {
+              "day": 7.502,
+              "activeHours": 1.22,
+              "tier": 7
+            },
+            "60": {
+              "day": 9.008,
+              "activeHours": 1.84,
+              "tier": 8
+            },
+            "100": {
+              "day": 11.502,
+              "activeHours": 3.19,
+              "tier": 9
+            },
+            "140": {
+              "day": 21.003,
+              "activeHours": 5.92,
+              "tier": 9
+            },
+            "180": {
+              "day": 29.008,
+              "activeHours": 8.9,
+              "tier": 10
+            },
+            "220": {
+              "day": 59.506,
+              "activeHours": 16.47,
+              "tier": 12
+            },
+            "260": {
+              "day": 74.002,
+              "activeHours": 21.31,
+              "tier": 13
+            }
+          },
+          "finalTier": 13,
+          "volumes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "equipment": {
+            "weapon": "frostvein-sword",
+            "armor": "plain-robe",
+            "accessory": null
+          }
+        }
+      ]
+    }
+  ]
+}

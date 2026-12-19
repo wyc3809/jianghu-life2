@@ -1,3 +1,4 @@
+import { gearShine } from '../../ui/gearShine';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getGearDef, rarityLabel, type GearDef, type GearRarity, type GearSlot } from '@data/equipment/catalog';
@@ -46,7 +47,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const compareColumn = (def: GearDef | null | undefined, candidate: boolean) => <div className="ink-equipment-column">
     <h3>{candidate ? '選中裝備' : '目前裝備'}</h3>
     <div className="ink-equipment-column-body">
-      {def ? <img src={equipmentArtUrl(def)} alt="" width="72" height="72" /> : null}
+      {def ? <img key={def.id} ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width="72" height="72" /> : null}
       <div className="ink-equipment-column-values">
         <button type="button" className="ink-equipment-name" disabled={!def} title={def ? displayGearName(def) : undefined}
           aria-label={candidate ? '查看選中裝備詳情' : '查看目前裝備詳情'} onClick={() => {setDetailTarget(candidate?'selected':'current');setDetails(true);setChooser(null);grid.current?.scrollTo({top:0});}}>
@@ -68,7 +69,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
       </div> : details ? <div className="ink-equipment-affixes">
         <button type="button" onClick={() => setDetails(false)}>返回裝備列表</button>
         {((detailTarget==='current'?[current,selected]:[selected,current]).filter((def,index,all): def is GearDef => Boolean(def && all.findIndex(d=>d?.id===def.id)===index))).map(def => <article key={def.id}>
-          <img className="ink-equipment-detail-art" src={equipmentArtUrl(def)} alt={`${displayGearName(def)}立繪`} width="128" height="128" />
+          <img key={def.id} className="ink-equipment-detail-art" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt={`${displayGearName(def)}立繪`} width="128" height="128" />
           <h3>{displayGearName(def)}</h3><p>{rarityLabel[def.rarity]} · 裝備戰力 {equipmentPiecePower(c,def)}</p><p>{def.description}</p><ul>{listGearAffixes(def).map((line,i)=><li key={i}>{formatAffixDisplay(line)}</li>)}</ul>
         </article>)}
         {preview && <p>此套裝備戰力 {preview.powerBefore} → {preview.powerAfter}</p>}
@@ -76,7 +77,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
         <div className="ink-equipment-grid">
           {candidates.map(def => <button type="button" key={def.id} className={`ink-equipment-item is-${def.rarity}`} data-gear-id={def.id} data-guide-target={guiding && def.id === NEWBIE_TRIAL.rewardGearId}
             aria-label={`預覽${displayGearName(def)}，${rarityLabel[def.rarity]}，裝備戰力${equipmentPiecePower(c,def)}${currentId === def.id ? '，目前已裝備' : ''}`} aria-pressed={selectedId === def.id} onClick={() => { setSelectedId(def.id); setDetails(false); }}>
-            <img src={equipmentArtUrl(def)} alt="" width="96" height="72" /><strong>{displayGearName(def)}</strong><span>戰力 <b>{equipmentPiecePower(c,def)}</b></span>
+            <img key={def.id} ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width="96" height="72" /><strong>{displayGearName(def)}</strong><span>戰力 <b>{equipmentPiecePower(c,def)}</b></span>
           </button>)}
         </div>
         {!candidates.length && <p className="ink-equipment-empty">尚未持有符合條件的{EQUIPMENT_LABEL[slot]}。</p>}

@@ -41,7 +41,7 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
   const dismiss = useLifeStore(s => s.dismissCoach);
   useEffect(() => {if(!notice)return;const timer=window.setTimeout(()=>setNotice(''),2400);return()=>window.clearTimeout(timer);},[notice]);
   const entries: { view: PersonView; label: string }[] = [
-    {view:'overview',label:'修行詳情'}, {view:'cultivation',label:'境界修行'}, {view:'combat',label:'戰力詳解'},
+    {view:'titles',label:'稱號'}, {view:'overview',label:'修行詳情'}, {view:'cultivation',label:'境界修行'}, {view:'combat',label:'戰力詳解'},
     {view:'attrs',label:'身世與身法'}, {view:'gear',label:'裝備與詞綴'},
     {view:'people',label:'人際'}, {view:'achievements',label:'成就'}, {view:'roots',label:'江湖根腳'},
   ];
@@ -58,7 +58,7 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
       {EQUIPMENT_SLOTS.map(kind => {
         const id = c.equipment?.[kind], def = id ? getGearDef(id) : null;
         return <button type="button" key={kind} data-guide-target={showGuide && guide?.step === 'equip' && kind === 'weapon'} className={`ink-person-gear-slot ink-person-gear-slot--${kind}${def ? '' : ' is-empty'}`} aria-label={`更換${EQUIPMENT_LABEL[kind]}`} aria-describedby={`person-gear-${kind}`} onClick={() => setSlot(kind)}>
-          <InkBadge src={equipmentArtUrl(def, kind)} size={66} tone="brown" /><strong>{EQUIPMENT_LABEL[kind]}</strong><small id={`person-gear-${kind}`} title={def ? displayGearName(def) : '空置'}>{def ? displayGearName(def) : '空置'}</small>
+          <InkBadge gearRarity={def?.rarity} src={equipmentArtUrl(def, kind)} size={66} tone="brown" /><strong>{EQUIPMENT_LABEL[kind]}</strong><small id={`person-gear-${kind}`} title={def ? displayGearName(def) : '空置'}>{def ? displayGearName(def) : '空置'}</small>
         </button>;
       })}
       {notice && <p className="ink-person-status" role="status">{notice}</p>}
