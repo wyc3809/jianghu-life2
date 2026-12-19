@@ -102,7 +102,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_escort_cart",
     title: "鏢車過鎮",
-    body: "鏢頭過鎮口便放慢了車。賣靴的人隔着攤子問：「今趟還是走松林？第三箱這麼沉，要加一個車伕吧？」",
+    body: "鏢頭過千燈鎮口便放慢了車。賣靴的人隔着攤子問：「今趟還是走松林？第三箱這麼沉，要加一個車伕吧？」",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -288,7 +288,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_bridge_duel",
     title: "橋頭約戰",
-    body: "石橋中央插着把竹劍，橋那頭的人腳下還擱了一把。「你要過橋，就把這把拔起來。我在這邊等。」",
+    body: "千燈鎮的石橋中央插着把竹劍，橋那頭的人腳下還擱了一把。「你要過橋，就把這把拔起來。我在這邊等。」",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -1886,7 +1886,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_wedding_crash",
     title: "喜事橫刀",
-    body: "迎親隊在巷口停住，兩人拉一根紅繩橫在前頭。「過這道繩要給彩錢，這條巷的老規矩。」",
+    body: "迎親隊在千燈鎮的巷口停住，兩人拉一根紅繩橫在前頭。「過這道繩要給彩錢，這條巷的老規矩。」",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -2199,7 +2199,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_fire_ward",
     title: "巷中失火",
-    body: "後巷失火，一個婆婆忙把孩子推過來。井邊還有三隻滿桶，傳水的人卻只站得過兩家門面。",
+    body: "千燈鎮後巷失火，一個婆婆忙把孩子推過來。井邊還有三隻滿桶，傳水的人卻只站得過兩家門面。",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -3047,7 +3047,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_broken_blade",
     title: "斷刃求修",
-    body: "刀客拿布包着兩截刀刃擱上鐵砧：「刀把是家裡留下的。刃可以換，這個能留麼？」",
+    body: "刀客拿布包着兩截刀刃，擱上沈長庚的鐵砧：「刀把是家裡留下的。刃可以換，這個能留麼？」",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -6372,7 +6372,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_night_watch",
     title: "打更人驚",
-    body: "打更人跑到街心，把鑼敲得一聲蓋一聲。「北巷那扇矮門！有人翻進去了！」他連梆子都掉了。",
+    body: "千燈鎮的打更人跑到街心，把鑼敲得一聲蓋一聲。「北巷那扇矮門！有人翻進去了！」他連梆子都掉了。",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -6473,7 +6473,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_dog_bite",
     title: "惡犬攔路",
-    body: "宅門裡傳出一聲鐵響。狗拖着半截鏈子撲向路人，主人追到門檻邊，手上連根繩也沒有。",
+    body: "千燈鎮一戶宅門裡傳出一聲鐵響。狗拖着半截鏈子撲向路人，主人追到門檻邊，手上連根繩也沒有。",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -6568,7 +6568,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_horse_bolt",
     title: "驚馬狂奔",
-    body: "空車撞翻菜筐，驚馬拖着車直衝下一排菜攤。菜販倒在路中央，腳還卡在攤腳下面。",
+    body: "千燈鎮的市集上，空車撞翻菜筐，驚馬拖着車直衝下一排菜攤。菜販倒在路中央，腳還卡在攤腳下面。",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -6673,7 +6673,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_well_poison",
     title: "井水異味",
-    body: "挑水人試了一口井水，轉身吐進溝裡。已有兩家人捂着肚子來問。井繩上結着一層青黑漬。",
+    body: "千燈鎮的挑水人試了一口井水，轉身吐進溝裡。已有兩家人捂着肚子來問。井繩上結着一層青黑漬。",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -7378,7 +7378,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_true_hero",
     title: "俠義兩難",
-    body: "老人連人帶盆跌在石階下，銅盆一路滾到街心。同一刻，有輛沒人牽的車往一個孩子身後衝去。",
+    body: "千燈鎮的石階下，老人連人帶盆跌倒，銅盆一路滾到街心。同一刻，有輛沒人牽的車往一個孩子身後衝去。",
     tags: [
       "ordinary",
       "jianghu_extra",
@@ -8134,7 +8134,7 @@ const RAW: GameEvent[] = [
   {
     id: "jx_river_pack",
     title: "河上浮物",
-    body: "河邊柳根掛住一件濕包裹，布下頂出硬角。有人拿竹竿來挑，裡頭露出半截磨白的刀鞘。",
+    body: "千燈鎮河邊的柳根掛住一件濕包裹，布下頂出硬角。有人拿竹竿來挑，裡頭露出半截磨白的刀鞘。",
     tags: [
       "ordinary",
       "jianghu_extra",

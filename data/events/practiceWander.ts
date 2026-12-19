@@ -126,7 +126,7 @@ const RAW: GameEvent[] = [
   {
     id: 'wander_forge',
     title: '鍛造兵器',
-    body: '鐵匠抽出一截燒紅的鐵，拿大鉗敲了敲砧座。「爐還熱。要開一件，這會兒添炭剛好。」',
+    body: '沈長庚抽出一截燒紅的鐵，拿大鉗敲了敲砧座。「爐還熱。要開一件，這會兒添炭剛好。」',
     tags: ['ordinary', 'practice_wander'],
     weight: 5,
     requirements: { minAge: 16, minMoney: 40 },
