@@ -6,6 +6,7 @@ import { haptic, hapticsSupported, isHapticsEnabled, setHapticsEnabled } from '.
 import { InkCloudSection } from './InkCloudSection';
 import { getAudioMix, setAudioMix, playInkTap, type AudioMix } from '../../audio/inkAudio';
 import { showModalStable } from '../../ui/stableModal';
+import { BGM_CREDITS } from '@data/redesign/bgmParams';
 
 type Props = {
   open: boolean;
@@ -130,7 +131,6 @@ export function InkSettingsPanel({
           <p className="ink-settings-label">聲音</p>
           <AudioChannelRow
             label="音樂"
-            hint="配樂籌備中。"
             on={mix.musicOn}
             level={mix.musicLevel}
             onToggle={() => update({ musicOn: !mix.musicOn }, 'music')}
@@ -143,6 +143,7 @@ export function InkSettingsPanel({
             onToggle={() => update({ sfxOn: !mix.sfxOn }, 'sfx')}
             onLevel={(v) => update({ sfxLevel: v }, 'sfx')}
           />
+          <p className="ink-settings-note ink-settings-credits">音樂鳴謝（OpenGameArt）：{BGM_CREDITS.map((c, i) => <span key={c.scene}>{i ? '；' : ''}<a href={c.url} target="_blank" rel="noreferrer">{c.title}</a> · {c.author}（{c.license}）</span>)}。曲目均未經改動旋律，僅調整音量及首尾淡入淡出。</p>
         </section>
 
         {hapticsSupported() && (

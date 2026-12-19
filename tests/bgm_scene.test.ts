@@ -25,3 +25,12 @@ it('test_bgm_tracks_每個場景都有曲目_音量喺零至一', () => {
     expect(t.gain).toBeLessThanOrEqual(1);
   }
 });
+
+it('test_bgm_credits_每首都有出處_檔案存在', async () => {
+  const { BGM_CREDITS } = await import('../data/redesign/bgmParams');
+  const { existsSync } = await import('node:fs');
+  for (const t of BGM_TRACKS) {
+    expect(BGM_CREDITS.some(c => c.scene === t.scene && c.author && c.license && c.url.startsWith('https://'))).toBe(true);
+    expect(existsSync(`public/audio/bgm/${t.file}`)).toBe(true);
+  }
+});

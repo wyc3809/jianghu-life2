@@ -1,7 +1,7 @@
 /**
  * 背景音樂（2026-12-17 玩家揀：AI 出曲，鎮居、戰鬥、主線、同遊四類）。
- * 音檔由玩家用 AI 出，放 public/audio/bgm/<file>；未有檔案嗰首自動用 fallback，再冇就靜音。
- * prompt 見 production/prompts/背景音樂-prompt.md。全部係候選值。
+ * 2026-12-19 玩家喺 OpenGameArt 試聽後揀定六首（CC0／CC-BY），轉檔放 public/audio/bgm/<file>；
+ * 未有檔案嗰首自動用 fallback，再冇就靜音。CC-BY 要喺設定頁列出作者（BGM_CREDITS）。
  */
 export type BgmScene = 'home' | 'combat' | 'boss' | 'story' | 'live' | 'wild';
 
@@ -14,6 +14,18 @@ export interface BgmTrack {
   /** 未有音檔時改播邊個場景 */
   fallback?: BgmScene;
 }
+
+/** 曲目出處（設定頁「音樂鳴謝」逐首列出；CC-BY 授權規定要寫作者同出處） */
+export interface BgmCredit { scene: BgmScene; title: string; author: string; license: string; url: string }
+
+export const BGM_CREDITS: readonly BgmCredit[] = [
+  { scene: 'home', title: 'RPG - Misty Mountains', author: 'Hitctrl', license: 'CC-BY 3.0', url: 'https://opengameart.org/content/rpg-misty-mountains' },
+  { scene: 'story', title: 'Liyan', author: 'elerya', license: 'CC-BY 3.0', url: 'https://opengameart.org/content/liyan' },
+  { scene: 'combat', title: 'Samurai', author: 'TAD', license: 'CC-BY 4.0', url: 'https://opengameart.org/content/samurai' },
+  { scene: 'boss', title: 'Taiko Drums (Seamless Loop)', author: 'jobro', license: 'CC-BY 3.0', url: 'https://opengameart.org/content/taiko-drums-seamless-loop' },
+  { scene: 'live', title: 'Asian Oriental 1', author: 'Tozan', license: 'CC0', url: 'https://opengameart.org/content/asianoriental1' },
+  { scene: 'wild', title: 'Mysterious Sparrow Lake', author: 'Tozan', license: 'CC0', url: 'https://opengameart.org/content/mysterious-sparrow-lake' },
+];
 
 export const BGM_TRACKS: readonly BgmTrack[] = [
   { scene: 'home', file: 'home.mp3', gain: 0.55 },
