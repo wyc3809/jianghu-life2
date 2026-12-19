@@ -1,0 +1,171 @@
+/* 黑墨立體版。裝飾依附各自畫面，不改觸控範圍或面板高度。 */
+body {
+  --ink-edge: inset 0 1px #ffffffb0, 0 1px #363638, 0 2px #8b8b89, 0 3px #39393b, 0 5px 6px #15151736;
+  --ink-lift: drop-shadow(0 1px #faf9ef) drop-shadow(0 2px #302f2e) drop-shadow(1px 3px 2px #10101252);
+}
+:is(.scroll-shell--home, .scroll-shell--person, .scroll-shell:has(.ink-practice)) .ink-icon.ink-badge {
+  filter: var(--ink-lift);
+}
+:is(.scroll-shell--home, .scroll-shell:has(.ink-practice)) .ink-hud {
+  background: linear-gradient(120deg,#fffffa61,#fafaf71c 48%,#80808236),
+    url('/ink/art/theme/daylight-landscape.webp') 40% 0/100% auto;
+  border-radius: 3px 3px 12px 12px;
+  box-shadow: 0 4px #bfbfba, 0 5px #646466, 0 8px 8px #30303230, inset 0 -12px 23px #3333350d;
+}
+:is(.scroll-shell--home, .scroll-shell:has(.ink-practice)) .ink-hud::after, .ink-home-scene::after, .ink-person-overview::after,
+.ink-panel.ink-practice::after, .ink-jianghu-map::before, .ink-jianghu-map::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: var(--ink-trim) center / 100% 100% no-repeat;
+  z-index: 2;
+}
+:is(.scroll-shell--home, .scroll-shell:has(.ink-practice)) .ink-hud::after {
+  --ink-trim: url('/ink/art/ink-depth/corners.webp');
+  inset: -3px -6px auto;
+  height: 30px;
+}
+body .ink-home-scene, body .ink-panel.ink-practice {
+  box-shadow: 0 0 0 1px #edece8, 0 0 0 2px #555557, 0 2px 0 2px #39393b, 0 5px 6px #18181a52;
+  border-radius: 5px;
+}
+.ink-home-scene::after { --ink-trim: url('/ink/art/ink-depth/spar.webp'); }
+.ink-home-scene canvas[data-spar-bg], .ink-jianghu-map .ink-jianghu-map-art {
+  filter: saturate(.38) contrast(1.11);
+}
+body .ink-quick, body .ink-task-bar {
+  border-radius: 4px;
+  background: linear-gradient(170deg,#fffef9,#f8f6ef 58%,#d5d5d1);
+  box-shadow: var(--ink-edge);
+}
+body:has(.scroll-shell--home, .ink-practice) .ink-bottom-dock {
+  isolation: isolate;
+  background: transparent;
+}
+body:has(.scroll-shell--home, .ink-practice) .ink-bottom-dock::before {
+  content: '';
+  position: absolute;
+  inset: auto -10px -16px;
+  height: 72px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#c9c9c688,transparent 24%,#93939550),url('/ink/art/parchment-ui/paper-fiber.webp') center/220px;
+  box-shadow: 0 -2px #e5e4de, 0 -3px #38383a, 0 -5px #88888a, 0 -9px 14px #10101230;
+}
+body:has(.scroll-shell--home, .ink-practice) .ink-nav-center-xp {
+  background: linear-gradient(#fffef9,#e6e6e2);
+  border: 1px solid #777;
+  color: #303032;
+}
+
+/* 人物：庭院留喺背後，石台跟隨人物區嘅腳線。 */
+body .ink-person-overview {
+  isolation: isolate;
+  background: linear-gradient(#fffcf6 9%,#fffcf6dd 23%,#fffdf733 53%,#fffdf75a 73%,#fffdf7 83%),
+    linear-gradient(#f4f4f4,#e9e9e9df),url('/ink/art/theme/town-manhua.webp') 55% 73% / 146% auto;
+  background-blend-mode: normal,color,normal;
+}
+.ink-person-overview::after {
+  --ink-trim: url('/ink/art/ink-depth/court.webp');
+  bottom: 18%;
+  z-index: -1;
+}
+.ink-person-stage::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  bottom: -6px;
+  height: min(58px,12%);
+  left: 13%;
+  width: 74%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 32% 22% at 51% 48%,#141416b0,transparent),
+    radial-gradient(ellipse closest-side,#d5d5d3,#eee 55%,#999 56%,#eee 58%,#cdcdcb 59%,#eee 73%,#999 74%,#eee 77%,#ccc 90%,#888 92%,#eee 95%,#666);
+  box-shadow: 0 2px #faf9f3,0 4px #999,0 6px #555,0 9px 8px #18181a50;
+}
+.ink-person-stage .ink-person-figure { filter: drop-shadow(-2px -2px 1px #fffef9) drop-shadow(6px 6px 5px #11111363); }
+body .ink-person-gear-slot strong, body .ink-map-back {
+  border-image: none;
+  color: #fffdf4;
+  text-shadow: 0 1px #000;
+  background: linear-gradient(165deg,#48494a,#202023 60%,#343539);
+  border-radius: 3px;
+  box-shadow: inset 0 1px #ffffff55,0 1px #969590,0 2px #161617,1px 4px 5px #0004;
+}
+body .ink-person-gear-slot small {
+  color: #201e1b;
+  background: radial-gradient(ellipse,#fffef9 10%,#fffef9bf 48%,transparent 75%);
+  text-shadow: 0 0 4px white,1px 1px 1px white,-1px -1px 1px white;
+}
+body .ink-person-actions button { box-shadow: var(--ink-edge); }
+
+/* 江湖：雲層、地標同點擊區繼續共用原圖座標。短屏收起欄杆。 */
+body .ink-jianghu-map {
+  background: linear-gradient(170deg,#a2a2a4,#faf9f4 15%,#faf9f4 60%,#c8c8ca 89%,#838385);
+}
+.ink-jianghu-map::before {
+  --ink-trim: url('/ink/art/ink-depth/lanterns.webp');
+  bottom: auto;
+  height: min(43cqw, 21cqh);
+  z-index: 1;
+}
+.ink-jianghu-map::after {
+  --ink-trim: url('/ink/art/ink-depth/rail.webp');
+  top: auto;
+  height: clamp(0px, 50cqh - 75cqw, 36cqw);
+  background-size: 100% auto;
+  background-position: center bottom;
+}
+@container (max-aspect-ratio: 10/19) {
+  .ink-jianghu-map .ink-jianghu-map-art {
+    mask-image: linear-gradient(transparent,#000 10%,#000 88%,transparent);
+  }
+}
+@container (min-aspect-ratio: 10/19) {
+  .ink-jianghu-map::after { display: none; }
+  .ink-jianghu-map::before { width: 60%; left: auto; height: 25cqw; max-height: 16cqh; }
+}
+body .ink-map-destination-face {
+  position: relative;
+  isolation: isolate;
+  color: #fffdf4;
+  text-shadow: 0 1px #000;
+  background: none;
+  letter-spacing: .04em;
+  filter: drop-shadow(1px 3px 1px #0004);
+}
+.ink-map-destination-face::before {
+  content: '';
+  position: absolute;
+  inset: -3px -9px;
+  background: linear-gradient(130deg,#474748,#18181a 62%,#373738);
+  mask: var(--ui-caption) center/100% 100% no-repeat;
+  z-index: -1;
+}
+body .ink-map-destination-dot { background: #ef6044; }
+
+/* 修煉：濃淡墨暈沿用原本筆觸遮罩。 */
+.ink-panel.ink-practice::after {
+  display: block;
+  --ink-trim: url('/ink/art/ink-depth/training.webp');
+  bottom: auto;
+  height: 80px;
+}
+body .ink-practice-title { filter: saturate(.32); box-shadow: 0 2px #555, 0 4px 6px #2223; }
+.ink-practice :is(.ink-practice-lines,.ink-practice-links) .ink-practice-choice {
+  --wash-color: radial-gradient(ellipse at 55% 33%,#fafaf655,#9a9a9c88 61%,#555557b0);
+}
+.ink-practice :is(.ink-practice-lines,.ink-practice-links) .ink-practice-choice:is(:nth-child(2),:nth-child(3)) {
+  --wash-color: linear-gradient(135deg,#ccc,#efefec 55%,#94949699);
+}
+.ink-practice-group--training .ink-badge::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%,#fafaf6,#999 54%,#444 60%,#ddd 67%,#333 70%,transparent 71%);
+  z-index: -1;
+}
+body .ink-practice .ink-practice-btn-text strong { color: #19191b; }
