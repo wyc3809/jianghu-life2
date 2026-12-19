@@ -1,3 +1,4 @@
+import { useBgmScene } from '../../audio/bgm';
 import { useEffect, useRef, useState } from 'react';
 import type { LifeGameState, PendingCombat } from '@interfaces/lifeEngine';
 import {
@@ -92,6 +93,7 @@ function recentExchangeBeats(log: string[], playerName: string, foeName: string)
 }
 
 export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInternalMode }: Props) {
+  useBgmScene('combat');
   const c = state.character;
   const dominant = dominantNature(c);
   const equipment = c.equipment ?? { weapon: null, armor: null, accessory: null };

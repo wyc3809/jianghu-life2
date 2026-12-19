@@ -101,3 +101,14 @@ export function receiveOnlineJade(meta:AncestryMeta,source:string,total:number):
   const gain=total-before;e.onlineCredited[source]=total;
   meta.jade??={free:0,paidTest:0};meta.jade.free+=gain;return gain;
 }
+
+/** 伺服器派嘅付費玉石（營運補發）：同免費玉石一樣按來源累計高水位，每筆只入一次 */
+export function receiveOnlinePaidJade(meta:AncestryMeta,source:string,total:number):number {
+  const e=meta.economy;
+  if(!e||!source||!Number.isSafeInteger(total)||total<0)return 0;
+  e.onlinePaidCredited??={};
+  const before=e.onlinePaidCredited[source]??0;
+  if(total<=before)return 0;
+  const gain=total-before;e.onlinePaidCredited[source]=total;
+  meta.jade??={free:0,paidTest:0};meta.jade.paidTest+=gain;return gain;
+}

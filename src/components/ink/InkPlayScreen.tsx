@@ -98,6 +98,7 @@ import { useRollingNumber } from '../../hooks/useRollingNumber';
 import { HighlightFxLazy, canUseWebGL, prefetchHighlight } from '../../fx/highlight';
 import { createVisualLoop, scheduleVisualPreload, watchVisualActivity } from '../../ui/visualActivity';
 import { breakthroughHighlight, momentHighlight } from '../../fx/highlight/fromGame';
+import { useBgmScene } from '../../audio/bgm';
 
 type Props = {
   state: LifeGameState;
@@ -111,6 +112,7 @@ const InkSectWar = InkOnlinePanel ? lazy(() => import('./InkSectWar')) : null;
 export function InkPlayScreen({ state }: Props) {
   const checkTitles = useLifeStore(s => s.checkTitles);
   const titleLife = useRef<number | null>(null);
+  useBgmScene('home');
   const choose = useLifeStore((s) => s.choose);
   const dismissEvent = useLifeStore((s) => s.dismissEvent);
   const dismissCoach = useLifeStore((s) => s.dismissCoach);
@@ -202,7 +204,7 @@ export function InkPlayScreen({ state }: Props) {
         const {worldJoined,publicOnlineRequest}=await import('../../cloud/online');
         if(!worldJoined()||stopped)return;
         const response=await publicOnlineRequest('world',{},false);
-        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useLifeStore.getState().receiveRankOneTitle(rankOneProof(snapshot));useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0);}
+        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useLifeStore.getState().receiveRankOneTitle(rankOneProof(snapshot));useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0,snapshot.me.paidJadeGrantTotal??0);}
       }catch{ /* 下次回到前景或開江湖時重試。 */ }
     };
     const visible=()=>{if(document.visibilityState==='visible')void collect();};

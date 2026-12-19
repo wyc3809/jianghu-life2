@@ -19,6 +19,8 @@ export interface OnlinePlayer {
   /** 服務端累計已派免費玉石，帳戶以來源高水位收據接收。 */
   jadeEarnedTotal?: number;
   rankOneEarned?: boolean;
+  /** 營運補發付費玉石累計（帳戶按高水位接收） */
+  paidJadeGrantTotal?: number;
   /** 同遊：已加入、舊開紅旗（2026-11-30 起改由野外頻道決定）、所在頻道（data/redesign/liveRoomParams.ts） */
   live?: { joined: boolean; red: boolean; room?: string };
   jadeDay?: { day: string; attackWins: number; defendWins: number; opponents: string[] };

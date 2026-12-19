@@ -222,6 +222,10 @@ export function isAmbientEnabled(): boolean { return ambientEnabled; }
 
 export function getAudioMix(): AudioMix { return { ...mix }; }
 
+const mixListeners = new Set<() => void>();
+/** 混音設定一改就通知（背景音樂跟音量） */
+export function onAudioMixChange(fn: () => void): () => void { mixListeners.add(fn); return () => mixListeners.delete(fn); }
+
 /** 改混音設定（部份欄位），即時生效＋記住 */
 export function setAudioMix(next: Partial<AudioMix>): AudioMix {
   mix = {
@@ -236,6 +240,7 @@ export function setAudioMix(next: Partial<AudioMix>): AudioMix {
   } catch {}
   applyBusGains();
   if (!musicAudible()) stopAmbient();
+  for (const fn of mixListeners) fn();
   return { ...mix };
 }
 

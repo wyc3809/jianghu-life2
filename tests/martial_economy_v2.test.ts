@@ -10,7 +10,7 @@ import { buildPlayerFighter } from '@core/life/combat';
 import { applyControl, consumeStun, resolveStrike } from '@core/life/combatCore';
 import { createRng, getRng, initRng } from '@core/random';
 import { settleSparTraining } from '@core/life/sparTraining';
-import { settleAccountEconomy, selectDailyTask, claimDailyTask, dailyProgress, claimGrowthGuide, receiveOnlineJade, queueAccountReward, economyDay } from '@core/life/accountEconomy';
+import { settleAccountEconomy, selectDailyTask, claimDailyTask, dailyProgress, claimGrowthGuide, receiveOnlineJade, receiveOnlinePaidJade, queueAccountReward, economyDay } from '@core/life/accountEconomy';
 import { createOnlineFixture } from '@core/online/fixtures';
 import { settleOnlineWorld, onlineJadeProgress } from '@core/online/rules';
 import { applyOnlineCommand } from '@core/online/commands';
@@ -124,6 +124,13 @@ describe('帳戶一次獎勵及每日任務',()=>{
     const m=emptyAncestry(),s=life();settleAccountEconomy(m,s,now);s.character.flags.duel_loadout_saved=true;s.character.cultivation.tier=1;
     expect(claimGrowthGuide(m,s,'duel_set')).toBe(true);expect(claimGrowthGuide(m,s,'breakthrough')).toBe(true);expect(m.jade!.free).toBe(150);
     expect(claimGrowthGuide(m,s,'breakthrough')).toBe(false);expect(parseAncestry(JSON.stringify(m)).economy).toEqual(m.economy);
+  });
+  it('test_online_paid_grant_補發付費玉石_只入一次_唔影響免費玉石',()=>{
+    const m=emptyAncestry(),s=life();settleAccountEconomy(m,s,now);
+    const free=m.jade?.free??0,paid=m.jade?.paidTest??0;
+    expect(receiveOnlinePaidJade(m,'public:uuid',8888)).toBe(8888);expect(receiveOnlinePaidJade(m,'public:uuid',8888)).toBe(0);
+    expect(m.jade!.paidTest).toBe(paid+8888);expect(m.jade!.free).toBe(free);
+    expect(parseAncestry(JSON.stringify(m)).economy?.onlinePaidCredited).toEqual({'public:uuid':8888});
   });
   it('test_online_credit_輪詢重播及舊收據_只接收服務端累計差額',()=>{
     const m=emptyAncestry(),s=life();settleAccountEconomy(m,s,now);
