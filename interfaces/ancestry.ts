@@ -52,6 +52,8 @@ export interface AccountEconomy {
   last: Record<string, number>;
   daily?: { day: string; selected: string[]; claimed: string[]; base: Record<string, number> };
   onlineCredited?: Record<string, number>;
+  /** 伺服器補發付費玉石已入帳高水位（按來源） */
+  onlinePaidCredited?: Record<string, number>;
 }
 
 export interface EncounterState {
@@ -110,6 +112,7 @@ export const ancestryMetaSchema = z.object({
     totals: z.record(z.string(),z.number()), lifeKey: z.string(), last: z.record(z.string(),z.number()),
     daily: z.object({ day: z.string(), selected: z.array(z.string()), claimed: z.array(z.string()), base: z.record(z.string(),z.number()) }).optional(),
     onlineCredited: z.record(z.string(),z.number()).optional(),
+    onlinePaidCredited: z.record(z.string(),z.number()).optional(),
   }).optional(),
   encounter: z
     .object({

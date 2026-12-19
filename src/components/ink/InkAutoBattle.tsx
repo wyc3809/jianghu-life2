@@ -25,6 +25,7 @@ import { replayFoeHpAtBeat, type SparSeason } from '../../spar/presentation';
 import { playInkDefeat, playInkMiss, playInkVictory } from '../../audio/inkAudio';
 import { loadMartialAssets } from '../../fx/art/martialPoses';
 import { equippedMartialArts } from '@core/life/martialLoadout';
+import { useBgmScene } from '../../audio/bgm';
 
 const STAGE_HEIGHT = 230;
 const COIN_SRC = `${import.meta.env.BASE_URL || '/'}ink/spar/fx-coin.webp`;
@@ -90,6 +91,7 @@ function sceneOf(replay: CombatReplay): string {
  * 下面主修外功七卷：已得嘅卷亮起，輪到嗰卷發紅；頭頂彈「卷幾・招名」。
  */
 export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = false, season = 'spring', notice, battleBackdropSrc, review, character, rewardCoins = 6, liveClock, actorLook, allies, onHit }: Props) {
+  useBgmScene('combat');
   const onHitRef = useRef(onHit);
   onHitRef.current = onHit;
   const alliesKey = (allies ?? []).join('|');

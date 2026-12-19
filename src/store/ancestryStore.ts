@@ -1,5 +1,5 @@
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
-import { selectDailyTask, claimDailyTask, claimGrowthGuide, receiveOnlineJade } from '@core/life/accountEconomy';
+import { selectDailyTask, claimDailyTask, claimGrowthGuide, receiveOnlineJade, receiveOnlinePaidJade } from '@core/life/accountEconomy';
 /**
  * 祖蔭（帳戶層、跨世永久）：localStorage `jianghu_ancestry_v1`，同人生存檔分開，
  * 「重新開始」都唔會清。私隱模式寫唔到就只留喺記憶體。
@@ -69,7 +69,7 @@ interface AncestryStore {
   selectDaily: (id:string) => void;
   claimDaily: (id:string) => void;
   claimGuide: (id:string) => void;
-  receiveOnlineJade: (source:string,total:number)=>void;
+  receiveOnlineJade: (source:string,total:number,paidTotal?:number)=>void;
   /** 抽卡；返回結果（玉石唔夠＝null） */
   gachaPull: (banner: BannerId, n: number) => PullResult[] | null;
   lastPull: PullResult[] | null;
@@ -157,7 +157,7 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
   setPanelOpen: (open) => set({ panelOpen: LEGACY_FEATURES_ENABLED && open }),
   jadeToast: 0,
   clearJadeToast: () => set({ jadeToast: 0 }),
-  receiveOnlineJade: (source,total) => { get().checkMilestones(); let gain=0;mutate(get,set,m=>{gain=receiveOnlineJade(m,source,total);return gain>0;});if(gain)set({jadeToast:get().jadeToast+gain}); },
+  receiveOnlineJade: (source,total,paidTotal=0) => { get().checkMilestones(); let gain=0;mutate(get,set,m=>{gain=receiveOnlineJade(m,source,total)+receiveOnlinePaidJade(m,source,paidTotal);return gain>0;});if(gain)set({jadeToast:get().jadeToast+gain}); },
   selectDaily: id => { get().checkMilestones(); mutate(get,set,m => selectDailyTask(m,id)); },
   claimDaily: id => { get().checkMilestones(); mutate(get,set,m => claimDailyTask(m,id)); },
   claimGuide: id => { const state=useLifeStore.getState().state; if(state){get().checkMilestones();mutate(get,set,m=>claimGrowthGuide(m,state,id));} },
