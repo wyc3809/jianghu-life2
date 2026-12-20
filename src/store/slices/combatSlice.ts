@@ -22,6 +22,8 @@ import { BASIC_STRIKE } from '@data/skills/catalog';
 import { schedulePersist } from '../persistSchedule';
 import type { LifeStore } from '../lifeStore';
 
+import { COMBAT_OUTCOME, combatOutcomeLines } from '@core/life/combatOutcome';
+
 export function createCombatSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
@@ -35,12 +37,13 @@ export function createCombatSlice(
   | 'combatResolveFoe'
 > {
   /** 出招（或者自動戰鬥）之後：更新狀態、印章、結果頁 */
-  const applyCombatStep = (state: LifeGameState, next: LifeGameState, logs: string[], moveName: string) => {
+  const applyCombatStep = (state: LifeGameState, next: LifeGameState, logs: string[], _moveName: string) => {
     const combat = next.pendingCombat;
     const resolving = combat?.phase === 'resolve';
     const fled = logs.some((l) => /逃離成功/.test(l));
     const ended = !combat;
-    const endedParted = ended && !resolving ? partitionStoryAndDeltas(logs) : null;
+    // 2026-12-20 玩家要求：結算卡唔再列逐招戰報（對勢、傷害倍數），同其他交手結算一樣只講結果同變化
+    const endedParted = ended && !resolving ? partitionStoryAndDeltas(combatOutcomeLines(logs)) : null;
     const learnBeforeText = endedParted ? newlyLearnedMoments(state, next) : [];
     set({
       state: next,
@@ -65,10 +68,10 @@ export function createCombatSlice(
         ended && !resolving
           ? {
               title: state.pendingCombat!.title,
-              choiceText: moveName,
+              choiceText: '',
               feedback: sanitizePlayerLine(
                 endedParted?.story ||
-                  logs.find((l) => /戰勝|敗於|力竭|逃離/.test(l)) ||
+                  logs.find((l) => COMBAT_OUTCOME.test(l)) ||
                   (!endedParted?.deltas.length ? logs.at(-1) : undefined) ||
                   '交手結束。',
               ),

@@ -15,6 +15,7 @@ import { readLocalSavedAt, writeLocal } from './cloud/localBridge';
 import { useAncestryStore } from './store/ancestryStore';
 import { useLifeStore } from './store/lifeStore';
 import { loadAncestry } from './store/ancestryMeta';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
 
 // 原生安全區由獨立樣式處理；瀏覽器版本沿用現有排版。
 if (Capacitor.getPlatform() === 'ios') document.documentElement.classList.add('native-ios');
@@ -55,7 +56,7 @@ void boot.then(async ({ restored }) => {
 
 function render() {
   createRoot(document.getElementById('root')!).render(
-    <StrictMode>
+    <StrictMode><AppErrorBoundary>
       {isSpineLab && SpineLab ? <Suspense fallback={null}><SpineLab /></Suspense> : isRigLab && RigLab ? <Suspense fallback={null}><RigLab /></Suspense> : isSectWar ? <Suspense fallback={null}><SectWar onBack={()=>window.location.assign(import.meta.env.BASE_URL)} initialTrial={new URLSearchParams(window.location.search).get('trial')==='1'}/></Suspense> : isOnlinePreview && OnlinePreview ? (
         <Suspense fallback={null}><OnlinePreview standalone /></Suspense>
       ) : isSectBattlePreview ? (
@@ -71,6 +72,6 @@ function render() {
       ) : (
         <App />
       )}
-    </StrictMode>,
+    </AppErrorBoundary></StrictMode>,
   );
 }

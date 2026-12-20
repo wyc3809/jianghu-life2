@@ -8,7 +8,9 @@ const shine = {
 };
 
 /** 跟器物透明邊沿走光，神品有兩次回鋒。只改濾鏡，保留原有出場動作。 */
-export function gearShine(image: HTMLImageElement) {
+export function gearShine(image: HTMLImageElement | null) {
+  // React callback ref 喺卸載時會傳 null（冇回傳清理函數時）；之前直接讀 dataset 令成個畫面白屏
+  if (!image) return;
   const grade = image.dataset.gearShine;
   if (grade !== 'epic' && grade !== 'mythic' && grade !== 'divine') return;
   const { colour, duration, offsets } = shine[grade];
