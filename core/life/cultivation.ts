@@ -153,7 +153,8 @@ export function rewriteMartialGainText(lines: string[], r: MartialCapResult): st
     room -= take;
     const pages = (k - take) * MARTIAL_OVERFLOW_PAGES_PER_POINT;
     if (pages <= 0) return `武學＋${take}`;
-    return take > 0 ? `武學＋${take}（已達上限），書頁＋${pages}` : `武學已達上限，化作書頁＋${pages}`;
+    // 2026-12-20 玩家：結果字眼要短，唔寫「已達上限，化作」等說明
+    return take > 0 ? `武學＋${take}，書頁＋${pages}` : `書頁＋${pages}`;
   }));
 }
 

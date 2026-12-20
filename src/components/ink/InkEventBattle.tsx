@@ -11,10 +11,9 @@ import { appearanceOf, readAppearance } from '@interfaces/appearance';
 import { appearanceForIndex } from '@data/appearances';
 import { combatRating } from '@core/life/combatRating';
 import type { BattleOutcome } from '../../store/lifeStore';
-import { parseDelta } from '../../ui/resultFormat';
-import { isLearnSkillDeltaLine, LEARN_SKILL_MARKER } from '@core/life/playerText';
 import { InkBattleFlow, goStronger } from './InkBattleFlow';
-import { InkBattleResult, type ResultLine } from './InkBattleBookends';
+import { resultLines } from '../../ui/resultLines';
+import { InkBattleResult } from './InkBattleBookends';
 import { InkAutoBattleView } from './InkAutoBattleView';
 import { foeLook } from './InkAutoBattle';
 
@@ -40,33 +39,39 @@ export function InkEventBattle({ state, replay, onDone, reduceMotion }: {
   );
 }
 
-/** 結果行：數值變化用勝負色，其餘當普通行 */
-export function deltaResultLines(deltas: string[]): ResultLine[] {
-  return deltas.map((d) => {
-    if (isLearnSkillDeltaLine(d)) return { label: '新學武學', value: d.replace(LEARN_SKILL_MARKER, '').trim().replace(/^(新武學·|武功＋)/, ''), tone: 'gain' as const };
-    const chip = parseDelta(d);
-    const label = chip.value ? chip.label : '所得';
-    const value = chip.value ? `${chip.value}${chip.note ? `（${chip.note}）` : ''}` : chip.label;
-    return { label, value, tone: chip.tone === 'up' ? 'gain' : chip.tone === 'down' ? 'loss' : 'plain' };
-  });
-}
+/** 結果行：統一用 src/ui/resultLines.ts（只留名同數） */
+export { resultLines as deltaResultLines } from '../../ui/resultLines';
 
-/** 事件交手結算頁：同其他交手同一個結算頁，下面附劇情 */
-export function InkEventBattleResult({ title, battle, deltas, story, onClose }: {
-  title: string; battle: BattleOutcome; deltas: string[]; story: ReactNode; onClose: () => void;
+/**
+ * 統一結果卡（2026-12-20 玩家定案）：過月事件、修煉、閒暇、事件交手全部用同一張卡。
+ * 次序：印＋標題 →（交手先有星級）→ 劇情 → 數值行（只留名同數）→「收下」；變化即刻出，唔使撳「查看變化」。
+ */
+export function InkResultCard({ title, seal, battle, deltas, story, onClose }: {
+  title: string;
+  /** 非交手結果嘅印字（定、修、武、晉、裝） */
+  seal?: string;
+  battle?: BattleOutcome;
+  deltas: string[];
+  story: ReactNode;
+  onClose: () => void;
 }) {
-  const heading = battle.fled ? `${title} · 脫身而去` : battle.won ? `${title} · 得勝` : battle.won === false ? `${title} · 落敗` : title;
+  const heading = !battle ? title
+    : battle.fled ? `${title} · 脫身而去` : battle.won ? `${title} · 得勝` : battle.won === false ? `${title} · 落敗` : title;
   return createPortal(
     <InkBattleResult
-      won={battle.fled ? null : battle.won}
+      won={battle ? (battle.fled ? null : battle.won) : null}
+      seal={battle ? (battle.fled ? '遁' : undefined) : seal ?? '定'}
       heading={heading}
-      stars={battle.won ? battle.stars : undefined}
-      lines={deltaResultLines(deltas)}
-      tip={battle.won === false ? battle.tip ?? null : null}
+      stars={battle?.won ? battle.stars : undefined}
+      lines={resultLines(deltas)}
+      tip={battle?.won === false ? battle.tip ?? null : null}
       onTip={(kind) => { onClose(); goStronger(kind); }}
-      extra={story}
+      story={story}
       onClose={onClose}
     />,
     document.body,
   );
 }
+
+/** 舊名：事件交手結算 */
+export const InkEventBattleResult = InkResultCard;
