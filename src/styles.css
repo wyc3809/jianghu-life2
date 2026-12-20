@@ -127,7 +127,7 @@ body::before {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: none;
   touch-action: pan-y;
   padding: 22px 18px 28px;
   display: flex;
@@ -159,7 +159,7 @@ body::before {
   flex-direction: column;
   gap: inherit;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
 }
 
 /* 翻月：短促墨暈（招牌動效；不整頁 remount） */
@@ -266,7 +266,7 @@ body::before {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding-bottom: 8px;
 }
 
@@ -1684,7 +1684,7 @@ body::before {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px));
 }
 
@@ -3096,7 +3096,7 @@ html[data-ink-motion='reduce'] .ink-combat-stance-stamp {
     radial-gradient(ellipse at 50% 40%, rgba(26, 26, 26, 0.35), rgba(26, 26, 26, 0.58));
   backdrop-filter: blur(3px);
   animation: inkPopupFade var(--motion-base) var(--ease-ink) both;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
 }
 
 .ink-modal-card {
@@ -7444,7 +7444,7 @@ html[data-ink-motion='reduce'] .ink-event .ink-swipe-card::after {
 .ink-result-story--scroll {
   max-height: calc(1.7em * 4.6);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 82%, transparent);
   mask-image: linear-gradient(180deg, transparent, #000 10%, #000 82%, transparent);
@@ -10462,7 +10462,7 @@ body:has(.ink-spar-boss-screen) .ink-task-dock { visibility: hidden; }
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;
 }
 .scroll-shell--home .ink-play-body { overflow: visible; }
@@ -10776,3 +10776,12 @@ html, body, body * {
 /* 徹底禁止網頁縮放（2026-12-20）：雙擊唔放大、iOS 唔自動調字、輸入框最少 16px 避免 iOS 聚焦放大 */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 input, textarea, select { font-size: max(16px, 1em) !important; }
+
+
+/* 頂底到界即停，保留頁內列表、彈窗同聊天區正常捲動。 */
+html, body, #root, .scroll-shell, .scroll-shell--play .ink-play-body,
+body :is(.scroll-shell, dialog, .ink-modal) * {
+  overscroll-behavior-y: none !important;
+  scrollbar-width: none;
+}
+body :is(.scroll-shell, dialog, .ink-modal) *::-webkit-scrollbar { display: none; }

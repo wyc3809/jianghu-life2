@@ -1,6 +1,6 @@
 import { rankTitleProof } from '../../ui/rankOneProof';
 import { InkOnlineTitles } from './InkOnlineTitles';
-import { motionReduced } from '../../ui/inkMotion';
+import { inkSeasonMist, motionReduced } from '../../ui/inkMotion';
 import { lazy, Suspense, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import type { OnlinePeer, OnlineSnapshot } from '@interfaces/online';
 import type { LiveMessage, LiveMessages, LiveWatch, LiveView } from '@interfaces/live';
@@ -65,6 +65,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const [draft,setDraft]=useState(''),[error,setError]=useState(''),[networkError,setNetworkError]=useState(''),[notice,setNotice]=useState('');
  const [pending,setPending]=useState(false),[connected,setConnected]=useState(false);
  const [confirm,setConfirm]=useState<OnlinePeer|null>(null),[watch,setWatch]=useState<LiveWatch|null>(null),[now,setNow]=useState(Date.now());
+ const summitRef=useRef<HTMLDivElement>(null);
  const [seasonOpen,setSeasonOpen]=useState(false),[enemiesOpen,setEnemiesOpen]=useState(false),[quickOpen,setQuickOpen]=useState<'actions'|'quick'|null>(null);
  const [rooms,setRooms]=useState(false),[peersOpen,setPeersOpen]=useState(false),[actor,setActor]=useState<{peer:OnlinePeer;message:LiveMessage;menu?:boolean}|null>(null);
  const busy=useRef(false),refreshing=useRef(false),refreshAgain=useRef(false),alive=useRef(true),epoch=useRef(0),offset=useRef(0);
@@ -72,6 +73,9 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  nameRef.current=name;backRef.current=onBack;
  const watchId=useRef<string|null>(null),dismissed=useRef(new Set<string>()),inputRef=useRef<HTMLTextAreaElement>(null);
  const reduced=usePrefersReducedMotion();
+ useEffect(()=>{
+  if(seasonOpen && !reduced && summitRef.current) return inkSeasonMist(summitRef.current);
+ },[seasonOpen,reduced]);
  const me=snapshot?.me,joined=Boolean(me?.live?.joined);
  const myRoom=liveRoom(me?.live?.room??LIVE_SAFE_ROOM);
  const mySect=me?.character.sectId??null;
@@ -373,7 +377,16 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    {myRoom.wild&&!canFight(actor.peer)&&<p className="live-room-note">{roomOf(actor.peer)!==myRoom.id?'對方不在此地。':actor.peer.protectedUntil>now?'對方正受戰敗保護。':actor.peer.busy||me.busy?'其中一方仍在交手。':''}</p>}
   </InkPersonSheet>}
   {seasonOpen&&me&&<InkPersonSheet className="chat-sheet" title="賽季段位" onClose={()=>setSeasonOpen(false)}>
-   <p className="live-room-note">本季 {seasonKey(now)} · 尚餘 {seasonDaysLeft(now)} 日 · {season?.points??0} 分{nextTier?`，距「${nextTier.name}」尚差 ${nextTier.min-(season?.points??0)} 分`:''}</p>
+   <div ref={summitRef} className="season-ascent">
+    <span className="season-haze is-far" aria-hidden="true"><span className="season-mist" /></span>
+    <span className="season-haze is-near" aria-hidden="true"><span className="season-mist" /></span>
+    <div className="season-standing">
+     <strong>{SEASON_TIERS[seasonTier]!.name}</strong>
+     <span>{season?.points??0} 分</span>
+     <small>{nextTier?nextTier.name+' 尚差 '+(nextTier.min-(season?.points??0))+' 分':'已達最高段位'}</small>
+    </div>
+   </div>
+   <p className="live-room-note">本季 {seasonKey(now)} · 尚餘 {seasonDaysLeft(now)} 日</p>
    <div className="live-room-scroll">
    {snapshot?.seasonBoard&&<section className="live-season-board"><h3>本季排行{snapshot.seasonBoard.myRank?` · 你排第 ${snapshot.seasonBoard.myRank} 名`:' · 你尚未上榜'}</h3>
     {snapshot.seasonBoard.top.length?<ol>{snapshot.seasonBoard.top.map((t,i)=><li key={t.id} className={t.id===me.id?'is-me':''}><span>{i+1}</span><b>{t.name}</b><small>{SEASON_TIERS[seasonTierIndex(t.points)]!.name}</small><em>{t.points}</em></li>)}</ol>:<p className="live-chat-empty">本季尚未有人得分。</p>}

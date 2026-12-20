@@ -23,7 +23,6 @@ import { loadLifeSave, persistLife } from '@core/life/saveIndexedDb';
 import { installPersistLifecycle } from '../persistSchedule';
 import {
   startHuashanBracket,
-  dismissHuashanReport,
   clearCompletedHuashan,
   runPlayerHuashanDuel,
 } from '@core/life/huashan';
@@ -34,7 +33,7 @@ import {
 } from '@core/life/foundedSect';
 import { withEmptySlot } from '../saveSlot';
 import { loadAncestry } from '../ancestryMeta';
-import { partitionStoryAndDeltas, sanitizePlayerLine } from '@core/life/playerText';
+import { sanitizePlayerLine } from '@core/life/playerText';
 import {
   applyOfflineCultivation,
   attemptCultivationBreakthrough,
@@ -80,7 +79,6 @@ export function createProgressionSlice(
   | 'clearSeal'
   | 'huashanStart'
   | 'huashanFight'
-  | 'huashanDismissReport'
   | 'huashanClose'
   | 'foundSect'
   | 'recruitDisciple'
@@ -298,36 +296,11 @@ export function createProgressionSlice(
 
     huashanFight: () => {
       const { state } = get();
-      if (!state?.huashan) return;
-      let logs: string[] = [];
-      const next = produce(state, (draft) => {
-        logs = runPlayerHuashanDuel(draft);
-      });
-      const won = /晉級|冠軍|告捷/.test(logs.join(''));
-      const lost = /止步|敗北/.test(logs.join(''));
-      const recap = partitionStoryAndDeltas(logs.slice(-6));
-      void save(next);
-      set({
-        state: next,
-        sealText: next.huashan?.status === 'completed' ? (won && !lost ? '勝' : '敗') : won ? '勝' : lost ? '敗' : '劍',
-        flashLines: [],
-        lastResult: {
-          title: '華山論劍',
-          choiceText: '赴戰',
-          feedback: recap.story || '交手結束。',
-          deltas: recap.deltas,
-        },
-      });
-    },
-
-    huashanDismissReport: () => {
-      const { state } = get();
-      if (!state) return;
-      const next = produce(state, (draft) => {
-        dismissHuashanReport(draft);
-      });
-      void save(next);
-      set({ state: next });
+      if (!state?.huashan?.pendingMatchId) return;
+      const next = produce(state, (draft) => { runPlayerHuashanDuel(draft); });
+      // 對陣、演出同戰果由論劍頁依次顯示，唔再疊一般事件彈窗。
+      save(next, true);
+      set({ state: next, sealText: null, flashLines: [], lastResult: null });
     },
 
     huashanClose: () => {

@@ -541,7 +541,10 @@ describe('life event engine', () => {
     expect(state.huashan?.matches.length).toBe(7);
     let safety = 0;
     while (state.huashan?.status === 'active' && state.huashan.pendingMatchId && safety < 6) {
-      runPlayerHuashanDuel(state);
+      const verdict = runPlayerHuashanDuel(state);
+      expect(verdict.join("")).not.toMatch(/一式|傷害|氣血|劍拔弩張|氣竭敗北/);
+      expect(state.huashan?.lastDuelLog).toBeUndefined();
+      expect(state.huashan?.lastDuelReplay?.rounds.length).toBeGreaterThan(0);
       safety += 1;
     }
     expect(state.huashan?.status).toBe('completed');
