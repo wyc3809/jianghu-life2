@@ -28,6 +28,13 @@ export const WILD_SILVER_MUL = 1.5;
 export const WILD_XP_MUL = 1.5;
 /** 每次心跳確認後加成維持幾耐（毫秒；心跳約 5 秒一次） */
 export const WILD_XP_GRACE_MS = 12_000;
+/**
+ * 野外影子（2026-12-20 玩家揀）：離線玩家留喺最後到過嘅野外頻道，可被挑戰、計段位分，
+ * 用佢保存咗嘅配搭自動應戰。false＝舊規則（離線回安全頻道）。
+ */
+export const WILD_SHADOW = true;
+/** 江湖快報保留幾多條 */
+export const LIVE_NEWS_KEEP = 40;
 /** 門派頻道 room 前綴（room＝sect:<門派 id>，只限同門） */
 export const SECT_ROOM_PREFIX = 'sect:';
 

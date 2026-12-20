@@ -99,6 +99,8 @@ import { HighlightFxLazy, canUseWebGL, prefetchHighlight } from '../../fx/highli
 import { createVisualLoop, scheduleVisualPreload, watchVisualActivity } from '../../ui/visualActivity';
 import { breakthroughHighlight, momentHighlight } from '../../fx/highlight/fromGame';
 import { useBgmScene } from '../../audio/bgm';
+import { InkNewsScroll } from './InkNewsScroll';
+import { receiveNews } from '../../online/newsFeed';
 
 type Props = {
   state: LifeGameState;
@@ -204,12 +206,14 @@ export function InkPlayScreen({ state }: Props) {
         const {worldJoined,publicOnlineRequest}=await import('../../cloud/online');
         if(!worldJoined()||stopped)return;
         const response=await publicOnlineRequest('world',{},false);
-        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useLifeStore.getState().receiveRankTitles(rankTitleProof(snapshot));useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0,snapshot.me.paidJadeGrantTotal??0);}
+        if(response.ok&&!stopped){const snapshot=await response.json() as OnlineSnapshot;useLifeStore.getState().receiveRankTitles(rankTitleProof(snapshot));useAncestryStore.getState().checkMilestones();useAncestryStore.getState().receiveOnlineJade(`public:${snapshot.me.id}`,snapshot.me.jadeEarnedTotal??0,snapshot.me.paidJadeGrantTotal??0);receiveNews(snapshot);}
       }catch{ /* 下次回到前景或開江湖時重試。 */ }
     };
     const visible=()=>{if(document.visibilityState==='visible')void collect();};
+    // 江湖快報：前景時每 90 秒補讀一次
+    const poll=window.setInterval(()=>{if(document.visibilityState==='visible')void collect();},90_000);
     void collect();document.addEventListener('visibilitychange',visible);
-    return()=>{stopped=true;document.removeEventListener('visibilitychange',visible);};
+    return()=>{stopped=true;window.clearInterval(poll);document.removeEventListener('visibilitychange',visible);};
   }, []);
   const [practiceView, setPracticeView] = useState<PracticeView>('main');
   const [personPreset,setPersonPreset]=useState<'normal'|'duel'>('normal');
@@ -846,6 +850,8 @@ export function InkPlayScreen({ state }: Props) {
           )}
 
           {state.phase === 'playing' && c.alive && <InkHomeQuick state={state} onlineAvailable={Boolean(InkOnlinePanel)} onOpen={openQuick} />}
+          {/* 江湖快報：只喺主畫面、冇事件卡／交手時出 */}
+          {state.phase === 'playing' && <InkNewsScroll paused={!onHomeTab || eventFocus || Boolean(combat) || Boolean(state.pending)} />}
 
           {state.phase === 'playing' && c.alive && <InkEncounterCard />}
 

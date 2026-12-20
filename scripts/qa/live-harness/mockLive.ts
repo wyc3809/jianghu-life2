@@ -1,5 +1,6 @@
 // QA 專用：唔會打包入遊戲。
 /** QA：瀏覽器內行真伺服器邏輯（SharedWorldService＋記憶體資料庫），聊天用記憶體，同 SQL 規則一樣按頻道過濾 */
+import { pushNews } from '../../../core/online/news';
 import { SharedWorldService, type SharedWorld, type SharedRepository, type WorldReceipt } from '../../../core/online/sharedWorld';
 import { createNewLife } from '../../../core/life/gameState';
 import type { OnlineBattle, OnlineSnapshot } from '../../../interfaces/online';
@@ -22,6 +23,8 @@ async function boot(){
   for(const [i,id] of ids.entries()){await svc.execute(id,{action:'liveEnter',clientId:crypto.randomUUID(),data:{name:others[i][0]}});await svc.execute(id,{action:'room',clientId:crypto.randomUUID(),data:{requestId:crypto.randomUUID(),room:others[i][3]}});}
   // 山道上嘅俠客先圍剿山賊（頻道山賊演示）
   for(const [i,id] of ids.entries())if(others[i][3]==='road')await svc.execute(id,{action:'bandit',clientId:crypto.randomUUID(),data:{requestId:crypto.randomUUID()}}).catch(()=>{});
+  // 江湖快報演示
+  {const w=state.payload.world;pushNews(w,Date.now()-600000,'duel','蘇晚晴在山道擊敗沈雲舟（影子應戰）。',[ids[0],ids[1]]);pushNews(w,Date.now()-300000,'season','陸鳴劍晉升「一方豪俠」。',[ids[2]]);pushNews(w,Date.now()-60000,'duel','白衣客在雨夜客棧擊敗高秋水（影子應戰）。',[ids[4],ME]);}
   // 保持 NPC 在線
   setInterval(()=>{for(const id of ids)void svc.execute(id,{action:'liveHeartbeat',clientId:'10000000-0000-4000-8000-0000000000'+id.slice(-2),data:{}}).catch(()=>{});},4000);
   post(ids[0],'山道刀匪刷得快，有人一起打黑風寨主嗎？','road',null,6);

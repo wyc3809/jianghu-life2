@@ -34,6 +34,8 @@ export interface OnlinePlayer {
   /** 頻道山賊獎勵（seq 遞增；前端按 flags.bandit_reward_seq 高水位領一次） */
   banditRewards?: OnlineBanditReward[];
 }
+/** 江湖快報一條：seq 遞增，前端按高水位顯示未睇過嘅 */
+export interface OnlineNews { seq: number; at: number; text: string; kind: 'duel' | 'revenge' | 'bandit' | 'season'; who?: OnlineAccountId[] }
 export interface OnlineBanditReward { seq: number; room: string; name: string; rank: number; damage: number; silver: number; xpSec: number }
 /** 野外頻道山賊（core/online/bandit.ts） */
 export interface OnlineBandit {
@@ -78,6 +80,9 @@ export interface OnlineWorld {
   battles: OnlineBattle[];
   /** 各野外頻道山賊 */
   bandits?: Record<string, OnlineBandit>;
+  /** 江湖快報（全服大事，新嘅喺尾） */
+  news?: OnlineNews[];
+  newsSeq?: number;
   banditSeq?: number;
 }
 export interface OnlinePeer {
@@ -103,6 +108,8 @@ export interface OnlineSnapshot {
   /** 本季段位排行（前 SEASON_BOARD_SIZE 名）同自己名次（未上榜＝null） */
   seasonBoard?: { top: { id: string; name: string; points: number }[]; myRank: number | null; key: string };
   liveBattles?: {id:string;attacker:string;defender:string;startedAt:number;endsAt:number;names:string[]}[];
+  /** 江湖快報（最近 20 條） */
+  news?: OnlineNews[];
   /** 自己所在野外頻道嘅山賊（安全頻道＝null） */
   bandit?: OnlineBanditView | null;
   room?: { id: string; invite?: string; waiting: boolean };
