@@ -15,3 +15,22 @@ export const GUILD_CITIES = [
 ] as const;
 /** 香港每日04:00重置城戰次數，由服務端時計決定。 */
 export const guildDay = (now:number) => Math.floor((now-20*3600000)/86400000);
+
+/**
+ * 幫會每日共修（2026-12-20 玩家揀）：每人每日一次，按境界貢獻；三段進度各有獎，
+ * 只派俾當日有共修嘅幫眾。目標隨人數變（細幫都做得到）。全部係候選值。
+ */
+export const GUILD_CO = {
+  base: 10, perTier: 5,
+  /** 第 n 段目標＝goalPerMember × max(minMembers, 幫眾數) × n */
+  goalPerMember: 15, minMembers: 2, stages: 3,
+  rewards: [ { silver: 20, xpSec: 300 }, { silver: 40, xpSec: 600 }, { silver: 80, xpSec: 1200 } ],
+  /** 每達一段，幫庫加資材 */
+  materialsPerStage: 10,
+} as const;
+/** 幫主公告字數上限 */
+export const GUILD_NOTICE_MAX = 60;
+
+export const guildCoGoals = (members: number) =>
+  Array.from({ length: GUILD_CO.stages }, (_, i) => GUILD_CO.goalPerMember * Math.max(GUILD_CO.minMembers, members) * (i + 1));
+export const guildCoContribution = (tier: number) => GUILD_CO.base + GUILD_CO.perTier * Math.max(0, Math.floor(tier));

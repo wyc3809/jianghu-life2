@@ -3,6 +3,8 @@ import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
 import { WILD_SILVER_MUL, liveRoom } from '@data/redesign/liveRoomParams';
 import { addEnemy, applySeasonPoints, ensureSeason, seasonDelta, seasonTierIndex } from './season';
+import { pushNews } from './news';
+import { SEASON_TIERS } from '@data/redesign/seasonParams';
 import { economyDay } from '@core/life/accountEconomy';
 import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE, ONLINE_DAILY_WIN_LIMIT } from '@data/redesign/martialEconomyParams';
 
@@ -51,6 +53,13 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
         [winner.id]: applySeasonPoints(winner, seasonDelta(wt, lt, true, revengeWin)),
         [loser.id]: applySeasonPoints(loser, seasonDelta(lt, wt, false)),
       };
+      // 江湖快報：同遊交手、復仇、晉段
+      const wn = winner.character.name, ln = loser.character.name;
+      const shadow = loser.onlineUntil <= battle.startedAt ? '（影子應戰）' : '';
+      if (revengeWin) pushNews(world, battle.endsAt, 'revenge', `${wn}向${ln}復仇得手。`, [winner.id, loser.id]);
+      else if (battle.mode === 'red') pushNews(world, battle.endsAt, 'duel', `${wn}在${liveRoom(winner.live?.room).name}擊敗${ln}${shadow}。`, [winner.id, loser.id]);
+      const nt = seasonTierIndex(winner.season!.points);
+      if (nt > wt) pushNews(world, battle.endsAt, 'season', `${wn}晉升「${SEASON_TIERS[nt]!.name}」。`, [winner.id]);
       // 守方輸咗：攻方入仇敵名單 24 小時
       if (battle.winner === battle.attacker) addEnemy(loser, winner, battle.endsAt);
       if(battle.mode!=='red') {

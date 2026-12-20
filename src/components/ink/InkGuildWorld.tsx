@@ -1,6 +1,8 @@
 import {lazy,Suspense,useCallback,useEffect,useRef,useState} from 'react';
 import type {GuildSnapshot,GuildReport,GuildRole} from '@interfaces/guild';
-import {GUILD_CITIES,GUILD_TEST as P} from '@data/redesign/guildTestParams';
+import {GUILD_CITIES,GUILD_TEST as P,GUILD_CO,GUILD_NOTICE_MAX} from '@data/redesign/guildTestParams';
+import {useLifeStore} from '../../store/lifeStore';
+import {InkBrushBar} from './InkBrush';
 import {watchLiveUpdates} from '../../cloud/live';
 import {organizationRequest} from '../../cloud/organizations';
 import {OnlineApiError} from '../../online/client';
@@ -37,6 +39,9 @@ export default function InkGuildWorld({onBack,backLabel='返回江湖風雲'}:{o
   finally{gate.current=false;if(alive.current)setBusy(false);}
  };
  const ask=(text:string,action:string,data:Record<string,unknown>={})=>setConfirm({text,action,data});
+ // 每日共修獎勵：達段即入帳，每段一次（core/life/guildCo.ts）
+ const [noticeOpen,setNoticeOpen]=useState(false),[noticeDraft,setNoticeDraft]=useState('');
+ useEffect(()=>{const lines=useLifeStore.getState().guildCoClaim(view?.co);if(lines.length)setNotice(lines.join(' '));},[view?.co]);
  const me=view?.me,guild=view?.guild,manage=me&&me.role!=='member',leader=me?.role==='leader';
  const actionButton=(label:string,action:string,data:Record<string,unknown>,question?:string)=><button type="button" className="online-frame" disabled={busy} onClick={()=>question?ask(question,action,data):void run(action,data)}>{label}</button>;
  return <section className="ink-panel ink-online ink-guild" aria-label="江湖幫會">
@@ -49,7 +54,14 @@ export default function InkGuildWorld({onBack,backLabel='返回江湖風雲'}:{o
    <h3>江湖招募</h3>{!view.guilds.length&&<p>尚無幫會，可先邀知己一同創立。</p>}{view.guilds.map(g=><article className="guild-recruit" key={g.id}><div><h3>{g.name}</h3><p>{g.intro||'廣結同道，共赴江湖。'}</p><small>總堂{g.level}級 · {g.count}／{g.capacity}人</small></div><button type="button" className="online-frame" disabled={busy||g.count>=g.capacity||view.application?.guildId===g.id} onClick={()=>void run('apply',{target:g.id})}>{view.application?.guildId===g.id?'待回覆':'申請加入'}</button></article>)}
   </>:<>
    <nav className="guild-tabs" aria-label="幫會分頁">{([['hall','聚義堂'],['cities','十城'],['treasury','幫庫'],['chat','幫會對話']] as const).map(([id,label])=><button key={id} type="button" className="online-frame" aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
-   {tab==='hall'&&<><p className="guild-intro">{guild.intro||'廣結同道，共赴江湖。'}</p><p>你係本幫{roles[me!.role]}。</p>
+   {tab==='hall'&&<><p className="guild-intro">{guild.intro||'廣結同道，共赴江湖。'}</p><p>你是本幫{roles[me!.role]}。</p>
+    <section className="guild-notice" aria-label="幫主公告"><h3>幫主公告</h3><p>{guild.notice||'暫無公告。'}</p>{manage&&<button type="button" className="online-frame" disabled={busy} onClick={()=>{setNoticeDraft(guild.notice??'');setNoticeOpen(true);}}>修改公告</button>}</section>
+    {view.co&&<section className="guild-co" aria-label="每日共修"><h3>每日共修 · 今日 {view.co.count} 人</h3>
+     <InkBrushBar pct={Math.min(100,view.co.points/Math.max(1,view.co.goals.at(-1)!)*100)} tone="jade"/>
+     <ol>{view.co.goals.map((g,i)=><li key={g} className={view.co!.points>=g?'is-done':''}>第{i+1}段 {g} · 銀兩＋{GUILD_CO.rewards[i]!.silver}、修為</li>)}</ol>
+     <p className="guild-rule">每人每日共修一次，按境界貢獻 {GUILD_CO.base}＋境界×{GUILD_CO.perTier} 點。達段後，當日有共修的幫眾各得獎勵，幫庫另加資材。</p>
+     <button type="button" className="online-frame" disabled={busy||view.co.mine} onClick={()=>void run('cultivate')}>{view.co.mine?'今日已共修':'今日共修'}</button>
+     <small>目前 {view.co.points} 點</small></section>}
     {manage&&<details><summary>修改宗旨</summary><form onSubmit={e=>{e.preventDefault();void run('edit',{intro});}}><label>新宗旨<textarea maxLength={140} value={intro} onChange={e=>setIntro(e.target.value)}/></label><button className="online-frame" disabled={busy} type="submit">保存宗旨</button></form></details>}
     {!!view.applications.length&&<section aria-label="入幫申請"><h3>入幫帖 · {view.applications.length}</h3>{view.applications.map(a=><article className="guild-person" key={a.user}><AppearanceBadge character={a} size={42}/><strong>{a.name}</strong><div>{actionButton('接納','accept',{target:a.user})}{actionButton('婉拒','reject',{target:a.user})}</div></article>)}</section>}
     <h3>幫眾名冊</h3>{view.members.map(m=><article className="guild-person" key={m.id}><AppearanceBadge character={m} size={44}/><div><strong>{m.name}</strong><small>{roles[m.role]}{m.id===me!.id?' · 你':''}</small></div>{m.id!==me!.id&&manage&&m.role!=='leader'&&<details><summary>管理</summary><div className="guild-person-actions">{leader&&actionButton(m.role==='elder'?'卸任長老':'任命長老','role',{target:m.id,role:m.role==='elder'?'member':'elder'})}{leader&&actionButton('傳位','transfer',{target:m.id},`將幫主之位傳給${m.name}？`)}{(leader||m.role==='member')&&actionButton('請離幫會','kick',{target:m.id},`請${m.name}離開幫會？`)}</div></details>}</article>)}
@@ -61,6 +73,7 @@ export default function InkGuildWorld({onBack,backLabel='返回江湖風雲'}:{o
    {tab==='treasury'&&<><div className="guild-vault"><h3>幫庫資材</h3><strong>{Math.floor(guild.materials)}</strong><p>每座城每小時產{P.cityMaterialsPerHour}份資材，最多補計48小時。入幫庫供總堂建設。</p></div><h3>總堂 · {guild.level}級</h3><p>可容納{view.capacity}人{guild.level<P.maxLevel?`；升級後可容納${view.capacity+P.capacityPerLevel}人。`:'。'}</p>{leader&&guild.level<P.maxLevel&&actionButton(`建設總堂 · ${guild.level*P.upgradeBase}資材`,'upgrade',{},`使用${guild.level*P.upgradeBase}份幫會資材建設總堂？`)}<h3>幫會記事</h3>{guild.log.map((l,i)=><p className="guild-ledger" key={l.at+'-'+i}>{l.text}<small>{new Date(l.at).toLocaleDateString('zh-HK')}</small></p>)}</>}
    {tab==='chat'&&<InkOrganizationChat key={guild.id} kind="guild" group={guild.id} userId={me!.id} title="幫會對話"/>}
   </>}
+  {noticeOpen&&<InkModal aria-label="修改幫主公告" onDismiss={()=>setNoticeOpen(false)}><form className="ink-modal-card" onSubmit={e=>{e.preventDefault();void run('notice',{notice:noticeDraft}).then(()=>setNoticeOpen(false));}}><h3>幫主公告</h3><textarea aria-label="公告內容" maxLength={GUILD_NOTICE_MAX} rows={3} value={noticeDraft} onChange={e=>setNoticeDraft(e.target.value)}/><button type="submit" className="ink-btn ink-btn--primary" disabled={busy}>發佈公告</button><button type="button" className="ink-btn" onClick={()=>setNoticeOpen(false)}>取消</button></form></InkModal>}
   {confirm&&<InkModal aria-label="確認幫會操作" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>{confirm.text}</h3><button type="button" className="ink-btn ink-btn--primary" disabled={busy} onClick={()=>void run(confirm.action,confirm.data)}>確認</button><button type="button" className="ink-btn" disabled={busy} onClick={()=>setConfirm(null)}>再想想</button>{error&&<p role="alert">{error}</p>}</div></InkModal>}
   {report&&<Suspense fallback={<p role="status">正在展開城戰……</p>}><Battle replay={report.replay} actorLook={report.look} rewardCoins={0} unified onDone={()=>setReport(null)}/></Suspense>}
  </section>;

@@ -52,6 +52,8 @@ it('test_bandit_打倒按傷害分獎_前列加成_前端只領一次', () => {
   strikeBandit(w, T0, 'b', 0.5);
   const r = strikeBandit(w, T0 + 1, 'a', 0.5);
   expect(r.defeated).toBe(true);
+  expect(w.news?.at(-1)).toMatchObject({ kind: 'bandit' });
+  expect(w.news?.at(-1)?.text).toContain('合力擊退');
   expect(() => strikeBandit(w, T0 + BANDIT_STRIKE_COOLDOWN_MS * 2, 'b', 0.5)).toThrow(BanditError);
   const [rb] = w.players.b.banditRewards!, [ra] = w.players.a.banditRewards!;
   expect(rb.rank).toBe(1);

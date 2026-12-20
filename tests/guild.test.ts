@@ -3,7 +3,7 @@ import * as combat from '../core/online/combat';
 import {GuildService,emptyGuildWorld} from '../core/online/guild';
 import type {GuildRepository,GuildReceipt,GuildReport,GuildSnapshot} from '../interfaces/guild';
 import {createNewLife} from '../core/life/gameState';
-import {GUILD_CITIES,GUILD_TEST as P} from '../data/redesign/guildTestParams';
+import {GUILD_CITIES,GUILD_TEST as P,GUILD_CO,GUILD_NOTICE_MAX,guildCoContribution,guildCoGoals} from '../data/redesign/guildTestParams';
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const req=(n:number)=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 function fixture(){
@@ -98,4 +98,25 @@ it('守將沿用駐守配搭，交戰時重新核對稱號，戰報不帶私人�
  expect(report.captured).toBe(true);
  expect(JSON.stringify(report)).not.toContain('private_story');
  expect(guard).toEqual(original);
+});
+it('test_guild_co_每人每日一次_按伺服器境界計_達段加資材_換日重計',async()=>{
+ const f=fixture();const g=await f.create(1);await f.join(2,g);
+ f.profiles[id(1)].character.cultivation={...f.profiles[id(1)].character.cultivation,tier:4};
+ f.profiles[id(2)].character.cultivation={...f.profiles[id(2)].character.cultivation,tier:0};
+ await f.call(1,'cultivate');
+ await expect(f.call(1,'cultivate')).rejects.toMatchObject({status:409});
+ await f.call(2,'cultivate');
+ const v=await f.call(1,'overview') as GuildSnapshot;
+ expect(v.co).toMatchObject({points:guildCoContribution(4)+guildCoContribution(0),mine:true,count:2,goals:guildCoGoals(2)});
+ expect(f.world().payload.guilds[g].materials).toBe(v.co!.goals.filter(x=>v.co!.points>=x).length*GUILD_CO.materialsPerStage);
+ f.advance(86400000);
+ const next=await f.call(1,'overview') as GuildSnapshot;
+ expect(next.co).toMatchObject({points:0,mine:false,count:0});
+});
+it('test_guild_notice_只限幫主長老_有字數上限',async()=>{
+ const f=fixture();const g=await f.create(1);await f.join(2,g);
+ await f.call(1,'notice',{notice:'戌時山道集合'});
+ await expect(f.call(2,'notice',{notice:'亂改'})).rejects.toMatchObject({status:403});
+ await expect(f.call(1,'notice',{notice:'字'.repeat(GUILD_NOTICE_MAX+1)})).rejects.toThrow();
+ expect(((await f.call(2,'overview')) as GuildSnapshot).guild?.notice).toBe('戌時山道集合');
 });

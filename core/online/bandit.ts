@@ -8,6 +8,7 @@ import {
   BANDIT_STRIKE_BASE, BANDIT_STRIKE_COOLDOWN_MS, BANDIT_TIER_CAP, BANDIT_TIER_STEP, BANDIT_TOP, BANDIT_TOP_MUL, banditFor,
 } from '@data/redesign/banditParams';
 import { liveRoom } from '@data/redesign/liveRoomParams';
+import { pushNews } from './news';
 
 export const banditSlot = (now: number) => Math.floor(now / BANDIT_SLOT_MS);
 
@@ -57,6 +58,8 @@ function payBandit(world: OnlineWorld, b: OnlineBandit): void {
   const ranked = Object.entries(b.damage).sort((x, y) => y[1] - x[1]);
   world.banditSeq = (world.banditSeq ?? 0) + 1;
   const seq = world.banditSeq;
+  const top = ranked[0] ? b.names[ranked[0][0]] ?? '江湖俠客' : '江湖俠客';
+  pushNews(world, b.defeatedAt ?? 0, 'bandit', ranked.length > 1 ? `${top}等 ${ranked.length} 人合力擊退${def.name}。` : `${top}獨力擊退${def.name}。`, ranked.map(r => r[0]));
   ranked.forEach(([id, dmg], i) => {
     const p = world.players[id];
     if (!p) return;

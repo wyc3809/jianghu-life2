@@ -11,6 +11,7 @@ import { sanitizePlayerLine } from '@core/life/playerText';
 import { ensureNewbieReward, startNewbieTrial } from '@core/life/goals';
 import { startChapterDuel } from '@core/life/qiandeng';
 import { claimBanditRewards } from '@core/life/banditRewards';
+import { claimGuildCo } from '@core/life/guildCo';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
 import { newbieActive } from '@core/life/goals';
 import type { LifeStore } from '../lifeStore';
@@ -26,7 +27,7 @@ export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
   return {
     setTitles: ids => {
       const { state, combatReplay } = get();
@@ -82,6 +83,17 @@ export function createCharacterSlice(
       if (!state || state.phase !== 'playing' || !rewards?.length) return [];
       let lines: string[] = [];
       const next = produce(state, (draft) => { lines = claimSeasonRewards(draft, rewards); });
+      if (!lines.length) return [];
+      save(next);
+      set({ state: next });
+      return lines;
+    },
+
+    guildCoClaim: (co) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !co) return [];
+      let lines: string[] = [];
+      const next = produce(state, (draft) => { lines = claimGuildCo(draft, co); });
       if (!lines.length) return [];
       save(next);
       set({ state: next });

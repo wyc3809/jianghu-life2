@@ -21,16 +21,20 @@ function fixture(){
  const wild=async(i:number)=>{await join(i);return call(i,'room',{requestId:req(++rq),room:'road'});};
  return {call,join,wild,profiles,battles,receipts,state:()=>state,advance:(ms:number)=>{now+=ms;},setNow:(n:number)=>{now=n;}};
 }
-it('test_live_野外先可出手_離線自動回安全頻道唔可以被挑戰',async()=>{
+it('test_live_野外影子_離線仍留野外可被挑戰_未入同遊唔可以',async()=>{
  const f=fixture();await f.wild(0);await f.wild(1);await f.call(2,'register',{name:'測丙'});
  await f.call(1,'leave');
- // 離線＝回千燈鎮（安全），唔可以被挑戰；未入同遊嘅人亦唔可以
- await expect(f.call(0,'attack',{requestId:req(2),target:ids[1]})).rejects.toMatchObject({status:409});
+ // 2026-12-20 玩家揀野外影子：離線留喺山道，照樣可以被挑戰；未入同遊嘅人唔可以
+ expect(f.state().payload.world.players[ids[1]].live?.room).toBe('road');
  await expect(f.call(0,'attack',{requestId:req(3),target:ids[2]})).rejects.toMatchObject({status:409});
- expect(f.state().payload.world.players[ids[1]].live?.room).toBe('qiandeng');
- await f.wild(1);await f.call(0,'attack',{requestId:req(4),target:ids[1]});
+ await f.call(0,'attack',{requestId:req(4),target:ids[1]});
  const b=[...f.battles.values()][0];expect(b.defender).toBe(ids[1]);expect(b.mode).toBe('red');expect(b.characters[ids[0]].martial).toBe(5000);
  expect(f.state().payload.world.players[ids[2]].busy).toBe(null);
+ // 結算後寫入江湖快報，註明影子應戰
+ f.advance(600_000);
+ const snap=await f.call(0,'world') as OnlineSnapshot;
+ expect(snap.news?.at(-1)?.text).toContain('影子應戰');
+ expect(snap.news?.at(-1)?.who).toContain(ids[1]);
 });
 it('test_live_安全頻道或唔同頻道_唔可以出手',async()=>{
  const f=fixture();await f.join(0);await f.join(1);

@@ -1,0 +1,21 @@
+/* 江湖快報卷軸：固定浮層，展開／收起用 clip-path；唔佔版面 */
+.ink-news-scroll {
+  position: fixed; z-index: 70; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px);
+  transform: translateX(-50%); width: min(calc(100% - 24px), 400px);
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) 10px; align-items: stretch;
+  filter: drop-shadow(0 3px 6px #26241c30); cursor: pointer;
+  animation: ink-news-open .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.ink-news-scroll.is-closing { animation: ink-news-close .4s ease-in both; }
+.ink-news-scroll p {
+  margin: 0; padding: 8px 12px; min-height: 38px; box-sizing: border-box;
+  background: var(--ui-fiber, #fffaf0) center/320px repeat, #fbf3e2;
+  border-block: 1px solid #a8823f66; color: #2f2a20;
+  font: 600 14px/1.5 var(--game-ui-font, serif); text-align: center; overflow-wrap: anywhere;
+}
+.ink-news-scroll p b { color: #96382a; margin-right: 8px; letter-spacing: .08em; font-size: 12px; }
+.ink-news-scroll.is-mine p { background-color: #fff1df; border-color: #a33a3288; }
+.ink-news-rod { border-radius: 5px; background: linear-gradient(90deg, #4a2f1c, #8a5a34 45%, #3d2616); margin-block: -4px; }
+@keyframes ink-news-open { from { clip-path: inset(0 50% 0 50%); opacity: .4 } to { clip-path: inset(0 0 0 0); opacity: 1 } }
+@keyframes ink-news-close { from { clip-path: inset(0 0 0 0); opacity: 1 } to { clip-path: inset(0 50% 0 50%); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .ink-news-scroll, .ink-news-scroll.is-closing { animation-duration: 1ms; } }
