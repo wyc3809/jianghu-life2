@@ -196,7 +196,7 @@ export function gachaHighlight(
       identityLabel: `秘笈碎片 · 已入帳${r.pages}頁`,
       blurb: `書頁＋${r.pages}，已加入帳戶。累積${PAGES_PER_EXCHANGE}頁可到家族收藏兌換一般江湖武功，不能兌換珍本。`,
     } : ({
-      id: `gacha-${r.id}-${i}`, rewardKind: 'art' as const,
+      id: `gacha-${r.id}-${i}`, skillId: r.id, rewardKind: 'art' as const,
       icon: 'scroll' as const,
       pattern: 'art' as const,
       name: r.vol ? `${names(r.id)}·卷${VOLUME_NUMERALS[r.vol - 1]}` : names(r.id),

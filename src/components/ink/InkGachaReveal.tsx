@@ -1,3 +1,5 @@
+import { InkScrollCinema } from './InkScrollCinema';
+import { scrollQueue } from '../../fx/highlight/scrollPlan';
 import { inkSurfaceIn } from '../../ui/inkMotion';
 /** 抽卡高光載入／WebGL失敗時仍可讀完整結果；所有操作只呈現已入帳結果。 */
 import { Component, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -60,6 +62,8 @@ export function InkGachaReveal(props: Props) {
     return () => { root.style.visibility = visibility; root.inert = inert; };
   }, []);
   const fallback = <FallbackReveal {...props} />;
+  const queue = scrollQueue(props.config.rewards);
+  if (queue.length) return <FxBoundary fallback={fallback}><InkScrollCinema {...props} queue={queue}/></FxBoundary>;
   // Lazy chunk永遠未到亦可立即看結果；出錯後用同一份已確定結果。
   return simple ? fallback : <FxBoundary fallback={fallback}>
     <Suspense fallback={<GachaSheet title="抽取結果已入帳" onClose={props.onDone}>

@@ -36,6 +36,7 @@ export interface RewardStat {
 }
 
 export interface RewardCard {
+  skillId?: string;
   id: string;
   icon: IconKind;
   /** 真裝備漫畫圖；展示欄位，不更動獎勵身份、數值或存檔。 */
