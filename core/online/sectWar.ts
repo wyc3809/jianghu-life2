@@ -276,7 +276,10 @@ export class SectWarService {
             ranks = p.ranks[sect] ?? [];
           if (!other || other.sectId !== sect || aim === user)
             throw new OnlineError(409, "請選擇同門的另一名參選者。");
-          const enemy = (await this.repo.profiles([aim]))[aim];
+          const pair = await this.repo.profiles([user, aim], true);
+          const challenger = pair[user], enemy = pair[aim];
+          if (!validProfile(challenger) || challenger.character.sectId !== sect)
+            throw new OnlineError(409, "門派資料已更新，請重新載入。");
           if (!validProfile(enemy) || enemy.character.sectId !== sect)
             throw new OnlineError(409, "對方目前不能參加門內比武。");
           const before = ranks.indexOf(user) + 1,
@@ -284,7 +287,7 @@ export class SectWarService {
           if (!before || index < 0)
             throw new OnlineError(409, "同門名冊已更新，請重新載入。");
           const battle = simulateOnlineBattle(
-            own.character,
+            challenger.character,
             enemy.character,
             entropy.seed,
           );
@@ -294,7 +297,7 @@ export class SectWarService {
           result = {
             kind: "selection",
             replay: { ...battle.forward, title: "門內比武" },
-            character: sectCombatSnapshot(own).character,
+            character: sectCombatSnapshot(challenger).character,
             before,
             after: ranks.indexOf(user) + 1,
           } satisfies SectSelectionResult;
@@ -325,7 +328,7 @@ export class SectWarService {
             const profiles = await this.repo.profiles([
               ...a.members,
               ...b.members,
-            ]);
+            ], true);
             const roster: SectBattleEntrant[] = [];
             for (const [side, team] of [a, b].entries())
               for (const [idIndex, id] of team.members.entries()) {

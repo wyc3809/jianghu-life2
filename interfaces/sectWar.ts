@@ -66,7 +66,7 @@ export interface SectWarReceipt {
 }
 export interface SectWarRepository {
   load(): Promise<SectWarWorld>;
-  profiles(ids: string[]): Promise<Record<string, LifeGameState>>;
+  profiles(ids: string[], verifyRanks?: boolean): Promise<Record<string, LifeGameState>>;
   receipt(user: string, id: string): Promise<SectWarReceipt | null>;
   report(id: string): Promise<SectWarReport | null>;
   save(

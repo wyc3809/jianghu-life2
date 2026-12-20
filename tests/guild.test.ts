@@ -1,4 +1,5 @@
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
+import * as combat from '../core/online/combat';
 import {GuildService,emptyGuildWorld} from '../core/online/guild';
 import type {GuildRepository,GuildReceipt,GuildReport,GuildSnapshot} from '../interfaces/guild';
 import {createNewLife} from '../core/life/gameState';
@@ -73,4 +74,28 @@ it('test_guild_離線資材上限及失效申請_補讀不寫入亦不重複累�
  const f=fixture(),a=await f.create(1);await f.call(1,'attack',{city:'luoyang'});await f.call(2,'apply',{target:a});f.advance(8*86400000);const before=f.commits();
  const result=await f.call(1,'overview') as GuildSnapshot;expect(result.guild!.materials).toBe(48*P.cityMaterialsPerHour);expect(result.applications).toEqual([]);expect(f.commits()).toBe(before);
  await f.call(1,'edit',{intro:'同心護城'});expect((await f.call(1,'overview') as GuildSnapshot).guild!.materials).toBe(48*P.cityMaterialsPerHour);
+});
+
+it('守將沿用駐守配搭，交戰時重新核對稱號，戰報不帶私人旗標', async()=>{
+ const f=fixture();await f.create(1);await f.create(3);
+ await f.call(3,'attack',{city:'luoyang'});
+ const guard=f.world().payload.cities.luoyang.defender!;
+ const original=structuredClone(guard);
+ const profile=f.profiles[id(3)].character;
+ profile.martial=5000;
+ profile.flags.titles=profile.flags.equipped_titles='title_ink_hand';
+ profile.flags.private_story='private';
+ f.advance(3600000);
+ const battle=vi.spyOn(combat,'simulateOnlineBattle');
+ try {
+  await f.call(1,'attack',{city:'luoyang'});
+  const [,defender]=battle.mock.calls[0];
+  expect(defender.martial).toBe(original.martial);
+  expect(defender.flags.equipped_titles).toBe('title_ink_hand');
+  expect(defender.flags.private_story).toBeUndefined();
+ } finally { battle.mockRestore(); }
+ const report=[...f.reports.values()][0];
+ expect(report.captured).toBe(true);
+ expect(JSON.stringify(report)).not.toContain('private_story');
+ expect(guard).toEqual(original);
 });

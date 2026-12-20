@@ -11,6 +11,8 @@ import {
 import { migrateLifeState } from "../../core/life/gameState";
 import { SectWarService } from "../../core/online/sectWar";
 import { OnlineError } from "../../core/online/commands";
+import { holdsTopFour } from "../../core/online/rankTitles";
+import type { OnlinePlayer } from "../../interfaces/online";
 import { createOnlineHandler } from "./pairHttp";
 type Config = { url: string; anonKey: string; serviceKey: string };
 /** 門派名冊與戰報獨立CAS交易；RLS禁止前端直寫，只讀伺服器存檔快照。 */
@@ -40,7 +42,7 @@ export function sectWarRepository(
           "jianghu_sect_world?id=eq.1&select=revision,payload",
         )
       )[0],
-    profiles: async (ids) => {
+    profiles: async (ids, verifyRanks = false) => {
       const rows = await request<
         { user_id: string; payload: { life: unknown } }[]
       >(
@@ -50,6 +52,19 @@ export function sectWarRepository(
       for (const row of rows) {
         const parsed = lifeGameStateSchema.safeParse(row.payload.life);
         if (parsed.success) out[row.user_id] = migrateLifeState(parsed.data);
+      }
+      // 只在實際交手時讀一次共用排名，雙方用同一份已結算名冊。
+      if (verifyRanks) {
+        const [world] = await request<{ players: Record<string, OnlinePlayer> }[]>(
+          "jianghu_world?id=eq.1&select=players:payload->world->players",
+        );
+        if (!world?.players) throw new OnlineError(503, "暫時未能核對江湖排名，請稍後再戰。");
+        for (const [id, state] of Object.entries(out)) {
+          const player = world.players[id];
+          const flags = state.character.flags;
+          flags.online_rank_one_verified = player?.rankOneEarned === true;
+          flags.online_top_four_verified = player ? holdsTopFour(player) : false;
+        }
       }
       return out;
     },
