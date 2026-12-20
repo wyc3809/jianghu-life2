@@ -117,7 +117,7 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
         {lines.length > 0 && (
           <ul className="ink-bres-lines">
             {lines.map((l, i) => (
-              <li key={l.label} className={`is-${l.tone ?? 'plain'}`} style={{ animationDelay: `${0.5 + i * 0.12}s` }}>
+              <li key={`${l.label}-${i}`} className={`is-${l.tone ?? 'plain'}`} style={{ animationDelay: `${0.5 + i * 0.12}s` }}>
                 <span>{l.label}</span><b>{l.value}</b>
               </li>
             ))}

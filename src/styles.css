@@ -10772,3 +10772,7 @@ html, body, body * {
   user-select: none;
   -webkit-user-drag: none;
 }
+
+/* 徹底禁止網頁縮放（2026-12-20）：雙擊唔放大、iOS 唔自動調字、輸入框最少 16px 避免 iOS 聚焦放大 */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+input, textarea, select { font-size: max(16px, 1em) !important; }

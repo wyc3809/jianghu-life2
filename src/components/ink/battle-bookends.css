@@ -298,3 +298,55 @@
     animation: none !important;
   }
 }
+
+/* ===== 處置敵人（同結算頁同款） ===== */
+.ink-foe-fate .ink-foe-fate-note {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #5a4c3e;
+}
+
+.ink-foe-fate .ink-foe-fate-list li {
+  padding: 0;
+}
+
+.ink-foe-fate .ink-foe-fate-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ink-foe-fate .ink-foe-fate-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--cinnabar);
+  border-radius: 4px;
+  font-family: var(--ui-title) !important;
+  font-size: 20px;
+  color: var(--cinnabar);
+}
+
+.ink-foe-fate .ink-foe-fate-text {
+  display: grid;
+  gap: 2px;
+}
+
+.ink-foe-fate .ink-foe-fate-text b {
+  font-size: 17px;
+}
+
+.ink-foe-fate .ink-foe-fate-text small {
+  font-size: 13px;
+  color: #5a4c3e;
+}

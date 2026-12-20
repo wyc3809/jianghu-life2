@@ -73,7 +73,7 @@ type Hit = CombatReplayHit & { round: number };
 
 /** 按敵人名揀剪影（首領用鐵面／赤髮大隻款），同一個名每次一樣 */
 /** 敵人剪影：圖鑑有就用圖鑑；否則按名字關鍵字（同演武台同一套） */
-function foeLook(name: string, _boss: boolean): number {
+export function foeLook(name: string, _boss: boolean): number {
   return sparLookForName(name);
 }
 

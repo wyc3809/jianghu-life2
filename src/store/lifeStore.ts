@@ -28,6 +28,17 @@ export interface LastResult {
   deltas: string[];
   choiceText: string;
   learnBeforeText?: LearnMoment[];
+  /** 交手結果（2026-12-20 統一戰鬥畫面）：有就用統一結算頁顯示 */
+  battle?: BattleOutcome;
+}
+
+/** 事件交手結果：勝（true）、敗（false）、遁走或收場（null） */
+export interface BattleOutcome {
+  won: boolean | null;
+  foe: string;
+  /** 0–3；只有打贏先有 */
+  stars?: 0 | 1 | 2 | 3;
+  fled?: boolean;
 }
 
 /** 閉關所得（離線收益）彈窗資料 */
