@@ -693,7 +693,6 @@ body::before {
 }
 
 .ink-btn--primary:active:not(:disabled) {
-  transform: scale(0.97);
   background: #151515;
   box-shadow: none;
 }
@@ -735,7 +734,6 @@ body::before {
 .ink-btn--ghost:active:not(:disabled),
 .ink-btn--quiet:active:not(:disabled),
 .ink-btn:active:not(:disabled):not(.ink-btn--primary) {
-  transform: scale(0.96);
   background: rgba(26, 26, 26, 0.08);
 }
 
@@ -876,7 +874,6 @@ body::before {
 }
 
 .ink-icon-btn:active {
-  transform: scale(0.96);
   background: rgba(26, 26, 26, 0.08);
 }
 
@@ -2122,7 +2119,6 @@ body::before {
 }
 
 .ink-choice:active:not(:disabled) {
-  transform: scale(0.96);
   background: rgba(26, 26, 26, 0.08);
 }
 
@@ -2379,7 +2375,6 @@ body::before {
 }
 
 .ink-tab:active {
-  transform: scale(0.94);
   background: rgba(26, 26, 26, 0.08);
 }
 
@@ -2389,9 +2384,6 @@ body::before {
   border-color: var(--cinnabar);
 }
 
-.ink-tab--active:active {
-  transform: scale(0.94);
-}
 
 .ink-tab--active::after {
   transform: scaleX(1);
@@ -2481,7 +2473,6 @@ body::before {
 }
 
 .ink-practice-btn:active:not(:disabled) {
-  transform: scale(0.96);
   background: rgba(26, 26, 26, 0.08);
 }
 
@@ -2639,7 +2630,6 @@ body::before {
 }
 
 .ink-combat-log-toggle:active {
-  transform: scale(0.96);
   background: rgba(26, 26, 26, 0.08);
   color: var(--ink);
 }
@@ -2716,7 +2706,6 @@ body::before {
 .ink-combat-filter:active,
 .ink-combat-detail-btn:active,
 .ink-combat-log-toggle:active {
-  transform: scale(0.96);
   background: rgba(26, 26, 26, 0.08);
 }
 
@@ -3289,34 +3278,45 @@ html[data-ink-motion='reduce'] .ink-delta-row {
   -webkit-user-select: none;
 }
 
-/* 輕按只縮少許，保留原有紙色、朱砂與各元件定位；不停止入場動畫。 */
-:where(button,[role='button'],[role='tab'],summary,a[href]) {
-  transition: scale 120ms ease-out, filter 120ms ease-out;
+/* 觸控面積保持原狀。器物只壓圖，不移動按鍵或周邊文字。 */
+body .is-pressed:not(.ink-map-destination) {
+  filter:brightness(.88) saturate(1.1)!important;
+  box-shadow:none!important;
+  transition:none!important;
 }
-:where(button,[role='button'],[role='tab'],summary,a[href]).is-pressed {
-  scale: .97;
-  filter: brightness(.94);
+body .ink-key-response {
+  scale:var(--ink-key-scale,1)!important;
+  translate:0 var(--ink-key-y,0px)!important;
+  filter:brightness(var(--ink-key-light,1)) saturate(var(--ink-key-sat,1))!important;
+  transition:none!important;
 }
-@media (prefers-reduced-motion: reduce) {
-  :where(button,[role='button'],[role='tab'],summary,a[href]).is-pressed { scale: none; }
+body .ink-key-response:is(.ink-quick-btn,.ink-nav-center,.ink-tab,.ink-person-gear-slot) {
+  scale:none!important;translate:none!important;
 }
-html[data-ink-motion='reduce'] :where(button,[role='button'],[role='tab'],summary,a[href]).is-pressed { scale: none; }
-/* 短壓與回彈由inkMotion共用時鐘控制；保留按鈕原圖、框、文字及transform定位。 */
-.ink-key-response {
-  scale: var(--ink-key-scale,1) !important;
-  translate: 0 var(--ink-key-y,0px) !important;
-  filter: brightness(var(--ink-key-light,1)) drop-shadow(0 var(--ink-key-shadow,0px) 1px #593b2440) !important;
-  transition: none !important;
-  will-change: scale,translate,filter;
+body .ink-key-response:is(.ink-quick-btn,.ink-nav-center,.ink-tab,.ink-person-gear-slot) > .ink-badge {
+  scale:var(--ink-key-scale,1)!important;
+  translate:0 var(--ink-key-y,0px)!important;
 }
-.ink-key-hit { display: none !important; }
-.ink-key-response > .ink-key-hit {
-  position: absolute !important; inset: 0 !important; z-index: 20;
-  display: block !important; opacity: 0 !important; margin: 0 !important;
-  padding: 0 !important; border: 0 !important; pointer-events: auto;
-  scale: calc(1.05 / var(--ink-key-scale,1));
-  translate: 0 calc(-1 * var(--ink-key-y,0px) / var(--ink-key-scale,1));
-  touch-action: inherit;
+body .ink-key-response > .ink-key-hit {
+  display:block!important;position:absolute!important;inset:0!important;z-index:25;
+  margin:0!important;padding:0!important;border:none!important;border-radius:inherit;
+  overflow:hidden;pointer-events:none!important;clip-path:inherit;
+}
+body .ink-key-hit > .ink-key-dot {
+  display:block;position:absolute;pointer-events:none!important;
+  mask: center / 100% 100% no-repeat;opacity:0;
+}
+.ink-tab-anchor {position:relative}
+body .ink-tab-brush {
+  position:absolute!important;left:0;top:0;width:100px;height:5px;pointer-events:none!important;
+  background:var(--ui-underline) center/100% 100% no-repeat;transform-origin:left center;z-index:2;
+}
+body .ink-bottom-dock .ink-tab.ink-tab--active::after,
+body .ink-bottom-dock .ink-nav-center.is-pressed::after {
+  content:'';display:block;position:absolute;inset:auto 9% 0;width:82%;height:5px;
+  background:var(--ui-underline) center/100% 100% no-repeat;
+  box-shadow:none;border:0;border-radius:0;pointer-events:none;opacity:var(--nav-brush-opacity,1);transform:none;
+  animation:none;transition:none;
 }
 .ink-surface-managed { animation: none !important; }
 [data-ink-entering="page"] { will-change: transform, opacity; }
@@ -5633,9 +5633,6 @@ html[data-ink-motion='reduce'] .ink-result-wash {
   transition: transform 0.06s ease, opacity var(--motion-quick) var(--ease-ink);
 }
 
-.ink-nav-center:active:not(:disabled) {
-  transform: scale(0.95);
-}
 
 .ink-nav-center:disabled {
   opacity: 0.48;
@@ -5859,9 +5856,6 @@ html[data-ink-motion='reduce'] .ink-result-wash {
   touch-action: manipulation;
 }
 
-.ink-offline-modal-btn:active {
-  transform: scale(0.98);
-}
 
 /* ===== 分卷 tab：水彩器物 icon ＋ 上方文字 ===== */
 
@@ -5927,9 +5921,6 @@ html[data-ink-motion='reduce'] .ink-result-wash {
   opacity: 1;
 }
 
-.ink-tabs .ink-tab:active .ink-tab-icon {
-  transform: scale(0.94);
-}
 
 /* ===== 頂欄版式「框承其名」無框版：左名字、右氣血內力同一行；下面金屬線行放 両／疲勞度／威望／設定。
    日後搵到啱嘅框圖，只需俾 .ink-vitals-meters--bare 加 background-image 同 padding 就裝得入 ===== */
@@ -9280,9 +9271,6 @@ html[data-ink-motion='reduce'] .ink-hud-rating-gain { animation: none; }
   transition: transform 0.08s ease;
 }
 
-.ink-quick-btn:active .ink-quick-icon {
-  transform: scale(0.92);
-}
 
 .ink-quick-btn:first-child .ink-quick-icon {
   background: radial-gradient(circle at 35% 30%, #fff4e8, #e9c9a8 75%);
@@ -9774,9 +9762,6 @@ html[data-ink-motion='reduce'] .ink-hud-rating-gain { animation: none; }
   transition: transform 0.08s ease;
 }
 
-.ink-gacha-tool:active .ink-icon {
-  transform: scale(0.92);
-}
 
 .ink-gacha-tool.is-on span {
   color: var(--stage-gold);

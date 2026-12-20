@@ -103,7 +103,6 @@ body .scroll-shell--live .ink-panel.ink-live{
 .live-tabs{display:flex;gap:2px;padding:0 7px;border-bottom:1px solid #aa8c633d}
 .ink-live .live-tabs button,.chat-sheet .live-tabs button{position:relative;flex:1;height:44px;font-size:16px;font-weight:700}
 .ink-live .live-tabs button[aria-selected=true],.chat-sheet .live-tabs button[aria-selected=true]{color:#9d2d21;background:linear-gradient(transparent,#bf391312)}
-.live-tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:0;left:9%;width:82%;height:4px;background:url('/ink/art/ui/brush-btn-cinnabar.webp') center/100% 100%}
 .live-tabs sup{position:absolute;right:-2px;top:1px;border-radius:16px;background:#ab3024;color:white;padding:1px 4px;font:700 10px/13px sans-serif}
 .ink-live .live-log-wrap{position:relative;flex:1;min-height:0;background:linear-gradient(#b4c8b328,transparent 45%,#cfb17912)}
 .ink-live .live-chat{position:absolute;inset:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;padding:8px 12px 14px}

@@ -73,7 +73,6 @@ function applyBusGains() {
 function getAC(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!sfxAudible() && !musicAudible()) return null;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return null;
 
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

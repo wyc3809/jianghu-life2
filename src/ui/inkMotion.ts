@@ -9,6 +9,7 @@
  * 設計見 docs/architecture/adr-004-anime-js-ui-motion.md。
  */
 import { animate, splitText, stagger, type JSAnimation } from 'animejs';
+import { inkArtUrl } from './inkAssets';
 import { watchVisualActivity } from './visualActivity';
 
 const enteringSurfaces = new WeakMap<HTMLElement, () => void>();
@@ -46,10 +47,13 @@ export function inkSurfaceIn(target: HTMLElement | null, kind: 'page' | 'sheet' 
 
 export type InkPressResponse = { release: () => void; cancel: () => void };
 const pressResponses = new WeakMap<HTMLElement, InkPressResponse>();
-const PRESS_VARS = ['--ink-key-scale','--ink-key-y','--ink-key-light','--ink-key-shadow','position'] as const;
+const PRESS_VARS = ['--ink-key-scale','--ink-key-y','--ink-key-light','--ink-key-sat','position'] as const;
+type PressOptions = {scale:number; dot:boolean; point?:{x:number;y:number}; dark?:boolean};
+export function inkDotUrl(){ return inkArtUrl('art/ui/ink-dot.webp'); }
 
-/** 壓下／放手分開播，獨立CSS縮放不覆蓋原定位；快速點按仍有完整短回彈。 */
-export function inkControlPress(target: HTMLElement, onSettled: () => void = () => {}): InkPressResponse {
+/** 墨跡同回彈各自計時，最後一個完成先回收按鍵狀態。 */
+export function inkControlPress(target: HTMLElement, onSettled: () => void = () => {},
+  options: PressOptions = {scale:.92,dot:false}): InkPressResponse {
   pressResponses.get(target)?.cancel();
   if (motionReduced() || document.hidden) {
     let settled = false;
@@ -57,46 +61,75 @@ export function inkControlPress(target: HTMLElement, onSettled: () => void = () 
     return { release: finish, cancel: finish };
   }
   const previous = PRESS_VARS.map(name => [name,target.style.getPropertyValue(name),target.style.getPropertyPriority(name)] as const);
-  // 透明命中層反向補償外觀縮放，保留原生按鈕click；不包裹或重排既有子元素。
-  let hit = target.querySelector<HTMLElement>(':scope > .ink-key-hit');
-  if (!hit) {
-    hit = document.createElement('span'); hit.className = 'ink-key-hit'; hit.setAttribute('aria-hidden','true');
-    target.appendChild(hit);
-  }
-  if (getComputedStyle(target).position === 'static') target.style.setProperty('position','relative');
-  let animation: JSAnimation | null = null, stopped = false, released = false;
+  const style = getComputedStyle(target);
+  const rect = options.dot ? target.getBoundingClientRect() : null;
+  const rgb = style.backgroundColor?.match(/[\d.]+/g)?.map(Number);
+  const dark = options.dark || (rgb && (rgb[3]??1)>.5 && rgb[0]*.3+rgb[1]*.59+rgb[2]*.11<145);
+  const scale = options.scale;
+  if (style.position === 'static') target.style.setProperty('position','relative');
+  const layer = document.createElement('span');
+  layer.className = 'ink-key-hit';
+  layer.setAttribute('aria-hidden','true');
+  target.appendChild(layer);
+  let animation: JSAnimation | null = null, bloom: JSAnimation | null = null;
+  let stopped = false, released = false, bounced = false;
   let unwatch = () => {};
   const stop = () => {
     if (stopped) return;
-    stopped = true; animation?.revert(); unwatch();
+    stopped = true; animation?.cancel(); bloom?.cancel(); layer.remove(); unwatch();
     for (const [name,value,priority] of previous) {
       if (value) target.style.setProperty(name,value,priority); else target.style.removeProperty(name);
     }
     target.classList.remove('ink-key-response'); delete target.dataset.inkPress;
     pressResponses.delete(target); onSettled();
   };
+  if (rect && rect.width && rect.height) {
+    const dot = document.createElement('span');
+    dot.className = 'ink-key-dot';
+    const size = Math.min(155,Math.max(44,Math.min(rect.width,rect.height)*1.38))*(scale===.9?1.45:1);
+    const x = options.point ? options.point.x-rect.left : rect.width/2;
+    const y = options.point ? options.point.y-rect.top : rect.height/2;
+    Object.assign(dot.style,{left:x-size/2+'px',top:y-size/2+'px',width:size+'px',height:size+'px',
+      backgroundColor:dark?'#fff9e9':'#241b14', maskImage:'url("'+inkDotUrl()+'")'});
+    layer.appendChild(dot);
+    bloom = animate(dot,{scale:[.2,1.6],opacity:[.35,0],duration:420,ease:'linear',
+      onComplete:()=>{dot.remove();bloom=null;if(bounced)stop();}});
+  }
   const response: InkPressResponse = { cancel: stop, release: () => {
     if (stopped || released) return;
     released = true; animation?.cancel(); target.dataset.inkPress = 'release';
-    // 短按亦先到壓低位置，畫面回饋不等待或重發真正click。
+    const frames = (first:number|string,peak:number|string,end:number|string) =>
+      [{to:first,duration:25},{to:peak,duration:110},{to:end,duration:105}];
     animation = animate(target, {
-      '--ink-key-scale': [{to:.94,duration:25},{to:1.022,duration:110},{to:1,duration:105}],
-      '--ink-key-y': [{to:'2px',duration:25},{to:'-1px',duration:110},{to:'0px',duration:105}],
-      '--ink-key-light': [{to:.9,duration:25},{to:1.035,duration:110},{to:1,duration:105}],
-      '--ink-key-shadow': [{to:'0px',duration:25},{to:'3px',duration:110},{to:'0px',duration:105}],
-      ease: 'outCubic', onComplete: stop,
+      ...(scale===1 ? {} : {
+        '--ink-key-scale': frames(scale,1.03,1),
+        '--ink-key-y': frames('2px','-1px','0px'),
+      }),
+      '--ink-key-light': frames(.88,1,1),
+      '--ink-key-sat': frames(1.1,1,1),
+      ease:'outCubic', onComplete:()=>{bounced=true;if(!bloom)stop();},
     });
   }};
   target.classList.add('ink-key-response'); target.dataset.inkPress = 'down';
-  for (const [name,value] of [['--ink-key-scale','1'],['--ink-key-y','0px'],['--ink-key-light','1'],['--ink-key-shadow','0px']]) target.style.setProperty(name!,value!);
+  for (const name of PRESS_VARS.slice(0,-1)) target.style.setProperty(name,name==='--ink-key-y'?'0px':'1');
   pressResponses.set(target,response);
   animation = animate(target, {
-    '--ink-key-scale': .94, '--ink-key-y': '2px', '--ink-key-light': .9,
-    duration: 55, ease: 'outQuad',
+    ...(scale===1 ? {} : {'--ink-key-scale':scale,'--ink-key-y':'2px'}),
+    '--ink-key-light':.88,'--ink-key-sat':1.1,
+    duration:80,ease:'outQuad',
   });
   unwatch = watchVisualActivity(active => { if (!active) stop(); }, { reduced: true });
   if (stopped) unwatch();
   return response;
+}
+
+export function inkTabSlide(line:HTMLElement,x:number,y:number,width:number,first:boolean){
+  const dest={x,y,scaleX:width/100};
+  if(first||motionReduced()||document.hidden){
+    line.style.transform='translateX('+x+'px) translateY('+y+'px) scaleX('+dest.scaleX+')';
+    return null;
+  }
+  return animate(line,{...dest,duration:260,ease:'outCubic'});
 }
 
 /** 節奏（毫秒）：同 CSS --motion-* 對齊 */
@@ -129,10 +162,11 @@ function list(t: Els): Element[] {
 }
 
 /** 受擊／扣血：左右震幾下 */
-export function inkShake(target: El, px = 4, duration: number = 320): JSAnimation | null {
+export function inkShake(target: El, px = 4, duration: number = 320, onComplete?: () => void): JSAnimation | null {
   if (!target || motionReduced()) return null;
   return animate(target, {
     x: [0, -px, px, -px * 0.6, px * 0.4, 0],
+    ...(onComplete ? {onComplete} : {}),
     duration,
     ease: INK_EASE.soft,
   });
@@ -256,11 +290,12 @@ export function inkCardIn(target: El): JSAnimation | null {
 /** 導航圖示：跳一跳、擺一擺 */
 export function inkHop(target: El): JSAnimation | null {
   if (!target || motionReduced()) return null;
+  const button = target.parentElement;
+  if (button) animate(button, {'--nav-brush-opacity':[0,1],duration:260,ease:'outCubic',
+    onComplete:()=>button.style.removeProperty('--nav-brush-opacity')});
   return animate(target, {
-    y: [0, -7, 0],
-    rotate: [0, -8, 0],
-    scale: [1, 1.14, 1],
-    duration: INK_MS.slow,
+    y: [0, -4, 0],
+    duration: 300,
     ease: INK_EASE.soft,
   });
 }

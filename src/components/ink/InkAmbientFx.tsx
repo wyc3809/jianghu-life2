@@ -2,7 +2,7 @@
  * 環境特效畫布（玩家 2026-10-10：「場景會動」＋「墨韻粒子」）。
  *
  * - `mode="scene"`：疊喺主畫面演武台上面——兩層流雲＋季節粒子（春花瓣、夏雨絲、秋落葉、冬雪）。
- * - `mode="ink"`：全畫面——左右邊墨點飄升、墨暈開。點按回饋獨立由InkTapFx處理。
+ * - `mode="ink"`：全畫面——左右邊墨點飄升、墨暈開。點按回饋由 pressFeedback 處理。
  *
  * 只畫位圖（`public/ink/art/fx/`，`scripts/art/build_ink_fx.py`），唔用 SVG；
  * 粒子邏輯喺 `src/fx/ambient/particles.ts`。唔攔截點擊（pointer-events: none）；
