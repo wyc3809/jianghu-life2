@@ -196,7 +196,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
      <button type="button" className="online-frame" onClick={()=>setPeersOpen(true)}>此地 {hereOnline} 人在線</button>
     </div>
     {legacy&&<p className="live-room-warn">頻道功能待伺服器更新，暫時只開放江湖公頻。</p>}
-    {myRoom.wild&&<p className="live-room-warn">身處野外：同頻道俠客可以向你出手，你亦可以挑戰他人。勝負只影響名次，不受傷、不掉裝。離線後你嘅影子會留喺此地，照樣可以被挑戰。</p>}
+    {myRoom.wild&&<p className="live-room-warn">身處野外：同頻道俠客可以向你出手，你亦可以挑戰他人。勝負只影響名次，不受傷、不掉裝。離線後，你的影子仍留在此地，同樣可被挑戰。</p>}
    </div>
    {bandit&&<section className={`live-bandit${bandit.defeated?' is-down':''}`} aria-label="頻道山賊">
     <header><strong>{bandit.name}</strong><small>{bandit.defeated?`已被擊退 · ${clock(bandit.nextSpawnAt)} 再現`:`${bandit.fighters} 人圍剿 · ${clock(bandit.nextSpawnAt)} 前未倒便逃走`}</small></header>
@@ -230,7 +230,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    <div className="live-quick">{QUICK_LINES.map(line=><button key={line} type="button" className="online-frame" disabled={pending||!channel} onClick={()=>{setQuickOpen(false);void send(line);}}>{line}</button>)}</div>
   </InkPersonSheet>}
   {rooms&&me&&<InkPersonSheet title="換頻道" onClose={()=>setRooms(false)}>
-   <p className="live-room-note">頻道即江湖地點。標明「野外」的頻道可以開紅，在線銀兩 ×{WILD_SILVER_MUL}、修為 ×{WILD_XP_MUL}（同遊頁開著時）；離線後影子會留喺野外，照樣可以被挑戰，想避戰就先回安全頻道。</p>
+   <p className="live-room-note">頻道即江湖地點。標明「野外」的頻道可以開紅，在線銀兩 ×{WILD_SILVER_MUL}、修為 ×{WILD_XP_MUL}（同遊頁開著時）；離線後影子仍留在野外，同樣可被挑戰，想避戰請先返回安全頻道。</p>
    <div className="live-room-scroll">{[false,true].map(wild=><section key={String(wild)} className="live-room-group"><h3>{wild?'野外（可開紅）':'安全'}</h3>
     {LIVE_ROOMS.filter(r=>r.wild===wild).map(r=>{const count=peers.filter(p=>roomOf(p)===r.id&&p.online).length,locked=myTier<r.minTier,current=r.id===myRoom.id;
      return <button key={r.id} type="button" className={`live-room-row${current?' is-current':''}`} disabled={pending||current||locked}
