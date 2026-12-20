@@ -22,7 +22,9 @@ export interface OnlinePlayer {
   topFourWon?: boolean;
   /** 營運補發付費玉石累計（帳戶按高水位接收） */
   paidJadeGrantTotal?: number;
-  /** 同遊：已加入、舊開紅旗（2026-11-30 起改由野外頻道決定）、所在頻道（data/redesign/liveRoomParams.ts） */
+  wild?: import('../core/online/wild').Wild;
+  wildShield?: number;
+  raids?: { day:string; ids:string[] };
   live?: { joined: boolean; red: boolean; room?: string };
   jadeDay?: { day: string; attackWins: number; defendWins: number; opponents: string[] };
   /** 多人賽季（core/online/season.ts）：本季分數同最高段 */
@@ -36,7 +38,7 @@ export interface OnlinePlayer {
 }
 /** 江湖快報一條：seq 遞增，前端按高水位顯示未睇過嘅 */
 export interface OnlineNews { seq: number; at: number; text: string; kind: 'duel' | 'revenge' | 'bandit' | 'season'; who?: OnlineAccountId[] }
-export interface OnlineBanditReward { seq: number; room: string; name: string; rank: number; damage: number; silver: number; xpSec: number }
+export interface OnlineBanditReward { seq: number; room: string; name: string; rank: number; damage: number; silver: number; xpSec: number; wildXp?: number }
 /** 野外頻道山賊（core/online/bandit.ts） */
 export interface OnlineBandit {
   room: string;

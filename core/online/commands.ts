@@ -89,12 +89,15 @@ export function startOnlineBattle(world: OnlineWorld, now: number, attacker: str
   if(a.busy||b.busy)throw new OnlineError(409,'其中一方仍在交戰，請稍後再試。');
   // 復仇（第 104 項第二期）：唔受對方戰敗保護同頻道限制
   if(!revenge&&b.protectedUntil>now)throw new OnlineError(409,'對方正受戰敗保護。');
-  // 同遊出手（2026-11-30 第 105 項）：雙方要身處同一個野外頻道，唔再睇開紅掣
+  if(red&&!revenge){
+    if(!a.wild||!b.wild||!a.live?.red||!b.live?.red)throw new OnlineError(409,'雙方都要先開紅。');
+    if((a.wildShield??0)>now||(b.wildShield??0)>now)throw new OnlineError(409,'戰敗保護期間不能交手。');
+  }
   if(red&&!revenge&&(!a.live?.joined||!b.live?.joined||liveRoom(a.live.room).id!==liveRoom(b.live.room).id||!liveRoom(a.live.room).wild))throw new OnlineError(409,'雙方須身處同一個野外頻道，才可以出手。');
   const result=simulateOnlineBattle(rankedCharacter(a),rankedCharacter(b),entropy.seed),battleId=entropy.battleId;
   const hitCount=result.forward.rounds.reduce((n,r)=>n+r.hits.length,0);
   const startedAt=red?now+1200:now;
-  a.protectedUntil=0;a.busy=b.busy=battleId;
+  a.protectedUntil=(a.wildShield??0)>now?a.wildShield!:0;a.busy=b.busy=battleId;
   world.battles.push({id:battleId,attacker,defender,winner:result.winner===0?attacker:result.winner===1?defender:null,
     startedAt,endsAt:startedAt+(red?Math.min(45000,6000+hitCount*1500):ONLINE_TEST.battleMs),settledAt:null,
     ...(red?{mode:'red' as const,hitMs:1500}:{}),...(revenge?{revenge:true}:{}),before:{[attacker]:a.rank,[defender]:b.rank},after:null,

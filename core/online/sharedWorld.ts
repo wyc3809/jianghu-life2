@@ -10,6 +10,7 @@ import { createOnlineFixture } from './fixtures';
 import { settleOnlineWorld } from './rules';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { combatRating } from '../life/combatRating';
+import { emptyWild, payWild } from './wild';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, WILD_SHADOW, liveRoom } from '@data/redesign/liveRoomParams';
 import { recentNews } from './news';
 import { liveEnemy, seasonBoard, seasonTierIndex } from './season';
@@ -30,7 +31,7 @@ export interface SharedRepository {
   /** 世界、戰報及收據喺同一Postgres交易CAS提交。 */
   save(state: SharedWorld, expected: number, battles: OnlineBattle[], receipt: WorldReceipt | null): Promise<boolean>;
 }
-const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'red', 'attack', 'room', 'revenge', 'bandit', 'titles']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
+const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'wildClaim', 'red', 'attack', 'room', 'revenge', 'bandit', 'titles']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
 const empty = z.object({}).strict();
 const registration = z.object({ name: z.string().trim().min(1).max(12).regex(/^[\p{L}\p{N}·]+$/u) }).strict();
 
@@ -83,6 +84,10 @@ export class SharedWorldService {
           else delete me.character.flags[field];
         }
       }
+      if(!me.wild && (input.action==='liveEnter'||me.live?.joined)){
+        me.wild=emptyWild();
+        if(me.live)me.live.red=false;
+      }
       if(input.action==='liveEnter')me.live={joined:true,red:me.live?.red??false,room:me.live?.room??LIVE_SAFE_ROOM};
       if(input.action==='liveLeave'){empty.parse(data);if(me.busy)throw new OnlineError(409,'交手結束後才可退出同遊。');me.live={joined:false,red:false};}
       if(input.action==='liveHeartbeat'&&!me.live?.joined)throw new OnlineError(409,'請先加入同遊江湖。');
@@ -122,14 +127,21 @@ export class SharedWorldService {
         return sharedSnapshot(world,user,now,reports,confirmed);
       }
       let result: unknown, receipt: WorldReceipt | null = null;
-      if (input.action === 'challenge' || input.action === 'claim' || input.action === 'loadout'||input.action==='red'||input.action==='attack'||input.action==='room'||input.action==='revenge'||input.action==='bandit') {
-        const command = input.action==='bandit'?z.object({requestId:z.string().uuid()}).strict().parse(data):input.action==='revenge'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):input.action==='room'?z.object({requestId:z.string().uuid(),room:z.enum(LIVE_ROOMS.map(r=>r.id) as [string,...string[]])}).strict().parse(data):input.action==='red'?z.object({requestId:z.string().uuid(),enabled:z.boolean()}).strict().parse(data):input.action==='attack'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):parseOnlineCommand(input.action, data), signature = JSON.stringify({ action: input.action, ...command });
+      if (input.action === 'challenge' || input.action === 'claim' || input.action === 'loadout'||input.action==='red'||input.action==='attack'||input.action==='room'||input.action==='revenge'||input.action==='bandit'||input.action==='wildClaim') {
+        const command = input.action==='bandit'||input.action==='wildClaim'?z.object({requestId:z.string().uuid()}).strict().parse(data):input.action==='revenge'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):input.action==='room'?z.object({requestId:z.string().uuid(),room:z.enum(LIVE_ROOMS.map(r=>r.id) as [string,...string[]])}).strict().parse(data):input.action==='red'?z.object({requestId:z.string().uuid(),enabled:z.boolean()}).strict().parse(data):input.action==='attack'?z.object({requestId:z.string().uuid(),target:z.string().uuid()}).strict().parse(data):parseOnlineCommand(input.action, data), signature = JSON.stringify({ action: input.action, ...command });
         const old = await this.repo.receipt(user, command.requestId);
         if (old) {
           if (compatibleReceiptInput(old.input) !== signature) throw new OnlineError(409, '同一指令編號不可變更內容。');
           result = old.result;
         } else {
-          if(input.action==='bandit'){
+          if(input.action==='wildClaim'){
+            if(!me.live?.joined||me.busy||!me.wild)throw new OnlineError(409,'請在交手結束後領取。');
+            const {silver,xp,jade}=me.wild;
+            if(!silver&&!xp&&!jade)throw new OnlineError(409,'尚未有可領取的收益。');
+            result={silver,xp,jade};
+            payWild(world,me,{silver,xp,jade},'野外所得');
+            me.wild={...emptyWild(),offline:me.wild.offline};
+          }else if(input.action==='bandit'){
             // 頻道山賊：同頻道共用一條血，每人五分鐘一擊
             if(me.busy)throw new OnlineError(409,'交手結束後才可出手。');
             try{result=strikeBandit(world,now,user,(entropy.seed>>>0)/2**32);}
@@ -148,9 +160,11 @@ export class SharedWorldService {
             if(!me.live?.joined)throw new OnlineError(409,'請先加入同遊江湖。');
             if(me.busy)throw new OnlineError(409,'交手結束後才可換頻道。');
             if((me.character.cultivation?.tier??0)<next.minTier)throw new OnlineError(409,`境界未到，未能前往${next.name}。`);
+            if(!next.wild)me.live.red=false;
             me.live.room=next.id;result={ok:true,room:next.id};
           }else if(input.action==='red'){
             if(!me.live?.joined||me.busy)throw new OnlineError(409,'此刻無法更改開紅狀態。');
+            if(!liveRoom(me.live.room).wild)throw new OnlineError(409,'請先前往野外。');
             me.live.red=z.object({enabled:z.boolean()}).parse(data).enabled;result={ok:true};
           }else if(input.action==='attack'){
             const target=z.object({target:z.string().uuid()}).parse(data).target;
@@ -201,7 +215,7 @@ function peerPower(character: LifeCharacter): number | undefined {
 /** 只回傳自己戰報／收據及其他玩家可公開嘅身份與排名。 */
 export function sharedSnapshot(world: OnlineWorld, user: string, now: number, battles: OnlineBattle[], confirmedRequests: string[]): OnlineSnapshot {
   return structuredClone({ serverNow: now, revision: world.revision, me: { ...world.players[user], rankOneEarned: world.players[user].rankOneEarned === true, topFourWon: holdsTopFour(world.players[user]) }, population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now), bandit: banditView(world, user, now), news: recentNews(world),
-    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: onlineTitleLabels(rankedCharacter(p)), live:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
+    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: onlineTitleLabels(rankedCharacter(p)), live:p.live&&!p.wild?{...p.live,red:false}:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
     liveBattles: world.battles.filter(b=>b.mode==='red').map(b=>({id:b.id,attacker:b.attacker,defender:b.defender,startedAt:b.startedAt,endsAt:b.endsAt,names:[b.characters[b.attacker].name,b.characters[b.defender].name]})),
     battles: [...world.battles.filter(b=>b.attacker===user||b.defender===user),...battles].filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i), confirmedRequests, params: { protectionMs: ONLINE_TEST.protectionMs, onlineSilverPerMinute: ONLINE_TEST.onlineSilverPerMinute, offlineSilverPerMinute: ONLINE_TEST.offlineSilverPerMinute, offlineCapMs: ONLINE_TEST.offlineCapMs },
   });

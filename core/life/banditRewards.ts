@@ -4,7 +4,7 @@
  */
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import type { OnlineBanditReward } from '@interfaces/online';
-import { grantActiveCultivation } from './cultivation';
+import { addCultivationXp, grantActiveCultivation } from './cultivation';
 
 export function claimBanditRewards(state: LifeGameState, rewards: readonly OnlineBanditReward[] | undefined): string[] {
   const c = state.character;
@@ -16,6 +16,11 @@ export function claimBanditRewards(state: LifeGameState, rewards: readonly Onlin
     c.flags.bandit_reward_seq = r.seq;
     const silver = Math.max(0, Math.floor(r.silver));
     c.money += silver;
+    if (r.wildXp!==undefined) {
+      const gain=addCultivationXp(state,r.wildXp);
+      lines.push(r.name+' · 銀兩＋'+silver+'、修為＋'+(gain.toXp+gain.toReserve));
+      continue;
+    }
     const xp = grantActiveCultivation(state, Math.max(0, r.xpSec));
     lines.push(`合力擊退${r.name}（傷害第 ${r.rank} 名）：銀兩＋${silver}、修為＋${xp.toLocaleString('zh-Hant')}。`);
   }

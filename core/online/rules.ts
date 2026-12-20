@@ -1,3 +1,4 @@
+import { accrueWild, plunder } from './wild';
 import { topFour } from './rankTitles';
 import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
@@ -19,6 +20,7 @@ export function accrueOnlineRewards(p: OnlinePlayer, now: number): void {
   if (now <= p.rewardAt) return;
   const onlineMs = Math.max(0, Math.min(now, p.onlineUntil) - p.rewardAt);
   const offlineMs = now - p.rewardAt - onlineMs;
+  accrueWild(p,onlineMs,offlineMs);
   const allowed = Math.min(offlineMs, Math.max(0, ONLINE_TEST.offlineCapMs - p.offlineAccruedMs));
   // 同遊身處野外頻道：在線銀兩 ×WILD_SILVER_MUL（2026-11-30 第 105 項）；離線部分照舊
   const wildMul = p.live?.joined && liveRoom(p.live.room).wild ? WILD_SILVER_MUL : 1;
@@ -34,7 +36,7 @@ export function accrueOnlineRewards(p: OnlinePlayer, now: number): void {
 
 /** 逾期戰鬥只結算一次；較低名次勝出先交換，唔改人生血量／內力或傷勢。 */
 export function settleOnlineWorld(world: OnlineWorld, now: number): void {
-  for (const p of Object.values(world.players)) { accrueOnlineRewards(p, now); ensureSeason(p, now); }
+
   for (const battle of world.battles) {
     if (battle.settledAt !== null || battle.endsAt > now) continue;
     if (battle.winner) {
@@ -44,7 +46,11 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
       if (topFour(winner.rank)) winner.topFourWon = true;
       if (!topFour(loser.rank)) loser.topFourWon = false;
       if (winner.rank === 1) winner.rankOneEarned = true;
-      loser.protectedUntil = battle.endsAt + ONLINE_TEST.protectionMs;
+      loser.protectedUntil = Math.max(loser.protectedUntil,battle.endsAt + ONLINE_TEST.protectionMs);
+      if (battle.mode==='red'&&!battle.revenge) {
+        accrueOnlineRewards(loser,battle.endsAt);
+        plunder(world,winner,loser,battle.endsAt);
+      }
       // 賽季段位（第 104 項第二期）：按結算時段位計分；復仇贏分 ×1.5
       ensureSeason(winner, battle.endsAt); ensureSeason(loser, battle.endsAt);
       const wt = seasonTierIndex(winner.season!.points), lt = seasonTierIndex(loser.season!.points);
@@ -79,4 +85,5 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
     battle.after = { [battle.attacker]: world.players[battle.attacker].rank, [battle.defender]: world.players[battle.defender].rank };
     battle.settledAt = battle.endsAt;
   }
+  for (const p of Object.values(world.players)) { accrueOnlineRewards(p, now); ensureSeason(p, now); }
 }

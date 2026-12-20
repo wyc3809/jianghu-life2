@@ -401,3 +401,22 @@ export function inkCourtyardLeaves(layer: HTMLElement | null, near: boolean) {
   }, { element: layer, reduced: true, dialogs: true, covered: true });
   return () => { stop(); loop.revert(); };
 }
+
+/** 同遊實景微風輕拂，腳底與名牌留在原位。 */
+export function inkRidgeWind(root:HTMLElement){
+  const figures=[...root.querySelectorAll<HTMLElement>('.ridge-player canvas')];
+  const loops=figures.map((figure,i)=>animate(figure,{
+    skewX:[-.23,.23,-.23],duration:3900+i*410,ease:'inOutSine',loop:true,autoplay:false,
+  }));
+  const stop=watchVisualActivity(active=>loops.forEach(loop=>active?loop.play():loop.pause()),{element:root,reduced:true,dialogs:true,covered:true});
+  return ()=>{stop();loops.forEach(loop=>loop.revert());};
+}
+
+export function inkRidgeStrike(root:HTMLElement,fromRight:boolean){
+  const fighters=root.querySelectorAll('img'),blade=root.querySelector('i');
+  const actor=fighters[fromRight?1:0];
+  if(!actor||!blade)return;
+  const lunge=animate(actor,{marginLeft:['0%',fromRight?'-6%':'6%','0%'],duration:560,ease:'outQuad'});
+  const flash=animate(blade,{opacity:[0,1,0],delay:80,duration:330});
+  return ()=>{lunge.revert();flash.revert();};
+}
