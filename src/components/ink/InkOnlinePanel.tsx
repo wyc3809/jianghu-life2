@@ -1,4 +1,5 @@
 import { rankTitleProof } from '../../ui/rankOneProof';
+import { tapTarget } from '../../ui/tapTarget';
 import { InkOnlineTitles } from './InkOnlineTitles';
 import { ONLINE_ATTACK_WIN_JADE, ONLINE_DAILY_WIN_LIMIT, ONLINE_DEFEND_WIN_JADE } from '@data/redesign/martialEconomyParams';
 import { inkSurfaceIn } from '../../ui/inkMotion';
@@ -31,7 +32,7 @@ const titles: Record<OnlineView, string> = { main: '同遊江湖', opponents: '�
 function timeLeft(until: number, now: number) { return Math.max(0, Math.ceil((until - now) / 1000)); }
 
 /** 第32項共用江湖／本機真服務入口；正式模式使用人物雲存檔及帳戶獎勵，本機測試仍然隔離。 */
-export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, onFocusChange, initialView='main', homeEntry=false }: { homeEntry?:boolean; initialView?:'main'|'live'; standalone?: boolean; onFocusChange?:(focused:boolean)=>void; onBack?: () => void; onPrepare?:()=>void }) {
+export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, onFocusChange, initialView='main', homeEntry=false, onOpenBoard }: { onOpenBoard?:()=>void; homeEntry?:boolean; initialView?:'main'|'live'; standalone?: boolean; onFocusChange?:(focused:boolean)=>void; onBack?: () => void; onPrepare?:()=>void }) {
   const [token, setToken] = useState(readToken);
   const [snapshot, setSnapshot] = useState<OnlineSnapshot | null>(null);
   const [error, setError] = useState('');
@@ -136,7 +137,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
     { id: 'rules', title: '對戰規則', icon: 'fan', hint: '排名換位 · 戰敗保護與收益' },
   ] as InkFeatureEntry<OnlineView>[]).filter(entry=>initialView!=='live'||!['live','guild','sectWar','opponents'].includes(entry.id));
   const openView = (next: OnlineView) => { setError(''); setNotice(''); if (next === 'loadout') openLoadout(); else setView(next); };
-  if(view==='live')return <Suspense fallback={<p role="status">正在走入茶樓……</p>}><LiveWorld backLabel={initialView==='live'?(homeEntry?'返回鎮居':'返回江湖'):'返回同遊江湖'} onBack={()=>initialView==='live'?onBack?.():setView('main')} onActivities={target=>setView(target)}/></Suspense>;
+  if(view==='live')return <Suspense fallback={<p role="status">正在走入茶樓……</p>}><LiveWorld backLabel={initialView==='live'?(homeEntry?'返回鎮居':'返回江湖'):'返回同遊江湖'} onBack={()=>initialView==='live'?onBack?.():setView('main')} onActivities={target=>target==='board'?onOpenBoard?.():setView(target)}/></Suspense>;
   if(view==='guild')return <Suspense fallback={<p role="status">正在步入聚義堂……</p>}><GuildWorld backLabel={initialView==='live'?'返回同遊江湖':'返回同遊江湖'} onBack={()=>setView(initialView)}/></Suspense>;
   if(view==='sectWar')return <Suspense fallback={<p role="status">正在翻開會武名冊……</p>}><SectWar onBack={()=>setView(initialView)} onPrepare={onPrepare}/></Suspense>;
   const content = <section className="ink-panel ink-online" aria-label="多人江湖" id="ink-online" ref={panelRef}>
@@ -169,7 +170,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
       {view === 'main' && <>
         <div className="online-self"><div><small>現世俠客 · {connected ? '在線' : '連線中斷'}</small><h3>{me.character.name}</h3>
           <p>外功 {duelArts.filter(id => getSkillDef(id)?.kind === 'external').length}／5 · 內功 {duelArts.some(id=>getSkillDef(id)?.kind==='internal') ? 1 : 0}／1 · 身法 {duelArts.some(id=>getSkillDef(id)?.kind==='qinggong') ? 1 : 0}／1</p></div>
-          <div className="online-rank"><small>江湖排名</small><strong data-my-rank={me.rank}>{me.rank}<small>名</small></strong></div>
+          <div className="online-rank" {...(onOpenBoard ? tapTarget(onOpenBoard, `江湖排名 ${me.rank}，查看江湖榜`) : {})}><small>江湖排名</small><strong data-my-rank={me.rank}>{me.rank}<small>名</small></strong></div>
           {me.busy ? <p role="status">雙方交手中，正在結算戰報……</p> : me.protectedUntil > now && <p className="online-protected">戰敗保護 · 約 {timeLeft(me.protectedUntil, now)} 秒</p>}
         </div>
         <InkFeatureMenu label="同遊江湖功能" entries={entries} onOpen={openView} />

@@ -13,7 +13,6 @@ type Props = {
   onClose: () => void;
   /** 混音設定改咗（遙測用） */
   onAudioChange?: (mix: AudioMix) => void;
-  onOpenBoard: () => void;
   onReviewGuide?: () => void;
 };
 
@@ -74,7 +73,6 @@ export function InkSettingsPanel({
   open,
   onClose,
   onAudioChange,
-  onOpenBoard,
   onReviewGuide,
 }: Props) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -171,7 +169,7 @@ export function InkSettingsPanel({
           {onReviewGuide && <button type="button" className="ink-btn ink-btn--quiet" onClick={onReviewGuide}>顯示目前提示</button>}
         </section>
         {(import.meta.env.DEV || import.meta.env.VITE_CHARACTER_RIG_LAB === '1') && <section className="ink-settings-block" aria-label="動畫內測"><button className="ink-btn ink-btn--quiet" onClick={()=>location.assign(`${import.meta.env.BASE_URL}?spine-lab=1`)}>角色動畫驗收</button></section>}
-        <InkCloudSection onOpenBoard={onOpenBoard} />
+        <InkCloudSection />
         </div>
 
         <footer className="ink-settings-foot">

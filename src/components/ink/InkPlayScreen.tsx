@@ -1,4 +1,5 @@
 import { rankTitleProof } from '../../ui/rankOneProof';
+import { tapTarget } from '../../ui/tapTarget';
 import { hpScale, hpView, scaleHpText } from '@core/life/hpView';
 import { buildLifeSummary } from '@core/life/summary';
 import { InkWorldBossPanel } from './InkWorldBossPanel';
@@ -688,12 +689,13 @@ export function InkPlayScreen({ state }: Props) {
                 />
               )}
               {leadTitle && (
-                <span className={`ink-name-title ${titleTierColorClass(leadTitle.tier)}`}>
+                <span className={`ink-name-title ${titleTierColorClass(leadTitle.tier)}`}
+                  {...tapTarget(() => { setTab('person'); setPersonView('titles'); }, `稱號 ${leadTitle.label}，查看稱號`)}>
                   {leadTitle.label}
                 </span>
               )}
             </h2>
-            <div className="ink-hud-rating">
+            <div className="ink-hud-rating" {...tapTarget(() => { setTab('person'); setPersonView('combat'); }, `戰力 ${rating.toLocaleString('zh-Hant')}，查看戰力詳解`)}>
               <span className="ink-hud-rating-label">戰力</span>
               <strong className="ink-hud-rating-value">{rating.toLocaleString('zh-Hant')}</strong>
               <span className="ink-hud-rating-status" role="status" aria-atomic="true">
@@ -772,10 +774,6 @@ export function InkPlayScreen({ state }: Props) {
           ? () => { resumeCoach(); setSettingsOpen(false); setTab('home'); } : undefined}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        onOpenBoard={() => {
-          setSettingsOpen(false);
-          setBoardOpen(true);
-        }}
         onAudioChange={(m) => {
           track('audio_mute_toggle', { muted: !m.sfxOn && !m.musicOn });
         }}
@@ -880,9 +878,9 @@ export function InkPlayScreen({ state }: Props) {
       )}
 
       {tab === 'jianghu' && !combat && !eventFocus && <div className="ink-jianghu-view" ref={jianghuRef} data-jianghu-entry={jianghuEntry}>
-        {jianghuView === 'main' ? <InkJianghuHub online={Boolean(InkOnlinePanel)} onOpen={view=>{setOnlineFromHome(false);setJianghuView(view);}} onBack={() => setTab('home')} />
+        {jianghuView === 'main' ? <InkJianghuHub online={Boolean(InkOnlinePanel)} onOpen={view=>{if(view==='board'){setBoardOpen(true);return;}setOnlineFromHome(false);setJianghuView(view);}} onBack={() => setTab('home')} />
           : jianghuView === 'online' && InkOnlinePanel ? <Suspense fallback={<p role="status">正在翻開江湖名冊……</p>}>
-            <InkOnlinePanel key={onlineFromHome?'home-live':'map-online'} initialView="live" homeEntry={onlineFromHome} onFocusChange={setOnlineFocused} onBack={() => onlineFromHome?setTab('home'):setJianghuView('main')} onPrepare={()=>{setPersonPreset('duel');setRequestedArt(null);setTab('person');setPersonView('skills');}} />
+            <InkOnlinePanel key={onlineFromHome?'home-live':'map-online'} initialView="live" homeEntry={onlineFromHome} onOpenBoard={() => setBoardOpen(true)} onFocusChange={setOnlineFocused} onBack={() => onlineFromHome?setTab('home'):setJianghuView('main')} onPrepare={()=>{setPersonPreset('duel');setRequestedArt(null);setTab('person');setPersonView('skills');}} />
           </Suspense> : jianghuView === 'sectWar' && InkSectWar ? <Suspense fallback={<p role="status">正在翻開會武名冊……</p>}>
             <InkSectWar onBack={() => setJianghuView('sect')} onPrepare={() => {
               setPersonPreset('duel'); setRequestedArt(null); setTab('person'); setPersonView('skills');
@@ -906,6 +904,7 @@ export function InkPlayScreen({ state }: Props) {
           state={state}
           view={personView}
           onView={setPersonView}
+          onOpenBoard={() => setBoardOpen(true)}
           busy={busy}
           onEquip={(id,preset) => {equipOwned(id,preset);if(useLifeStore.getState().lastResult?.title==='整裝')clearResult();}}
           onBack={() => setTab('home')}
@@ -1172,6 +1171,7 @@ export function InkPlayScreen({ state }: Props) {
           ))}
           <InkCultivationHud
             state={state}
+            onXpTap={() => { setTab('person'); setPersonView('cultivation'); }}
             disabled={!canAdvanceMonthGlobal}
             exhausted={!enoughActionPoints}
             onResume={pausedEvent ? () => { setTab('home'); setDeferred(null); } : undefined}

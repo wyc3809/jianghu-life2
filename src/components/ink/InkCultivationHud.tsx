@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { tapTarget } from '../../ui/tapTarget';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import {
   effectiveCultivationRate,
@@ -54,6 +55,8 @@ type Props = {
   state: LifeGameState;
   onAdvance: () => void;
   onBreakthrough: () => void;
+  /** 撳「修為」直入境界修行 */
+  onXpTap?: () => void;
   disabled: boolean;
   /** 氣力（疲勞度）見底：禁止翻頁，提示歇息 */
   exhausted?: boolean;
@@ -62,7 +65,7 @@ type Props = {
 };
 
 /** 分卷列中心菱形牌章：保留修為進度及「過一月」／「突破」行為 */
-export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, onResume, onRest, exhausted = false }: Props) {
+export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, onResume, onRest, exhausted = false, onXpTap }: Props) {
   const committedXp = state.character.cultivation.xp;
   const rate = effectiveCultivationRate(state);
   const tier = currentCultivationTier(state);
@@ -181,7 +184,7 @@ export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, 
     <span ref={rootRef} className="ink-nav-center-wrap">
       <span
         className={`ink-nav-center-xp${xpPop ? ' ink-nav-center-xp--pop' : ''}`}
-        aria-label={`修為 ${Math.floor(committedXp).toLocaleString('zh-Hant')}`}
+        {...(onXpTap ? tapTarget(onXpTap, `修為 ${Math.floor(committedXp).toLocaleString('zh-Hant')}，查看境界修行`) : { 'aria-label': `修為 ${Math.floor(committedXp).toLocaleString('zh-Hant')}` })}
       >
         <span aria-hidden="true">修為 {Math.floor(shownXp).toLocaleString('zh-Hant')}</span>
         {particles.map((p) => (

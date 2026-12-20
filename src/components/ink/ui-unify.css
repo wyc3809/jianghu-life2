@@ -195,3 +195,10 @@ html body .ink-forge-lines li {
   border: 1px solid rgba(70, 52, 34, .18) !important;
   background: var(--ui-fiber) center / 320px repeat, rgba(250, 246, 238, .9) !important;
 }
+
+/* 十一、資料直達入口（撳數字直入相關頁）：同普通字一樣，只係可以撳 */
+[data-tap-link] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+[data-tap-link]:focus-visible { outline: 2px solid var(--u-red); outline-offset: 2px; }
+[data-tap-link]:active { opacity: .72; }
+/* 修為小牌原本唔收點擊；做直達入口要開返 */
+html body .ink-nav-center-xp[data-tap-link] { pointer-events: auto; }

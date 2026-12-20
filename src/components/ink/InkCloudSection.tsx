@@ -24,13 +24,12 @@ import { formatSaveTime } from '../../ui/formatSaveTime';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Props = { onOpenBoard: () => void };
 
 /**
  * 設定頁「帳戶 · 存檔」區：永遠顯示綁定狀態、最近存檔時間、同步結果
  * （design/agreed-design-2026-10.md §6）；雲端有開通先出綁定電郵、換機登入、由雲端載入、排行榜。
  */
-export function InkCloudSection({ onOpenBoard }: Props) {
+export function InkCloudSection() {
   const [id, setId] = useState<CloudIdentity | null>(null);
   const [checking, setChecking] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -122,9 +121,6 @@ export function InkCloudSection({ onOpenBoard }: Props) {
             }}>
             {syncStatus === 'retrying' ? '重試同步' : syncStatus === 'uploading' ? '同步中……' : '立即同步'}
           </button>
-        <button type="button" className="ink-settings-toggle is-on" onClick={onOpenBoard}>
-          開江湖榜
-        </button>
         </div>
       )}
       {id && (
