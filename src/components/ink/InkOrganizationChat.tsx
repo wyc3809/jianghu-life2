@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import { InkPopupDetails } from './InkPopupDetails';
 import type {LiveMessages} from '@interfaces/live';
 import {organizationRequest} from '../../cloud/organizations';
 import {watchLiveUpdates} from '../../cloud/live';
@@ -25,7 +26,7 @@ export function InkOrganizationChat({kind,group,title,userId}:{kind:'guild'|'sec
  return <section className="organization-chat" aria-label={title}><h3>{title}</h3>
   {(error||network)&&<p role="alert">{error||network} <button type="button" className="online-frame" onClick={()=>{setError('');void refresh();}}>重新連線</button></p>}{notice&&<p role="status">{notice}</p>}
   <div ref={log} className="organization-messages" role="log" aria-label={title+'紀錄'}>{!chat.messages.length&&<p>還未有人開口，先打個招呼。</p>}{chat.messages.map(m=><article key={m.id}><header><strong>{m.name}</strong><time>{new Date(m.created_at).toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false})}</time>{m.sender!==userId&&<><button type="button" disabled={busy} onClick={()=>void run('reportMessage',{messageId:m.id,reason:'不當內容'})}>舉報</button><button type="button" disabled={busy} onClick={()=>void run('block',{target:m.sender,blocked:true})}>屏蔽</button></>}</header><p>{m.body}</p></article>)}</div>
-  {!!chat.blocked.length&&<details><summary>已屏蔽對話 · {chat.blocked.length}人</summary>{chat.blocked.map(id=><button type="button" key={id} className="online-frame" disabled={busy} onClick={()=>void run('block',{target:id,blocked:false})}>解除屏蔽 · {chat.blockedNames?.[id]??'江湖俠客'}</button>)}</details>}
+  {!!chat.blocked.length&&<InkPopupDetails title="已屏蔽對話" label={<>已屏蔽對話 · {chat.blocked.length} 人</>}>{chat.blocked.map(id=><button type="button" key={id} className="online-frame" disabled={busy} onClick={()=>void run('block',{target:id,blocked:false})}>解除屏蔽 · {chat.blockedNames?.[id]??'江湖俠客'}</button>)}</InkPopupDetails>}
   <form onSubmit={e=>{e.preventDefault();if(draft.trim())void run('send',{body:draft});}}><label htmlFor={'org-message-'+kind}>寫給{kind==='guild'?'幫眾':'同門'}<small>{draft.length}／300</small></label><div><textarea id={'org-message-'+kind} value={draft} rows={2} maxLength={300} onChange={e=>setDraft(e.target.value)}/><button type="submit" className="ink-btn ink-btn--primary" disabled={busy||!draft.trim()}>送出</button></div></form>
  </section>;
 }

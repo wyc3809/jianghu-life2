@@ -12,6 +12,7 @@
  * 換敵人：傳另一個 EnemyDef 池入 enemies prop（每款＝單圖＋腳底錨點＋眼位）。
  */
 
+import { markSparSynced, sparSetHeroKeepingHp } from '@core/life/sparHeroSync';
 import { hpBy, hpScale } from '@core/life/hpView';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { nextSparDpr } from '../../spar/quality';
@@ -203,7 +204,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         DUEL_CACHE.clear();
         DUEL_CACHE.set(key, duel);
       }
-      duel.setHero(sparHeroStats(st), st.character.health);
+      sparSetHeroKeepingHp(duel, st);
       duelRef.current = duel;
       // 截圖／測試用：DEV 先有
       if (import.meta.env.DEV) (window as unknown as { __sparDuel?: SparDuel }).__sparDuel = duel;
@@ -215,7 +216,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     const st = useLifeStore.getState().state;
     const duel = duelRef.current;
     if (!st || !duel) return;
-    duel.setHero(sparHeroStats(st), st.character.health);
+    sparSetHeroKeepingHp(duel, st);
     duel.rounds.updateLoadout(st.character);
     setSnap(duel.snapshot());
   }, [statsKey]);
@@ -253,6 +254,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     const sync = () => {
       if (duel) {
         useLifeStore.getState().sparSyncHealth(duel.heroHp, duel.progress());
+        markSparSynced(duel, useLifeStore.getState().state?.character.health);
         setSnap(duel.snapshot());
       }
     };

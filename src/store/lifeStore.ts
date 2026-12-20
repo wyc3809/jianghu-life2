@@ -39,6 +39,8 @@ export interface BattleOutcome {
   /** 0–3；只有打贏先有 */
   stars?: 0 | 1 | 2 | 3;
   fled?: boolean;
+  /** 輸咗先有：變強建議 */
+  tip?: import('@core/life/battleCompare').StrengthTip | null;
 }
 
 /** 閉關所得（離線收益）彈窗資料 */

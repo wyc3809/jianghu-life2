@@ -425,7 +425,7 @@ export function InkPersonPanel({
                       <p className="ink-skill-move">
                         戰招「{def.move.name}」
                         {stance ? ` · ${MOVE_STANCE_LABEL[stance]}` : ''}
-                        {def.move.qiCost > 0 ? ` · 整套耗內${def.move.qiCost}` : ' · 無耗'}
+                        {def.move.qiCost > 0 ? ` · 整套耗內${hpBy(def.move.qiCost, spar.scale)}` : ' · 無耗'}
                         {def.move.power > 0 ? ` · 威×${def.move.power.toFixed(1)}` : ''}
                       </p>
                     ) : null}

@@ -1,4 +1,5 @@
 import { gearShine } from '../../ui/gearShine';
+import { InkPopupDetails } from './InkPopupDetails';
 import { gearShownLine, hpScale } from '@core/life/hpView';
 import { InkModal } from './InkModal';
 import { createPortal } from 'react-dom';
@@ -38,10 +39,9 @@ export function InkGearCompareModal({ state, onEquip, onKeep, onCompare }: Props
             <img key={def.id} className="ink-forge-result-icon" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width={96} height={96} />
             <InkEquipmentResultStats result={result} />
           </div>
-          {equippedDef && <details className="ink-gear-compare-current">
-            <summary>現有裝備 · {displayGearName(equippedDef)}</summary>
+          {equippedDef && <InkPopupDetails className="ink-gear-compare-current" title="現有裝備" label={<>現有裝備 · {displayGearName(equippedDef)}</>}>
             <InkEquipmentStatLines lines={forgeEquipmentLines(equippedDef).map((l) => gearShownLine(l, hpScale(state.character)))} />
-          </details>}
+          </InkPopupDetails>}
         </div>
 
         <div className="ink-cta-stack">

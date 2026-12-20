@@ -1,4 +1,5 @@
 import type { LifeCharacter } from '@interfaces/lifeEngine';
+import { hpView } from '@core/life/hpView';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { canonicalSkillId, formatSkillEffects, getSkillDef } from '@data/skills/catalog';
 import { artVolumeMoves, VOLUME_NUMERALS } from '@data/skills/volumes';
@@ -28,7 +29,8 @@ export function martialArtView(c: LifeCharacter, meta: AncestryMeta, id: string)
     progress: learned ? skillAdvancePercent(c, id) : null,
     hint: learned ? skillAdvanceHint(c, id) : '確認裝備後習得，不消耗書頁。',
     stars: meta.manuals?.[id]?.stars ?? c.manualStars?.[id] ?? 0,
-    cost: def.kind === 'external' ? def.move?.qiCost ?? 0 : 0,
+    // 耗內用顯示倍率（同內力上限一致，2026-12-20）
+    cost: def.kind === 'external' ? hpView(def.move?.qiCost ?? 0, c) : 0,
     effects: formatSkillEffects(id) || '尚無詳載',
     volumes: artVolumeMoves(id).map((move, index) => ({
       number: index + 1, numeral: VOLUME_NUMERALS[index]!, name: move.name,

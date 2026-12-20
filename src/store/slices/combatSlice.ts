@@ -1,6 +1,6 @@
 import { produce } from 'immer';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { battleStars, replayHpLeft } from '@core/life/battleCompare';
+import { battleStars, eventStrengthTip, replayHpLeft } from '@core/life/battleCompare';
 import {
   playerCombatTurn,
   getPlayerMoves,
@@ -84,6 +84,8 @@ export function createCombatSlice(
                 foe: state.pendingCombat!.foe.name,
                 fled,
                 stars: fled || logs.some((l) => /敗於|力竭/.test(l)) ? 0 : stars,
+                tip: !fled && logs.some((l) => /敗於|力竭/.test(l))
+                  ? eventStrengthTip(state.pendingCombat!.player, state.pendingCombat!.foe) : null,
               },
             }
           : get().lastResult,

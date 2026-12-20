@@ -46,3 +46,13 @@ describe('裝備顯示實際效果', () => {
     expect(gearShownLine('閃避＋3%', 10)).toBe('閃避＋3%');
   });
 });
+
+describe('內力顯示倍率', () => {
+  it('test_hp_view_內力字句同裝備內力一齊放大', async () => {
+    const { scaleHpText, gearShownLine } = await import('../core/life/hpView');
+    expect(scaleHpText('內力上限＋20（現 300）', 2)).toBe('內力上限＋40（現 600）');
+    expect(scaleHpText('內息＋5', 3)).toBe('內息＋15');
+    expect(scaleHpText('內力有進（上限 300）', 2)).toBe('內力有進（上限 600）');
+    expect(gearShownLine('內力＋10', 4)).toBe('內力＋40');
+  });
+});

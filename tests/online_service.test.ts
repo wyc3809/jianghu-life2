@@ -16,7 +16,9 @@ function fixture(file = ':memory:') {
   return { service, a: a.token, b: b.token, advance: (ms: number) => { now += ms; }, now: () => now };
 }
 
-describe('真正本機多人服務', () => {
+// 真實寫入 SQLite 檔案：本機約 30ms，但部署機同時跑 190 個測試檔時磁碟同步可達 7 秒（2026-12-20 部署失敗）。
+// 整合測試時限設 30 秒，仍然會喺真係卡死時失敗。
+describe('真正本機多人服務', { timeout: 30_000 }, () => {
   it('test_online_雙帳戶離線應戰_同戰報同排名且人物不受傷', () => {
     const f = fixture(), original = f.service.world(f.b).me.character;
     f.service.leave(f.b);

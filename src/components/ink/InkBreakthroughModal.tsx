@@ -90,7 +90,7 @@ export function InkBreakthroughModal({ result, onClose }: Props) {
               <>
                 {!!result.setback && <li>修為－{result.setback.toLocaleString('zh-Hant')}</li>}
                 {typeof result.hpLoss === 'number' && <li>氣血－{hpView(result.hpLoss, character)}</li>}
-                {typeof result.qiLoss === 'number' && <li>內力－{result.qiLoss}</li>}
+                {typeof result.qiLoss === 'number' && <li>內力－{hpView(result.qiLoss, character)}</li>}
                 <li className={styles.keep}>修為重新儲滿後可再次嘗試</li>
                 {typeof result.chance === 'number' && (
                   <li>本次成功率約 {Math.round(result.chance * 100)}%（根骨、悟性越高越易）</li>

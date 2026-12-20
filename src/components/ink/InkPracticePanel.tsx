@@ -167,7 +167,7 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             </button>
             <button type="button" className="ink-practice-choice" aria-label="修習雅藝" disabled={busy} onClick={() => onView('arts')}>
               <RowIcon icon="motif-scroll" />
-              <span className="ink-practice-btn-text"><strong>修習雅藝</strong><span>琴棋書畫、佛道邪學</span></span>
+              <span className="ink-practice-btn-text"><strong>修習雅藝</strong><span>琴棋書畫、佛道邪學 · 熟練可悟武功</span></span>
             </button>
           </div>
           <section className="ink-practice-group" aria-label="閒暇">
