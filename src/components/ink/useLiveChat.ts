@@ -100,8 +100,10 @@ export function useLiveScroll(key:string,messages:LiveMessage[],lastEvent:string
    if(document.activeElement===input.current||bottom.current)follow();
   }
   resize();
+  const observer=new ResizeObserver(()=>{if(bottom.current)follow();});
+  if(log.current)observer.observe(log.current);
   viewport.addEventListener('resize',resize);viewport.addEventListener('scroll',resize);
-  return()=>{viewport.removeEventListener('resize',resize);viewport.removeEventListener('scroll',resize);};
+  return()=>{observer.disconnect();viewport.removeEventListener('resize',resize);viewport.removeEventListener('scroll',resize);};
  },[!!key,input]);
  return {log,scroll,follow,unread};
 }

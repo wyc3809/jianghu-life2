@@ -17,7 +17,7 @@ function fixture(){
  const join=async(i:number)=>call(i,'liveEnter',{name:profiles[ids[i]].name});
  let rq=900;
  /** 入同遊再去山道（野外，可開紅） */
- const wild=async(i:number)=>{await join(i);return call(i,'room',{requestId:req(++rq),room:'road'});};
+ const wild=async(i:number)=>{await join(i);await call(i,'room',{requestId:req(++rq),room:'road'});return call(i,'red',{requestId:req(++rq),enabled:true});};
  return {call,join,wild,profiles,battles,receipts,state:()=>state,advance:(ms:number)=>{now+=ms;},setNow:(n:number)=>{now=n;}};
 }
 import { applySeasonPoints, ensureSeason, seasonDelta, seasonKey, seasonTierIndex } from '../core/online/season';
