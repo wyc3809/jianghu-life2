@@ -344,7 +344,8 @@ it('test_spar_小兵流血致命_保留實際扣血提示', () => {
   expect(duel.foeStrike()).toMatchObject({ foeKilled: true, foeCue: 'bleed', dmg: 0 });
 });
 
-it('首領手動開戰先回滿，同一場返回唔重複補血', () => {
+it('test_spar_boss_手動開戰跟返之前血量_唔補滿', () => {
+  // Arrange：打到首領前，自己剩 27 血
   const duel = new SparDuel({...HERO,killHeal:0}, 10);
   duel.heroHp = 27;
   expect(duel.startBossChallenge(duel.foe!)).toBe(false);
@@ -353,9 +354,9 @@ it('首領手動開戰先回滿，同一場返回唔重複補血', () => {
     duel.advance();
   }
   const boss = duel.foe!;
-  expect(duel.heroHp).toBe(27);
+  // Act＋Assert：入首領畫面仍然係 27（2026-12-20 玩家要求改返，唔再回滿）
   expect(duel.startBossChallenge(boss)).toBe(true);
-  expect(duel.snapshot().heroHp).toBe(HERO.maxHp);
+  expect(duel.snapshot().heroHp).toBe(27);
   duel.heroHp = 123;
   expect(duel.startBossChallenge(boss)).toBe(true);
   expect(duel.heroHp).toBe(123);
