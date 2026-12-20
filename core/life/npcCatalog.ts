@@ -68,7 +68,9 @@ export function rememberNpc(
   if (affinityDelta) {
     npc.affinity = Math.max(-100, Math.min(100, npc.affinity + affinityDelta));
   }
-  return [`${npc.name}記住了這件事（情誼${affinityDelta >= 0 ? '＋' : ''}${affinityDelta || '如故'}）`];
+  // 2026-12-20 玩家：唔寫「情誼＋N」呢類數字，用一句說話交代
+  const mood = affinityDelta > 0 ? '，待你親近了幾分' : affinityDelta < 0 ? '，待你冷淡了幾分' : '';
+  return [`${npc.name}記住了這件事${mood}。`];
 }
 
 export function listKnownNpcLines(state: LifeGameState): string[] {

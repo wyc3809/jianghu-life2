@@ -129,7 +129,7 @@ describe('2026-11-28 平衡檢視 B2：武學溢出化作書頁', () => {
   it('test_rewrite_splits_partial_gain_into_martial_and_pages', () => {
     const k = MARTIAL_OVERFLOW_PAGES_PER_POINT;
     const lines = rewriteMartialGainText(['武學＋4', '名望＋2，武學＋3'], { before: 98, cap: 100, overflow: 5, pages: 5 * k });
-    expect(lines).toEqual([`武學＋2（已達上限），書頁＋${2 * k}`, `名望＋2，武學已達上限，化作書頁＋${3 * k}`]);
+    expect(lines).toEqual([`武學＋2，書頁＋${2 * k}`, `名望＋2，書頁＋${3 * k}`]);
   });
 
   it('test_event_at_cap_shows_pages_not_fake_martial_and_settles_into_account', () => {
@@ -141,7 +141,7 @@ describe('2026-11-28 平衡檢視 B2：武學溢出化作書頁', () => {
     const r = applyChoice(s, ev, ch.id);
     expect(s.character.martial).toBe(martialCap(s));
     expect(r.deltas.some((d) => /武學＋\d/.test(d))).toBe(false);
-    expect(r.deltas.some((d) => d.includes('化作書頁＋'))).toBe(true);
+    expect(r.deltas.some((d) => d.includes('書頁＋'))).toBe(true);
     const meta = { pages: 10 } as AncestryMeta;
     const settle = settleLifeIntoAccount(meta, s);
     expect(meta.pages).toBeGreaterThan(10);

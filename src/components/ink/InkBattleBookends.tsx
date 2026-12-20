@@ -114,6 +114,8 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
             {[0, 1, 2].map((i) => <span key={i} className={i < stars ? 'is-on' : ''} style={{ animationDelay: `${0.25 + i * 0.18}s` }}>★</span>)}
           </p>
         )}
+        {/* 中間內容自己捲：卡片唔捲，宣紙框同「收下」一直喺畫面（2026-12-20 玩家截圖：捲動後出框） */}
+        <div className="ink-bres-scroll">
         {lines.length > 0 && (
           <ul className="ink-bres-lines">
             {lines.map((l, i) => (
@@ -137,6 +139,7 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
             {t.go && onTip && <button type="button" className="ink-btn ink-bres-go" onClick={() => onTip(tip!.kind)}>{t.go}</button>}
           </div>
         )}
+        </div>
         <button type="button" className="ink-btn ink-btn--ack ink-bres-close" onClick={onClose}>收下</button>
       </div>
     </InkModal>

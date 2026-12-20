@@ -45,8 +45,10 @@ export function deltaResultLines(deltas: string[]): ResultLine[] {
   return deltas.map((d) => {
     if (isLearnSkillDeltaLine(d)) return { label: '新學武學', value: d.replace(LEARN_SKILL_MARKER, '').trim().replace(/^(新武學·|武功＋)/, ''), tone: 'gain' as const };
     const chip = parseDelta(d);
-    const label = chip.value ? chip.label : '所得';
-    const value = chip.value ? `${chip.value}${chip.note ? `（${chip.note}）` : ''}` : chip.label;
+    // 冇數值嘅字句（例如「獲得裝備：墨雨劍」）：冒號前做標籤，唔再硬塞「所得」
+    const colon = chip.value ? -1 : chip.label.indexOf('：');
+    const label = chip.value ? chip.label : colon > 0 ? chip.label.slice(0, colon) : chip.label;
+    const value = chip.value ? `${chip.value}${chip.note ? `（${chip.note}）` : ''}` : colon > 0 ? chip.label.slice(colon + 1) : '';
     return { label, value, tone: chip.tone === 'up' ? 'gain' : chip.tone === 'down' ? 'loss' : 'plain' };
   });
 }

@@ -95,11 +95,13 @@ html body :is(.ink-jianghu-back, .ink-map-back, .ink-person-top > button, .ink-m
   font-weight: 700;
   color: #302b25;
 }
+/* 地圖返回掣：同其他頁一樣菱形圖示＋字，唔用膠囊底（2026-12-20 玩家截圖）；淡紙光暈令字喺山水上睇得清 */
 html body .ink-map-back {
-  background: rgba(250, 246, 236, .82);
-  border-radius: 22px;
-  padding: 4px 14px 4px 6px;
-  box-shadow: 0 1px 4px rgba(40, 30, 20, .18);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 8px 4px 0;
+  text-shadow: 0 0 6px #f8f1e3, 0 0 3px #f8f1e3, 0 0 1px #f8f1e3;
 }
 html body .ink-map-back > span { display: none; }
 
@@ -216,3 +218,23 @@ html body .ink-popup-details {
   cursor: pointer;
 }
 html body .ink-popup-details-body { padding: 8px 2px 16px; overflow-y: auto; }
+
+/* 十三、交手結算頁：卡片唔捲，中間內容自己捲；宣紙框、勝敗印、標題同「收下」一直喺畫面 */
+html body .ink-battle-result .ink-bres-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: min(86dvh, 640px);
+}
+html body .ink-battle-result .ink-bres-card > :not(.ink-bres-scroll) { flex: none; }
+html body .ink-battle-result .ink-bres-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  z-index: 1;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+html body .ink-battle-result .ink-bres-close { margin-top: 10px; position: relative; z-index: 1; }

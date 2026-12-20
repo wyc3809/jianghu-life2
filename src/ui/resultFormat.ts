@@ -79,7 +79,7 @@ export function parseDelta(line: string): DeltaChip {
   const noteMatch = raw.match(/[（(]([^）)]+)[）)]\s*$/);
   const body = noteMatch ? raw.slice(0, noteMatch.index).trim() : raw;
   const note = noteMatch?.[1];
-  const num = body.match(/^(.+?)\s*([+＋\-－−])\s*(\d+(?:\.\d+)?)$/);
+  const num = body.match(/^(.+?)\s*([+＋\-－−])\s*(\d[\d,]*(?:\.\d+)?)$/);
   if (num) {
     const up = num[2] === '+' || num[2] === '＋';
     return { label: num[1]!, value: `${up ? '+' : '−'}${num[3]}`, tone: tone(num[1]!, up), note, raw };
