@@ -19,7 +19,7 @@ import { highlightCoversPage } from '../../ui/highlightVisibility';
 import { watchVisualActivity } from '../../ui/visualActivity';
 import { SparStage, loadSparImages, loadSparImage, loadSparUiImages, type SparCombatHooks } from '../../spar/engine';
 import { sparArtAt, sparArtOrder } from '../../spar/artCycle';
-import { SPAR_CAMPAIGN_END, SPAR_SCENE_SPAN, SparDuel, formatSparNumber, sparHeroStats, sparRand, sparSavedStage, type SparDuelSnapshot } from '@core/life/sparDuel';
+import { SPAR_CAMPAIGN_END, SPAR_SCENE_SPAN, SparDuel, formatSparNumber, sparHeroStats, sparRand, sparSavedProgress, sparSavedStage, type SparDuelSnapshot } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
 import { inkPopIn, inkRevealChars, inkShake, inkTweenVar } from '../../ui/inkMotion';
 import {
@@ -195,6 +195,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       let duel = DUEL_CACHE.get(key);
       if (!duel) {
         duel = new SparDuel(sparHeroStats(st), sparSavedStage(st), sparRand(st.seed, sparSavedStage(st)));
+        // 重開遊戲：由上次嘅敵人同血量接住打，唔重置（2026-12-20）
+        duel.restoreProgress(sparSavedProgress(st));
         DUEL_CACHE.clear();
         DUEL_CACHE.set(key, duel);
       }
@@ -247,7 +249,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     const duel = duelRef.current;
     const sync = () => {
       if (duel) {
-        useLifeStore.getState().sparSyncHealth(duel.heroHp);
+        useLifeStore.getState().sparSyncHealth(duel.heroHp, duel.progress());
         setSnap(duel.snapshot());
       }
     };
@@ -701,7 +703,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         onClick={() => {
           const duel = duelRef.current;
           if (!homeRef.current || !duel?.startBossChallenge(waitingBoss)) return;
-          useLifeStore.getState().sparSyncHealth(duel.heroHp);
+          useLifeStore.getState().sparSyncHealth(duel.heroHp, duel.progress());
           setSnap(duel.snapshot());
           setChallenged(waitingBoss);
         }}>

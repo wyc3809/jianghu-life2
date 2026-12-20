@@ -44,7 +44,7 @@ import {
 import { takeRecoveryPill } from '@core/life/recoveryPill';
 import { hasEnoughActionPoints, tickActionPoints } from '@core/life/actionPoints';
 import { track } from '../../telemetry/events';
-import { sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
+import { sparStageClearXp, sparStageReward, type SparProgress } from '@core/life/sparDuel';
 import { canRetire, retireLife, RETIRE_CAUSE } from '@core/life/retire';
 import { addCultivationXp } from '@core/life/cultivation';
 import type { LifeStore } from '../lifeStore';
@@ -462,12 +462,22 @@ export function createProgressionSlice(
       return { silver: reward.silver, xp };
     },
 
-    sparSyncHealth: (health: number) => {
+    sparSyncHealth: (health: number, progress?: SparProgress) => {
       const { state } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat || !Number.isFinite(health)) return;
       const nextHealth = Math.max(1, Math.min(state.character.maxHealth, Math.round(health)));
-      if (nextHealth === state.character.health) return;
-      const next = produce(state, (draft) => { draft.character.health = nextHealth; });
+      const f = state.character.flags;
+      const progressSame = !progress || (f.spar_progress_stage === progress.stage && f.spar_progress_idx === progress.idx && f.spar_progress_foe_hp === Math.round(progress.foeHp));
+      if (nextHealth === state.character.health && progressSame) return;
+      const next = produce(state, (draft) => {
+        draft.character.health = nextHealth;
+        // 演武今關進度：離開遊戲再返嚟由同一個敵人、同樣血量接住打
+        if (progress) {
+          draft.character.flags.spar_progress_stage = progress.stage;
+          draft.character.flags.spar_progress_idx = progress.idx;
+          draft.character.flags.spar_progress_foe_hp = Math.round(progress.foeHp);
+        }
+      });
       save(next, false);
       set({ state: next });
     },

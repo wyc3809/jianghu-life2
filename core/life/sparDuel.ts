@@ -430,15 +430,10 @@ export class SparDuel {
   heroHp: number;
   private queue: SparFoe[];
   private idx = 0;
-  private challengedBoss: SparFoe | null = null;
 
-  /** 只喺手動開戰回滿。轉頁重返同一場，唔可以再補。 */
+  /** 手動開戰：跟返之前嘅血量，唔補滿（2026-12-20 玩家要求改返）。 */
   startBossChallenge(foe: SparFoe): boolean {
     if (!foe.boss || this.foe !== foe || this.foeHp <= 0) return false;
-    if (this.challengedBoss !== foe) {
-      this.heroHp = this.hero.maxHp;
-      this.challengedBoss = foe;
-    }
     return true;
   }
   foeHp: number;
@@ -657,6 +652,25 @@ export class SparDuel {
     return { stageCleared, clearedStage };
   }
 
+  /** 今關進度（第幾個敵人、敵人剩血），存檔用：離開遊戲再返嚟接住打，唔重置血量（2026-12-20 玩家要求）。 */
+  progress(): SparProgress {
+    return { stage: this.stage, idx: this.idx, foeHp: this.foeHp };
+  }
+
+  /** 還原同一關嘅進度；關數唔同或者資料唔合理就唔郁。 */
+  restoreProgress(p: SparProgress | null): boolean {
+    if (!p || p.stage !== this.stage) return false;
+    const idx = Math.floor(p.idx);
+    if (!Number.isFinite(idx) || idx < 0 || idx >= this.queue.length) return false;
+    const foe = this.queue[idx]!;
+    const foeHp = Math.round(p.foeHp);
+    if (!Number.isFinite(foeHp) || foeHp <= 0) return false;
+    this.idx = idx;
+    this.foeHp = Math.min(foe.maxHp, foeHp);
+    this.traits = this.traitsFor(foe);
+    return true;
+  }
+
   /** 演武敗退：同一關由第一個敵人重新開始，回滿血，唔派過關獎勵。 */
   retreat() {
     this.stageElapsed = 0;
@@ -682,6 +696,17 @@ export function sparStageClearXp(state: LifeGameState, stage: number): number {
 }
 
 /** 存檔用：演武台去到第幾關 */
+/** 演武今關進度 */
+export interface SparProgress { stage: number; idx: number; foeHp: number }
+
+/** 讀存檔入面嘅今關進度（同 spar_stage 同一關先算） */
+export function sparSavedProgress(state: LifeGameState): SparProgress | null {
+  const f = state.character.flags;
+  const stage = Number(f.spar_progress_stage), idx = Number(f.spar_progress_idx), foeHp = Number(f.spar_progress_foe_hp);
+  if (![stage, idx, foeHp].every(Number.isFinite) || stage !== sparSavedStage(state)) return null;
+  return { stage, idx, foeHp };
+}
+
 export function sparSavedStage(state: LifeGameState): number {
   const v = Number(state.character.flags.spar_stage ?? 1);
   return Number.isFinite(v) && v >= 1 ? Math.floor(v) : 1;
