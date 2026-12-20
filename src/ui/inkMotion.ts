@@ -375,3 +375,29 @@ export function inkSeasonMist(root: HTMLElement) {
   },{element:root,reduced:true});
   return () => { unwatch(); for(const loop of loops) loop.revert(); };
 }
+
+/** 庭院遠葉由簷下飄落，近葉只越過衣襬。每分鐘整數圈，回捲時葉片已淡出。 */
+export function inkCourtyardLeaves(layer: HTMLElement | null, near: boolean) {
+  if (!layer) return;
+  const leaves = Array.from(layer.querySelectorAll('img'));
+  const clock = { minute: 0 };
+  const loop = animate(clock, {
+    minute: [0, 1], duration: 60000, ease: 'linear', loop: true, autoplay: false,
+    onUpdate: () => {
+      leaves.forEach((leaf, i) => {
+        const p = (clock.minute * ((near ? 9 : 5) + i % 3) + i * .37 + .09) % 1;
+        const turn = p * Math.PI * 2 + i * 2.4;
+        const sway = Math.sin(turn * 1.5);
+        const x = near ? 17 + 66 * p + 10 * sway : 31 + (i % 2 ? 34 : 0) + 7 * sway + 5 * p;
+        const y = (near ? 43 + 55 * p : 98 * p) + (near ? 5 : 3) * Math.sin(turn * 2);
+        const tilt = 48 + 61 * Math.sin(turn) + 14 * i;
+        leaf.style.transform = `translate3d(${x}cqw,${y}cqh,0) translate(-50%,-50%) rotate(${tilt}deg) scaleX(${.62 + .38 * sway})`;
+        leaf.style.opacity = String(Math.min(1, p * 8, (1 - p) * 7) * (near ? .93 : .65));
+      });
+    },
+  });
+  const stop = watchVisualActivity(active => {
+    if (active) loop.play(); else loop.pause();
+  }, { element: layer, reduced: true, dialogs: true, covered: true });
+  return () => { stop(); loop.revert(); };
+}

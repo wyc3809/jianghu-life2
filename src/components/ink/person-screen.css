@@ -174,3 +174,18 @@ body .ink-person-footer .ink-person-presets button { min-height:44px; font-size:
   .ink-person-footer { gap:5px; padding-top:7px; }
   .ink-person-footer .ink-person-actions button { min-height:44px; }
 }
+
+/* 兩層只覆蓋立繪區，裝備固定喺上面。 */
+.person-leaves {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden; container-type:size;
+}
+.person-leaves img {
+  position:absolute; top:0; left:0; width:16px; height:19px; opacity:0;
+  filter:hue-rotate(45deg) saturate(.58) brightness(var(--leaf-light,1));
+}
+.person-leaves.is-near { --leaf-light:1.55; inset-inline:clamp(66px,20%,78px); }
+.person-leaves.is-near img { width:25px; height:29px; }
+.person-leaves img:nth-child(3n+2) { filter:saturate(.78) brightness(var(--leaf-light,1)); }
+.person-leaves img:nth-child(3n) { filter:hue-rotate(110deg) saturate(.5) brightness(var(--leaf-light,1)); }
+@media (prefers-reduced-motion:reduce) { .person-leaves { display:none; } }
+html[data-ink-motion="reduce"] .person-leaves { display:none; }
