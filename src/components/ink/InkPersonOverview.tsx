@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { tapTarget } from '../../ui/tapTarget';
 import { hpView } from '@core/life/hpView';
+import { inkCourtyardLeaves } from '../../ui/inkMotion';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { InkForgeScreen } from './InkForgeScreen';
 import { forgeTableTotal } from '@core/life/forge';
@@ -25,6 +26,15 @@ import type { PersonView } from './InkPersonPanel';
 import './person-screen.css';
 import { AppearanceCanvas, AppearanceBadge, InkAppearancePicker } from './InkAppearance';
 import { appearanceOf } from '@interfaces/appearance';
+
+function CourtyardLeaves({ near = false }: { near?: boolean }) {
+  const layer = useRef<HTMLSpanElement>(null);
+  useEffect(() => inkCourtyardLeaves(layer.current, near), [near]);
+  return <span ref={layer} aria-hidden="true" className={near ? 'person-leaves is-near' : 'person-leaves'}>
+    {Array.from({ length: near ? 3 : 6 }, (_, i) =>
+      <img key={i} src={inkArtUrl('art/fx/leaf.webp')} alt="" draggable={false} />)}
+  </span>;
+}
 
 /** 人物與三類裝備同頁，數值直讀現行配搭；更多只收納次級資料。 */
 export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onView, onBack, onStats, onBest, onOpenBoard }: {
@@ -56,7 +66,9 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
       {guide.step === 'equip' ? '點左側武器欄，選擇兵器查看比較。' : guide.body}
     </InkNewbieGuide>}
     <div className="ink-person-stage">
+      <CourtyardLeaves />
       <AppearanceCanvas className="ink-person-figure" appearance={appearanceOf(c)} pose="idle" label="自然站姿的人物造型"/>
+      <CourtyardLeaves near />
       {EQUIPMENT_SLOTS.map(kind => {
         const id = c.equipment?.[kind], def = id ? getGearDef(id) : null;
         return <button type="button" key={kind} data-guide-target={showGuide && guide?.step === 'equip' && kind === 'weapon'} className={`ink-person-gear-slot ink-person-gear-slot--${kind}${def ? '' : ' is-empty'}`} aria-label={`更換${EQUIPMENT_LABEL[kind]}`} aria-describedby={`person-gear-${kind}`} onClick={() => setSlot(kind)}>
