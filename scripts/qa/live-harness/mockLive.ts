@@ -33,6 +33,12 @@ async function boot(){
   post(ids[3],'千燈鎮今晚有燈會。','qiandeng',null,3);
   post(ids[4],'江湖公頻：明日論劍台見。',null,null,5);
   post(ids[0],'明日一起打世界首領？',null,ME,2);
+  if(location.search.includes("conversation")){
+    for(let i=0;i<6;i++)post(i%2?ME:ids[3],"燈會散了，橋頭還有人等船。","qiandeng",null,2);
+    post(ids[3],"@高秋水 你也去山道嗎？","qiandeng",null,1);
+    post(ids[3],"我在石橋旁等你。","qiandeng",null,1);
+    post(ME,"好，帶上酒，路上慢慢說。","qiandeng");
+  }
 }
 const clientId='20000000-0000-4000-8000-000000000001';
 function room(u:string){return liveRoom((state.payload.world.players[u]?.live as any)?.room).id;}
@@ -54,3 +60,4 @@ export async function liveRequest<T>(action:string,data:any={}):Promise<T>{
 }
 export async function liveCommand<T>(action:string,data:Record<string,unknown>):Promise<T>{return liveRequest<T>(action,{...data,requestId:crypto.randomUUID()});}
 export async function watchLiveUpdates(_refresh:()=>void):Promise<()=>void>{return()=>{};}
+export function incoming(room:string|null){post(ids[3],'@高秋水 來了！',room);}

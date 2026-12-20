@@ -10,6 +10,7 @@ import path from 'path';
 const root = path.resolve(__dirname, '../../..');
 export default defineConfig({
   root: __dirname,
+  cacheDir: process.env.LIVE_QA_CACHE,
   plugins: [react()],
   publicDir: path.resolve(root, 'public'),
   server: { port: 4430, fs: { allow: [root] } },
