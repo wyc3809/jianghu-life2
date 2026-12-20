@@ -89,7 +89,19 @@ export class GuildService{
      if(activity.day!==guildDay(now)){activity.day=guildDay(now);activity.attacks=0;}if(activity.attacks>=P.attacksPerDay)throw new OnlineError(429,'今日出戰次數已用盡。');
      activity.lastAttackAt=now;activity.attacks++;Object.assign(me,activity);let captured=true;
      if(c.guildId&&c.defender){
-      const battle=simulateOnlineBattle(own.character,c.defender,entropy.seed);captured=battle.winner===0;
+      // 駐守配搭固定。只讀取當前稱號，舊守將快照同樣適用。
+      const profiles = await this.repo.profiles(c.defenderId ? [user, c.defenderId] : [user], true);
+      const attacker = profiles[user];
+      if (!valid(attacker)) throw new OnlineError(409,'請先保存本世人物及對戰配搭。');
+      const guard = c.defenderId ? profiles[c.defenderId] : undefined;
+      const defender = structuredClone(c.defender);
+      const current = valid(guard) ? guard.character.flags : {};
+      for (const key of ['titles','equipped_titles','online_rank_one_verified','online_top_four_verified']) {
+       const value = current[key];
+       if (value === undefined) delete defender.flags[key];
+       else defender.flags[key] = value;
+      }
+      const battle=simulateOnlineBattle(attacker.character,defender,entropy.seed);captured=battle.winner===0;
       report={id:entropy.id,city:c.id,at:now,guilds:[guild!.id,c.guildId],names:[guild!.name,p.guilds[c.guildId].name],captured,replay:{...battle.forward,title:`${name}爭奪`},look:{sectId:own.character.sectId??null,weaponId:own.character.equipment.weapon??null}};
       const {replay:_replay,look:_look,...summary}=report;p.reports=[...p.reports,summary].slice(-100);
      }
