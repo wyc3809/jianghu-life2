@@ -430,6 +430,17 @@ export class SparDuel {
   heroHp: number;
   private queue: SparFoe[];
   private idx = 0;
+  private challengedBoss: SparFoe | null = null;
+
+  /** 只喺手動開戰回滿。轉頁重返同一場，唔可以再補。 */
+  startBossChallenge(foe: SparFoe): boolean {
+    if (!foe.boss || this.foe !== foe || this.foeHp <= 0) return false;
+    if (this.challengedBoss !== foe) {
+      this.heroHp = this.hero.maxHp;
+      this.challengedBoss = foe;
+    }
+    return true;
+  }
   foeHp: number;
   private traits: FoeTraitState;
   private heroEffects = statusFighter();

@@ -20,7 +20,6 @@ type Props = {
   state: LifeGameState;
   onStart: () => void;
   onFight: () => void;
-  onDismissReport: () => void;
   onCloseTournament: () => void;
 };
 
@@ -64,15 +63,15 @@ export function InkHuashanPanel({
   state,
   onStart,
   onFight,
-  onDismissReport,
   onCloseTournament,
 }: Props) {
   const bracket = state.huashan;
   const season = getHuashanSeasonKey();
   const gate = canEnterHuashan(state);
   const pending = bracket ? getPendingHuashanMatch(bracket) : null;
-  const lastLog = bracket?.lastDuelLog;
   const replay = bracket?.lastDuelReplay;
+  const last = bracket?.matches.filter(m => m.resolved && (m.aId === bracket.playerId || m.bId === bracket.playerId)).at(-1);
+  const won = last && bracket ? last.winnerId === bracket.playerId : replay?.outcome === 'won';
   // 論劍自動比武：每打完一場即刻播演出；之後可以重播
   const [watching, setWatching] = useState(false);
   const seenReplay = useRef(replay);
@@ -139,34 +138,23 @@ export function InkHuashanPanel({
               }}
               renderBattle={(finish) => <InkAutoBattleView replay={replay} onDone={finish} />}
               result={{
-                won: replay.outcome === 'won' ? true : replay.outcome === 'lost' ? false : null,
-                heading: replay.outcome === 'won' ? '論劍得勝' : replay.outcome === 'lost' ? '論劍落敗' : '論劍收場',
-                stars: battleStars(replay.outcome, replayHpLeft(replay)),
-                lines: [],
+                won,
+                heading: bracket.placement === 1 ? '論劍冠軍' : won ? '論劍晉級' : '論劍落敗',
+                stars: battleStars(won ? 'won' : 'lost', replayHpLeft(replay)),
+                lines: [
+                  ...(bracket.placement ? [{ label: '本屆名次', value: '第 ' + bracket.placement + ' 名' }] : []),
+                  ...(won && last ? [{ label: '本場免費玉石', value: '＋' + HUASHAN_ROUND_JADE[last.round - 1] }] : []),
+                  ...(pending ? [{ label: '下一戰', value: pending.foe.name }] : []),
+                ],
               }}
               onDone={() => setWatching(false)}
             />
           )}
 
-          {lastLog && lastLog.length > 0 && (
-            <div className="ink-huashan-log">
-              <h4 className="ink-subhead">交手紀要</h4>
-              {replay && (
-                <button type="button" className="ink-btn ink-btn--quiet" onClick={() => setWatching(true)}>
-                  重播上一場
-                </button>
-              )}
-              <pre className="ink-epitaph-text ink-huashan-pre">{lastLog.join('\n')}</pre>
-              <button
-                type="button"
-                className="ink-btn ink-btn--quiet"
-                onClick={() => {
-                  onDismissReport();
-                }}
-              >
-                掩上紀要
-              </button>
-            </div>
+          {replay && (
+            <button type="button" className="ink-btn ink-btn--quiet" onClick={() => setWatching(true)}>
+              重播上一場
+            </button>
           )}
 
           {bracket.status === 'completed' && (

@@ -699,7 +699,11 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {waitingBoss && <button type="button" className="ink-spar-challenge"
         aria-label={`挑戰首領：${waitingBoss.name}`}
         onClick={() => {
-          if (homeRef.current && duelRef.current?.foe === waitingBoss) setChallenged(waitingBoss);
+          const duel = duelRef.current;
+          if (!homeRef.current || !duel?.startBossChallenge(waitingBoss)) return;
+          useLifeStore.getState().sparSyncHealth(duel.heroHp);
+          setSnap(duel.snapshot());
+          setChallenged(waitingBoss);
         }}>
         挑戰首領
       </button>}

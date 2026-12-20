@@ -42,7 +42,7 @@ import {
 } from '@data/skills/catalog';
 import { getGearDef, WEAPON_KIND_LABEL } from '@data/equipment/catalog';
 import { rankPowerMult } from '@core/life/martialRanks';
-import { classifyBeat, summarizeExchange, styleForCombat } from '@core/life/combatPresentation';
+import { styleForCombat } from '@core/life/combatPresentation';
 import { foeStyleLabel } from '@core/life/foeAi';
 import { dominantNature } from '@core/life/nature';
 import {
@@ -69,29 +69,6 @@ type Props = {
   onSetInternalMode: (modeId: string | null) => void;
 };
 
-/** 血條下「最新戰況」：取自己／敵人各最近一條主動作（最多兩條） */
-function recentExchangeBeats(log: string[], playerName: string, foeName: string): string[] {
-  let playerIdx = -1;
-  let foeIdx = -1;
-  for (let i = log.length - 1; i >= 0; i -= 1) {
-    const line = log[i]!;
-    if (line.startsWith('【')) continue;
-    const isAction =
-      line.includes('「') ||
-      /收招守中|蓄勢待發|抽身|使不出來|截住去路|動作遲滯|氣息陡變/.test(line);
-    if (!isAction) continue;
-    if (playerIdx < 0 && (line.startsWith(playerName) || line.startsWith('你'))) {
-      playerIdx = i;
-    } else if (foeIdx < 0 && line.startsWith(foeName)) {
-      foeIdx = i;
-    }
-    if (playerIdx >= 0 && foeIdx >= 0) break;
-  }
-  const idxs = [playerIdx, foeIdx].filter((i) => i >= 0).sort((a, b) => a - b);
-  if (idxs.length) return idxs.map((i) => log[i]!);
-  return log.filter((l) => !l.startsWith('【')).slice(-2);
-}
-
 export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInternalMode }: Props) {
   useBgmScene('combat');
   const c = state.character;
@@ -100,11 +77,9 @@ export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInter
   const equippedWeapon = equipment.weapon ? getGearDef(equipment.weapon) : undefined;
 
   const [combatRoleFilter, setCombatRoleFilter] = useState<CombatRoleFilter>('all');
-  const [combatLogOpen, setCombatLogOpen] = useState(false);
   const [combatFiltersOpen, setCombatFiltersOpen] = useState(false);
   const [combatActionsOpen, setCombatActionsOpen] = useState(false);
   const [expandedMoveId, setExpandedMoveId] = useState<string | null>(null);
-  const combatBeatRef = useRef<HTMLDivElement | null>(null);
   const lastCombatTurn = useRef<number | null>(null);
   const combatVitalsRef = useRef<CombatVitalsSnap | null>(null);
   const pendingMoveMeta = useRef<{ name: string; stance: MoveStance } | null>(null);
@@ -117,7 +92,6 @@ export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInter
 
   useEffect(() => {
     setCombatRoleFilter('all');
-    setCombatLogOpen(false);
     setCombatFiltersOpen(false);
     setCombatActionsOpen(false);
     setExpandedMoveId(null);
@@ -145,13 +119,6 @@ export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInter
     },
     [],
   );
-
-  useEffect(() => {
-    if (!combat.log.length) return;
-    window.requestAnimationFrame(() => {
-      combatBeatRef.current?.scrollIntoView({ behavior: 'auto', block: 'nearest' });
-    });
-  }, [combat.log.length]);
 
   useEffect(() => {
     if (lastCombatTurn.current !== null && lastCombatTurn.current !== combat.turn) {
@@ -258,8 +225,6 @@ export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInter
     },
     {} as Record<CombatMoveRole, number>,
   );
-  const latestBeats = combat.log.length ? recentExchangeBeats(combat.log, combat.player.name, combat.foe.name) : [];
-  const exchangeHint = summarizeExchange(latestBeats);
   const combatStyle = styleForCombat(combat);
   const auraSrc = auraUrlForInternalModeId(combat.player.internalMode);
   const auraClass = auraClassForInternalModeId(combat.player.internalMode);
@@ -285,7 +250,6 @@ export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInter
           <span className="ink-combo-burst__name">{comboBurst.name}</span>
         </div>
       )}
-      {/* 分勝負之後只留交手紀要同處置選項（2026-11-28 玩家要求） */}
       {combat.phase !== 'resolve' && <div className="ink-combat-head">
         <p className="ink-event-year ink-event-year--combat">
           第 {combat.turn} 回合 · {combat.title}
@@ -363,44 +327,9 @@ export function InkCombatPanel({ state, combat, onMove, onResolveFoe, onSetInter
           </div>
         </div>
 
-        {latestBeats.length > 0 && (
-          <div
-            ref={combatBeatRef}
-            key={`${combat.turn}-${latestBeats.map((b) => b.slice(0, 12)).join('|')}`}
-            className="ink-combat-beat"
-            aria-live="polite"
-          >
-            {exchangeHint && <p className="ink-combat-beat-hint">{exchangeHint}</p>}
-            {latestBeats.map((beat, i) => {
-              const kind = classifyBeat(beat);
-              return (
-                <p key={`${i}-${beat.slice(0, 16)}`} className={`ink-combat-beat-line ink-combat-beat-line--${kind}`}>
-                  {beat}
-                </p>
-              );
-            })}
-          </div>
-        )}
       </div>}
 
       <div className="ink-combat-scroll">
-        <button
-          type="button"
-          className="ink-combat-log-toggle"
-          onClick={() => {
-            setCombatLogOpen((v) => !v);
-          }}
-        >
-          {combatLogOpen ? '收起紀要' : `交手紀要（${combat.log.length}）`}
-        </button>
-        {combatLogOpen && (
-          <ul className="ink-combat-log">
-            {combat.log.slice(-20).map((line, i) => (
-              <li key={`${i}-${line.slice(0, 12)}`}>{line}</li>
-            ))}
-          </ul>
-        )}
-
         {combat.phase === 'resolve' ? (
           <>
             <p className="ink-note">

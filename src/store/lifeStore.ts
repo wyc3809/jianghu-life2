@@ -118,7 +118,6 @@ export interface LifeStore {
   clearSeal: () => void;
   huashanStart: () => void;
   huashanFight: () => void;
-  huashanDismissReport: () => void;
   huashanClose: () => void;
   /** 免費換裝（不耗修煉次數） */
   equipOwned: (gearId: string, preset?: 'normal' | 'duel') => void;

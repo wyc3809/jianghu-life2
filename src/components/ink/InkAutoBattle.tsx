@@ -417,7 +417,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
     <div className="ink-auto" role="dialog" aria-modal="true" aria-label={`自動交手：${replay.title}`}>
       <div className="ink-auto-card">
         <header className="ink-auto-head">
-          <span className="ink-auto-kicker">自動交手 · 第 {h?.round ?? 1} 回合</span>
+          <span className="ink-auto-kicker">第 {h?.round ?? 1} 回合</span>
           <h3>{replay.title}</h3>
           <button type="button" className="ink-auto-skip" onClick={finish}>
             跳過 ›

@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   appName: '江湖未央',
   webDir: 'dist',
   backgroundColor: '#fffaf2',
-  ios: { contentInset: 'never' },
+  ios: { contentInset: 'never', scrollEnabled: false },
 };
 
 export default config;

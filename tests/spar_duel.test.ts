@@ -343,3 +343,22 @@ it('test_spar_小兵流血致命_保留實際扣血提示', () => {
   expect(duel.heroStrike(1, { ...BASIC_STRIKE, bleedChance: 1, bleedDamage: 800, bleedTurns: 2 }).foeCue).toBe('bleed');
   expect(duel.foeStrike()).toMatchObject({ foeKilled: true, foeCue: 'bleed', dmg: 0 });
 });
+
+it('首領手動開戰先回滿，同一場返回唔重複補血', () => {
+  const duel = new SparDuel({...HERO,killHeal:0}, 10);
+  duel.heroHp = 27;
+  expect(duel.startBossChallenge(duel.foe!)).toBe(false);
+  while (!duel.foe!.boss) {
+    duel.foeHp = 0;
+    duel.advance();
+  }
+  const boss = duel.foe!;
+  expect(duel.heroHp).toBe(27);
+  expect(duel.startBossChallenge(boss)).toBe(true);
+  expect(duel.snapshot().heroHp).toBe(HERO.maxHp);
+  duel.heroHp = 123;
+  expect(duel.startBossChallenge(boss)).toBe(true);
+  expect(duel.heroHp).toBe(123);
+  duel.retreat();
+  expect(duel.startBossChallenge(boss)).toBe(false);
+});
