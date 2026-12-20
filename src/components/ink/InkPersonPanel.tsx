@@ -82,6 +82,8 @@ type Props = {
   state: LifeGameState;
   view: PersonView;
   onView: (v: PersonView) => void;
+  /** 江湖排名直入江湖榜 */
+  onOpenBoard?: () => void;
   busy: boolean;
   onEquip: (id: string, preset?: PresetKind) => void;
   onBack: () => void;
@@ -100,6 +102,7 @@ export function InkPersonPanel({
   state,
   view,
   onView,
+  onOpenBoard,
   busy,
   onEquip,
   onBack,
@@ -228,7 +231,7 @@ export function InkPersonPanel({
     return <InkPersonNativeContext.Provider value={true}>
       <InkPersonOverview state={displayState} preset={preset} busy={busy} onPreset={setPreset}
         onEquip={id => {onEquip(id,preset);const next=useLifeStore.getState().state;const def=getGearDef(id);return Boolean(next && def && characterForPreset(next.character,preset).equipment[def.slot]===id);}} onView={onView} onBack={onBack}
-        onStats={() => setShowStatsScroll(true)} onBest={() => onEquipBest(preset)} />
+        onStats={() => setShowStatsScroll(true)} onBest={() => onEquipBest(preset)} onOpenBoard={onOpenBoard} />
       {showStatsScroll && <InkStatsPanel state={displayState} onClose={() => setShowStatsScroll(false)} />}
     </InkPersonNativeContext.Provider>;
   }

@@ -57,7 +57,7 @@ function seasonDaysLeft(now:number){const [y,m]=seasonKey(now).split('-').map(Nu
  * 標明野外嘅頻道先可以開紅（同頻道互相挑戰），在線銀兩 ×1.5；離線自動回千燈鎮。
  * 畫面只發指令，傷害、保護、名次同收益由伺服器決定。
  */
-export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onActivities}:{onBack:()=>void;backLabel?:string;onActivities?:(target:'guild'|'sectWar'|'opponents'|'main')=>void}){
+export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onActivities}:{onBack:()=>void;backLabel?:string;onActivities?:(target:'guild'|'sectWar'|'opponents'|'history'|'income'|'rules'|'board')=>void}){
  const name=useLifeStore(s=>s.state?.character.name??'江湖旅人');
  const myTier=useLifeStore(s=>s.state?.character.cultivation?.tier??0);
  const [snapshot,setSnapshot]=useState<OnlineSnapshot|null>(null),[loaded,setChat]=useState<LiveMessages & {key?:string;blockedNames?:Record<string,string>}>({messages:[],blocked:[]});
@@ -315,7 +315,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    </form>
   </>}
   {panel==='activities'&&onActivities&&<InkPersonSheet className="chat-sheet" title="同遊活動" onClose={()=>setPanel(null)}>
-   <div className="live-quick">{([['guild','江湖幫會'],...(SECT_WAR_OPEN?[['sectWar','門派會武'] as const]:[]),['opponents','隨機對戰'],['main','修行與戰報']] as const).map(([id,label])=><button className="online-frame" key={id} onClick={()=>{setPanel(null);onActivities(id);}}>{label}</button>)}</div>
+   <div className="live-quick">{([['guild','江湖幫會'],...(SECT_WAR_OPEN?[['sectWar','門派會武'] as const]:[]),['opponents','隨機對戰'],['history','江湖戰報'],['income','修行所得'],['board','江湖榜'],['rules','對戰規則']] as const).map(([id,label])=><button className="online-frame" key={id} onClick={()=>{setPanel(null);onActivities(id);}}>{label}</button>)}</div>
   </InkPersonSheet>}
   {panel==='news'&&<InkPersonSheet className="chat-sheet" title="江湖快報" onClose={()=>setPanel(null)}><div className="live-room-scroll">{[...news].reverse().map(n=><p key={n.seq}>{clock(n.at)} · {n.text}</p>)}</div></InkPersonSheet>}
   {panel==='guild'&&<InkPersonSheet className="chat-sheet" title="幫主公告" onClose={()=>setPanel(null)}><p>{guild?.notice||'暫無公告。'}</p>{blockedList}</InkPersonSheet>}

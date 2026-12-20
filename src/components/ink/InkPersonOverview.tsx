@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tapTarget } from '../../ui/tapTarget';
 import { hpView } from '@core/life/hpView';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { InkForgeScreen } from './InkForgeScreen';
@@ -26,9 +27,9 @@ import { AppearanceCanvas, AppearanceBadge, InkAppearancePicker } from './InkApp
 import { appearanceOf } from '@interfaces/appearance';
 
 /** 人物與三類裝備同頁，數值直讀現行配搭；更多只收納次級資料。 */
-export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onView, onBack, onStats, onBest }: {
+export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onView, onBack, onStats, onBest, onOpenBoard }: {
   state: LifeGameState; preset: 'normal' | 'duel'; busy: boolean; onPreset: (preset: 'normal' | 'duel') => void;
-  onEquip: (id: string) => boolean; onView: (view: PersonView) => void; onBack: () => void; onStats: () => void; onBest: () => void;
+  onEquip: (id: string) => boolean; onView: (view: PersonView) => void; onBack: () => void; onStats: () => void; onBest: () => void; onOpenBoard?: () => void;
 }) {
   const c = state.character, rank = jianghuRank(state);
   const [slot, setSlot] = useState<(typeof EQUIPMENT_SLOTS)[number] | null>(null), [more, setMore] = useState(false);
@@ -48,8 +49,8 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
   ];
   return <section className="ink-person-overview" aria-label="人物與裝備">
     <header className="ink-person-top"><button type="button" aria-label="返回鎮居" onClick={onBack}>返回鎮居</button><h2>人物</h2><span /></header>
-    <div className="ink-person-identity"><div><div className="ink-person-name"><h3>{c.name}</h3><InkNatureMark character={c}/></div><p>{currentCultivationTier(state).name}</p></div></div>
-    <div className="ink-person-summary"><div><span>總戰力</span><strong>{combatRating(state).toLocaleString('zh-Hant')}</strong></div><div><span>江湖排名</span><strong>{rank >= JIANGHU_RANK_START ? '未列名' : rank.toLocaleString('zh-Hant')}</strong></div></div>
+    <div className="ink-person-identity"><div><div className="ink-person-name"><h3>{c.name}</h3><span {...tapTarget(() => onView('attrs'), '心性，查看身世與身法')}><InkNatureMark character={c}/></span></div><p {...tapTarget(() => onView('cultivation'), `境界 ${currentCultivationTier(state).name}，查看境界修行`)}>{currentCultivationTier(state).name}</p></div></div>
+    <div className="ink-person-summary"><div {...tapTarget(() => onView('combat'), `總戰力 ${combatRating(state).toLocaleString('zh-Hant')}，查看戰力詳解`)}><span>總戰力</span><strong>{combatRating(state).toLocaleString('zh-Hant')}</strong></div><div {...(onOpenBoard ? tapTarget(onOpenBoard, '江湖排名，查看江湖榜') : {})}><span>江湖排名</span><strong>{rank >= JIANGHU_RANK_START ? '未列名' : rank.toLocaleString('zh-Hant')}</strong></div></div>
     {showGuide && guide && guide.step !== 'trial' && <InkNewbieGuide key={guide.step} scene={guide.step} title={guide.title} onDismiss={dismiss}
       action={guide.step === 'ready' ? <button type="button" onClick={onBack}>返回鎮居</button> : undefined}>
       {guide.step === 'equip' ? '點左側武器欄，選擇兵器查看比較。' : guide.body}

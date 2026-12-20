@@ -117,6 +117,10 @@ html[data-ink-motion='reduce'] :is(.ink-map-destination-face, .ink-map-destinati
   --landmark-light: radial-gradient(ellipse 40% 30% at 55% 50%, #f7a08aab, transparent);
 }
 .ink-map-destination--worldBoss .ink-map-destination-light { animation-delay: -1.7s; }
+.ink-map-destination--board {
+  --landmark-light: radial-gradient(ellipse 44% 30% at 50% 50%, #fff0c6bd, transparent);
+}
+.ink-map-destination--board .ink-map-destination-light { animation-delay: -2.4s; }
 .ink-map-destination--online {
   --landmark-light: radial-gradient(ellipse 21% 26% at 37% 42%, #ffd690ed 13%, transparent);
 }
