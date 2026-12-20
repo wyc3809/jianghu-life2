@@ -112,3 +112,5 @@ body .scroll-shell--live .ink-panel.ink-live{border:0;background:none;padding:0;
 .live-card dt{font-size:11px;color:#746c5d}
 .live-card dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .ink-live .live-toast.is-alert{pointer-events:auto;top:calc(max(12px,env(safe-area-inset-top,0px)) + 58px)}
+.live-guild-notice{margin:0 0 8px!important;padding:8px 10px;border-left:3px solid #a33a32;background:#fff6ec;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.live-guild-notice b{color:#96382a;margin-right:8px;font-size:12px}

@@ -117,6 +117,8 @@ export interface LifeStore {
   worldBossClaim: () => string[];
   /** 多人季末獎勵：領鍛造台（玉石由伺服器入帳），回傳敘事行 */
   seasonRewardClaim: (rewards: import('@core/life/seasonRewards').SeasonRewardRecord[] | undefined) => string[];
+  /** 幫會每日共修獎勵（每段一次） */
+  guildCoClaim: (co: import('@core/life/guildCo').GuildCoView | undefined) => string[];
   /** 頻道山賊獎勵（伺服器 banditRewards，高水位領一次） */
   banditRewardClaim: (rewards: import('@interfaces/online').OnlineBanditReward[] | undefined) => string[];
   /** 世界首領挑戰一次（shared＝全服模式由伺服器計好嘅結果） */

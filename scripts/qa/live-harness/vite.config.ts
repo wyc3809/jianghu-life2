@@ -16,6 +16,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^.*\/cloud\/live$/, replacement: path.resolve(__dirname, 'mockLive.ts') },
+      { find: /^.*\/cloud\/organizations$/, replacement: path.resolve(__dirname, 'mockOrganizations.ts') },
       { find: '@core', replacement: path.resolve(root, 'core') },
       { find: '@interfaces', replacement: path.resolve(root, 'interfaces') },
       { find: '@data', replacement: path.resolve(root, 'data') },

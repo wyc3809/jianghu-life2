@@ -12,6 +12,9 @@ import { InkModal } from './InkModal';
 import { InkPersonSheet } from './InkPersonSheet';
 import { usePrefersReducedMotion } from '../../hooks/useStillMode';
 import './live-world.css';
+import { organizationRequest } from '../../cloud/organizations';
+import { InkOrganizationChat } from './InkOrganizationChat';
+import type { GuildSnapshot } from '@interfaces/guild';
 import { useBgmScene } from '../../audio/bgm';
 import { InkBattleFlow } from './InkBattleFlow';
 import { BATTLE_VS_MS } from '@data/redesign/battleBookendParams';
@@ -32,7 +35,7 @@ const QUICK_LINES=['抱拳見禮。','久仰大名。','山賊出沒，一起圍
 const clock=(t:number)=>new Date(t).toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false});
 const Battle=lazy(()=>import('./InkAutoBattle').then(m=>({default:m.InkAutoBattle})));
 
-type Tab='here'|'world'|'sect'|'pm';
+type Tab='here'|'world'|'sect'|'guild'|'pm';
 type Channel={target?:string;room?:string};
 const tierName=(t?:number)=>CULTIVATION_TIERS[Math.max(0,Math.min(CULTIVATION_TIERS.length-1,t??0))]?.name??'';
 const sectMark=(id?:string|null)=>id?getSectContent(id)?.name?.slice(0,1)??'':'';
@@ -71,7 +74,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  /** 伺服器未部署頻道版（舊版拒絕 room 參數）：退回只有江湖公頻 */
  const [legacy,setLegacy]=useState(false);const legacyRef=useRef(false);legacyRef.current=legacy;
  const pick=useRef({tab,pm,sect:mySect});pick.current={tab,pm,sect:mySect};
- const channelNow=():Channel|null=>{const c=pick.current;if(legacyRef.current&&(c.tab==='here'||c.tab==='sect'))return {};return c.tab==='here'?{room:hereRoom.current}:c.tab==='world'?{}:c.tab==='sect'?(c.sect?{room:SECT_ROOM_PREFIX+c.sect}:null):c.pm?{target:c.pm}:null;};
+ const channelNow=():Channel|null=>{const c=pick.current;if(c.tab==='guild')return null;if(legacyRef.current&&(c.tab==='here'||c.tab==='sect'))return {};return c.tab==='here'?{room:hereRoom.current}:c.tab==='world'?{}:c.tab==='sect'?(c.sect?{room:SECT_ROOM_PREFIX+c.sect}:null):c.pm?{target:c.pm}:null;};
  const channel=channelNow();
  const channelKey=JSON.stringify({tab,pm,sect:mySect});
  joinedRef.current=joined;
@@ -175,7 +178,10 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
  // 傳聞：此地正在進行嘅交鋒
  const fights=(snapshot?.liveBattles??[]).filter(b=>[b.attacker,b.defender].some(id=>roomOf(peerOf(id))===myRoom.id||id===me?.id));
  const openPm=(id:string)=>{setPm(id);setTab('pm');setActor(null);setPeersOpen(false);inputRef.current?.focus();};
- const tabs:{id:Tab;label:string;disabled?:boolean}[]=[{id:'here',label:'此地'},{id:'world',label:'江湖'},{id:'sect',label:'門派',disabled:!mySect},{id:'pm',label:'私訊'}];
+ // 幫會分頁（2026-12-20）：讀一次幫會名冊，有幫先開
+ const [guild,setGuild]=useState<{id:string;name:string;notice?:string}|null>(null);
+ useEffect(()=>{let live=true;void organizationRequest<GuildSnapshot>('overview').then(v=>{if(live&&v.guild)setGuild({id:v.guild.id,name:v.guild.name,notice:v.guild.notice});}).catch(()=>{});return()=>{live=false;};},[]);
+ const tabs:{id:Tab;label:string;disabled?:boolean}[]=[{id:'here',label:'此地'},{id:'world',label:'江湖'},{id:'sect',label:'門派',disabled:!mySect},{id:'guild',label:'幫會',disabled:!guild},{id:'pm',label:'私訊'}];
 
  return <section className="ink-panel ink-online ink-live" aria-label="同遊江湖">
   <button type="button" className="ink-jianghu-back" onClick={onBack}>{backLabel}</button>
@@ -210,6 +216,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
    </section>}
    {onActivities&&<nav className="live-activities" aria-label="同遊活動"><button type="button" className="online-frame" onClick={()=>onActivities('guild')}>江湖幫會</button><button type="button" className="online-frame" onClick={()=>onActivities('sectWar')}>門派會武</button><button type="button" className="online-frame" onClick={()=>onActivities('opponents')}>隨機對戰</button><button type="button" className="online-frame" onClick={()=>onActivities('main')}>修行與戰報</button></nav>}
    <div className="live-tabs" role="tablist" aria-label="聊天頻道">{tabs.map(t=><button key={t.id} type="button" role="tab" aria-selected={tab===t.id} className={tab===t.id?'is-on':''} disabled={t.disabled} onClick={()=>setTab(t.id)}>{t.label}{t.id==='pm'&&pm?` · ${nameById(pm)}`:''}</button>)}</div>
+   {tab==='guild'&&guild?<div className="live-guild"><p className="live-guild-notice"><b>幫主公告</b>{guild.notice||'暫無公告。'}</p><InkOrganizationChat key={guild.id} kind="guild" group={guild.id} userId={me!.id} title={`${guild.name} · 幫會頻道`}/></div>:<>
    <div ref={logRef} className="live-chat" role="log" aria-label="對話紀錄" aria-relevant="additions text">
     {tab==='here'&&<p className="live-sys">— 你身處{myRoom.name}{myRoom.wild?'（野外）':''}，掛機練功中 —</p>}
     {tab==='pm'&&!pm&&<div className="live-pm-pick"><p className="live-chat-empty">選一位俠客傳書：</p>{peers.filter(p=>p.id!==me!.id).map(p=><button key={p.id} type="button" className="online-frame" onClick={()=>openPm(p.id)}>{p.name}</button>)}{peers.length<=1&&<p className="live-chat-empty">暫無其他俠客入席。</p>}</div>}
@@ -225,6 +232,7 @@ export default function InkLiveWorld({onBack,backLabel='返回江湖風雲',onAc
     <button type="button" className="ink-btn" aria-haspopup="dialog" disabled={pending||!connected||!channel} onClick={()=>setQuickOpen(true)}>快語</button>
     <button type="submit" className="ink-btn ink-btn--primary" disabled={pending||!draft.trim()||!connected||!channel}>發送</button>
    </form>
+   </>}
   </>}
   {quickOpen&&<InkPersonSheet title="快語" onClose={()=>setQuickOpen(false)}>
    <div className="live-quick">{QUICK_LINES.map(line=><button key={line} type="button" className="online-frame" disabled={pending||!channel} onClick={()=>{setQuickOpen(false);void send(line);}}>{line}</button>)}</div>

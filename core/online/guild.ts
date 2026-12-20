@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {GUILD_TEST as P,GUILD_CITIES,guildDay} from '@data/redesign/guildTestParams';
+import {GUILD_TEST as P,GUILD_CITIES,GUILD_NOTICE_MAX,guildDay,guildCoGoals,guildCoContribution,GUILD_CO} from '@data/redesign/guildTestParams';
 import {appearanceOf} from '@interfaces/appearance';
 import type {Guild,GuildWorld,GuildRepository,GuildSnapshot,GuildReport} from '@interfaces/guild';
 import type {LifeGameState} from '@interfaces/lifeEngine';
@@ -7,7 +7,7 @@ import {OnlineError} from './commands';
 import {simulateOnlineBattle} from './combat';
 import {sectCombatSnapshot} from './sectWar';
 const uuid=z.string().uuid(),empty=z.object({}).strict(),target=z.object({target:uuid}).strict(),city=z.object({city:z.enum(GUILD_CITIES.map(c=>c.id))}).strict();
-const schemas={overview:empty,report:z.object({id:uuid}).strict(),create:z.object({name:z.string().trim().min(2).max(12).regex(/^[\p{L}\p{N}·]+$/u),intro:z.string().trim().max(140).default('')}).strict(),apply:target,cancel:empty,accept:target,reject:target,kick:target,transfer:target,role:z.object({target:uuid,role:z.enum(['elder','member'])}).strict(),leave:empty,disband:empty,upgrade:empty,station:city,attack:city,edit:z.object({intro:z.string().trim().max(140)}).strict()};
+const schemas={overview:empty,report:z.object({id:uuid}).strict(),create:z.object({name:z.string().trim().min(2).max(12).regex(/^[\p{L}\p{N}·]+$/u),intro:z.string().trim().max(140).default('')}).strict(),apply:target,cancel:empty,accept:target,reject:target,kick:target,transfer:target,role:z.object({target:uuid,role:z.enum(['elder','member'])}).strict(),leave:empty,disband:empty,upgrade:empty,station:city,attack:city,edit:z.object({intro:z.string().trim().max(140)}).strict(),notice:z.object({notice:z.string().trim().max(GUILD_NOTICE_MAX)}).strict(),cultivate:empty};
 const envelope=z.object({action:z.enum(Object.keys(schemas) as [keyof typeof schemas,...(keyof typeof schemas)[]]),data:z.unknown().default({}),requestId:uuid.optional()}).strict();
 /** 獨立幫會世界；不改私人排名、門派身份、裝備或錢包。 */
 export function emptyGuildWorld(now:number):GuildWorld{return {revision:0,payload:{guilds:{},members:{},activity:{},applications:{},cities:Object.fromEntries(GUILD_CITIES.map(c=>[c.id,{id:c.id,guildId:null,defenderId:null,defender:null,heldSince:0,accruedAt:now,protectedUntil:0}])),reports:[]}};}
@@ -24,10 +24,15 @@ export function accrueGuildCities(world:GuildWorld,now:number){
 const capacity=(g:Guild)=>P.baseCapacity+(g.level-1)*P.capacityPerLevel;
 const membersOf=(w:GuildWorld,id:string)=>Object.values(w.payload.members).filter(m=>m.guildId===id);
 function log(g:Guild,now:number,text:string){g.log=[{at:now,text},...g.log].slice(0,40);}
+/** 今日共修投影：換日就由零計 */
+function coView(w:GuildWorld,g:Guild,user:string,now:number){
+ const day=guildDay(now),c=g.co?.day===day?g.co:{day,points:0,by:[],paid:0};
+ return {day,points:c.points,goals:guildCoGoals(membersOf(w,g.id).length),mine:c.by.includes(user),count:c.by.length};
+}
 function snapshot(w:GuildWorld,user:string,now:number):GuildSnapshot{
  const p=w.payload,me=p.members[user]??null,guild=me?p.guilds[me.guildId]:null;
  const activity=p.activity[user];
- return structuredClone({revision:w.revision,serverNow:now,me,guild:guild??null,capacity:guild?capacity(guild):0,attackRemaining:me?P.attacksPerDay-(activity?.day===guildDay(now)?activity.attacks:0):0,members:me?membersOf(w,me.guildId):[],applications:me&&me.role!=='member'?Object.values(p.applications).filter(a=>a.guildId===me.guildId):[],application:p.applications[user]??null,guilds:Object.values(p.guilds).map(g=>({id:g.id,name:g.name,intro:g.intro,level:g.level,count:membersOf(w,g.id).length,capacity:capacity(g)})),cities:Object.values(p.cities).map(c=>({id:c.id,guildId:c.guildId,defenderName:c.defender?.name??null,heldSince:c.heldSince,protectedUntil:c.protectedUntil})),reports:p.reports.slice(-30).reverse()});
+ return structuredClone({revision:w.revision,serverNow:now,me,guild:guild??null,capacity:guild?capacity(guild):0,attackRemaining:me?P.attacksPerDay-(activity?.day===guildDay(now)?activity.attacks:0):0,members:me?membersOf(w,me.guildId):[],applications:me&&me.role!=='member'?Object.values(p.applications).filter(a=>a.guildId===me.guildId):[],application:p.applications[user]??null,guilds:Object.values(p.guilds).map(g=>({id:g.id,name:g.name,intro:g.intro,level:g.level,count:membersOf(w,g.id).length,capacity:capacity(g)})),cities:Object.values(p.cities).map(c=>({id:c.id,guildId:c.guildId,defenderName:c.defender?.name??null,heldSince:c.heldSince,protectedUntil:c.protectedUntil})),reports:p.reports.slice(-30).reverse(),co:guild?coView(w,guild,user,now):undefined});
 }
 function valid(s:LifeGameState|undefined):s is LifeGameState{return !!s&&s.phase==='playing'&&s.character.alive;}
 /** 已驗身份服務：成員唯一、管理權、城池／資材及收據共用同一CAS。 */
@@ -76,6 +81,15 @@ export class GuildService{
     for(const c of Object.values(p.cities))if(c.guildId===guild!.id)Object.assign(c,{guildId:null,defenderId:null,defender:null,heldSince:0,accruedAt:now,protectedUntil:0});
     for(const [id,a] of Object.entries(p.applications))if(a.guildId===guild!.id)delete p.applications[id];
    }else if(input.action==='edit'){manage();guild!.intro=(data as {intro:string}).intro;
+   }else if(input.action==='notice'){manage();guild!.notice=(data as {notice:string}).notice;log(guild!,now,`${me!.name}更新了幫主公告。`);
+   }else if(input.action==='cultivate'){
+    // 每日共修：每人一次，貢獻按本世境界（由已保存人物讀，唔信前端）
+    requireMember();const day=guildDay(now);if(guild!.co?.day!==day)guild!.co={day,points:0,by:[],paid:0};
+    const co=guild!.co!;if(co.by.includes(user))throw new OnlineError(409,'今日已經共修過。');
+    co.by.push(user);co.points+=guildCoContribution(own.character.cultivation?.tier??0);
+    const goals=guildCoGoals(membersOf(world,guild!.id).length),reached=goals.filter(g=>co.points>=g).length;
+    if(reached>co.paid){guild!.materials+=(reached-co.paid)*GUILD_CO.materialsPerStage;log(guild!,now,`本幫今日共修達第${reached}段。`);co.paid=reached;}
+    result={points:co.points,reached};
    }else if(input.action==='upgrade'){
     lead();const cost=P.upgradeBase*guild!.level;if(guild!.level>=P.maxLevel)throw new OnlineError(409,'總堂已達本輪上限。');if(guild!.materials<cost)throw new OnlineError(409,'幫庫資材不足。');guild!.materials-=cost;guild!.level++;log(guild!,now,`總堂升至${guild!.level}級。`);
    }else if(input.action==='station'||input.action==='attack'){
