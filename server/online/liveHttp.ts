@@ -42,8 +42,10 @@ export function createLiveHandler(config:Config,fetcher:typeof fetch=fetch){
     if(!response.ok)throw new OnlineError(503,'暫時未能取得交鋒。');
     const b=((await response.json()) as {payload:OnlineBattle}[])[0]?.payload;
     if(!b||b.mode!=='red')throw new OnlineError(404,'找不到這場同遊交鋒。');
-    const c=b.characters[b.attacker];
-    return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[b.attacker],look:{sectId:c.sectId??null,weaponId:c.equipment.weapon??null}};
+        const side=user===b.defender?b.defender:b.attacker,mine=b.characters[side];
+    // 2026-12-20 統一戰鬥畫面：當事人睇自己視角，並附勝負、段位分、玉石同雙方角色（戰力對比、變強建議）
+    return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[side]??b.replays[b.attacker],look:{sectId:mine.sectId??null,weaponId:mine.equipment.weapon??null},
+     attacker:b.attacker,defender:b.defender,winner:b.winner??null,seasonDelta:b.seasonDelta,jadeAwards:b.jadeAwards,characters:{[b.attacker]:b.characters[b.attacker],[b.defender]:b.characters[b.defender]}};
    }
    const response=await fetcher(`${config.url}/rest/v1/rpc/jianghu_live_social`,{method:'POST',headers,body:JSON.stringify({p_user:user,p_action:input.action,p_data:data}),signal:AbortSignal.timeout(8000)});
    if(!response.ok){const error=await response.json().catch(()=>null);throw new OnlineError(error?.code==='P0429'?429:response.status>=500?503:409,['P0001','P0429'].includes(error?.code)?error.message:'同遊消息暫時未能處理，請重試。');}

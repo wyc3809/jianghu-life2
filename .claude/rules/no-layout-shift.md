@@ -11,3 +11,13 @@ The player has asked for this more than once. It is a hard rule:
   spar stage (演武台), icons, bars, buttons, character or equipment slots.
 - Verify by comparing bounding boxes of the surrounding elements before and
   after opening (Playwright `boundingBox()` at 320×568, 390×844, 430×932).
+
+## Page zoom is forbidden (player rule, 2026-12-20)
+
+The game must never zoom, shrink or offset like a web page on a phone.
+
+- Keep the viewport meta `maximum-scale=1, user-scalable=no` in `index.html`.
+- Keep `installNoZoom()` (`src/ui/noZoom.ts`) running: it blocks iOS pinch gestures.
+- Every `input`, `textarea` and `select` must render at 16px or larger, or iOS zooms on focus.
+  Do not override the global 16px floor in `src/styles.css`.
+- Never add pinch-to-zoom features to the game.

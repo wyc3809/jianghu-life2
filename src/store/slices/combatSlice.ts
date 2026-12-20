@@ -1,5 +1,6 @@
 import { produce } from 'immer';
 import type { LifeGameState } from '@interfaces/lifeEngine';
+import { battleStars, replayHpLeft } from '@core/life/battleCompare';
 import {
   playerCombatTurn,
   getPlayerMoves,
@@ -37,9 +38,12 @@ export function createCombatSlice(
   | 'combatResolveFoe'
 > {
   /** 出招（或者自動戰鬥）之後：更新狀態、印章、結果頁 */
-  const applyCombatStep = (state: LifeGameState, next: LifeGameState, logs: string[], _moveName: string) => {
+  /** 打贏要處置時，暫存交手星級俾處置後嘅結算頁用 */
+  let resolveStars: 0 | 1 | 2 | 3 = 1;
+  const applyCombatStep = (state: LifeGameState, next: LifeGameState, logs: string[], _moveName: string, stars?: 0 | 1 | 2 | 3) => {
     const combat = next.pendingCombat;
     const resolving = combat?.phase === 'resolve';
+    if (resolving && stars) resolveStars = stars;
     const fled = logs.some((l) => /逃離成功/.test(l));
     const ended = !combat;
     // 2026-12-20 玩家要求：結算卡唔再列逐招戰報（對勢、傷害倍數），同其他交手結算一樣只講結果同變化
@@ -77,6 +81,12 @@ export function createCombatSlice(
               ),
               deltas: sanitizePlayerLines(endedParted?.deltas ?? []),
               learnBeforeText,
+              battle: {
+                won: fled ? null : logs.some((l) => /敗於|力竭/.test(l)) ? false : true,
+                foe: state.pendingCombat!.foe.name,
+                fled,
+                stars: fled || logs.some((l) => /敗於|力竭/.test(l)) ? 0 : stars,
+              },
             }
           : get().lastResult,
     });
@@ -114,7 +124,7 @@ export function createCombatSlice(
       const { state, combatReplay } = get();
       if (!state || !combatReplay) return;
       set({ combatReplay: null });
-      applyCombatStep(state, combatReplay.next, combatReplay.logs, '自動交手');
+      applyCombatStep(state, combatReplay.next, combatReplay.logs, '自動交手', battleStars(combatReplay.replay.outcome === 'resolve' ? 'won' : combatReplay.replay.outcome, replayHpLeft(combatReplay.replay)));
     },
 
     combatSetInternalMode: (modeId: string | null) => {
@@ -161,6 +171,7 @@ export function createCombatSlice(
           feedback: resolveParted.story || '交手結束。',
           deltas: sanitizePlayerLines(resolveParted.deltas),
           learnBeforeText,
+          battle: { won: true, foe: state.pendingCombat.foe.name, stars: resolveStars },
         },
       });
     },

@@ -58,8 +58,8 @@ import { InkHuashanPanel } from './InkHuashanPanel';
 import { InkJianghuSectPanel } from './InkJianghuSectPanel';
 import { InkPersonPanel, type PersonView } from './InkPersonPanel';
 import { InkEventPanel } from './InkEventPanel';
-import { InkCombatPanel } from './InkCombatPanel';
-import { InkAutoBattleView } from './InkAutoBattleView';
+import { InkFoeDisposition } from './InkFoeDisposition';
+import { InkEventBattle, InkEventBattleResult } from './InkEventBattle';
 import { InkNewbieGuide, useDailyGuide } from './InkNewbieGuide';
 import { InkAccountTasks } from './InkAccountTasks';
 import { InkHomeGoals } from './InkHomeGoals';
@@ -122,11 +122,9 @@ export function InkPlayScreen({ state }: Props) {
   const resumeCoach = useLifeStore((s) => s.resumeCoach);
   const advanceMonth = useLifeStore((s) => s.advanceMonth);
   const practice = useLifeStore((s) => s.practice);
-  const combatMove = useLifeStore((s) => s.combatMove);
   const combatAuto = useLifeStore((s) => s.combatAuto);
   const combatAutoCommit = useLifeStore((s) => s.combatAutoCommit);
   const combatReplay = useLifeStore((s) => s.combatReplay);
-  const combatSetInternalMode = useLifeStore((s) => s.combatSetInternalMode);
   const combatResolveFoe = useLifeStore((s) => s.combatResolveFoe);
   const resolveGearCompare = useLifeStore((s) => s.resolveGearCompare);
   const clearResult = useLifeStore((s) => s.clearResult);
@@ -319,7 +317,8 @@ export function InkPlayScreen({ state }: Props) {
   const resultLearnMoment = resultLearnMoments?.find(moment => state.moments?.includes(moment));
   const showResult = hasResult && !resultLearnMoment;
   // 首領同普通戰都直接進入自動戰鬥（2026-11-29 取消生死戰確認）。
-  const autoReady = Boolean(combat) && state.phase === 'playing' && combat?.phase === 'player';
+  // 閉關所得未收就唔開戰，免得對陣頁被蓋住（2026-12-20）
+  const autoReady = Boolean(combat) && state.phase === 'playing' && combat?.phase === 'player' && offlineGain === null;
   useEffect(() => {
     if (autoReady && !combatReplay) combatAuto();
   }, [autoReady, combatReplay, combat?.id, combat?.turn, combatAuto]);
@@ -935,17 +934,11 @@ export function InkPlayScreen({ state }: Props) {
 
       {/* 全部交手自動（玩家決定 2026-10-07）：逐招演出，打完要處置敵人先出原本嘅處置畫面 */}
       {combatReplay && (
-        <InkAutoBattleView key={combat?.id ?? 'auto'} replay={combatReplay.replay} onDone={combatAutoCommit} reduceMotion={reduceMotion} />
+        <InkEventBattle key={combat?.id ?? 'auto'} state={state} replay={combatReplay.replay} onDone={combatAutoCommit} reduceMotion={reduceMotion} />
       )}
 
       {combat && state.phase === 'playing' && combat.phase === 'resolve' && (
-        <InkCombatPanel
-          state={state}
-          combat={combat}
-          onMove={combatMove}
-          onResolveFoe={combatResolveFoe}
-          onSetInternalMode={combatSetInternalMode}
-        />
+        <InkFoeDisposition state={state} combat={combat} onResolve={combatResolveFoe} />
       )}
 
       {breakthroughResult &&
@@ -973,8 +966,37 @@ export function InkPlayScreen({ state }: Props) {
           <InkMomentFx key={momentKey} moment={headMoment} onDone={finishMoment} sectId={state.character.sectId} />
         ))}
 
+      {/* 交手結果用統一結算頁（2026-12-20），劇情、記事放喺下面 */}
+      {showResult && lastResult?.battle && (
+        <>
+          <InkAchievementToast key={lastResult.feedback} names={achievementNames} />
+          <InkEventBattleResult
+            title={lastResult.title}
+            battle={lastResult.battle}
+            deltas={resultDeltas}
+            onClose={clearResult}
+            story={
+              <div className="ink-bres-story">
+                {lastResult.choiceText && <p className="ink-result-choice">{lastResult.choiceText}</p>}
+                {resultStory.paras.map((para, i) => (
+                  <p key={`${i}-${para.text.slice(0, 12)}`} className="ink-event-body">{para.text}</p>
+                ))}
+                {resultNotices.length > 0 && (
+                  <ul className="ink-result-notices" aria-label="江湖記事">
+                    {resultNotices.map((n, i) => (
+                      <li key={`${n.label}-${n.text}-${i}`} className="ink-result-notice"><b>{n.label}</b>{n.text}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            }
+          />
+        </>
+      )}
+
       {showResult &&
         lastResult &&
+        !lastResult.battle &&
         createPortal(
           <InkModal className="ink-modal" aria-label="結果" onDismiss={clearResult}>
             <InkAchievementToast key={lastResult.feedback} names={achievementNames} inline />

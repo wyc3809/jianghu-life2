@@ -52,7 +52,7 @@ export async function liveRequest<T>(action:string,data:any={}):Promise<T>{
   if(action==='messages'){check(ME,data.room??null);return {messages:visible(ME,data),blocked:[]} as T;}
   if(action==='send'){check(ME,data.room??null);post(ME,data.body,data.room??null,data.target??null);return {ok:true} as T;}
   if(action==='block'||action==='report')return {ok:true} as T;
-  if(action==='watch'){const b=[...battles.values()].find(x=>x.id===data.id)!;const c=b.characters[b.attacker];return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[b.attacker],look:{sectId:c.sectId??null,weaponId:c.equipment.weapon??null}} as T;}
+  if(action==='watch'){const b=[...battles.values()].find(x=>x.id===data.id)!;const c=b.characters[b.attacker];return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[b.attacker],look:{sectId:c.sectId??null,weaponId:c.equipment.weapon??null},attacker:b.attacker,defender:b.defender,winner:b.winner??null,seasonDelta:b.seasonDelta,jadeAwards:b.jadeAwards,characters:b.characters} as T;}
   if(action==='liveEnter'){await svc.execute(ME,{action,clientId,data});
     if(location.search.includes('season')){const me=state.payload.world.players[ME] as any;const key=new Date(Date.now()+4*3600000).toISOString().slice(0,7);me.season={key,points:812,best:2};me.enemies=[{id:ids[2],name:'陸鳴劍',until:Date.now()+20*3600000,used:false}];state.payload.world.players[ids[0]].season={key,points:1930,best:4} as any;}
     return await svc.execute(ME,{action:'world',clientId,data:{}}) as T;}

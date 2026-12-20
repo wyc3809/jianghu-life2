@@ -16,6 +16,7 @@ import { useAncestryStore } from './store/ancestryStore';
 import { useLifeStore } from './store/lifeStore';
 import { loadAncestry } from './store/ancestryMeta';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
+import { installNoZoom } from './ui/noZoom';
 
 // 原生安全區由獨立樣式處理；瀏覽器版本沿用現有排版。
 if (Capacitor.getPlatform() === 'ios') document.documentElement.classList.add('native-ios');
@@ -23,6 +24,7 @@ if (Capacitor.getPlatform() === 'ios') document.documentElement.classList.add('n
 watchAccountDeletion();
 installGameSelectionGuard();
 installPressFeedback();
+installNoZoom();
 
 const RigLab = import.meta.env.DEV || import.meta.env.VITE_CHARACTER_RIG_LAB === '1' ? lazy(() => import('./prototypes/rigLab/CharacterRigLab')) : null;
 const isRigLab = Boolean(RigLab) && new URLSearchParams(window.location.search).get('rig-lab') === '1';
