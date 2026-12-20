@@ -10,11 +10,12 @@ import {AppearanceBadge} from './InkAppearance';
 import {InkModal} from './InkModal';
 import {InkOrganizationChat} from './InkOrganizationChat';
 import './organizations.css';
+import { GUILD_CITIES_OPEN } from '@data/redesign/launchFlags';
 const Battle=lazy(()=>import('./InkAutoBattle').then(m=>({default:m.InkAutoBattle})));
 const roles:Record<GuildRole,string>={leader:'幫主',elder:'長老',member:'幫眾'};
 type Tab='hall'|'cities'|'treasury'|'chat';
 /** 真人幫會及十城；只展示服務端名冊／戰果，操作不修改私人數值。 */
-export default function InkGuildWorld({onBack,backLabel='返回江湖風雲'}:{onBack:()=>void;backLabel?:string}){
+export default function InkGuildWorld({onBack,backLabel='返回同遊江湖'}:{onBack:()=>void;backLabel?:string}){
  const [view,setView]=useState<GuildSnapshot|null>(null),[tab,setTab]=useState<Tab>('hall'),[name,setName]=useState(''),[intro,setIntro]=useState(''),[error,setError]=useState(''),[network,setNetwork]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[report,setReport]=useState<GuildReport|null>(null),[now,setNow]=useState(Date.now());
  const [confirm,setConfirm]=useState<{text:string;action:string;data:Record<string,unknown>}|null>(null);
  const alive=useRef(true),gate=useRef(false),loading=useRef(false),again=useRef(false),offset=useRef(0);
@@ -53,7 +54,7 @@ export default function InkGuildWorld({onBack,backLabel='返回江湖風雲'}:{o
    <details className="guild-create"><summary>自立幫會</summary><form onSubmit={e=>{e.preventDefault();void run('create',{name,intro});}}><label>幫會名<input aria-label="幫會名" value={name} minLength={2} maxLength={12} required onChange={e=>setName(e.target.value)} placeholder="二至十二字"/></label><label>宗旨<textarea aria-label="幫會宗旨" value={intro} maxLength={140} rows={2} onChange={e=>setIntro(e.target.value)}/></label><button className="ink-btn ink-btn--primary" type="submit" disabled={busy||name.trim().length<2}>創立幫會</button></form></details>
    <h3>江湖招募</h3>{!view.guilds.length&&<p>尚無幫會，可先邀知己一同創立。</p>}{view.guilds.map(g=><article className="guild-recruit" key={g.id}><div><h3>{g.name}</h3><p>{g.intro||'廣結同道，共赴江湖。'}</p><small>總堂{g.level}級 · {g.count}／{g.capacity}人</small></div><button type="button" className="online-frame" disabled={busy||g.count>=g.capacity||view.application?.guildId===g.id} onClick={()=>void run('apply',{target:g.id})}>{view.application?.guildId===g.id?'待回覆':'申請加入'}</button></article>)}
   </>:<>
-   <nav className="guild-tabs" aria-label="幫會分頁">{([['hall','聚義堂'],['cities','十城'],['treasury','幫庫'],['chat','幫會對話']] as const).map(([id,label])=><button key={id} type="button" className="online-frame" aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+   <nav className="guild-tabs" aria-label="幫會分頁">{([['hall','聚義堂'],...(GUILD_CITIES_OPEN?[['cities','十城'] as const]:[]),['treasury','幫庫'],['chat','幫會對話']] as const).map(([id,label])=><button key={id} type="button" className="online-frame" aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
    {tab==='hall'&&<><p className="guild-intro">{guild.intro||'廣結同道，共赴江湖。'}</p><p>你是本幫{roles[me!.role]}。</p>
     <section className="guild-notice" aria-label="幫主公告"><h3>幫主公告</h3><p>{guild.notice||'暫無公告。'}</p>{manage&&<button type="button" className="online-frame" disabled={busy} onClick={()=>{setNoticeDraft(guild.notice??'');setNoticeOpen(true);}}>修改公告</button>}</section>
     {view.co&&<section className="guild-co" aria-label="每日共修"><h3>每日共修 · 今日 {view.co.count} 人</h3>

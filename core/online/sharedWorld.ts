@@ -61,7 +61,7 @@ export class SharedWorldService {
         if(this.repo.profile && !profile)throw new OnlineError(409,'請先建立並保存人物，再踏入江湖。');
         if (!world.players[user]) {
           const players = Object.values(world.players);
-          if (players.length >= ONLINE_TEST.maxPublicPlayers) throw new OnlineError(429, '共用江湖已達今輪封測人數上限。');
+          if (players.length >= ONLINE_TEST.maxPublicPlayers) throw new OnlineError(429, '共用江湖人數已滿，請稍後再試。');
           const player = createOnlineFixture(now).players.river;
           player.id = user; player.rank = Math.max(0, ...players.map(p => p.rank)) + 1;
           player.topFourWon = false;
