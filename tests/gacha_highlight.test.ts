@@ -77,3 +77,23 @@ describe('書頁及混合結果演出只讀入帳資料', () => {
     expect({ results, jade }).toEqual(before);
   });
 });
+
+it('秘笈揭曉操作列保持透明，紙紋只放按鈕，結果獨立捲動', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('src/fx/highlight/highlight.module.css', 'utf8');
+  const { parse } = await import('postcss');
+  const backgrounds: string[] = [];
+  const scrolling: string[] = [];
+  parse(css).walkRules(rule => {
+    for (const selector of rule.selectors) {
+      if (/\.claimActions$/.test(selector)) {
+        rule.walkDecls(/^background(?:-color|-image)?$/, d => { backgrounds.push(d.value); });
+      }
+      if (selector === '.codexResults') {
+        rule.walkDecls('overflow-y', d => { scrolling.push(d.value); });
+      }
+    }
+  });
+  expect(backgrounds).toEqual(['transparent']);
+  expect(scrolling).toEqual(['auto']);
+});
