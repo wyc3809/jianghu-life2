@@ -101,6 +101,7 @@ import { breakthroughHighlight, momentHighlight } from '../../fx/highlight/fromG
 import { useBgmScene } from '../../audio/bgm';
 import { InkNewsScroll } from './InkNewsScroll';
 import { receiveNews } from '../../online/newsFeed';
+import { SECT_WAR_OPEN } from '@data/redesign/launchFlags';
 
 type Props = {
   state: LifeGameState;
@@ -895,7 +896,7 @@ export function InkPlayScreen({ state }: Props) {
             {jianghuView === 'worldBoss' && <InkWorldBossPanel state={state} />}
             {jianghuView === 'sect' && <InkJianghuSectPanel state={state} busy={busy} onPractice={practice}
               onFound={foundSect} onRecruit={recruitDisciple} onTeach={teachDisciple}
-              onWar={InkSectWar ? () => setJianghuView('sectWar') : undefined} />}
+              onWar={InkSectWar && SECT_WAR_OPEN ? () => setJianghuView('sectWar') : undefined} />}
           </div>}
       </div>}
 

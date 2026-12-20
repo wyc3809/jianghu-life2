@@ -1,3 +1,4 @@
+import { PERSON_MARTIAL_LIBRARY_OPEN } from '@data/redesign/launchFlags';
 import { InkTitleCollection } from './InkTitleCollection';
 import { InkPersonOverview } from './InkPersonOverview';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
@@ -252,7 +253,7 @@ export function InkPersonPanel({
       </div>}
 
       {view === 'skills' && <div className="ink-tap-segments" role="tablist" aria-label="武學內容">
-        {([['loadout','配搭'],['library','收藏'],['rules','規則']] as const).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={martialView===id} className="ink-btn ink-btn--quiet" onClick={()=>{setMartialView(id);setSelectedArt(null);}}>{label}</button>)}
+        {([['loadout','配搭'],...(PERSON_MARTIAL_LIBRARY_OPEN?[['library','收藏'] as const]:[]),['rules','規則']] as const).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={martialView===id} className="ink-btn ink-btn--quiet" onClick={()=>{setMartialView(id);setSelectedArt(null);}}>{label}</button>)}
       </div>}
       <div className="ink-person-detail-body" ref={detailBodyRef} key={`${view}:${preset}:${martialView}:${skillSchool}`}>
       {view === 'titles' && <InkTitleCollection state={state} busy={busy} />}
@@ -380,7 +381,7 @@ export function InkPersonPanel({
           {martialView === 'rules' && <div className="ink-loadout-rules"><h4>出招與內力</h4>
             <p>演武台不耗內。其他交手每門外功起手扣一次內力，已學卷次依序連出。</p>
             <h4>調息回內</h4><p>每回合自然回內1%，另加內功回復。內力不足以使出任何外功時，調息回復30%。</p>
-            <h4>養成與換招</h4><p>藏本升階跨代保留；熟練靠本代實戰及修煉累積。交手中更改配搭，下一場生效。</p>
+            <h4>養成與換招</h4><p>藏本升階保留在帳戶；熟練靠本代實戰及修煉累積。交手中更改配搭，下一場生效。</p>
           </div>}
           {martialView === 'library' && <>
           <InkSchoolTabs value={skillSchool} onChange={setSkillSchool} allowAll label="武學流派分類" />
