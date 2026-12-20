@@ -1,5 +1,6 @@
 // QA 專用：唔會打包入遊戲。
 import { createRoot } from 'react-dom/client';
+import { installPressFeedback } from "../../../src/ui/pressFeedback";
 import '../../../src/styles.css';
 import '../../../src/components/ink/parchment-ui.css';
 import '../../../src/components/ink/art-theme.css';
@@ -21,6 +22,7 @@ st.character.sectId = "wudang";
 st.character.cultivation = { ...st.character.cultivation, tier: 11 };
 useLifeStore.setState({ state: st });
 seedMe(st.character);
+installPressFeedback();
 createRoot(document.getElementById('root')!).render(
   <main className="scroll-shell scroll-shell--play scroll-shell--live"><div className="ink-play-body">{location.search.includes('guild')?<InkGuildWorld onBack={() => {}} />:<InkLiveWorld onActivities={() => {}} onBack={() => {}} />}</div><InkNewsScroll paused={false} /></main>,
 );

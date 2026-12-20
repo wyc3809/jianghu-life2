@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../src/audio/inkAudio',()=>({playInkTap:vi.fn()}));
-vi.mock('../src/ui/inkMotion',()=>({inkControlPress:vi.fn((_el,finish)=>({release:()=>finish(),cancel:()=>finish()}))}));
+vi.mock('../src/ui/inkMotion',()=>({motionReduced:()=>false,inkControlPress:vi.fn((_el,finish)=>({release:()=>finish(),cancel:()=>finish()}))}));
 import { playInkTap } from '../src/audio/inkAudio';
 import { installPressFeedback } from '../src/ui/pressFeedback';
 class Control extends EventTarget {

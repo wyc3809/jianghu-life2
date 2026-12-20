@@ -3,7 +3,7 @@ import { useLifeStore } from './store/lifeStore';
 import { InkPlayScreen } from './components/ink/InkPlayScreen';
 import { InkStartScreen } from './components/ink/InkStartScreen';
 import { InkCreateScreen } from './components/ink/InkCreateScreen';
-import { InkTapFx } from './components/ink/InkTapFx';
+import './components/ink/tap-ink.css';
 import { loadEventOverrides } from '@core/life/eventOverrides';
 
 /** 事件編輯器只限開發版（正式版唔打包，#editor 亦唔生效） */
@@ -17,7 +17,7 @@ function readHashRoute(): 'editor' | 'home' {
   return h === 'editor' || h.startsWith('editor/') ? 'editor' : 'home';
 }
 
-function AppContent() {
+export default function App() {
   const state = useLifeStore((s) => s.state);
   const creating = useLifeStore((s) => s.creating);
   const newLife = useLifeStore((s) => s.newLife);
@@ -83,10 +83,4 @@ function AppContent() {
       }
     />
   );
-}
-
-/** 開卷、創角及遊戲共用一次點墨；切換畫面不重建回饋層。 */
-export default function App() {
-  const paused = useLifeStore(s => Boolean(s.state?.pendingCombat || s.combatReplay));
-  return <><InkTapFx paused={paused}/><AppContent/></>;
 }
