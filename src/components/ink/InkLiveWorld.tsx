@@ -33,6 +33,9 @@ import { seasonKey, seasonTierIndex } from '@core/online/season';
 import type { GearRarity } from '@data/equipment/catalog';
 import { InkBrushBar } from './InkBrush';
 import { SECT_WAR_OPEN } from '@data/redesign/launchFlags';
+import { rememberWorldHint } from '../../cloud/online';
+import { useAncestryStore } from '../../store/ancestryStore';
+import { receiveNews } from '../../online/newsFeed';
 
 /** 快語：一撳即發（2026-12-16 聊天室體驗） */
 const QUICK_LINES=['抱拳見禮。','久仰大名。','山賊出沒，一起圍剿！','切磋一場如何？','多謝相助。','後會有期。'];
@@ -123,6 +126,8 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     if(s.me.live?.joined&&liveRoom(s.me.live.room).wild)markWildPresence(Date.now()+WILD_XP_GRACE_MS);else clearWildPresence();
     useLifeStore.getState().receiveRankTitles(rankTitleProof(s));
     offset.current=s.serverNow-(sent+Date.now())/2;setSnapshot(previous=>!previous||s.revision>=previous.revision?s:previous);setConnected(true);setNetworkError('');
+    // 2026-12-20 修正：只用同遊嘅玩家都要收伺服器派嘅玉石（勝場、季末、補發）同江湖快報；之前只有舊江湖頁先入帳
+    if(s.me.live?.joined){rememberWorldHint();useAncestryStore.getState().receiveOnlineJade(`public:${s.me.id}`,s.me.jadeEarnedTotal??0,s.me.paidJadeGrantTotal??0);receiveNews(s);}
     if(s.me.live?.joined){
      // 伺服器話我身處嘅地點換咗（例如離線回安全頻道），此地頻道跟住重讀
      const serverRoom=roomOf(s.me);
