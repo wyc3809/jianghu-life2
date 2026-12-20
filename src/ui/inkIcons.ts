@@ -46,6 +46,13 @@ const DELTA_ICONS: Readonly<Record<string, InkIconKey>> = {
   武學: 'scroll',
   修為: 'censer',
   裝備: 'swords',
+  獲得裝備: 'swords',
+  名望: 'tablet',
+  書頁: 'book',
+  俠: 'fan',
+  狂: 'fan',
+  惡: 'fan',
+  邪: 'fan',
 };
 
 export function deltaIconKey(label: string): InkIconKey | undefined {

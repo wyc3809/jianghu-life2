@@ -75,6 +75,8 @@ export function InkVsIntro({ title, left, right, durationMs = BATTLE_VS_MS, onDo
 export interface ResultLine {
   label: string;
   value: string;
+  /** 行首圖示（可無） */
+  icon?: string;
   /** gain＝朱砂（得到）、loss＝淡墨（失去）、plain */
   tone?: 'gain' | 'loss' | 'plain';
 }
@@ -90,8 +92,12 @@ const TIP_TEXT: Record<StrengthTip['kind'], { title: string; body: string; go?: 
  * 結算頁：勝負、星級、獎勵（只列真實派發）、戰力對比、輸咗嘅變強建議。
  * stars 唔傳就唔顯示星級（例如世界首領改用論功段）。
  */
-export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTip, extra, onClose }: {
+export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTip, extra, onClose, seal, story }: {
   won: boolean | null;
+  /** 印字；唔傳就按勝負（勝／敗／畢）。事件、修煉等用「定、修、武、晉、裝」 */
+  seal?: string;
+  /** 劇情：放喺數值行之前（2026-12-20 統一結果卡：印＋標題 → 劇情 → 數值行 → 收下） */
+  story?: ReactNode;
   heading: string;
   stars?: 0 | 1 | 2 | 3;
   lines: ResultLine[];
@@ -107,7 +113,7 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
   return (
     <InkModal className="ink-modal ink-battle-result" aria-label={`戰果：${heading}`} onDismiss={onClose}>
       <div className={`ink-modal-card ink-bres-card${won === false ? ' is-lost' : ''}`}>
-        <p className="ink-bres-seal" aria-hidden="true">{won === null ? '畢' : won ? '勝' : '敗'}</p>
+        <p className="ink-bres-seal" aria-hidden="true">{seal ?? (won === null ? '畢' : won ? '勝' : '敗')}</p>
         <h3 className="ink-bres-heading">{heading}</h3>
         {stars !== undefined && (
           <p className="ink-bres-stars" aria-label={`${stars} 星`}>
@@ -116,11 +122,12 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
         )}
         {/* 中間內容自己捲：卡片唔捲，宣紙框同「收下」一直喺畫面（2026-12-20 玩家截圖：捲動後出框） */}
         <div className="ink-bres-scroll">
+        {story && <div className="ink-bres-story">{story}</div>}
         {lines.length > 0 && (
           <ul className="ink-bres-lines">
             {lines.map((l, i) => (
               <li key={`${l.label}-${i}`} className={`is-${l.tone ?? 'plain'}`} style={{ animationDelay: `${0.5 + i * 0.12}s` }}>
-                <span>{l.label}</span><b>{l.value}</b>
+                <span className="ink-bres-line-name">{l.icon && <img src={l.icon} alt="" width={24} height={24} />}{l.label}</span><b>{l.value}</b>
               </li>
             ))}
           </ul>

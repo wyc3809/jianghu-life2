@@ -238,3 +238,13 @@ html body .ink-battle-result .ink-bres-scroll {
   padding: 0 4px;
 }
 html body .ink-battle-result .ink-bres-close { margin-top: 10px; position: relative; z-index: 1; }
+
+/* 十四、統一結果卡（2026-12-20 玩家定案）：印＋標題 → 劇情 → 數值行 → 收下 */
+html body .ink-battle-result .ink-bres-story { text-align: left; margin: 0 0 12px; }
+html body .ink-battle-result .ink-bres-story .ink-event-body { font-size: var(--u-story-size); line-height: 1.8; margin: 0 0 8px; }
+html body .ink-battle-result .ink-bres-story .ink-result-choice { margin: 0 0 6px; text-align: center; color: var(--u-red); font-size: var(--u-body-size); }
+html body .ink-battle-result .ink-bres-story .ink-result-notices { margin: 6px 0 0; }
+html body .ink-battle-result .ink-bres-lines li { align-items: center; }
+html body .ink-battle-result .ink-bres-line-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+html body .ink-battle-result .ink-bres-line-name img { flex: none; }
+html body .ink-battle-result .ink-bres-lines li b { text-align: right; overflow-wrap: anywhere; }

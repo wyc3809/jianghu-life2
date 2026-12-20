@@ -29,7 +29,7 @@ import { InkLeaderboardPanel } from './InkLeaderboardPanel';
 import { inkGlint, inkHop, inkPageIn, inkRevealChars, inkSurfaceIn } from '../../ui/inkMotion';
 import { InkIcon } from './InkIcon';
 import { AppearanceBadge } from './InkAppearance';
-import { deltaIconKey, type InkIconKey } from '../../ui/inkIcons';
+import { type InkIconKey } from '../../ui/inkIcons';
 import { cloudConfigured } from '../../cloud/cloud';
 import { bestOwnedGear } from '@core/life/equipment';
 import type { OnlineSnapshot } from '@interfaces/online';
@@ -53,15 +53,14 @@ import { useOnceCoach } from '../../ui/useOnceCoach';
 import { track } from '../../telemetry/events';
 import { InkAmbientFx } from './InkAmbientFx';
 import { seasonToInk, placeToInk, isInkNight } from './sceneVariants';
-import { InkScrollBackdrop, InkSealStamp, InkResultSeal, InkStaticSeal, InkAiWashLayer } from './InkDecor';
-import { inkAiUrl } from '../../ui/inkAiCatalog';
+import { InkScrollBackdrop, InkSealStamp, InkStaticSeal, InkAiWashLayer } from './InkDecor';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { InkHuashanPanel } from './InkHuashanPanel';
 import { InkJianghuSectPanel } from './InkJianghuSectPanel';
 import { InkPersonPanel, type PersonView } from './InkPersonPanel';
 import { InkEventPanel } from './InkEventPanel';
 import { InkFoeDisposition } from './InkFoeDisposition';
-import { InkEventBattle, InkEventBattleResult } from './InkEventBattle';
+import { InkEventBattle, InkResultCard } from './InkEventBattle';
 import { InkNewbieGuide, useDailyGuide } from './InkNewbieGuide';
 import { InkAccountTasks } from './InkAccountTasks';
 import { InkHomeGoals } from './InkHomeGoals';
@@ -81,7 +80,7 @@ import { LifeDebugPanel } from '../LifeDebugPanel';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { InkAchievementToast } from './InkAchievementToast';
 import { flyInkDots } from '../../ui/hudFlyer';
-import { parseDelta, splitFeedback, visibleResultDeltas, type ResultNotice } from '../../ui/resultFormat';
+import { splitFeedback, visibleResultDeltas, type ResultNotice } from '../../ui/resultFormat';
 
 /** 經過超過幾多字就先摺起（約四行） */
 const RESULT_STORY_CLAMP_CHARS = 72;
@@ -237,9 +236,7 @@ export function InkPlayScreen({ state }: Props) {
   const [monthTurning, setMonthTurning] = useState(false);
   const [choicesReady, setChoicesReady] = useState(false);
   /** 結果匣：先經過，點擊後再揭消長 */
-  const [resultDeltasReady, setResultDeltasReady] = useState(false);
   const prevYearMonth = useRef<string | null>(null);
-  const resultAckRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!sealText) return;
@@ -483,14 +480,6 @@ export function InkPlayScreen({ state }: Props) {
 
   const showVitalsBars = !combat && !eventFocus && (tab === 'home' || tab === 'person');
   const resultKind = lastResult?.title === '修煉' ? 'practice' : 'month';
-
-  useEffect(() => {
-    if (!showResult) {
-      setResultDeltasReady(false);
-      return;
-    }
-    setResultDeltasReady(false);
-  }, [showResult, lastResult?.title, lastResult?.feedback]);
 
   useEffect(() => {
     if (eventFocus && tab !== 'home') setTab('home');
@@ -967,155 +956,37 @@ export function InkPlayScreen({ state }: Props) {
           <InkMomentFx key={momentKey} moment={headMoment} onDone={finishMoment} sectId={state.character.sectId} />
         ))}
 
-      {/* 交手結果用統一結算頁（2026-12-20），劇情、記事放喺下面 */}
-      {showResult && lastResult?.battle && (
+      {/* 統一結果卡（2026-12-20 玩家定案）：事件、修煉、交手同一張卡，變化即刻出，底部「收下」 */}
+      {showResult && lastResult && (
         <>
           <InkAchievementToast key={lastResult.feedback} names={achievementNames} />
-          <InkEventBattleResult
+          <InkResultCard
             title={lastResult.title}
             battle={lastResult.battle}
+            seal={
+              isRankUpStoryLine(lastResult.feedback) ? '晉'
+                : resultKind === 'practice' ? '修'
+                  : lastResult.title === '整裝' ? '裝'
+                    : resultDeltas.some(isLearnSkillDeltaLine) ? '武' : '定'
+            }
             deltas={resultDeltas}
             onClose={clearResult}
-            story={
-              <div className="ink-bres-story">
-                {lastResult.choiceText && <p className="ink-result-choice">{lastResult.choiceText}</p>}
-                {resultStory.paras.map((para, i) => (
-                  <p key={`${i}-${para.text.slice(0, 12)}`} className="ink-event-body">{para.text}</p>
-                ))}
-                {resultNotices.length > 0 && (
-                  <ul className="ink-result-notices" aria-label="江湖記事">
-                    {resultNotices.map((n, i) => (
-                      <li key={`${n.label}-${n.text}-${i}`} className="ink-result-notice"><b>{n.label}</b>{n.text}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            }
-          />
-        </>
-      )}
-
-      {showResult &&
-        lastResult &&
-        !lastResult.battle &&
-        createPortal(
-          <InkModal className="ink-modal" aria-label="結果" onDismiss={clearResult}>
-            <InkAchievementToast key={lastResult.feedback} names={achievementNames} inline />
-            <div
-              className={`ink-modal-card ink-result ink-result--staged${
-                resultDeltas.some(isLearnSkillDeltaLine) ? ' ink-result--learn-skill' : ''
-              }${
-                resultDeltas.length > 0 && !resultDeltasReady ? ' ink-result--await-deltas' : ''
-              }${
-                resultDeltas.length > 0 && resultDeltasReady ? ' ink-result--deltas-open' : ''
-              }`}
-            >
-              <img
-                className="ink-result-wash"
-                src={inkAiUrl('backdrop-result-mist')}
-                alt=""
-                aria-hidden
-                decoding="async"
-              />
-              {(resultDeltasReady || resultDeltas.length === 0) && (
-                <InkResultSeal
-                  text={
-                    isRankUpStoryLine(lastResult.feedback)
-                      ? '晉'
-                      : resultKind === 'practice'
-                        ? '修'
-                        : lastResult.title === '整裝'
-                          ? '裝'
-                          : resultDeltas.some(isLearnSkillDeltaLine)
-                            ? '武'
-                            : '定'
-                  }
-                />
-              )}
-              <h3 ref={resultTitleRef}>{lastResult.title}</h3>
-              {lastResult.choiceText && (
-                <p className="ink-result-choice">
-                  {lastResult.choiceText}
-                </p>
-              )}
-              <div className="ink-result-content">
-              <div
-                ref={resultStoryRef}
-                className={`ink-result-story${resultStory.long ? ' ink-result-story--scroll' : ''}`}
-              >
-                {resultStory.paras.map((para, i) => (
-                  <p
-                    key={`${i}-${para.text.slice(0, 12)}`}
-                    className={`ink-event-body${para.learn ? ' ink-event-body--learn-skill' : ''}`}
-                  >
-                    {para.text}
-                  </p>
-                ))}
-              </div>
+            story={<>
+              {lastResult.choiceText && <p className="ink-result-choice">{lastResult.choiceText}</p>}
+              {resultStory.paras.map((para, i) => (
+                <p key={`${i}-${para.text.slice(0, 12)}`} className={`ink-event-body${para.learn ? ' ink-event-body--learn-skill' : ''}`}>{para.text}</p>
+              ))}
               {resultNotices.length > 0 && (
                 <ul className="ink-result-notices" aria-label="江湖記事">
                   {resultNotices.map((n, i) => (
-                    <li key={`${n.label}-${n.text}-${i}`} className="ink-result-notice">
-                      <b>{n.label}</b>
-                      {n.text}
-                    </li>
+                    <li key={`${n.label}-${n.text}-${i}`} className="ink-result-notice"><b>{n.label}</b>{n.text}</li>
                   ))}
                 </ul>
               )}
-              {resultDeltas.length > 0 && resultDeltasReady && (
-                <div className="ink-result-deltas">
-                  <p className="ink-result-delta-label">
-                    {resultDeltas.some(isLearnSkillDeltaLine) ? '新學武學' : '變化'}
-                  </p>
-                  <ul className="ink-delta-chips" aria-label="變化">
-                    {resultDeltas.map((d, i) => {
-                      if (isLearnSkillDeltaLine(d)) {
-                        return (
-                          <li key={`${i}-${d}`} className="ink-delta-chip ink-delta-chip--learn" style={{ ['--i' as string]: i }}>
-                            {d.replace(LEARN_SKILL_MARKER, '')}
-                          </li>
-                        );
-                      }
-                      const chip = parseDelta(d);
-                      return (
-                        <li
-                          key={`${i}-${d}`}
-                          className={`ink-delta-chip ink-delta-chip--${chip.tone}`}
-                          style={{ ['--i' as string]: i }}
-                          title={chip.note}
-                        >
-                          {deltaIconKey(chip.label) && <InkIcon name={deltaIconKey(chip.label)!} size={18} />}
-                          <span className="ink-delta-chip-label">{chip.label}</span>
-                          {chip.value && <span className="ink-delta-chip-value">{chip.value}</span>}
-                          {chip.note && <span className="ink-delta-chip-note">{chip.note}</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-              </div>
-              <button
-                type="button"
-                autoFocus
-                className="ink-btn ink-btn--primary ink-btn--ack"
-                ref={resultAckRef}
-                onClick={() => {
-                  if (resultDeltas.length > 0 && !resultDeltasReady) {
-                    setResultDeltasReady(true);
-                    return;
-                  }
-                  clearResult();
-                }}
-              >
-                {resultDeltas.length > 0 && !resultDeltasReady
-                  ? '查看變化'
-                  : '繼續'}
-              </button>
-            </div>
-          </InkModal>,
-          document.body,
-        )}
+            </>}
+          />
+        </>
+      )}
 
       {!combat && !eventFocus && !hasResult && state.pendingGearCompare && headMoment?.kind !== 'loot' && (
         <InkGearCompareModal
