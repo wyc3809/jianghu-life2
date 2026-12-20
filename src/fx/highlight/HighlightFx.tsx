@@ -4,7 +4,7 @@
  * 呢個檔案負責 DOM 圖層、HUD、標題、獎勵卡、資訊面板同領取飛幣；3D 同粒子交畀 Director。
  * 以 React.lazy 按需載入（Three.js／GSAP 唔入首屏）。
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { Director, type Phase } from './director';
@@ -146,6 +146,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
   const [statsFinal, setStatsFinal] = useState(false);
   const reduce = useMemo(reduceMotionPref, []);
   const codex = config.subject === 'codex';
+  const RewardList = codex ? 'div' : Fragment;
   const topGrade = config.targetGrade === 5;
 
   useEffect(ensureFonts, []);
@@ -541,71 +542,73 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
 
       {revealed && (
         <div className={styles.reveal}>
-          {panelCard && (
-            <div
-              ref={panelRef}
-              className={styles.panel}
-              style={{ '--pc': GRADES[panelCard.grade].main } as CSSProperties}
-              data-premium={panelCard.isPremium ? '1' : undefined}
-            >
-              <CardArt card={panelCard} size={78} />
-              <div className={styles.panelBody}>
-                <p className={styles.panelName}>{panelCard.name}</p>
-                <p className={styles.panelGrade}>{panelCard.identityLabel ?? GRADES[panelCard.grade].name}</p>
-                {panelCard.equipmentResult && <InkEquipmentResultStats result={panelCard.equipmentResult} revealed={statsFinal} />}
-                {panelCard.blurb && <p className={styles.blurb}>{panelCard.blurb}</p>}
-                {panelCard.stats?.map((s) => (
-                  <div key={s.label} className={styles.stat} data-stat>
-                    <span>{s.label}</span>
-                    <b data-val data-from={s.from} data-to={s.to}>
-                      {statsFinal ? s.to : s.from}
-                    </b>
-                    {s.to > s.from && (
-                      <em data-up className={styles.up} style={statsFinal ? { opacity: 1 } : undefined}>
-                        ▲+{s.to - s.from}
-                      </em>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          {!(panelCard?.equipmentResult && config.rewards.length === 1) && <div ref={cardsRef} className={styles.cards}>
-            {config.rewards.map((card, i) => (
-              <button
-                key={card.id}
-                type="button"
-                data-card
-                data-premium={card.isPremium ? '1' : undefined}
-                className={styles.card}
-                data-inlay={GRADES[card.grade].inlay}
-                data-shine={card.grade >= 2 ? '1' : undefined}
-                aria-pressed={i === panelIdx}
-                style={{ '--cc': GRADES[card.grade].main, '--cg': GRADES[card.grade].glow } as CSSProperties}
-                onClick={() => setPanelIdx(i)}
+          <RewardList {...(codex ? { className: styles.codexResults } : {})}>
+            {panelCard && (
+              <div
+                ref={panelRef}
+                className={styles.panel}
+                style={{ '--pc': GRADES[panelCard.grade].main } as CSSProperties}
+                data-premium={panelCard.isPremium ? '1' : undefined}
               >
-                {GRADES[card.grade].inlay !== 'plain' && (
-                  <>
-                    <i className={styles.inlay} data-pos="tl" />
-                    <i className={styles.inlay} data-pos="br" />
-                  </>
-                )}
-                <CardArt card={card} size={64} />
-                <span className={styles.cardName}>{card.name}</span>
-                {card.identityLabel && <small className={styles.codexIdentity}>{card.rewardKind === 'pages' ? '秘笈碎片' : card.isPremium ? '珍本' : '江湖'}{card.isWish ? ' · 心願' : ''}</small>}
-                {card.amount ? (
-                  <span className={styles.amount} data-amount={card.amount}>
-                    ×{statsFinal ? card.amount : 0}
-                  </span>
-                ) : null}
-                {card.isNew && (
-                  <span className={styles.newBadge} data-new aria-label="新">
-                    新
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>}
+                <CardArt card={panelCard} size={78} />
+                <div className={styles.panelBody}>
+                  <p className={styles.panelName}>{panelCard.name}</p>
+                  <p className={styles.panelGrade}>{panelCard.identityLabel ?? GRADES[panelCard.grade].name}</p>
+                  {panelCard.equipmentResult && <InkEquipmentResultStats result={panelCard.equipmentResult} revealed={statsFinal} />}
+                  {panelCard.blurb && <p className={styles.blurb}>{panelCard.blurb}</p>}
+                  {panelCard.stats?.map((s) => (
+                    <div key={s.label} className={styles.stat} data-stat>
+                      <span>{s.label}</span>
+                      <b data-val data-from={s.from} data-to={s.to}>
+                        {statsFinal ? s.to : s.from}
+                      </b>
+                      {s.to > s.from && (
+                        <em data-up className={styles.up} style={statsFinal ? { opacity: 1 } : undefined}>
+                          ▲+{s.to - s.from}
+                        </em>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!(panelCard?.equipmentResult && config.rewards.length === 1) && <div ref={cardsRef} className={styles.cards}>
+              {config.rewards.map((card, i) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  data-card
+                  data-premium={card.isPremium ? '1' : undefined}
+                  className={styles.card}
+                  data-inlay={GRADES[card.grade].inlay}
+                  data-shine={card.grade >= 2 ? '1' : undefined}
+                  aria-pressed={i === panelIdx}
+                  style={{ '--cc': GRADES[card.grade].main, '--cg': GRADES[card.grade].glow } as CSSProperties}
+                  onClick={() => setPanelIdx(i)}
+                >
+                  {GRADES[card.grade].inlay !== 'plain' && (
+                    <>
+                      <i className={styles.inlay} data-pos="tl" />
+                      <i className={styles.inlay} data-pos="br" />
+                    </>
+                  )}
+                  <CardArt card={card} size={64} />
+                  <span className={styles.cardName}>{card.name}</span>
+                  {card.identityLabel && <small className={styles.codexIdentity}>{card.rewardKind === 'pages' ? '秘笈碎片' : card.isPremium ? '珍本' : '江湖'}{card.isWish ? ' · 心願' : ''}</small>}
+                  {card.amount ? (
+                    <span className={styles.amount} data-amount={card.amount}>
+                      ×{statsFinal ? card.amount : 0}
+                    </span>
+                  ) : null}
+                  {card.isNew && (
+                    <span className={styles.newBadge} data-new aria-label="新">
+                      新
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>}
+          </RewardList>
           {renderRewardAction && panelCard ? (
             <div className={styles.claimActions}>
               {renderRewardAction(panelCard, phase === 'settle')}
