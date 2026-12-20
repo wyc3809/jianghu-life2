@@ -1,4 +1,4 @@
-import { PRACTICE_DAILY_LIMITS, PRACTICE_RESET_LABEL, practiceRemaining } from '@core/life/practiceQuota';
+import { PRACTICE_DAILY_LIMITS, practiceRemaining } from '@core/life/practiceQuota';
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
 import { getSkillDef } from '@data/skills/catalog';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -99,7 +99,7 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
     </>
   ) : (
     <>
-      <p className="ink-note">今日門務餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect} 次 · {PRACTICE_RESET_LABEL}重置</p>
+      <p className="ink-note">今日門務餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect} 次</p>
       <p className="ink-note">完成門派差事、比武或靜修可提升門派地位，逐步解鎖四套門派武學。</p>
       <ul className="ink-skill-list ink-sect-progress">
         {describeSectProgress(state).map((line) => (
@@ -151,7 +151,6 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             <h3>修煉</h3>
             <div className="ink-practice-quota">
               <p>今日習武餘 <strong>{practiceLeft}／{PRACTICE_DAILY_LIMITS.training}</strong> 次</p>
-              <small>{PRACTICE_RESET_LABEL}重置</small>
               <div className="ink-practice-marks" aria-hidden="true">
                 {[0, 1, 2].map(index => <i key={index} className={index < practiceLeft ? 'is-full' : undefined} />)}
               </div>
@@ -198,7 +197,7 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
               返回
             </button>
           </div>
-          <p className="ink-note">今日雅藝餘 {practiceRemaining(state, 'arts')}／{PRACTICE_DAILY_LIMITS.arts} 次 · {PRACTICE_RESET_LABEL}重置</p>
+          <p className="ink-note">今日雅藝餘 {practiceRemaining(state, 'arts')}／{PRACTICE_DAILY_LIMITS.arts} 次</p>
           <p className="ink-note">
             琴棋書畫、佛道邪學可提供不同加成；熟練度達 {ART_MASTERY_THRESHOLD} 可悟對應武功。
           </p>

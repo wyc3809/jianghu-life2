@@ -9,7 +9,6 @@ type PracticeQuota = keyof typeof PRACTICE_DAILY_LIMITS;
 const DAY_MS = 24 * 3600_000;
 // 香港時間凌晨四時，即 UTC 前一日二十時。
 const RESET_OFFSET_MS = 4 * 3600_000;
-export const PRACTICE_RESET_LABEL = '香港時間 04:00';
 
 const QUOTA_NAMES: Record<PracticeQuota, string> = {
   training: '習武', arts: '雅藝', sect: '門務', leisure: '閒暇', services: '鎮上服務', donation: '捐獻',
@@ -70,5 +69,5 @@ export function spendPractice(state: LifeGameState, quota: PracticeQuota, now: n
 /** 由同一個日限產生按鈕及結算提示。 */
 export function practiceQuotaBlock(state: LifeGameState, quota: PracticeQuota, now = Date.now()): string | null {
   return practiceRemaining(state, quota, now) > 0
-    ? null : `今日${QUOTA_NAMES[quota]}次數已盡，${PRACTICE_RESET_LABEL}重置。`;
+    ? null : `今日${QUOTA_NAMES[quota]}次數已盡，明日再來。`;
 }

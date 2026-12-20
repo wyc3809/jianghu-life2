@@ -10,7 +10,7 @@ export function InkAccountTasks({state,onClose}:{state:LifeGameState;onClose:()=
   const e=meta.economy,d=e?.daily;
   return <GachaSheet title="日常與成長" onClose={onClose}>
     <h4>江湖日常 · 已領{d?.claimed.length??0}／3</h4>
-    <p>每日自選三項，每項{DAILY_TASK_JADE}免費玉石。香港時間凌晨四時更新，已領項目保留名額。</p>
+    <p>每日自選三項，每項{DAILY_TASK_JADE}免費玉石。已領項目保留名額。</p>
     <ul className="ink-account-tasks">{DAILY_TASKS.map(t=>{
       const progress=Math.min(t.target,dailyProgress(e,t.id)),selected=d?.selected.includes(t.id),done=d?.claimed.includes(t.id);
       return <li key={t.id}><div><strong>{t.name}</strong><p>{t.detail} · {progress}／{t.target}</p></div>
