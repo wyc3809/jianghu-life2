@@ -1,0 +1,197 @@
+/*
+ * 全遊戲介面統一層（2026-12-20 玩家要求「照住改」）：
+ *   大標題：毛筆字 28px、粗、朱紅筆劃底線
+ *   小標題：武俠標題字 17px、朱紅
+ *   內文 14px；說明細字 12px；劇情 16px；按鈕最少 14px
+ *   返回掣：菱形圖示＋「返回某處」16px；彈窗關閉：右上「✕ 收起」14px
+ *   主要按鈕：朱紅筆刷；分頁：筆刷切換
+ * 放喺所有樣式最後，只改字體、大細、底線同按鈕外觀，唔改版面結構。
+ */
+:root {
+  --u-title: var(--ui-title);
+  --u-sub: 'Jianghu Wuxia Titles', var(--game-ui-font);
+  --u-title-size: 28px;
+  --u-sub-size: 17px;
+  --u-body-size: 14px;
+  --u-small-size: 12px;
+  --u-story-size: 16px;
+  --u-red: #a33a32;
+}
+
+/* 一、大標題 */
+html body :is(
+  .ink-person-top h2,
+  .ink-martial-page-title h2,
+  .ink-practice-title h3,
+  .ink-codex-heading h3,
+  .ink-huashan-panel > h3,
+  .ink-world-boss-head h2,
+  .ink-jianghu-detail > .ink-panel > h3,
+  .ink-person-sheet > header h2,
+  .ink-codex-sheet > header h3,
+  .ink-modal-card:not(.ink-bres-card) > h2,
+  .ink-modal-card:not(.ink-bres-card) > h3,
+  .qd-paper article > h2
+) {
+  font-family: var(--u-title) !important;
+  font-size: var(--u-title-size) !important;
+  font-weight: 700 !important;
+  line-height: 1.3;
+  letter-spacing: .06em;
+  color: #171916;
+  padding-bottom: 8px;
+  background: var(--ui-underline) center bottom / 150px 4px no-repeat;
+}
+/* 置中；秘笈閣、修煉標題喺左右分欄頁頭入面，底線跟字靠左 */
+html body :is(.ink-person-top h2, .ink-martial-page-title h2, .ink-huashan-panel > h3, .ink-world-boss-head h2,
+  .ink-jianghu-detail > .ink-panel > h3, .ink-person-sheet > header h2, .qd-paper article > h2) { text-align: center; }
+html body :is(.ink-codex-heading h3, .ink-practice-title h3, .ink-codex-sheet > header h3) { background-position: left bottom; }
+@media (max-height: 650px) {
+  html body { --u-title-size: 25px; }
+}
+
+/* 過月事件標題：卡片標題，用毛筆字（細過頁面標題） */
+html body .ink-event-scroll > h3 {
+  font-family: var(--u-title) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em;
+}
+
+/* 二、小標題 */
+html body :is(
+  .ink-practice-group > h4,
+  .ink-jianghu-detail > .ink-panel > h4,
+  .ink-codex-sheet-body > h4,
+  .ink-forge-options h3
+) {
+  font-family: var(--u-sub) !important;
+  font-size: var(--u-sub-size) !important;
+  font-weight: 700 !important;
+  color: var(--u-red);
+  letter-spacing: .04em;
+}
+
+/* 三、內文 */
+html body :is(.ink-note, .ink-codex-probability, .ink-codex-fineprint, .ink-world-boss-head p, .ink-forge-pick p.ink-forge-hint) {
+  font-size: var(--u-small-size);
+}
+html body :is(.ink-boss-trait p, .ink-world-boss-shared p, .ink-forge-wallet, .ink-codex-sheet-body > p, .ink-account-tasks p, .ink-result-choice) {
+  font-size: var(--u-body-size);
+}
+html body :is(.ink-boss-legend, .ink-event-body) { font-size: var(--u-story-size); }
+/* 主線彈窗正文同其他劇情一樣用內文字 */
+html body .qd-paper article p { font-family: var(--game-ui-font) !important; font-weight: 400 !important; font-size: var(--u-story-size) !important; line-height: 1.9 !important; }
+
+/* 四、按鈕字最少 14px（只影響冇自己設定字號嘅按鈕） */
+button { font-size: var(--u-body-size); }
+html body :is(.ink-person-sheet > header > button, .ink-codex-heading-actions button, .ink-account-tasks .ink-btn--quiet,
+  .ink-choice-list--dock > .ink-btn--quiet, .ink-codex-pulls button, .ink-forge-chips button) { font-size: var(--u-body-size); }
+
+/* 五、返回掣：菱形圖示＋16px */
+html body :is(.ink-jianghu-back, .ink-map-back, .ink-person-top > button, .ink-martial-page-title > button) {
+  font-family: var(--game-ui-font) !important;
+  font-size: 16px !important;
+  font-weight: 700;
+  color: #302b25;
+}
+html body .ink-map-back {
+  background: rgba(250, 246, 236, .82);
+  border-radius: 22px;
+  padding: 4px 14px 4px 6px;
+  box-shadow: 0 1px 4px rgba(40, 30, 20, .18);
+}
+html body .ink-map-back > span { display: none; }
+
+/* 六、彈窗關閉：右上「✕ 收起」 */
+html body :is(.ink-person-sheet > header > button, .ink-codex-sheet > header button, .qd-paper header > button:last-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--u-body-size) !important;
+  font-weight: 700;
+  border: 0;
+  background: transparent;
+  color: #302b25;
+}
+html body .ink-person-sheet > header > button img { width: 24px; height: 24px; }
+
+/* 七、主要按鈕：朱紅筆刷（世界首領挑戰、開爐鍛造改用同款） */
+html body :is(.ink-world-boss .ink-world-boss-go, .ink-forge-go) {
+  background: var(--ui-brush) center / 100% 100% no-repeat !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #fff9e9 !important;
+  font-family: var(--game-ui-font) !important;
+  font-weight: 700 !important;
+  font-size: 17px !important;
+  letter-spacing: .08em;
+}
+
+/* 八、分頁：筆刷切換（同人物頁普通／對戰配搭一樣） */
+html body :is(.ink-appearance-tabs, .ink-jianghu-sect-menu) button {
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: var(--u-body-size);
+  color: #3a332b;
+}
+html body :is(.ink-appearance-tabs button[aria-selected='true'], .ink-jianghu-sect-menu button[aria-pressed='true']) {
+  background: var(--ui-brush) center / 100% 100% no-repeat !important;
+  color: #fff9e9 !important;
+}
+html body :is(.ink-appearance-tabs, .ink-jianghu-sect-menu) button::before,
+html body :is(.ink-appearance-tabs, .ink-jianghu-sect-menu) button::after { display: none; }
+
+/* 九、外框：論劍、世界首領同其他子頁一樣用宣紙框 */
+html body :is(.ink-jianghu-detail > .ink-huashan-panel, .ink-jianghu-detail > .ink-world-boss) {
+  border: 6px solid transparent;
+  border-image: var(--ui-frame) 48 / 6px stretch;
+  background: var(--ui-fiber) center / 384px repeat, var(--ui-paper);
+  padding: 12px 12px 16px;
+}
+
+/* 返回掣寫「返回某處」後要闊啲：兩邊對稱，標題仍然置中 */
+html body :is(.ink-person-top, .ink-martial-page-title) { grid-template-columns: 112px minmax(0, 1fr) 112px; }
+html body :is(.ink-jianghu-back, .ink-map-back, .ink-person-top > button, .ink-martial-page-title > button) { white-space: nowrap; }
+/* 門派分頁唔要舊式底線 */
+html body .ink-jianghu-sect-menu .ink-btn { border-bottom: 0 !important; box-shadow: none !important; }
+/* 主線彈窗「收起」都加 ✕ 圖示，同其他彈窗一樣 */
+html body .qd-paper header > button:last-child::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: url('/ink/art/parchment-ui/icon-close.webp') center / contain no-repeat;
+}
+/* 開爐鍛造同其他主要按鈕一樣闊 */
+html body .ink-forge-go { min-width: 132px; padding-inline: 18px !important; }
+
+/* 十、唔用「彩色左邊條＋淡色漸變底」提示卡（2026-12-20 玩家：太似 AI 網頁）。
+ *    提示卡一律用山水宣紙卡（--ui-card），標題用朱紅小標題字；列表行用宣紙細框。 */
+html body :is(.ink-boss-trait, .ink-bres-tip, .ink-loadout-selection, .ink-loadout-notice, .ink-forge-lines li,
+  .ink-practice-btn, .ink-skill-card, .ink-gear-slot, .ink-main-slot, .ink-combat-beat, .ink-ach-row--on,
+  .ink-event-body--learn-skill, .ink-result-story, .ink-home-focus .ink-goal.ink-task-bar, .ink-home-focus > .ink-btn--year) {
+  border-left-width: 1px !important;
+  border-left-color: rgba(70, 52, 34, .18) !important;
+}
+html body :is(.ink-event-body--learn-skill, .ink-result-story) { border-left: 0 !important; }
+html body :is(.ink-boss-trait, .ink-bres-tip, .ink-loadout-selection, .ink-loadout-notice) {
+  border: 0 !important;
+  background: var(--ui-card) center / 100% 100% no-repeat !important;
+  padding: 12px 16px !important;
+}
+html body :is(.ink-boss-trait strong, .ink-bres-tip strong) {
+  font-family: var(--u-sub) !important;
+  font-size: var(--u-sub-size) !important;
+  color: var(--u-red) !important;
+  letter-spacing: .06em;
+}
+html body .ink-forge-lines li {
+  border: 1px solid rgba(70, 52, 34, .18) !important;
+  background: var(--ui-fiber) center / 320px repeat, rgba(250, 246, 238, .9) !important;
+}

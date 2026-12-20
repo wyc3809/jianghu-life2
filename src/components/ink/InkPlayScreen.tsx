@@ -786,7 +786,7 @@ export function InkPlayScreen({ state }: Props) {
         <section className="ink-modal-card ink-rest-card">
           <h2>回元丹</h2>
           <p>疲勞度 {fatigue}／100　·　今日餘 {remaining} 顆</p>
-          <p>服一顆，消盡疲勞。每日兩顆，香港時間凌晨四時補滿。</p>
+          <p>服一顆，消盡疲勞。每日兩顆。</p>
           <div className="ink-ap-rest"><div>
             <button type="button" onClick={() => setRestOpen(false)}>收起</button>
             <button type="button" disabled={!remaining || !fatigue} onClick={() => { takePill(); setRestOpen(false); }}>

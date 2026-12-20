@@ -46,7 +46,7 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
     {view:'people',label:'人際'}, {view:'achievements',label:'成就'}, {view:'roots',label:'江湖根腳'},
   ];
   return <section className="ink-person-overview" aria-label="人物與裝備">
-    <header className="ink-person-top"><button type="button" aria-label="返回鎮居" onClick={onBack}>返回</button><h2>人物</h2><span /></header>
+    <header className="ink-person-top"><button type="button" aria-label="返回鎮居" onClick={onBack}>返回鎮居</button><h2>人物</h2><span /></header>
     <div className="ink-person-identity"><div><div className="ink-person-name"><h3>{c.name}</h3><InkNatureMark character={c}/></div><p>{currentCultivationTier(state).name}</p></div></div>
     <div className="ink-person-summary"><div><span>總戰力</span><strong>{combatRating(state).toLocaleString('zh-Hant')}</strong></div><div><span>江湖排名</span><strong>{rank >= JIANGHU_RANK_START ? '未列名' : rank.toLocaleString('zh-Hant')}</strong></div></div>
     {showGuide && guide && guide.step !== 'trial' && <InkNewbieGuide key={guide.step} scene={guide.step} title={guide.title} onDismiss={dismiss}
