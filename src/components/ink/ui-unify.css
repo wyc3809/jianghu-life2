@@ -170,3 +170,28 @@ html body .qd-paper header > button:last-child::before {
 }
 /* 開爐鍛造同其他主要按鈕一樣闊 */
 html body .ink-forge-go { min-width: 132px; padding-inline: 18px !important; }
+
+/* 十、唔用「彩色左邊條＋淡色漸變底」提示卡（2026-12-20 玩家：太似 AI 網頁）。
+ *    提示卡一律用山水宣紙卡（--ui-card），標題用朱紅小標題字；列表行用宣紙細框。 */
+html body :is(.ink-boss-trait, .ink-bres-tip, .ink-loadout-selection, .ink-loadout-notice, .ink-forge-lines li,
+  .ink-practice-btn, .ink-skill-card, .ink-gear-slot, .ink-main-slot, .ink-combat-beat, .ink-ach-row--on,
+  .ink-event-body--learn-skill, .ink-result-story, .ink-home-focus .ink-goal.ink-task-bar, .ink-home-focus > .ink-btn--year) {
+  border-left-width: 1px !important;
+  border-left-color: rgba(70, 52, 34, .18) !important;
+}
+html body :is(.ink-event-body--learn-skill, .ink-result-story) { border-left: 0 !important; }
+html body :is(.ink-boss-trait, .ink-bres-tip, .ink-loadout-selection, .ink-loadout-notice) {
+  border: 0 !important;
+  background: var(--ui-card) center / 100% 100% no-repeat !important;
+  padding: 12px 16px !important;
+}
+html body :is(.ink-boss-trait strong, .ink-bres-tip strong) {
+  font-family: var(--u-sub) !important;
+  font-size: var(--u-sub-size) !important;
+  color: var(--u-red) !important;
+  letter-spacing: .06em;
+}
+html body .ink-forge-lines li {
+  border: 1px solid rgba(70, 52, 34, .18) !important;
+  background: var(--ui-fiber) center / 320px repeat, rgba(250, 246, 238, .9) !important;
+}
