@@ -257,7 +257,6 @@ function resolveMatch(
     aIsPlayer,
   });
   m.winnerId = result.winnerId;
-  m.log = result.log;
   m.resolved = true;
 }
 
@@ -477,13 +476,12 @@ export function runPlayerHuashanDuel(state: LifeGameState): string[] {
     aIsPlayer: playerIsA,
   });
   match.winnerId = result.winnerId;
-  match.log = result.log;
   match.resolved = true;
-  bracket.lastDuelLog = result.log;
+  delete bracket.lastDuelLog;
   bracket.lastDuelReplay = result.replay;
   bracket.pendingMatchId = undefined;
 
-  const lines = [...result.log];
+  const lines: string[] = [];
   const playerWon = result.winnerId === bracket.playerId;
 
   if (!playerWon) {
@@ -512,13 +510,6 @@ export function runPlayerHuashanDuel(state: LifeGameState): string[] {
   }
   snapshotRng(state);
   return lines;
-}
-
-export function dismissHuashanReport(state: LifeGameState): void {
-  if (state.huashan) {
-    state.huashan.lastDuelLog = undefined;
-    state.huashan.lastDuelReplay = undefined;
-  }
 }
 
 export function clearCompletedHuashan(state: LifeGameState): void {

@@ -363,3 +363,15 @@ export function inkBattleReveal(target: HTMLElement, draw: (progress: number) =>
   });
   return () => animation.cancel();
 }
+
+/** 賽季山嵐：只搬移兩條可接合嘅雲帶，圖、字、人物保持原位。 */
+export function inkSeasonMist(root: HTMLElement) {
+  const layers = Array.from(root.querySelectorAll<HTMLElement>('.season-mist'));
+  const loops = layers.map((layer,i) => animate(layer,{
+    x: ['-50%', '0%'], duration:i===0?26000:16000, ease:'linear', loop:true, autoplay:false,
+  }));
+  const unwatch = watchVisualActivity(active => {
+    for(const loop of loops) if(active) loop.play(); else loop.pause();
+  },{element:root,reduced:true});
+  return () => { unwatch(); for(const loop of loops) loop.revert(); };
+}

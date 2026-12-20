@@ -133,7 +133,6 @@ export function InkPlayScreen({ state }: Props) {
   const setTab = useLifeStore((s) => s.setTab);
   const huashanStart = useLifeStore((s) => s.huashanStart);
   const huashanFight = useLifeStore((s) => s.huashanFight);
-  const huashanDismissReport = useLifeStore((s) => s.huashanDismissReport);
   const huashanClose = useLifeStore((s) => s.huashanClose);
   const foundSect = useLifeStore((s) => s.foundSect);
   const recruitDisciple = useLifeStore((s) => s.recruitDisciple);
@@ -891,7 +890,7 @@ export function InkPlayScreen({ state }: Props) {
               setPersonPreset('normal');setRequestedArt(id); setTab('person'); setPersonView('skills');
             }} />}
             {jianghuView === 'huashan' && <InkHuashanPanel state={state} onStart={huashanStart} onFight={huashanFight}
-              onDismissReport={huashanDismissReport} onCloseTournament={huashanClose} />}
+              onCloseTournament={huashanClose} />}
             {jianghuView === 'worldBoss' && <InkWorldBossPanel state={state} />}
             {jianghuView === 'sect' && <InkJianghuSectPanel state={state} busy={busy} onPractice={practice}
               onFound={foundSect} onRecruit={recruitDisciple} onTeach={teachDisciple}

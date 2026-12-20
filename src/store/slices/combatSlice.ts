@@ -23,7 +23,7 @@ import { BASIC_STRIKE } from '@data/skills/catalog';
 import { schedulePersist } from '../persistSchedule';
 import type { LifeStore } from '../lifeStore';
 
-import { COMBAT_OUTCOME, combatOutcomeLines } from '@core/life/combatOutcome';
+import { combatOutcomeLines } from '@core/life/combatOutcome';
 
 export function createCombatSlice(
   set: (partial: Partial<LifeStore>) => void,
@@ -67,7 +67,7 @@ export function createCombatSlice(
                       ? '武'
                       : '勝'
                 : null,
-      flashLines: ended || resolving ? [] : logs.slice(0, 5),
+      flashLines: [],
       lastResult:
         ended && !resolving
           ? {
@@ -75,8 +75,6 @@ export function createCombatSlice(
               choiceText: '',
               feedback: sanitizePlayerLine(
                 endedParted?.story ||
-                  logs.find((l) => COMBAT_OUTCOME.test(l)) ||
-                  (!endedParted?.deltas.length ? logs.at(-1) : undefined) ||
                   '交手結束。',
               ),
               deltas: sanitizePlayerLines(endedParted?.deltas ?? []),

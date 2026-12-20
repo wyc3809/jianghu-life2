@@ -171,3 +171,23 @@ body .scroll-shell--live .ink-panel.ink-live{
 .chat-sheet .live-room-row{background:#fffaf0cc;border:0;border-bottom:1px solid #b7a17e;color:#3a2d21;text-align:left}
 .chat-sheet .live-room-row.is-current{background:#f9e5d8}
 .chat-sheet .live-quick,.chat-sheet .live-actor-acts{padding-top:7px}
+
+/* 山路同分數各佔一邊，兩層薄霧只行過遠峰、近崖。 */
+.season-ascent {
+ position:relative; isolation:isolate; overflow:hidden; flex:none; width:100%; aspect-ratio:3;
+ background:#faf5e8 url('/ink/art/jianghu/season-ascent.webp') center/cover no-repeat;
+}
+.season-standing {position:absolute; inset:9% auto auto 4%; display:grid; gap:2px; color:#243d39}
+.season-standing strong {font:700 clamp(22px,6.8vw,28px)/1.2 var(--ui-title)}
+.season-standing span {font:700 17px/1.35 var(--game-ui-font);color:var(--ui-red)}
+.season-standing small {font:400 12px/1.5 var(--game-ui-font)}
+.season-haze {
+ position:absolute; overflow:hidden; pointer-events:none;
+ mask-image:linear-gradient(90deg,transparent,#000 14%,#000 78%,transparent);
+}
+.season-haze.is-far {left:29%; top:8%; width:40%; height:42%; opacity:.85}
+.season-haze.is-near {left:49%; bottom:-6%; width:60%; height:33%; opacity:.85}
+.season-mist {position:absolute; inset:0 auto 0 0; width:200%; background-repeat:repeat-x; background-size:50% 100%}
+.season-haze.is-far .season-mist {background-image:url('/ink/art/jianghu/cloud-ridge.webp')}
+.season-haze.is-near .season-mist {background-image:url('/ink/art/jianghu/cloud-huashan.webp')}
+.season-ascent + .live-room-note {margin:4px 0 8px}
