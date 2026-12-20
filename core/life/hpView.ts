@@ -32,14 +32,16 @@ export function hpBy(n: number, scale: number): number {
 }
 
 /**
- * 結算／事件字句入面嘅氣血數字換成顯示數：
- * 「氣血＋12」「氣血－5」「氣血上限＋30（現 1770）」「（氣血－8）」。
+ * 結算／事件字句入面嘅氣血、內力數字換成顯示數：
+ * 「氣血＋12」「氣血－5」「氣血上限＋30（現 1770）」「（氣血－8）」「內力上限＋20」「內息＋5」「上限 300」。
+ * 內力同氣血用同一個倍率（2026-12-20：內力跟氣血一齊放大）。
  */
 export function scaleHpText(text: string, scale: number): string {
-  if (scale === 1 || !text.includes('氣血')) return text;
+  if (scale === 1 || !/氣血|內力|內息/.test(text)) return text;
   return text
-    .replace(/(氣血(?:上限)?\s*[＋+－\-−]\s*)(\d+)/g, (_m, head: string, n: string) => `${head}${hpBy(Number(n), scale)}`)
-    .replace(/(氣血上限[^（(]*[（(]現\s*)(\d+)/g, (_m, head: string, n: string) => `${head}${hpBy(Number(n), scale)}`);
+    .replace(/((?:氣血|內力|內息)(?:上限)?\s*[＋+－\-−]\s*)(\d+)/g, (_m, head: string, n: string) => `${head}${hpBy(Number(n), scale)}`)
+    .replace(/((?:氣血|內力)上限[^（(]*[（(]現\s*)(\d+)/g, (_m, head: string, n: string) => `${head}${hpBy(Number(n), scale)}`)
+    .replace(/(內力有進（上限\s*)(\d+)/g, (_m, head: string, n: string) => `${head}${hpBy(Number(n), scale)}`);
 }
 
 /**
@@ -75,11 +77,11 @@ export function scaleReplay<R extends {
  */
 export function gearShownValue(label: string, n: number, scale: number): number {
   if (label === '攻擊') return Math.round(n * SPAR_WEAPON_ATK_MUL * scale);
-  if (label === '氣血') return hpBy(n, scale);
+  if (label === '氣血' || label === '內力') return hpBy(n, scale);
   return n;
 }
 
 /** 「攻擊＋20」「氣血＋50」等裝備字句換成實際效果 */
 export function gearShownLine(line: string, scale: number): string {
-  return line.replace(/^(攻擊|氣血)([＋+－\-−])(\d+)$/u, (_m, label: string, sign: string, n: string) => `${label}${sign}${gearShownValue(label, Number(n), scale)}`);
+  return line.replace(/^(攻擊|氣血|內力)([＋+－\-−])(\d+)$/u, (_m, label: string, sign: string, n: string) => `${label}${sign}${gearShownValue(label, Number(n), scale)}`);
 }

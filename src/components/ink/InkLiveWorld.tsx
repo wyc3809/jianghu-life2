@@ -1,4 +1,5 @@
 import { rankTitleProof } from '../../ui/rankOneProof';
+import { InkPopupDetails } from './InkPopupDetails';
 import { InkOnlineTitles } from './InkOnlineTitles';
 import { inkSeasonMist, motionReduced } from '../../ui/inkMotion';
 import { lazy, Suspense, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
@@ -247,7 +248,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    setActor(null);setNotice(blocked?'已屏蔽對話。':'已解除屏蔽。');
   });
  }
- const blockedList=!!chat.blocked.length&&<details><summary>已屏蔽對話 · {chat.blocked.length} 人</summary>{chat.blocked.map(id=><button key={id} className="online-frame" disabled={pending} onClick={()=>block(id,false)}>解除屏蔽 · {chat.blockedNames?.[id]??nameById(id)}</button>)}</details>;
+ const blockedList=!!chat.blocked.length&&<InkPopupDetails title="已屏蔽對話" label={<>已屏蔽對話 · {chat.blocked.length} 人</>}>{chat.blocked.map(id=><button key={id} className="online-frame" disabled={pending} onClick={()=>block(id,false)}>解除屏蔽 · {chat.blockedNames?.[id]??nameById(id)}</button>)}</InkPopupDetails>;
  const roster=here.filter(p=>p.online||myRoom.wild).sort((a,b)=>Number(b.online)-Number(a.online));
  const choices=here.filter(p=>p.online&&p.id!==me?.id);
  const openActor=(message:LiveMessage,menu=false)=>setActor({message,menu,peer:peerOf(message.sender)??{id:message.sender,name:message.name,online:false,rank:0,busy:null,protectedUntil:0}});

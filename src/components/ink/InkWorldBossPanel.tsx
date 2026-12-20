@@ -248,7 +248,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       </div>
       <div className="ink-world-boss-card ink-world-boss-shared">
         {shared === 'loading' && <p>正在探聽全服戰況……</p>}
-        {shared === null && <p>全服共鬥尚未開放，現以單機挑戰；傷害照樣計入本週論功。</p>}
+        {shared === null && <p>本週獨自挑戰，傷害計入本週論功。</p>}
         {sharedReady && (
           <>
             <p>全服血池 {sharedReady.defeated ? '· 已討伐成功' : ''}<span>{pct(sharedReady.poolLeft / sharedReady.poolMax)} · {sharedReady.contributors} 人出手</span></p>

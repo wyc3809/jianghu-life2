@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { hpView } from '@core/life/hpView';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getSkillDef, skillLabel } from '@data/skills/catalog';
 import { getGearDef } from '@data/equipment/catalog';
@@ -27,7 +28,7 @@ export function InkMainArts({ state, selected, busy, onCancel, onChoose }: Props
     const compatible=!chosen||chosen.kind===kind;
     const choosing = chosen && compatible;
     const detail = def
-      ? kind === 'external' ? `${count}/7卷 · ${def.move?.qiCost ?? 0}內` : rankName(c.skillRanks[id!] ?? 0)
+      ? kind === 'external' ? `${count}/7卷 · ${hpView(def.move?.qiCost ?? 0, c)}內` : rankName(c.skillRanks[id!] ?? 0)
       : kind === 'external' ? '＋' : '點選裝入';
     return <li key={index} className={`ink-martial-slot${id?'':' is-empty'}`} data-martial-slot={index} data-kind={kind} data-premium={def?.premium?'1':'0'}>
       <button type="button" disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}`} onClick={()=>onChoose(index)}>
@@ -46,13 +47,13 @@ export function InkMainArts({ state, selected, busy, onCancel, onChoose }: Props
       {slotCard(support.internal,INTERNAL_ART_SLOT,'內功','internal')}{slotCard(support.qinggong,QINGGONG_ART_SLOT,'身法','qinggong')}
     </ul>
     <div className="ink-martial-footer">
-      <button type="button" onClick={()=>setSheet('recovery')} aria-label="查看耗內與回內"><span>每回合回內</span><strong>自然 {amount(NATURAL_QI_REGEN_RATIO*100)}%{regen.flat>0?` ＋ ${amount(regen.flat)}點`:regen.percent>0?` ＋ ${amount(regen.percent*100)}%`:''}</strong><small>耗內與回內 ›</small></button>
+      <button type="button" onClick={()=>setSheet('recovery')} aria-label="查看耗內與回內"><span>每回合回內</span><strong>自然 {amount(NATURAL_QI_REGEN_RATIO*100)}%{regen.flat>0?` ＋ ${amount(hpView(regen.flat, c))}點`:regen.percent>0?` ＋ ${amount(regen.percent*100)}%`:''}</strong><small>耗內與回內 ›</small></button>
       <button type="button" onClick={()=>setSheet('synergy')}><span>配搭加成</span><strong>{active.length}項生效</strong><small>查看加成 ›</small></button>
     </div>
     {sheet&&<InkPersonSheet title={sheet==='recovery'?'耗內與回內':'配搭加成'} onClose={()=>setSheet(null)} className="ink-martial-info-sheet">
       <div className="ink-martial-info-body">{sheet==='recovery'?<>
         <h3>整門連招</h3><p>每回合輪替一門外功，只扣該門一次起手內力，已學卷次依序連出。收齊七卷亦不加耗內；演武台不耗內。</p>
-        <h3>每回合回內</h3><p>自然回內 {amount(NATURAL_QI_REGEN_RATIO*100)}%，按本場內力上限計算。</p><p>已配內功另回：{regen.flat>0?`${amount(regen.flat)}點`:regen.percent>0?`${amount(regen.percent*100)}%`:'尚無加成'}。固定回內與百分比回內均按現行內功、熟練及藏本升階計算。</p>
+        <h3>每回合回內</h3><p>自然回內 {amount(NATURAL_QI_REGEN_RATIO*100)}%，按本場內力上限計算。</p><p>已配內功另回：{regen.flat>0?`${amount(hpView(regen.flat, c))}點`:regen.percent>0?`${amount(regen.percent*100)}%`:'尚無加成'}。固定回內與百分比回內均按現行內功、熟練及藏本升階計算。</p>
         <p>所有外功均無法使出時，調息回復30%內力。開戰後更改配搭，於下一場生效。</p>
       </>:<><p>同派兩門小成、三門大成；同派裝備可計一門。所有流派均可混合配搭。</p>{active.length?<ul>{active.map(t=><li key={t.school.id}><h3>{t.school.name} · {t.level==='major'?'大成':'小成'}</h3><p>{describeSchoolBonus(t.level==='major'?t.school.major:t.school.minor)}{t.gear?`（含裝備「${getGearDef(t.gear)?.name??''}」）`:''}</p></li>)}</ul>:<p>目前尚無同派加成。</p>}</>}</div>
     </InkPersonSheet>}

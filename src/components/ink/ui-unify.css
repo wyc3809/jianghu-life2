@@ -202,3 +202,17 @@ html body .ink-forge-lines li {
 [data-tap-link]:active { opacity: .72; }
 /* 修為小牌原本唔收點擊；做直達入口要開返 */
 html body .ink-nav-center-xp[data-tap-link] { pointer-events: auto; }
+
+/* 十二、原本頁內展開（details）改做「撳開彈窗」按鈕：宣紙細框次要按鈕 */
+html body .ink-popup-details {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid rgba(70, 52, 34, .28);
+  background: var(--ui-fiber) center / 320px repeat, var(--ui-paper);
+  color: #302b25;
+  font: 700 var(--u-body-size) / 1.3 var(--game-ui-font);
+  cursor: pointer;
+}
+html body .ink-popup-details-body { padding: 8px 2px 16px; overflow-y: auto; }

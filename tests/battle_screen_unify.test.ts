@@ -46,3 +46,12 @@ describe('統一戰鬥畫面', () => {
     expect(lines[2]).toEqual({ label: '新學武學', value: '伏虎拳', tone: 'gain' });
   });
 });
+
+describe('事件交手變強建議', () => {
+  it('test_event_tip_攻擊落後建議鍛造_氣血落後建議突破_相近係武學', async () => {
+    const { eventStrengthTip } = await import('../core/life/battleCompare');
+    expect(eventStrengthTip({ attack: 10, maxHp: 100 }, { attack: 40, maxHp: 100 }).kind).toBe('forge');
+    expect(eventStrengthTip({ attack: 40, maxHp: 50 }, { attack: 40, maxHp: 200 }).kind).toBe('realm');
+    expect(eventStrengthTip({ attack: 40, maxHp: 200 }, { attack: 40, maxHp: 200 }).kind).toBe('martial');
+  });
+});

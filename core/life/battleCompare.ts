@@ -68,3 +68,20 @@ export function strengthTip(mine: LifeCharacter, theirs: LifeCharacter): Strengt
     return { kind: 'retry', gap: 0 };
   }
 }
+
+/**
+ * 事件交手（主線劇情戰、首領事件、過月打鬥）嘅變強建議（2026-12-20）：
+ * 敵人冇完整角色，用交手時雙方嘅攻擊同氣血比；攻擊落後 → 鍛造兵器，氣血落後 → 突破境界，
+ * 兩樣都唔落後 → 武學未精（敵人招式克制）。落後要超過 BATTLE_TIP_GAP 先算。
+ */
+export function eventStrengthTip(
+  player: { attack: number; maxHp: number },
+  foe: { attack: number; maxHp: number },
+): StrengthTip {
+  const gaps: [StrengthTipKind, number][] = [
+    ['forge', 1 - player.attack / Math.max(1, foe.attack)],
+    ['realm', 1 - player.maxHp / Math.max(1, foe.maxHp)],
+  ];
+  const [kind, gap] = gaps.sort((x, y) => y[1] - x[1])[0]!;
+  return gap > BATTLE_TIP_GAP ? { kind, gap } : { kind: 'martial', gap: 0 };
+}

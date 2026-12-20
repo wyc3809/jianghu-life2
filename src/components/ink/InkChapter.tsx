@@ -75,7 +75,6 @@ export function InkChapter({state, close, onAction}: {
           <button key={i} type="button" onClick={() => {setArchive(false); setReplay(i === page ? null : i);}}>
             <span>{labels[i]}</span>{entry.title}<b>{i === page ? '續讀' : '重溫'}</b>
           </button>)}
-        {done && <p>第二章 · 雁門關外 · 待續</p>}
       </div> : !scene ? <>
         <article className="qd-end"><img src={inkArtUrl('art/qiandeng/15.webp')} alt="燈會夜，渡口小船載著周百川北上" onError={artFallback(15)}/>
           <small>第一章 完 · 結局「{ENDING_NAME[ending]}」</small><h2>一柄不值錢的刀</h2>
@@ -84,7 +83,6 @@ export function InkChapter({state, close, onAction}: {
             <li>稱號「{ENDING_TITLE[ending]}」</li>
             <li>兵器「{getGearDef(CHAPTER_ONE_BLADE)?.name}」已收入行囊</li>
           </ul>
-          <strong>第二章 · 雁門關外 · 待續</strong>
         </article>
         <footer><button type="button" onClick={showIndex}>重溫第一章</button><button type="button" onClick={close}>返回鎮居</button></footer>
       </> : choice && !reply && replay === null ? (

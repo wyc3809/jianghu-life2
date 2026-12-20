@@ -746,7 +746,7 @@ export function InkPlayScreen({ state }: Props) {
           <div className={`ink-hud-meters${showVitalsBars ? '' : ' ink-hud-meters--compact'}`} aria-label="角色數值">
             {([
               { id: 'health', label: '氣血', icon: 'blood', value: hpView(c.health, c), max: hpView(c.maxHealth, c), pct: hpPct, tone: 'cinnabar' },
-              { id: 'qi', label: '內力', icon: 'qi', value: Math.round(c.qi ?? 0), max: c.maxQi ?? 0, pct: qiPct, tone: 'ink' },
+              { id: 'qi', label: '內力', icon: 'qi', value: hpView(c.qi ?? 0, c), max: hpView(c.maxQi ?? 0, c), pct: qiPct, tone: 'ink' },
               { id: 'fatigue', label: '疲勞度', icon: 'tea', value: fatigue, max: 100, pct: fatigue, tone: 'gold' },
             ] as const).filter((_, i) => showVitalsBars || i === 2).map((meter) => (
               <div className="ink-meter" key={meter.id}>

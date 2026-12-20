@@ -13,7 +13,7 @@ import { combatRating } from '@core/life/combatRating';
 import type { BattleOutcome } from '../../store/lifeStore';
 import { parseDelta } from '../../ui/resultFormat';
 import { isLearnSkillDeltaLine, LEARN_SKILL_MARKER } from '@core/life/playerText';
-import { InkBattleFlow } from './InkBattleFlow';
+import { InkBattleFlow, goStronger } from './InkBattleFlow';
 import { InkBattleResult, type ResultLine } from './InkBattleBookends';
 import { InkAutoBattleView } from './InkAutoBattleView';
 import { foeLook } from './InkAutoBattle';
@@ -62,6 +62,8 @@ export function InkEventBattleResult({ title, battle, deltas, story, onClose }: 
       heading={heading}
       stars={battle.won ? battle.stars : undefined}
       lines={deltaResultLines(deltas)}
+      tip={battle.won === false ? battle.tip ?? null : null}
+      onTip={(kind) => { onClose(); goStronger(kind); }}
       extra={story}
       onClose={onClose}
     />,

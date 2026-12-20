@@ -96,7 +96,7 @@ export function InkStatsPanel({ state, onClose }: Props) {
                 duration={1.1}
               />
               <span className={styles.vitalVal}>
-                {Math.round(c.qi ?? 0)} / {c.maxQi ?? 0}
+                {hpView(c.qi ?? 0, c)} / {hpView(c.maxQi ?? 0, c)}
               </span>
             </div>
           </div>
