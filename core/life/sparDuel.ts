@@ -69,6 +69,8 @@ export interface SparHeroStats {
 
 /** 修為境界每升一境，演武數值 ×1.32（對應 15 境曲線，頂境約 ×48） */
 export const SPAR_TIER_SCALE = 1.32;
+/** 裝備攻擊入演武攻擊嘅倍數（再乘境界倍率） */
+export const SPAR_WEAPON_ATK_MUL = 3;
 export { SPAR_BOSS_ATK_MUL, SPAR_BOSS_HP_MUL, SPAR_FOE_ATK_GROWTH, SPAR_FOE_HP_GROWTH, SPAR_KILL_HEAL };
 /** 有回血武學先有：過關回血比例 */
 
@@ -106,7 +108,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const hp = { fromHealth: c.maxHealth, fromMartial: 0 };
   const passive = sumInternalPassives(equippedMartialArts(c), c.skillRanks, c.manualStars);
   const gearFx = sumGearCombatBonuses(c);
-  const atk = { base: 24 + (passive.attack ?? 0), fromMartial: martial * 1.6, fromWeapon: gear.attack * 3 };
+  const atk = { base: 24 + (passive.attack ?? 0), fromMartial: martial * 1.6, fromWeapon: gear.attack * SPAR_WEAPON_ATK_MUL };
   const crit = {
     base: CRIT_BASE,
     fromDanShi: (c.attributes.danShi ?? 0) * 0.003,

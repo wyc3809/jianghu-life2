@@ -12,6 +12,7 @@
  * 換敵人：傳另一個 EnemyDef 池入 enemies prop（每款＝單圖＋腳底錨點＋眼位）。
  */
 
+import { hpBy, hpScale } from '@core/life/hpView';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { nextSparDpr } from '../../spar/quality';
 import { createPortal } from 'react-dom';
@@ -182,6 +183,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   const leftRef = useRef<HTMLSpanElement | null>(null);
   const infoRef = useRef<HTMLDivElement | null>(null);
   const statsKey = useHeroStatsKey();
+  const hpScaleNow = useLifeStore((s) => hpScale(s.state?.character));
+  const hpScaleRef = useRef(hpScaleNow); hpScaleRef.current = hpScaleNow;
   // 場景跟關數走（每 10 關換）；未有對打資料就用外面傳入嘅背景
   const sceneBg = snap?.sceneBg ?? background;
   const [placeTitle, setPlaceTitle] = useState<{ place: string; n: number } | null>(null);
@@ -279,7 +282,9 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
             const r = duel.heroStrike(move.power, move.move, move.artId);
             if(r.killed)useLifeStore.getState().sparFoeDefeated([...duel.usedArtIds]);
             sync();
-            return r;
+            // 回血同反震打落自己身上嘅數，用氣血顯示倍率（hpView）
+            const hs = hpScaleRef.current;
+            return { ...r, heal: hpBy(r.heal, hs), reflect: r.reflect ? hpBy(r.reflect, hs) : r.reflect };
           },
           foeStrike: () => {
             if (duel.foeHp <= 0) return { dmg: 0, heroDown: false, fx: [] };
@@ -292,7 +297,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
               if (duel.foe?.boss) setCallout(`${duel.foe.name} · 還擊`);
             }
             sync();
-            return r;
+            return { ...r, dmg: hpBy(r.dmg, hpScaleRef.current) };
           },
           nextFoe: () => {
             // 重新載入時可能接住一個已死嘅敵人：先結算換人，先決定出邊個
@@ -584,6 +589,9 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
 
   // ───── anime.js 浮層動效 ─────
   const heroPct = snap ? (snap.heroHp / Math.max(1, snap.heroMaxHp)) * 100 : 0;
+  // 氣血顯示倍率：同攻擊一樣按境界放大（2026-12-20），勝負唔變
+  const heroHpShown = snap ? hpBy(snap.heroHp, hpScaleNow) : 0;
+  const heroMaxShown = snap ? hpBy(snap.heroMaxHp, hpScaleNow) : 0;
   const foePct = snap?.foe ? (snap.foeHp / Math.max(1, snap.foe.maxHp)) * 100 : 0;
   const stageLabel = snap && (snap.stage <= SPAR_CAMPAIGN_END
     ? `第${snap.stage}／${SPAR_CAMPAIGN_END}關`
@@ -675,7 +683,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           {FOE_TRAITS[snap.foe.trait].glyph} · {FOE_TRAITS[snap.foe.trait].name}{snap.foeCharging ? ' · 蓄力' : ''}{snap.foeEnraged ? ' · 狂怒' : ''}
         </span> : undefined}
         title={`演武台 · ${stageLabel} · ${snap.place}`} round={Math.max(1, bossRound)} fast={fast}
-        hero={{ name: character?.name ?? '俠客', hp: snap.heroHp, maxHp: snap.heroMaxHp }}
+        hero={{ name: character?.name ?? '俠客', hp: heroHpShown, maxHp: heroMaxShown }}
         foe={{ name: snap.foe.name, hp: snap.foeHp, maxHp: snap.foe.maxHp }} boss
         onSpeed={() => { const next = !fast; setFast(next); speedRef.current = next ? 2 : 1; }}
         onSkip={() => { skipRef.current = true; }} entering={entering}
@@ -750,14 +758,14 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       </div>}
       {!bossBattle && !waitingBoss && snap && (
         <>
-          <div className="ink-spar-bar ink-spar-bar--hero" ref={heroBarRef} aria-label={`演武氣血 ${snap.heroHp}/${snap.heroMaxHp}`}>
+          <div className="ink-spar-bar ink-spar-bar--hero" ref={heroBarRef} aria-label={`演武氣血 ${heroHpShown}/${heroMaxShown}`}>
             <div className="ink-spar-bar-inner" ref={heroInnerRef}>
               {/* 殘血：扣血後白影慢慢追落 */}
               <span className="ink-spar-bar-ghost" ref={heroGhostRef}>
                 <InkBrushBar pct={100} tone="ink" />
               </span>
               <InkBrushBar pct={heroPct} tone="jade" className="ink-spar-bar-main" />
-              <span className="ink-spar-bar-num">{snap.heroHp}/{snap.heroMaxHp}</span>
+              <span className="ink-spar-bar-num">{fmt(heroHpShown)}/{fmt(heroMaxShown)}</span>
             </div>
           </div>
           {/* 跨場景過關：獎勵併入題字卡，唔好兩個提示疊埋 */}

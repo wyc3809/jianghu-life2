@@ -3,6 +3,7 @@
  * 同華山論劍、世界首領、同遊一樣「對陣頁 → 交手 → 結算頁」。
  * 結算頁內容由 lastResult（核心已結算）而嚟，介面只顯示。
  */
+import { hpScale, scaleReplay } from '@core/life/hpView';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
@@ -32,7 +33,7 @@ export function InkEventBattle({ state, replay, onDone, reduceMotion }: {
         left: { name: state.character.name, appearance: appearanceOf(state.character), rating: combatRating(state) },
         right: { name: replay.foeName, appearance: foeAppearance, caption: replay.foeTitle },
       }}
-      renderBattle={(finish) => <InkAutoBattleView replay={replay} onDone={finish} reduceMotion={reduceMotion} />}
+      renderBattle={(finish) => <InkAutoBattleView replay={scaleReplay(replay, hpScale(state.character), hpScale(state.character))} onDone={finish} reduceMotion={reduceMotion} />}
       onDone={onDone}
     />,
     document.body,

@@ -1,4 +1,6 @@
 import { InkModal } from './InkModal';
+import { hpView } from '@core/life/hpView';
+import { useLifeStore } from '../../store/lifeStore';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { BreakthroughResult } from '@core/life/cultivation';
@@ -19,6 +21,7 @@ type Props = {
  */
 export function InkBreakthroughModal({ result, onClose }: Props) {
   const still = useStillMode();
+  const character = useLifeStore((s) => s.state?.character);
   const cls = (base: string, stillCls?: string) => stillClassName(base, stillCls, still);
   const ok = result.success;
   const bigText = ok ? (result.newTierName ?? result.oldTierName) : '未能破關';
@@ -86,7 +89,7 @@ export function InkBreakthroughModal({ result, onClose }: Props) {
             ) : (
               <>
                 {!!result.setback && <li>修為－{result.setback.toLocaleString('zh-Hant')}</li>}
-                {typeof result.hpLoss === 'number' && <li>氣血－{result.hpLoss}</li>}
+                {typeof result.hpLoss === 'number' && <li>氣血－{hpView(result.hpLoss, character)}</li>}
                 {typeof result.qiLoss === 'number' && <li>內力－{result.qiLoss}</li>}
                 <li className={styles.keep}>修為重新儲滿後可再次嘗試</li>
                 {typeof result.chance === 'number' && (

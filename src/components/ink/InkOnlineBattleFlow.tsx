@@ -2,6 +2,7 @@
  * 江湖切磋（隨機挑戰）戰鬥流程：對陣頁 → 交手 → 結算（第 104 項第一期）。
  * 名次同玉石只讀伺服器已結算嘅戰報（before／after／jadeAwards），唔自己計。
  */
+import { hpScale, scaleReplay } from '@core/life/hpView';
 import { useMemo, type ReactNode } from 'react';
 import type { OnlineBattle } from '@interfaces/online';
 import { battleStars, characterRating, replayHpLeft, strengthTip } from '@core/life/battleCompare';
@@ -50,7 +51,7 @@ export default function InkOnlineBattleFlow({ battle, me, reduceMotion, notice, 
         right: { name: replay.foeName, appearance: replay.foeAppearance, rating: ratings.theirs, caption: battle.before[other] != null ? `第 ${battle.before[other]} 名` : undefined },
       }}
       renderBattle={(finish) => (
-        <InkAutoBattle replay={replay} character={mine} rewardCoins={0} unified reduceMotion={reduceMotion} notice={notice} onDone={finish} />
+        <InkAutoBattle replay={scaleReplay(replay, hpScale(mine), hpScale(theirs))} character={mine} rewardCoins={0} unified reduceMotion={reduceMotion} notice={notice} onDone={finish} />
       )}
       result={result}
       onDone={onDone}

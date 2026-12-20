@@ -1,4 +1,5 @@
 import { rankTitleProof } from '../../ui/rankOneProof';
+import { hpScale, hpView, scaleHpText } from '@core/life/hpView';
 import { buildLifeSummary } from '@core/life/summary';
 import { InkWorldBossPanel } from './InkWorldBossPanel';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
@@ -417,10 +418,12 @@ export function InkPlayScreen({ state }: Props) {
 
   // 結果彈窗：故事同系統訊息分開；長文自動慢慢捲落去（玩家要求 2026-10-09，取代「展開全文」）
   const resultStoryRef = useRef<HTMLDivElement | null>(null);
+  // 結算字句嘅氣血數字用顯示倍率（2026-12-20）
+  const hpShowScale = hpScale(c);
   const resultStory = useMemo(() => {
     const paras: { text: string; learn: boolean }[] = [];
     const notices = new Map<string, ResultNotice>();
-    for (const raw of (lastResult?.feedback ?? '').split(/\n\n+/)) {
+    for (const raw of scaleHpText(lastResult?.feedback ?? '', hpShowScale).split(/\n\n+/)) {
       const learn = isLearnSkillStoryLine(raw) || isRankUpStoryLine(raw);
       const split = splitFeedback(raw.replace(LEARN_SKILL_MARKER, '').replace(RANK_UP_MARKER, ''));
       for (const notice of split.notices) notices.set(`${notice.label}:${notice.text}`, notice);
@@ -428,7 +431,7 @@ export function InkPlayScreen({ state }: Props) {
     }
     const chars = paras.reduce((n, p) => n + p.text.length, 0);
     return { paras, notices: [...notices.values()], long: chars > RESULT_STORY_CLAMP_CHARS };
-  }, [lastResult]);
+  }, [lastResult, hpShowScale]);
   useEffect(() => {
     const el = resultStoryRef.current;
     if (!el || !resultStory.long) return;
@@ -475,7 +478,7 @@ export function InkPlayScreen({ state }: Props) {
     [resultStory],
   );
   const resultNotices = useMemo(() => resultStory.notices.filter((n) => n.label !== '成就'), [resultStory]);
-  const resultDeltas = useMemo(() => visibleResultDeltas(lastResult?.deltas ?? [], resultStory.notices), [lastResult, resultStory]);
+  const resultDeltas = useMemo(() => visibleResultDeltas((lastResult?.deltas ?? []).map((d) => scaleHpText(d, hpShowScale)), resultStory.notices), [lastResult, resultStory, hpShowScale]);
 
   const showVitalsBars = !combat && !eventFocus && (tab === 'home' || tab === 'person');
   const resultKind = lastResult?.title === '修煉' ? 'practice' : 'month';
@@ -740,7 +743,7 @@ export function InkPlayScreen({ state }: Props) {
         {!combat && <div className="ink-hud-bars">
           <div className={`ink-hud-meters${showVitalsBars ? '' : ' ink-hud-meters--compact'}`} aria-label="角色數值">
             {([
-              { id: 'health', label: '氣血', icon: 'blood', value: Math.round(c.health), max: c.maxHealth, pct: hpPct, tone: 'cinnabar' },
+              { id: 'health', label: '氣血', icon: 'blood', value: hpView(c.health, c), max: hpView(c.maxHealth, c), pct: hpPct, tone: 'cinnabar' },
               { id: 'qi', label: '內力', icon: 'qi', value: Math.round(c.qi ?? 0), max: c.maxQi ?? 0, pct: qiPct, tone: 'ink' },
               { id: 'fatigue', label: '疲勞度', icon: 'tea', value: fatigue, max: 100, pct: fatigue, tone: 'gold' },
             ] as const).filter((_, i) => showVitalsBars || i === 2).map((meter) => (

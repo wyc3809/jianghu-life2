@@ -1,4 +1,5 @@
 import { PERSON_MARTIAL_LIBRARY_OPEN } from '@data/redesign/launchFlags';
+import { hpBy } from '@core/life/hpView';
 import { InkTitleCollection } from './InkTitleCollection';
 import { InkPersonOverview } from './InkPersonOverview';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
@@ -644,8 +645,8 @@ export function InkPersonPanel({
           <dl className="ink-combat-grid" aria-label="戰力總覽">
             <div>
               <dt>演武氣血</dt>
-              <dd data-count={spar.stats.maxHp} data-fmt="num">
-                {numText(spar.stats.maxHp)}
+              <dd data-count={hpBy(spar.stats.maxHp, spar.scale)} data-fmt="num">
+                {numText(hpBy(spar.stats.maxHp, spar.scale))}
               </dd>
             </div>
             <div>
@@ -708,10 +709,10 @@ export function InkPersonPanel({
           <h3 className="ink-subhead">氣血拆解</h3>
           <ul className="ink-delta-board" aria-label="演武氣血拆解">
             <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">角色氣血上限 {numText(c.maxHealth)} ＝ 演武氣血上限 {numText(spar.stats.maxHp)}</span>
+              <span className="ink-delta-row-text">根基氣血 {numText(spar.stats.maxHp)}</span>
             </li>
             <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">武學及境界提升攻擊，演武氣血與角色氣血上限一致</span>
+              <strong className="ink-delta-row-text">根基 {numText(spar.stats.maxHp)} × 境界 {spar.scale.toFixed(2)} ＝ {numText(hpBy(spar.stats.maxHp, spar.scale))}</strong>
             </li>
             <li className="ink-delta-row ink-delta-row--flat">
               <strong className="ink-delta-row-text">

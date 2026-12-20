@@ -1,4 +1,5 @@
 import { gearShine } from '../../ui/gearShine';
+import { gearShownLine, hpScale } from '@core/life/hpView';
 import { InkModal } from './InkModal';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -39,7 +40,7 @@ export function InkGearCompareModal({ state, onEquip, onKeep, onCompare }: Props
           </div>
           {equippedDef && <details className="ink-gear-compare-current">
             <summary>現有裝備 · {displayGearName(equippedDef)}</summary>
-            <InkEquipmentStatLines lines={forgeEquipmentLines(equippedDef)} />
+            <InkEquipmentStatLines lines={forgeEquipmentLines(equippedDef).map((l) => gearShownLine(l, hpScale(state.character)))} />
           </details>}
         </div>
 

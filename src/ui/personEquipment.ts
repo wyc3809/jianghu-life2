@@ -1,4 +1,5 @@
 import type { LifeCharacter } from '@interfaces/lifeEngine';
+import { gearShownLine, gearShownValue, hpScale } from '@core/life/hpView';
 import { GEAR_SLOTS, GEAR_SLOT_META, blankEquipment, getGearDef, type GearDef, type GearRarity, type GearSlot } from '@data/equipment/catalog';
 import { combatPowerScore, previewEquipDelta } from '@core/life/equipment';
 import { forgeEquipmentLines } from '@core/life/forge';
@@ -18,7 +19,8 @@ export function equipmentResult(c: LifeCharacter, def: GearDef, savedLines?: rea
   const current = getGearDef(c.equipment?.[def.slot] ?? '');
   const power = equipmentPiecePower(c, def);
   return {
-    lines: savedLines?.length ? savedLines : forgeEquipmentLines(def),
+    // 攻擊、氣血顯示入戰鬥嘅實際效果（已乘倍率）
+    lines: (savedLines?.length ? savedLines : forgeEquipmentLines(def)).map((l) => gearShownLine(l, hpScale(c))),
     power,
     delta: current ? power - equipmentPiecePower(c, current) : null,
     slotLabel: EQUIPMENT_LABEL[def.slot],
@@ -43,8 +45,11 @@ export function equipmentCandidates(c: LifeCharacter, slot: GearSlot, rarity: Ge
 }
 
 /** 比較候選與目前底材；不隱藏負差值，完整詞綴另外保留。 */
-export function equipmentStatRows(current?: GearDef | null, selected?: GearDef | null) {
+export function equipmentStatRows(current?: GearDef | null, selected?: GearDef | null, scale = 1) {
   const stats = [['攻擊', 'attack'], ['防禦', 'defense'], ['氣血', 'maxHpBonus'], ['內力', 'maxQiBonus'], ['武學', 'martialBonus']] as const;
   return stats.filter(([, key]) => (current?.[key] ?? 0) !== 0 || (selected?.[key] ?? 0) !== 0)
-    .map(([label, key]) => ({ label, before: current?.[key] ?? 0, after: selected?.[key] ?? 0, delta: (selected?.[key] ?? 0) - (current?.[key] ?? 0) }));
+    .map(([label, key]) => {
+      const before = gearShownValue(label, current?.[key] ?? 0, scale), after = gearShownValue(label, selected?.[key] ?? 0, scale);
+      return { label, before, after, delta: after - before };
+    });
 }

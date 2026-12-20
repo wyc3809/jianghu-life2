@@ -20,7 +20,7 @@ import { LiveBubble } from './LiveBubble';
 import type { GuildSnapshot } from '@interfaces/guild';
 import { useBgmScene } from '../../audio/bgm';
 import { InkBattleFlow } from './InkBattleFlow';
-import { liveWatchResult, liveWatchVs } from './liveBattleResult';
+import { liveWatchReplay, liveWatchResult, liveWatchVs } from './liveBattleResult';
 import { BATTLE_VS_MS } from '@data/redesign/battleBookendParams';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, SECT_ROOM_PREFIX, WILD_SHADOW, WILD_SILVER_MUL, liveRoom } from '@data/redesign/liveRoomParams';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
@@ -405,7 +405,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
   {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><InkBattleFlow key={watch.id}
     // 同遊有共同開戰時間：對陣頁只用開戰前嘅空檔，唔拖慢同步（第 104 項第一期）
     vs={{title:'同遊交鋒',durationMs:Math.min(BATTLE_VS_MS,Math.max(0,watch.startedAt-(Date.now()+offset.current))),...liveWatchVs(watch,snapshot)}}
-    renderBattle={finish=><Battle replay={watch.replay} actorLook={watch.look} rewardCoins={0} unified reduceMotion={reduced||motionReduced()} liveClock={{startedAt:watch.startedAt,endsAt:watch.endsAt,offsetMs:offset.current}} notice={<span>同遊交鋒 · 同步演出 · 離開演出不影響戰果</span>} onDone={finish}/>}
+    renderBattle={finish=><Battle replay={liveWatchReplay(watch,snapshot)} actorLook={watch.look} rewardCoins={0} unified reduceMotion={reduced||motionReduced()} liveClock={{startedAt:watch.startedAt,endsAt:watch.endsAt,offsetMs:offset.current}} notice={<span>同遊交鋒 · 同步演出 · 離開演出不影響戰果</span>} onDone={finish}/>}
     result={liveWatchResult(watch,snapshot?.me.id,snapshot)}
     onDone={closeWatch}/></Suspense>}
  </section>;
