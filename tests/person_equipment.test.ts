@@ -17,7 +17,9 @@ describe('人物換裝清單與比較',()=>{
   it('test_personEquipment_預覽升降_顯示真實差額且不修改定義',()=>{
     const sword=getGearDef('old-sword')!,blade=getGearDef('iron-blade')!;
     const before=structuredClone(blade);
-    expect(equipmentStatRows(sword,blade)).toContainEqual({label:'攻擊',before:4,after:10,delta:6});
+    // 2026-12-20：攻擊顯示實際效果＝基礎×3×境界倍率（倍率 1 時 4→12、10→30）
+    expect(equipmentStatRows(sword,blade)).toContainEqual({label:'攻擊',before:12,after:30,delta:18});
+    expect(equipmentStatRows(sword,blade,2)).toContainEqual({label:'攻擊',before:24,after:60,delta:36});
     expect(equipmentStatRows(blade,sword)).toContainEqual({label:'武學',before:2,after:0,delta:-2});
     expect(equipmentStatRows(null,null)).toEqual([]);
     expect(blade).toEqual(before);

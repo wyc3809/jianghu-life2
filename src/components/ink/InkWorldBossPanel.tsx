@@ -1,4 +1,5 @@
 import { InkRankSeal, InkRankTag } from './InkRankTag';
+import { hpScale, scaleReplay } from '@core/life/hpView';
 import type { WorldBossSkin } from '@data/foes/worldBossSkins';
 /**
  * 世界首領（2026-11-28；核心見 core/life/worldBoss.ts，全服見 core/online/worldBoss.ts）。
@@ -196,7 +197,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
             right: { name: replay.replay.foeName, imageSrc: bossFigureSrc, caption: boss.entry.title },
           }}
           renderBattle={(finish) => (
-            <InkAutoBattleView replay={replay.replay} onDone={finish} allies={allyNames}
+            <InkAutoBattleView replay={scaleReplay(replay.replay, hpScale(state.character), 1)} onDone={finish} allies={allyNames}
               onHit={(h) => setLiveRatio(Math.max(0, replay.replay.foeMaxHp - h.foeHp) / Math.max(1, replay.replay.foeMaxHp))}
               notice={<WorldBossTicker ratio={liveRatio} best={status.bestRatio} shared={Boolean(sharedReady)} />} />
           )}

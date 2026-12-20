@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { hpView } from '@core/life/hpView';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { jianghuRank, jianghuRankTier } from '@core/life/jianghuRank';
 import { useStillMode } from '../../hooks/useStillMode';
@@ -81,7 +82,7 @@ export function InkStatsPanel({ state, onClose }: Props) {
                 duration={1.1}
               />
               <span className={styles.vitalVal}>
-                {Math.round(c.health)} / {c.maxHealth}
+                {hpView(c.health, c)} / {hpView(c.maxHealth, c)}
               </span>
             </div>
             <div className={styles.vital}>

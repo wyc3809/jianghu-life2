@@ -1,4 +1,5 @@
 import { gearShine } from '../../ui/gearShine';
+import { hpScale } from '@core/life/hpView';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getGearDef, rarityLabel, type GearDef, type GearRarity, type GearSlot } from '@data/equipment/catalog';
@@ -33,7 +34,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const valid = Boolean(selected && selected.slot === slot);
   const changed = valid && selectedId !== currentId;
   const preview = valid ? previewEquipDelta(c, selectedId!) : null;
-  const rows = equipmentStatRows(current, selected);
+  const rows = equipmentStatRows(current, selected, hpScale(c));
   const comparison = useRef<HTMLTableSectionElement>(null);
   useLayoutEffect(() => {
     const changedValues = comparison.current?.querySelectorAll('[data-changed]');

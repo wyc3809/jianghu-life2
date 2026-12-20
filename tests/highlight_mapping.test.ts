@@ -1,3 +1,4 @@
+import { gearShownValue, hpScale } from '../core/life/hpView';
 import { describe, expect, it } from 'vitest';
 import { breakthroughHighlight, momentHighlight } from '../src/fx/highlight/fromGame';
 import { GRADES } from '../src/fx/highlight/grades';
@@ -49,7 +50,8 @@ describe('highlight fx mapping (高光時刻)', () => {
     const card = momentHighlight(state, { kind: 'loot', gearId: reward.id })!.rewards[0];
 
     expect(card.equipmentResult).toEqual(model);
-    expect(model.lines).toContain(`攻擊＋${reward.attack}`);
+    // 2026-12-20：裝備攻擊顯示入戰鬥實際效果（×3×境界倍率）
+    expect(model.lines).toContain(`攻擊＋${gearShownValue('攻擊', reward.attack ?? 0, hpScale(state.character))}`);
     expect(model.lines).toContain(`流血＋${Math.round(reward.combat!.bleedChance! * 100)}%`);
     expect(model.lines.at(-1)).toContain(`絕技·${reward.special!.name}`);
     expect(model.delta).toBe(model.power - equipmentPiecePower(state.character, current));

@@ -2,6 +2,8 @@
  * 遊戲狀態 → 高光時刻設定（純展示映射，唔改遊戲狀態）。
  * 寶箱＝新裝備（品階＝裝備稀有度）；令牌＝學武學／升階；丹爐＝境界突破成功。
  */
+import { SPAR_TIER_SCALE } from '@core/life/sparDuel';
+import { hpView } from '@core/life/hpView';
 import type { PullResult } from '@core/life/gacha';
 import { PAGES_PER_EXCHANGE } from '@data/redesign/testParams';
 import { VOLUME_NUMERALS } from '@data/skills/volumes';
@@ -117,7 +119,8 @@ export function breakthroughHighlight(state: LifeGameState, r: BreakthroughResul
   const g = clampGrade(TIER_GRADE[r.newTierLevel ?? 1] ?? 1);
   const jade = r.jadeGain ?? 0;
   const stats: RewardStat[] = [];
-  if (r.hpGain) stats.push({ label: '氣血上限', from: c.maxHealth - r.hpGain, to: c.maxHealth });
+  // 氣血用顯示倍率；突破前少一境（÷SPAR_TIER_SCALE）
+  if (r.hpGain) stats.push({ label: '氣血上限', from: Math.round(hpView(c.maxHealth - r.hpGain, c) / SPAR_TIER_SCALE), to: hpView(c.maxHealth, c) });
   if (r.qiGain) stats.push({ label: '內力上限', from: c.maxQi - r.qiGain, to: c.maxQi });
   if (r.martialGain) stats.push({ label: '武學', from: c.martial - r.martialGain, to: c.martial });
   return {

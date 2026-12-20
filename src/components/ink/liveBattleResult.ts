@@ -6,6 +6,7 @@ import type { LiveWatch } from '@interfaces/live';
 import type { OnlineSnapshot } from '@interfaces/online';
 import { battleStars, characterRating, replayHpLeft, strengthTip } from '@core/life/battleCompare';
 import type { BattleResultProps } from './InkBattleFlow';
+import { hpScale, scaleReplay } from '@core/life/hpView';
 import type { ResultLine, VsSide } from './InkBattleBookends';
 
 /** 我喺呢場嘅身份：攻方、守方，或者旁觀 */
@@ -78,4 +79,13 @@ export function liveWatchResult(watch: LiveWatch, me: string | null | undefined,
     ratings: mineView ? ratings : { mine: ratings.theirs, theirs: ratings.mine, theirLabel: r.playerName },
     tip: won === false && mine && theirs ? strengthTip(mine, theirs) : null,
   };
+}
+
+/** 同遊重播換氣血顯示數：兩邊各自用自己境界倍率；舊伺服器冇角色資料就用自己倍率 */
+export function liveWatchReplay(watch: LiveWatch, snapshot: OnlineSnapshot | null) {
+  const mine = snapshot?.me.character;
+  const playerId = watch.defender && watch.replay.playerName === watch.characters?.[watch.defender]?.name ? watch.defender : watch.attacker;
+  const foeId = playerId === watch.attacker ? watch.defender : watch.attacker;
+  const p = playerId ? watch.characters?.[playerId] : undefined, f = foeId ? watch.characters?.[foeId] : undefined;
+  return scaleReplay(watch.replay, hpScale(p ?? mine), hpScale(f ?? mine));
 }

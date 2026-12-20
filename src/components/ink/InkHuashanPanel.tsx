@@ -1,4 +1,5 @@
 import { InkJianghuComicScene } from './InkJianghuComicScene';
+import { hpScale, scaleReplay } from '@core/life/hpView';
 import { HUASHAN_ROUND_JADE } from '@data/redesign/martialEconomyParams';
 import { useEffect, useRef, useState } from 'react';
 import type { HuashanBracketState, LifeGameState } from '@interfaces/lifeEngine';
@@ -136,7 +137,7 @@ export function InkHuashanPanel({
                 left: { name: replay.playerName, appearance: replay.playerAppearance ?? appearanceOf(state.character), rating: combatRating(state) },
                 right: { name: replay.foeName, appearance: replay.foeAppearance },
               }}
-              renderBattle={(finish) => <InkAutoBattleView replay={replay} onDone={finish} />}
+              renderBattle={(finish) => <InkAutoBattleView replay={scaleReplay(replay, hpScale(state.character), hpScale(state.character))} onDone={finish} />}
               result={{
                 won,
                 heading: bracket.placement === 1 ? '論劍冠軍' : won ? '論劍晉級' : '論劍落敗',
