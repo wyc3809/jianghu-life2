@@ -235,7 +235,7 @@ export function InkPersonPanel({
   return (
     <InkPersonNativeContext.Provider value={true}>
     <section className={`ink-panel ink-attrs ink-tab-pane ink-tap-screen${view === 'skills' ? ' ink-martial-screen' : ''}`} data-martial-view={martialView} aria-label="人物詳情" ref={paneRef}>
-      {view === 'skills' ? <header className="ink-martial-page-title"><button type="button" aria-label="返回人物" onClick={() => onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="32" height="32"/>返回</button><h2>武學</h2><span/></header> : <button
+      {view === 'skills' ? <header className="ink-martial-page-title"><button type="button" aria-label="返回人物" onClick={() => onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="32" height="32"/>返回人物</button><h2>武學</h2><span/></header> : <button
         type="button"
         className="ink-btn ink-btn--quiet ink-person-back"
         onClick={() => {
