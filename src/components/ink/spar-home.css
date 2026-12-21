@@ -168,12 +168,12 @@ body .ink-spar-info :is(.ink-spar-caption, .ink-spar-hud-theme, .ink-spar-enemy-
 body .ink-spar-stage .ink-spar-challenge {
   position:absolute;
   z-index:6;
-  top:55%;
-  left:5%;
-  translate:0 -50%;
+  bottom:0;
+  left:50%;
+  translate:-50% 0;
   width:47%;
-  min-height:48px;
-  padding:8px 12px;
+  min-height:44px;
+  padding:5px 10px;
   border:0;
   background:var(--ui-brush) center/100% 100% no-repeat;
   color:#fff9ea;
@@ -186,22 +186,6 @@ body .ink-spar-stage .ink-spar-challenge {
 }
 .ink-spar-challenge:active { filter:brightness(.86); }
 .ink-spar-challenge:focus-visible { outline:2px solid var(--ui-ink); outline-offset:2px; }
-
-.ink-spar-challenger {
-  position:absolute;
-  pointer-events:none;
-  z-index:2;
-  width:42%;
-  height:56%;
-  object-fit:contain;
-  object-position:center bottom;
-  bottom:9%;
-  right:5%;
-  filter:drop-shadow(0 3px 4px #63241742);
-}
-@media (max-height: 680px) {
-  .ink-spar-challenger { height:44%; right:11%; bottom:6%; }
-}
 
 .ink-spar-boss-clue {
   position: absolute;
