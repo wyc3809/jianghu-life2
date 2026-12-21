@@ -50,6 +50,7 @@ import { motionReduced } from '../../ui/inkMotion';
 import { equippedMartialArts } from '@core/life/martialLoadout';
 import { loadMartialAssets } from '../../fx/art/martialPoses';
 import './spar-home.css';
+import { InkBossArrival } from './InkBossArrival';
 
 interface Props {
   eventDeferred?: boolean;
@@ -706,9 +707,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {createPortal(<div className={bossBattle ? 'ink-spar-battle-canvas' : 'ink-spar-stage'} ref={wrapRef} aria-label="切磋演武">
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
       {!bossBattle && overlay}
-      {waitingBoss && enemies[waitingBoss.look] && (
-        <img className="ink-spar-challenger" src={enemies[waitingBoss.look].part.src} alt="" draggable={false} />
-      )}
+      {waitingBoss && <InkBossArrival key={foeKey} foe={waitingBoss}
+        still={reduceMotion || motionReduced()} fallback={enemies[waitingBoss.look]?.part.src} />}
       {waitingBoss && <button type="button" className="ink-spar-challenge"
         aria-label={`挑戰首領：${waitingBoss.name}`}
         onClick={() => {
@@ -720,7 +720,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         }}>
         挑戰首領
       </button>}
-      {!bossBattle && <div className="ink-spar-info" ref={infoRef} data-still={reduceMotion || undefined}>
+      {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-still={reduceMotion || undefined}>
         <p className="ink-spar-caption">{snap && snap.stage > SPAR_SCENE_SPAN ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
         {snap && <div className="ink-spar-info-right">
           <div className="ink-spar-hud">

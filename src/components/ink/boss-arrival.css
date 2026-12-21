@@ -1,0 +1,91 @@
+.boss-arrival {
+  position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none;
+  container-type:size; isolation:isolate;
+}
+.boss-arrival .arrival-view {
+  position:absolute; width:100%; height:100%; object-fit:cover; object-position:50% 79%;
+  animation:arrival-clear .65s ease-out both;
+}
+.arrival-mist {
+  position:absolute; inset:29% -15% 21%;
+  background:url('/ink/spar/commercial/mist.webp') center/100% 100% no-repeat;
+  animation:arrival-drift 9s ease-in-out alternate infinite;
+}
+.arrival-light {
+  position:absolute; inset:0; background:radial-gradient(ellipse at 38% 20%,#fffde7,transparent 68%);
+  animation:arrival-thunder 8s ease-out infinite;
+}
+.arrival-hero,.arrival-figure {
+  position:absolute; bottom:21%; filter:drop-shadow(0 2px 1px #301b1166);
+}
+.arrival-hero { left:10%; height:min(19cqh,19cqw); width:auto }
+.arrival-figure {
+  right:5%; width:fit-content; height:min(52cqh,50cqw);
+  animation:arrival-step .72s ease-out both;
+}
+.boss-arrival[data-look="road_boss"] .arrival-figure { height:min(49cqh,44cqw) }
+.arrival-figure img { display:block; height:100%; width:auto; max-width:none }
+.storm .arrival-hero {
+  -webkit-box-reflect:below 0 linear-gradient(transparent 88%,#0004);
+}
+.storm .arrival-figure { -webkit-box-reflect:below 0 linear-gradient(transparent 91%,#0004) }
+.arrival-weather i,.arrival-embers i { display:block; position:absolute }
+.arrival-weather { position:absolute; inset:0; overflow:hidden }
+.maple .arrival-weather i {
+  width:3.4cqw; aspect-ratio:1;
+  background:url('/ink/spar/commercial/leaf.webp') center/contain no-repeat;
+  animation:arrival-gust linear infinite;
+}
+.maple .arrival-weather i:nth-child(odd) { width:2cqw; opacity:.78 }
+.storm .arrival-weather i {
+  width:1px; height:9%; background:linear-gradient(transparent,#fff9);
+  transform-origin:top; animation:arrival-rain linear infinite;
+}
+.arrival-embers { position:absolute; bottom:1%; left:1% }
+.arrival-embers i {
+  transform-origin:left; height:1.5px; background:#fffaab; box-shadow:0 0 3px 1px #ee6c08;
+  animation:arrival-spark 4.9s ease-out infinite both;
+}
+.ink-spar-stage .arrival-info .ink-spar-hud-left,
+.ink-spar-stage .arrival-info .ink-spar-hud-theme,
+.ink-spar-stage .arrival-info .ink-spar-bar--foe,
+.ink-spar-stage .arrival-info .ink-spar-trait { display:none }
+.ink-spar-stage .arrival-info .ink-spar-info-right { display:flex; align-items:center; justify-content:flex-end; gap:6px }
+.ink-spar-stage .arrival-info .ink-spar-enemy-info { display:block; margin:0 }
+.ink-spar-stage .arrival-info .ink-spar-enemy-name { font: 400 clamp(17px,5vw,22px)/1.3 var(--ui-title); text-shadow:0 0 5px #fff9e8 }
+.ink-spar-stage .arrival-info .ink-spar-enemy-name small { display:none }
+@keyframes arrival-clear { from { opacity:0 } to { opacity:1 } }
+@keyframes arrival-step {
+  from { opacity:0; transform:translate(11%, -4%) }
+  78% { opacity:1; transform:translate(1%, -2%) }
+  to { opacity:1; transform:none }
+}
+@keyframes arrival-drift { from {transform:translateX(-9%);opacity:.45} to {transform:translateX(10%);opacity:.72} }
+@keyframes arrival-thunder { 0%,7%,16%,100% {opacity:0} 9% {opacity:.82} }
+@keyframes arrival-gust {
+  from {transform:translate(0,5cqh) rotate(0deg)}
+  45% {transform:translate(48cqw,-9cqh) rotate(210deg)}
+  to {transform:translate(111cqw,1cqh) rotate(580deg)}
+}
+@keyframes arrival-rain { to {transform:translate(-32cqh,105cqh) rotate(17deg)} from {transform:rotate(17deg)} }
+@keyframes arrival-spark {
+  0%,10%,100% {opacity:0}
+  1% {opacity:1; transform:translateX(0)}
+  10% {transform:translateX(20px)}
+}
+.boss-arrival[data-still] *,html[data-ink-motion='reduce'] .boss-arrival * { animation:none }
+.boss-arrival[data-still] :is(.arrival-light,.arrival-embers),html[data-ink-motion='reduce'] .boss-arrival :is(.arrival-light,.arrival-embers) {display:none}
+@media(prefers-reduced-motion:reduce){
+  .boss-arrival * {animation:none!important}
+  .boss-arrival :is(.arrival-light,.arrival-embers) {display:none}
+}
+.ink-spar-stage .arrival-info::before {
+  inset:-10px -10px -30px;
+  background:linear-gradient(#fff6e7f2, #fff6e7c9 39%, transparent);
+}
+.arrival-streamer {
+  position:absolute; pointer-events:none; width:100%; height:100%; inset:0;
+  animation:arrival-clear .6s both;
+}
+html[data-ink-motion='reduce'] .arrival-streamer {display:none}
+@media(prefers-reduced-motion:reduce){.arrival-streamer{display:none}}
