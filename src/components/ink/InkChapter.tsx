@@ -50,7 +50,7 @@ export function InkChapter({state, close, onAction}: {
     read(page);
     if (reply && !done && page < chapterOne.length - 1) close();
   };
-  const next = replay !== null ? '返回紀事' : action === 'trial' ? '應戰武館陪練' : action === 'equip' ? '前往人物換裝' : action === 'duel' ? '迎戰韓七'
+  const next = replay !== null ? '返回紀事' : action === 'trial' ? '應戰武館陪練' : action === 'equip' ? '前往人物換裝' : action === 'duel' ? (Number(state.character.flags.spar_stage ?? 1) <= 40 ? '前往演武台' : '迎戰韓七')
     : index === 2 ? '入鎮' : index === chapterOne.length - 1 ? '收卷' : reply ? '返回鎮居' : '繼續';
   const content = scene && <>
           <div className="qd-art" data-page={index}>

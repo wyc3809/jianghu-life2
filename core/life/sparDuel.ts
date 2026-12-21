@@ -1,3 +1,4 @@
+import { QD_GUARDS } from '@data/foes/qiandengSpar';
 import { SparRounds } from './sparRounds';
 import { sumInternalPassives, sumEvasionBonus, type CombatMoveDef } from '@data/skills/catalog';
 import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
@@ -257,11 +258,29 @@ const SPAR_ATTACK_TEMPO: Record<FoeLook, number> = {
   daoke: 1, shadow: 1.15, nvcike: 1.28, gouke: .91, toutuo: .79, tiemian: .87, chifa: .76,
 };
 
+const firstChapter: SparScene[] = QD_GUARDS.map(([name, look], index) => {
+  const stage = index + 1;
+  const scene = SPAR_SCENES[Math.floor(index / SPAR_SCENE_SPAN)]!;
+  const base = scene.region.boss;
+  const boss: FoeEntry = stage === 10 || stage === 20 ? base : stage === 30 ? FOE_REGIONS[3]!.boss
+    : { ...base, id: stage === 40 ? 'hanqi' : 'qd_guard_' + stage, name, look,
+        title: stage === 40 ? '雁門故人' : name, blurb: stage === 40 ? '替故人來試斷水刀。' : name };
+  const place = stage === 40 ? '周家武館' : stage >= 31 ? '千燈渡口' : stage >= 28 ? '雨夜客棧' : scene.place;
+  const theme = ['小鎮風波','山道追蹤','雨夜疑雲','故人未死'][Math.floor(index / 10)]!;
+  const localNames = (entries: FoeEntry[], names:string[]) => entries.map((f,i) =>
+    names[i] ? {...f,name:names[i]!} : f);
+  const minions = stage >= 31 ? localNames(scene.region.minions, ['北地探子','渡口伏兵','隨行刀手']) : scene.region.minions;
+  const elites = stage >= 31 ? localNames(scene.region.elites, ['追刀校尉','雙刃親兵']) : scene.region.elites;
+  const region = {...scene.region, place, theme, boss, minions, elites};
+  return { ...scene, place, region, theme:{ ...scene.theme, name:theme, boss:[lookIdx(boss),boss.name],
+    minions:minions.map(f=>[lookIdx(f),f.name] as const), elites:elites.map(f=>[lookIdx(f),f.name] as const) } };
+});
+
 export function sparSceneFor(stage: number): SparScene {
   const s = Math.max(1, Math.floor(stage));
   const chapter = Math.floor((s - 1) / SPAR_SCENE_SPAN);
   // 完成主線仍可於照世峰繼續演武，舊存檔關數照讀。
-  return SPAR_SCENES[Math.min(chapter, SPAR_SCENES.length - 1)]!;
+  return firstChapter[s - 1] ?? SPAR_SCENES[Math.min(chapter, SPAR_SCENES.length - 1)]!;
 }
 
 export function sparThemeFor(stage: number): SparTheme {
@@ -318,7 +337,7 @@ export function sparFoeHpFactor(stage: number): number {
 }
 
 /** 第 stage 關嘅敵人隊列：小兵 → 精英 → 首領（最後一個）；數值 deterministic */
-export function sparStageFoes(stage: number): SparFoe[] {
+export function sparStageFoes(stage: number, legacyTrialWon = false): SparFoe[] {
   const s = Math.max(1, Math.floor(stage));
   // 血量跟主角攻擊、攻擊跟主角氣血，兩條曲線分開（data/redesign/testParams.ts）
   const minionHp = Math.round(140 * sparFoeHpFactor(s));
@@ -350,7 +369,9 @@ export function sparStageFoes(stage: number): SparFoe[] {
     );
   }
   const chapterEnd = phase === SPAR_SCENE_SPAN - 1;
-  const boss = campaign && !chapterEnd ? campaign.warden : region.boss;
+  const boss = s === 40 && legacyTrialWon
+    ? { ...region.boss, id:'qd_rearguard', name:'雁門斷後使', title:'雁門斷後使', blurb:'守在渡口的最後一人。' }
+    : campaign && !chapterEnd ? campaign.warden : region.boss;
   const bossTrait = campaign && phase === 4 ? campaign.rivalTrait : region.trait;
   const milestone = s % 50 === 0 || s === SPAR_CAMPAIGN_END;
   const reinforced = chapterEnd && s > 10;
@@ -362,7 +383,7 @@ export function sparStageFoes(stage: number): SparFoe[] {
     Math.round(minionHp * SPAR_BOSS_HP_MUL * gateHp),
     Math.round(minionAtk * SPAR_BOSS_ATK_MUL * gateAttack),
   );
-  const weakness = SPAR_BOSS_WEAKNESSES[s];
+  const weakness = s === 40 && legacyTrialWon ? {kind:'multiHit' as const, clue:'他擋得住頭一下，收臂卻總慢半拍。'} : SPAR_BOSS_WEAKNESSES[s];
   foes.push(weakness ? { ...guardian, weakness } : guardian);
   return foes;
 }
@@ -440,6 +461,7 @@ export class SparDuel {
   }
   foeHp: number;
   private traits: FoeTraitState;
+  private counterReady = false;
   private heroEffects = statusFighter();
   private foeEffects = statusFighter();
   private heroStatusRound = 0;
@@ -447,18 +469,19 @@ export class SparDuel {
   readonly usedArtIds = new Set<string>();
 
   /** foes：自訂敵人隊列（世界首領用）；冇就按關數出 */
-  constructor(hero: SparHeroStats, stage = 1, private rand: SparRand = sparRand(0, stage), foes?: SparFoe[]) {
+  constructor(hero: SparHeroStats, stage = 1, private rand: SparRand = sparRand(0, stage), foes?: SparFoe[], private legacyTrialWon = false) {
     this.hero = hero;
     this.fxRng.chance = p => this.rand() < p;
     this.fxRng.nextFloat = () => this.rand();
     this.stage = Math.max(1, Math.floor(stage));
     this.heroHp = hero.maxHp;
-    this.queue = foes?.length ? foes : sparStageFoes(this.stage);
+    this.queue = foes?.length ? foes : sparStageFoes(this.stage, this.legacyTrialWon);
     this.foeHp = this.queue[0]!.maxHp;
     this.traits = this.traitsFor(this.queue[0]);
   }
 
   private traitsFor(foe: SparFoe | undefined): FoeTraitState {
+    this.counterReady = false;
     return newTraitState(foe?.trait, foe?.tier ?? 'minion');
   }
 
@@ -547,8 +570,9 @@ export class SparDuel {
       const critical=this.rand()<this.hero.critRate;crit ||= critical;
       const spread=.9+this.rand()*.2;
       const defense=move ? Math.max(0,SPAR_FOE_DEFENSE[foe.tier]+this.foeEffects.defenseMod)*(1-(move.pierce??0)) : 0;
-      const opening = move && weakness && sparWeaknessIsOpen(weakness, this.foeHp / foe.maxHp, this.foeCharging)
+      const opening = this.counterReady ? 1.35 : move && weakness && sparWeaknessIsOpen(weakness, this.foeHp / foe.maxHp, this.foeCharging)
         ? sparWeaknessDamageMult(weakness, move, artId) : 1;
+      this.counterReady = false;
       const raw=Math.max(1,Math.round(this.hero.atk*Math.max(0,power)*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening));
       const t=traitOnFoeHit(this.traits,raw);
       // 反震以敵人自身攻擊為上限（2026-11-28 平衡檢視 B1）：主角攻擊跟境界放大、氣血冇，
@@ -585,6 +609,7 @@ export class SparDuel {
     if(this.foeHp<=0)return {dmg:0,heroDown:false,fx:[],foeHeal:0,foeKilled:true,...status};
     if(consumeStun(this.foeEffects))return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};
     this.foeEffects.stunProtected=false;
+    this.counterReady = foe.weakness?.kind === 'weapon' && !!foe.weakness.counter;
     const evade=(this.hero.evasion??0)+this.foeEffects.blind;
     this.foeEffects.blind*=.35;
     if(evade>0 && this.rand()<Math.min(.85,evade))return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};
@@ -631,7 +656,7 @@ export class SparDuel {
       // 入新一關一律滿血（玩家 2026-10-14）
       this.stage += 1;
       this.stageElapsed = 0;
-      this.queue = sparStageFoes(this.stage);
+      this.queue = sparStageFoes(this.stage, this.legacyTrialWon);
       this.idx = 0;
       this.heroHp = this.hero.maxHp;
     } else {
@@ -678,7 +703,7 @@ export class SparDuel {
     this.stageElapsed = 0;
     this.rounds.reset();
     this.foeEffects=statusFighter();this.heroEffects=statusFighter();this.heroStatusRound=0;this.usedArtIds.clear();
-    this.queue = sparStageFoes(this.stage);
+    this.queue = sparStageFoes(this.stage, this.legacyTrialWon);
     this.idx = 0;
     this.foeHp = this.queue[0]!.maxHp;
     this.heroHp = this.hero.maxHp;

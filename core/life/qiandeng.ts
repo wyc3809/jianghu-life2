@@ -157,13 +157,17 @@ export function chapterDue(state: LifeGameState) {
 export function scheduleChapter(state: LifeGameState) {
   const { flags, stats } = state.character;
   flags.qd_next_month = stats.monthsLived + 2;
-  flags.qd_next_stage = Number(flags.spar_stage ?? 1) + 5;
+  const current = Number(flags.spar_stage ?? 1);
+  const page = storyProgress(state).page;
+  // 讀到愈後，演武的間距愈短。收起同一幕後唔會即刻再開。
+  const target = [1,1,1,6,8,10,13,16,19,22,25,28,31,32,34,37,40,41,42][page] ?? current+5;
+  flags.qd_next_stage = Math.min(current+5,Math.max(current+1,target));
 }
 
-/** 第十二幕〈試刀〉：同韓七過招。輸咗可以再嚟，唔使處置對手。 */
+/** 第十二幕〈試刀〉：同韓七過招。只供舊檔已過四十關、尚未試刀時補回。 */
 export const QD_DUEL_EVENT = 'qd_duel';
 export function startChapterDuel(state: LifeGameState): string[] {
-  if (storyProgress(state).action !== 'duel' || state.pendingCombat || state.phase !== 'playing' || !state.character.alive) return [];
+  if (Number(state.character.flags.spar_stage ?? 1) <= 40 || storyProgress(state).action !== 'duel' || state.pendingCombat || state.phase !== 'playing' || !state.character.alive) return [];
   return startCombat(state, { source: 'event', title: '試刀', foeName: '韓七', foePower: 'normal', rewardOnWin: {}, rewardOnLose: {}, eventId: QD_DUEL_EVENT });
 }
 
@@ -182,6 +186,10 @@ export function storyGoal(state: LifeGameState): CurrentGoal | null {
   const kicker = `主線 · 第一章 ${Math.max(0, Math.min(ACTS, ACT_NO(page) - 1))}／${ACTS}`;
   const label = ACT_LABELS[page] ?? '';
   const title = chapterOne[page]?.title ?? '';
+  if (action === 'duel' && Number(state.character.flags.spar_stage ?? 1) <= 40) {
+    const stage = Number(state.character.flags.spar_stage ?? 1);
+    return { id:'qd_trial_gate', kicker, title:'試刀 · 演武台第四十關', detail:'清過渡口的追兵，回武館接韓七一刀。', progress:{cur:stage-1,max:40} };
+  }
   if (action === 'duel') return { id: 'qd_duel', kicker, title: '第十二幕：接下韓七的試刀', detail: '韓七要替霍長風試一試斷水刀。輸了也可以再來。', action: 'duel', actionLabel: '應戰' };
   if (page >= 3 && answersPending(state)) return { id: 'qd_read', kicker, title: `續讀${label}〈${title}〉`, detail: '這一幕還沒讀完。', action: 'story', actionLabel: '續讀' };
   if (chapterDue(state)) return { id: 'qd_due', kicker, title: `${label}〈${title}〉可以讀了`, detail: '點左邊卷軸或「續讀」，千燈鎮又有新事。', action: 'story', actionLabel: '續讀' };

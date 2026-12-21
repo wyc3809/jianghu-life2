@@ -10,8 +10,8 @@ export interface GiantBoss {
 export function isGiantId(id: string): id is GiantId {
   return Object.prototype.hasOwnProperty.call(cells, id);
 }
-export function giantHeight(hero: number, width: number, ground: number, finale: boolean) {
-  return Math.min(hero * (finale ? 2.8 : 2.2), width * 0.49, ground * 0.71);
+export function giantHeight(hero: number, width: number, ground: number, finale: boolean, chapter = false) {
+  return Math.min(hero * (chapter ? 3 : finale ? 2.8 : 2.2), width * (chapter ? 0.54 : 0.49), ground * 0.71);
 }
 interface Phase {
   dead: boolean;
@@ -31,6 +31,7 @@ export function giantFrame(id: GiantId, phase: Phase, hit: number) {
   }
   if (!quiet && lungeT !== null) {
     const d = lungeT - hit;
+    if (id === 'hanqi') return d < -0.19 ? 1 : d < -0.095 ? 2 : d < 0 ? 3 : d < 0.14 ? 4 : 5;
     if (road) return d < -0.215 ? 0 : d < -0.13 ? 1 : d < -0.06 ? 2 : d < 0 ? 3 : d < 0.13 ? 4 : 5;
     return d < -0.17 ? 1 : d < -0.065 ? 2 : d < 0.052 ? 3 : d < 0.154 ? 4 : 5;
   }
@@ -52,6 +53,7 @@ interface Draw extends Phase {
   alpha: number;
 }
 const palette: Record<GiantId, string> = {
+  hanqi: '#245762',
   town_boss: '#a9692b',
   road_boss: '#bc3717',
   bamboo_boss: '#216953',
@@ -140,6 +142,73 @@ function strike(ctx: CanvasRenderingContext2D, id: GiantId, p: Draw, d: number) 
   ctx.restore();
 }
 
+// 韓七 · 斷水。只跟撲擊時計，刀光與水花均不另觸發命中。
+function severWater(ctx: CanvasRenderingContext2D, p: Draw, d: number) {
+  const h = p.height,
+    x = p.x,
+    y = p.ground,
+    tip = p.heroX + 4,
+    cut = y - p.heroH * 0.58;
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const phase = (p.clock * 0.42 + i / 3) % 1;
+    ctx.globalAlpha = p.alpha * (1 - phase) * 0.75;
+    ctx.beginPath();
+    ctx.ellipse(x, y, h * (0.12 + 0.63 * phase), h * (0.01 + 0.052 * phase), 0, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#255461';
+    ctx.stroke();
+    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = '#f5ffff';
+    ctx.stroke();
+  }
+  if (d < 0) {
+    const u = clamp((d + 0.3) / 0.3);
+    ctx.globalAlpha = p.alpha * (0.32 + 0.68 * u);
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4 + u * 1.6,
+        r = h * (1.05 - 0.78 * u);
+      const xx = x + Math.cos(a) * r,
+        yy = y - h * 0.5 + Math.sin(a) * r * 0.66;
+      trail(ctx, xx, yy, xx + Math.sin(a) * 18, yy - Math.cos(a) * 20, 0, 2, i % 3 ? '#2b6267' : '#fffef3');
+    }
+  }
+  if (d > -0.09 && d < 0.25) {
+    const u = clamp((d + 0.09) / 0.09),
+      z = clamp(d / 0.25),
+      end = x + (tip - 20 - x) * u;
+    ctx.globalAlpha = p.alpha * (1 - z * z);
+    ctx.shadowBlur = 9;
+    ctx.shadowColor = '#b7ffff';
+    for (const side of [-1, 1]) {
+      const yy = cut + side * (4 + z * h * 0.29);
+      trail(ctx, x + h * 0.3, yy - h * 0.19, end, yy, side * 12, 11, '#1c4b53');
+      trail(ctx, x + h * 0.3, yy - h * 0.19, end, yy, side * 12, 5, '#d2fff6');
+      trail(ctx, x, yy - h * 0.12, end, yy, 0, 1.8, 'white');
+    }
+    ctx.shadowBlur = 0;
+    if (d >= 0)
+      for (let i = 0; i < 28; i++) {
+        const vx = Math.sin(i * 13) * h * 0.72,
+          vy = (0.23 + 0.7 * Math.abs(Math.cos(i * 32))) * h;
+        const dx = tip + vx * z,
+          dy = y - vy * z + h * 0.66 * z * z;
+        if (dy > y) continue;
+        trail(
+          ctx,
+          dx,
+          dy,
+          dx - vx * 0.08,
+          dy + (vy - h * 1.32 * z) * 0.08,
+          2,
+          2 + (i % 3),
+          i % 2 ? '#fafce6' : '#266368',
+        );
+      }
+  }
+  ctx.restore();
+}
+
 export function paintGiant(ctx: CanvasRenderingContext2D, b: GiantBoss, p: Draw) {
   const f = giantFrame(b.id, p, p.contact);
   const rest = f === -1 && b.rest;
@@ -163,6 +232,13 @@ export function paintGiant(ctx: CanvasRenderingContext2D, b: GiantBoss, p: Draw)
     ctx.shadowColor = p.hitT < 0.085 ? 'white' : p.enraged ? '#e5300f' : palette[b.id];
     ctx.shadowBlur = 10 + 3 * Math.sin(p.clock * 9);
   }
+  if (b.id === 'hanqi' && !p.quiet && extend) {
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha *= 0.2;
+    for (const shift of [0.26, 0.13]) ctx.drawImage(img, sx, sy, sw, sh, left + shift * h, y, w, h);
+    ctx.restore();
+  }
   ctx.drawImage(img, sx, sy, sw, sh, left, y, w, h);
   ctx.shadowBlur = 0;
   if (!p.dead && !p.quiet && p.lungeT === null && p.hitT > 0.18) {
@@ -185,6 +261,7 @@ export function paintGiant(ctx: CanvasRenderingContext2D, b: GiantBoss, p: Draw)
       ctx.stroke();
     }
   }
-  if (!p.dead && !p.quiet && d >= -0.09 && d < 0.21) strike(ctx, b.id, p, d);
+  if (!p.dead && !p.quiet && b.id === 'hanqi') severWater(ctx, p, d);
+  else if (!p.dead && !p.quiet && d >= -0.09 && d < 0.21) strike(ctx, b.id, p, d);
   ctx.restore();
 }

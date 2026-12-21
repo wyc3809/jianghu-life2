@@ -146,6 +146,7 @@ export function InkPlayScreen({ state }: Props) {
   const tickCultivation = useLifeStore((s) => s.tickCultivation);
   const attemptBreakthrough = useLifeStore((s) => s.attemptBreakthrough);
   const startNewbieTrial = useLifeStore((s) => s.startNewbieTrial);
+  const trialButton = useRef<HTMLButtonElement>(null);
   const startChapterDuel = useLifeStore((s) => s.startChapterDuel);
   const harvestIdle = useLifeStore((s) => s.harvestIdle);
   const setMartialSlotAction = useLifeStore((s) => s.setMartialSlot);
@@ -804,7 +805,7 @@ export function InkPlayScreen({ state }: Props) {
         <div className="ink-home-focus" style={combat || eventFocus ? { display: 'none' } : undefined}>
           {/* 演武台直接用地圖 banner 嘅鎮景長卷做背景，地點題字浮喺動畫入面，唔再分開兩張圖 */}
           <div className="ink-home-scene">
-            <InkSparStage
+            <InkSparStage trialButton={trialButton}
               eventDeferred={pausedEvent}
               reduceMotion={reduceMotion}
               season={inkSeason}
@@ -831,7 +832,10 @@ export function InkPlayScreen({ state }: Props) {
               }}
               onAction={(a) => {
                 if (a === 'trial') startNewbieTrial();
-                else if (a === 'duel') startChapterDuel();
+                else if (a === 'duel') {
+                  if (Number(c.flags.spar_stage ?? 1) > 40) startChapterDuel();
+                  else trialButton.current?.click();
+                }
                 else if (a === 'equip') openNewbieEquipment();
                 else if (a === 'breakthrough') attemptBreakthrough();
               }}

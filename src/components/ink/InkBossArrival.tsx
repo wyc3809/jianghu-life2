@@ -17,6 +17,7 @@ export function InkBossArrival({ foe, still, fallback }: { foe: SparFoe; still: 
     {storm && <div className="arrival-light" />}
     <img className="arrival-hero" src={art('hero')} alt="" />
     <div className="arrival-figure">
+      {look === "hanqi" && !still && <div className="hanqi-tide"><i/><i/><i/></div>}
       <img src={art(look)} alt="" onError={e => {
         if (fallback && e.currentTarget.getAttribute('src') !== fallback) e.currentTarget.src = fallback;
       }} />

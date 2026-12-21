@@ -89,3 +89,24 @@
 }
 html[data-ink-motion='reduce'] .arrival-streamer {display:none}
 @media(prefers-reduced-motion:reduce){.arrival-streamer{display:none}}
+
+/* 雁門故人 · 刀尖前的水紋和沿刀口掠過的寒光 */
+.hanqi-tide { position:absolute; inset:0; pointer-events:none }
+.hanqi-tide i { position:absolute; left:58%; bottom:-1%; width:93%; height:10%;
+  border-radius:50%; border:1.5px solid #e4fffc; box-shadow:0 1px 3px #16454f;
+  animation:hanqi-water 3.6s ease-out infinite; }
+.hanqi-tide i:nth-child(2){ animation-delay:-1.2s }
+.hanqi-tide i:nth-child(3){ animation-delay:-2.4s }
+.hanqi-tide::after { content:''; position:absolute; left:1%; top:74.5%; height:2px; width:40%;
+  transform-origin:left; rotate:-29deg; background:linear-gradient(90deg,transparent,#fff,#91d6dd,transparent);
+  filter:drop-shadow(0 0 3px #d7ffff); animation:hanqi-steel 3.6s ease-out infinite }
+@keyframes hanqi-water { from{transform:translateX(-50%) scale(.12); opacity:.9} to{transform:translateX(-50%) scale(1.45); opacity:0} }
+@keyframes hanqi-steel { 0%,55%,100%{opacity:0;clip-path:inset(0 0 0 100%)} 68%{opacity:1;clip-path:inset(0)} 85%{opacity:0;clip-path:inset(0 100% 0 0)} }
+.qd-lieutenant { position:absolute; pointer-events:none; z-index:2; top:21%; left:0; width:56%; height:23%;
+ display:flex; align-items:center; justify-content:flex-start; gap:2%; padding-left:3%;
+ color:#fff6dd; font:400 clamp(17px,4.8vw,22px)/1.2 var(--ui-title);
+ background:linear-gradient(100deg, #101c20, #193637ed 68%, transparent);
+ clip-path:polygon(0 2%,65% 6%,35% 4%,100% 0,92% 94%,36% 100%,52% 93%,0 90%);
+ animation:qd-pass 1.2s ease-out both }
+.qd-lieutenant img { height:87%; width:35%; object-fit:contain; filter:drop-shadow(0 0 5px #ebfffc88) }
+@keyframes qd-pass {from{opacity:0; translate:24% 0} 16%,73%{opacity:1;translate:0} to{opacity:0; translate:-6% 0;visibility:hidden}}

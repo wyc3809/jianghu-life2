@@ -62,6 +62,7 @@ it('線索數決定第十三幕結局，讀完贈紀念刀同稱號', () => {
 
 it('試刀係切磋：贏咗唔使處置對手，主線可以繼續', () => {
   const s = createNewLife({seed:21,skipCoach:true});
+  s.character.flags.spar_stage = 41; // 舊檔過咗第四十關但未讀試刀
   s.character.flags.qd_page = 16;
   s.character.flags.qd_choices = '甲'.repeat(11);
   advanceStory(s,16,'甲');

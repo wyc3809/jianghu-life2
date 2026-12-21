@@ -404,7 +404,7 @@ export interface SparCombatHooks {
    * 下一個出場敵人：係咪首領、用邊款剪影（ENEMY_POOL 索引，按關卡主題）；
    * tier／trait／accent 係第 20 項敵人圖鑑（精英金邊、首領朱砂邊、特性光環、衣帶色）
    */
-  nextFoe(): { boss: boolean; look?: number; tier?: FoeTierLite; trait?: keyof typeof FOE_TRAITS; accent?: string; attackTempo?: number };
+  nextFoe(): { guardScale?: number; boss: boolean; look?: number; tier?: FoeTierLite; trait?: keyof typeof FOE_TRAITS; accent?: string; attackTempo?: number };
   /** 當前敵人下一擊係蓄力重擊（光環暴漲預告） */
   foeCharging?(): boolean;
   /** 當前敵人狂怒中（墨紅火焰） */
@@ -761,7 +761,7 @@ export class SparStage {
       stopJitter: 1,
       def,
       speedMul: 1,
-      scaleMul: boss ? 1.3 : tier === 'elite' ? 1.12 : 0.94 + this.visualRng() * 0.1,
+      scaleMul: next?.guardScale ?? (boss ? 1.3 : tier === 'elite' ? 1.12 : 0.94 + this.visualRng() * 0.1),
       boss,
       tier,
       traitRgb: trait?.rgb ?? null,
@@ -844,7 +844,7 @@ export class SparStage {
 
   /** 生命週期待機圖實測身高204／設計218；敵人跟同一人物身高，唔跟畫布高度。 */
   private enemyVisualHeight(e: EnemyInst): number {
-    if (this.giant && e.boss) return giantHeight(this.heroVisualHeight(), this.cssW, this.cssH*BATTLE_CAMERA.ground, this.giant.finale);
+    if (this.giant && e.boss) return giantHeight(this.heroVisualHeight(), this.cssW, this.cssH*BATTLE_CAMERA.ground, this.giant.finale, this.giant.id === 'hanqi');
     return !this.usesSilhouetteActors && this.images.heroAppearance ? this.heroVisualHeight() * 204 / 218 : SILHOUETTE_DESIGN_H * this.enemyDrawScale(e);
   }
 
