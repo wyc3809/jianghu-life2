@@ -1,3 +1,5 @@
+import { arrivalArt } from '../../spar/bossArrival';
+import { isGiantId } from '../../spar/giantBoss';
 import { seasonalBackdrop } from '../../spar/presentation';
 /**
  * 切磋演武台：主畫面千燈鎮之下嘅主動畫（長血條對打版）。
@@ -677,6 +679,44 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     return () => { cancelled = true; };
   }, [bossKey, bossBattle, waitingBoss, stageReady, season, sceneHost]);
 
+  // 等候玩家時預載該首領一張圖集。失敗仍可用既有逐格剪影完成戰鬥。
+  const giantTimedOut = useRef(false);
+  const [readyGiant, setReadyGiant] = useState<string | null>(null);
+  const giantId = boss ? arrivalArt(boss, false) : null;
+  const finale = !!snap && snap.stage % SPAR_SCENE_SPAN === 0;
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    setReadyGiant(null);
+    if (!stage || !giantId || !isGiantId(giantId)) return;
+    let cancelled = false;
+    const base = (import.meta.env.BASE_URL || '/') + 'ink/spar/';
+    giantTimedOut.current = false;
+    void Promise.all([
+      loadSparImage(base + 'giant/' + giantId + '.webp'),
+      giantId === 'road_boss' ? loadSparImage(base + 'arrival/road_storm.webp').catch(() => undefined) : undefined,
+    ]).then(([sheet,rest]) => {
+      if (cancelled || giantTimedOut.current) return;
+      stage.setGiantBoss({ id:giantId, sheet, rest, finale });
+      stage.render();
+    }).catch(() => { /* 沿用原有戰鬥動作 */ }).finally(() => {
+      if (!cancelled) setReadyGiant(giantId);
+    });
+    return () => {
+      cancelled = true;
+      stage.setGiantBoss(null);
+    };
+  }, [giantId, finale, stageReady]);
+
+  // 撳挑戰後最多等 1.5 秒，超時沿用舊動作至這場完結，避免打到一半轉身形。
+  useLayoutEffect(() => {
+    if (!bossBattle || !giantId || readyGiant === giantId) return;
+    const timer = window.setTimeout(() => {
+      giantTimedOut.current = true;
+      setReadyGiant(giantId);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [bossBattle, giantId, readyGiant]);
+
   if (failed) return null; // 素材載入唔到就靜靜哋隱藏，唔好阻住遊戲
 
   return (
@@ -691,7 +731,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         foe={{ name: snap.foe.name, hp: snap.foeHp, maxHp: snap.foe.maxHp }} boss
         onSpeed={() => { const next = !fast; setFast(next); speedRef.current = next ? 2 : 1; }}
         onSkip={() => { skipRef.current = true; }} entering={entering}
-        entrance={entering ? <InkBattleEntrance key={bossKey} ready={stageReady && backdropKey === bossKey}
+        entrance={entering ? <InkBattleEntrance key={bossKey} ready={stageReady && backdropKey === bossKey && (!giantId || !isGiantId(giantId) || readyGiant === giantId)}
           reduceMotion={reduceMotion || motionReduced()} onEntered={() => {
             if (bossKeyRef.current === bossKey) { enteredKeyRef.current = bossKey; setEnteredKey(bossKey); }
           }} /> : undefined}

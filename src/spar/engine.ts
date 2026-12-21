@@ -1,3 +1,4 @@
+import { giantHeight, paintGiant, type GiantBoss } from './giantBoss';
 import { EnemyFrameBank, fitSprite, pickEnemyFrame } from './enemyFrames';
 import { drawAllies } from './allies';
 /**
@@ -477,6 +478,10 @@ const ATTACK_COOLDOWN = 0.18; // 收招後幾耐再出手（射程內有敵即�
 
 export class SparStage {
   private battleBackdrop: HTMLImageElement | null;
+  private giantArt: GiantBoss | null = null;
+  setGiantBoss(art: GiantBoss | null) { this.giantArt = art; }
+  private get giant() { return this.presentation === 'battle' ? this.giantArt : null; }
+
   private presentation: 'stage' | 'challenge' | 'battle';
   private canvas: HTMLCanvasElement;
   private uiFontFamily: string;
@@ -839,6 +844,7 @@ export class SparStage {
 
   /** 生命週期待機圖實測身高204／設計218；敵人跟同一人物身高，唔跟畫布高度。 */
   private enemyVisualHeight(e: EnemyInst): number {
+    if (this.giant && e.boss) return giantHeight(this.heroVisualHeight(), this.cssW, this.cssH*BATTLE_CAMERA.ground, this.giant.finale);
     return !this.usesSilhouetteActors && this.images.heroAppearance ? this.heroVisualHeight() * 204 / 218 : SILHOUETTE_DESIGN_H * this.enemyDrawScale(e);
   }
 
@@ -1495,6 +1501,7 @@ export class SparStage {
     const s = this.artHeroSample();
     const height = SILHOUETTE_DESIGN_H * this.geom().k;
     const base = s ? offsetPx(s, height, this.artGap()) : { dx: 0, dy: 0 };
+    if (this.giant) base.dx = Math.min(base.dx, this.cssW * .21);
     const motion = !this.quiet && this.attackT !== null && volumeMotion(this.martialId, this.volume);
     if (!motion) return { ...base, lean: 0 };
     const run = this.artRun;
@@ -1595,14 +1602,14 @@ export class SparStage {
   }
 
   private nearestInRange(): EnemyInst | null {
-    const g = this.geom();
+    this.geom();
     let best: EnemyInst | null = null;
     let bestD = Infinity;
     // 近戰先出手：要主角真係行埋去，唔好半個舞台外就揮劍
     const melee = this.combat ? this.duelGap() + 12 : this.reachPx() * 0.72 + this.cssW * 0.04;
     for (const e of this.enemies) {
       if (!this.aliveEnemy(e)) continue;
-      const d = e.x - g.heroX; // 畫面距離：敵人喺俠客右邊
+      const d = e.x - this.heroX; // 只按邏輯距離判定，首領鏡頭不影響攻擊時機
       if (d < -10) continue;
       if (d <= melee + this.enemyFront(e) && d < bestD) {
         best = e;
@@ -1716,6 +1723,15 @@ export class SparStage {
   }
 
   /** 舞台幾何：全部 px（CSS 像素）。俠客由左行過去；敵人右邊企定望左 */
+  private giantHeroX() {
+    const base = Math.min(this.heroX, this.cssW * .275);
+    if (this.quiet || this.attackT === null || this.artRun) return base;
+    const clip = this.attackClipNow();
+    const hit = clip.events?.[0]?.t ?? clip.dur * .5;
+    const progress = Math.max(0, Math.min(1, this.attackT/Math.max(.01,hit), (clip.dur-this.attackT)/Math.max(.01,clip.dur-hit)));
+    return base + this.cssW * .20 * Math.sin(progress * Math.PI/2);
+  }
+
   private geom() {
     const h = this.cssH;
     // 身形約佔舞台高度 1/4，同山水比例更協調（舊 0.82 太大）
@@ -1725,7 +1741,8 @@ export class SparStage {
     return {
       k,
       groundY: h * (this.presentation === 'battle' ? BATTLE_CAMERA.ground : this.art ? SPAR_PRESENTATION.ground : 0.92),
-      heroX: this.heroX,
+      // 巨型首領使用較闊的視覺間距。近身攻擊踏前，判定仍用 this.heroX。
+      heroX: this.giant ? this.giantHeroX() : this.heroX,
     };
   }
 
@@ -2426,6 +2443,19 @@ export class SparStage {
     const pose = this.enemyPose(e);
     if (pose.alpha <= 0.01) return;
     const { ctx } = this;
+    if (e.boss && this.giant) {
+      const height = this.enemyVisualHeight(e);
+      const charging = this.combat?.foeCharging?.() ?? false;
+      e.markX = e.x;
+      e.markY = g.groundY;
+      if (e.state !== 'dead') this.drawBossTell(e, e.x, g.groundY, charging);
+      paintGiant(ctx, this.giant, {
+        width:this.cssW, ground:g.groundY, x:e.x, heroX:g.heroX, heroH:this.heroVisualHeight(), height,
+        clock:this.bgT, contact:LUNGE_HIT_AT, charging, enraged:this.combat?.foeEnraged?.() ?? false,
+        dead:e.state==='dead', t:e.t, lungeT:e.lungeT, hitT:e.hitT, quiet:this.quiet, alpha:pose.alpha,
+      });
+      return;
+    }
     const figure = this.enemyFigure(e);
     const ke = figure.k;
     const artOff = this.artFoeOffset(e);
