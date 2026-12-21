@@ -54,21 +54,25 @@ export interface SparArtImages {
   weather: Record<SparSeason, HTMLImageElement>;
 }
 
+export function seasonalBackdrop(season: SparSeason) {
+  return `${import.meta.env.BASE_URL || '/'}ink/art/battle-preview/${season}.webp`;
+}
+
 let artPromise: Promise<SparArtImages> | null = null;
 export function loadSparArt(): Promise<SparArtImages> {
   if (artPromise) return artPromise;
-  const load = (name: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+  const load = (name: string, url = `${SPAR_ART_BASE}${name}.webp`) => new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error(`演武位圖載入失敗：${name}`));
-    image.src = `${SPAR_ART_BASE}${name}.webp`;
+    image.src = url;
   });
   const seasons: SparSeason[] = ['spring', 'summer', 'autumn', 'winter'];
   artPromise = Promise.all([
-    Promise.all(seasons.map(s => load(`season-${s}`))),
+    Promise.all(seasons.map(s => load(s, seasonalBackdrop(s)).catch(() => load(`season-${s}`)))),
     Promise.all([0, 1, 2, 3].map(i => load(`hero-walk-${i}`))),
     Promise.all([0, 1, 2, 3].map(i => load(`hero-down-${i}`))),
-    Promise.all(['step-dust', 'land-dust', 'slash', 'impact', 'mist', 'shadow', 'petal', 'rain', 'leaf', 'snow'].map(load)),
+    Promise.all(['step-dust', 'land-dust', 'slash', 'impact', 'mist', 'shadow', 'petal', 'rain', 'leaf', 'snow'].map(name => load(name))),
   ]).then(([backgrounds, walk, heroDown, fx]) => ({
     seasons: Object.fromEntries(seasons.map((s, i) => [s, backgrounds[i]!])) as Record<SparSeason, HTMLImageElement>,
     walk, heroDown, deaths: new Map(),

@@ -1,3 +1,4 @@
+import { seasonalBackdrop } from '../../spar/presentation';
 /**
  * 切磋演武台：主畫面千燈鎮之下嘅主動畫（長血條對打版）。
  * 每關＝幾個小兵＋一個長血條首領；俠客同敵人你一刀我一刀，彈傷害／暴擊／吸血數字，
@@ -668,7 +669,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     setBossRound(0); setCallout('首領之戰');
     if (!bossBattle || !stage) return;
     let cancelled = false;
-    void loadSparImage(`${import.meta.env.BASE_URL || '/'}ink/art/battle-preview/${season}.webp`).catch(() => null).then(image => {
+    void loadSparImage(seasonalBackdrop(season)).catch(() => null).then(image => {
       if (cancelled) return;
       stage.setPresentation('battle', image); stage.render(); setBackdropKey(bossKey);
     });

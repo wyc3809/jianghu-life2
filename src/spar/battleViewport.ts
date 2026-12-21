@@ -9,11 +9,11 @@ export function battleMotionHeight(width: number): number {
 }
 
 /** 保留四季位圖比例，同時將同一石台腳底映射到新畫布地面。 */
-export function fitBattleBackdrop(width: number, height: number, sourceWidth: number, sourceHeight: number, sourceGround: number) {
+export function fitBattleBackdrop(width: number, height: number, sourceWidth: number, sourceHeight: number, sourceGround: number, targetGround: number = BATTLE_CAMERA.ground) {
   const scale = Math.max(width / sourceWidth,
-    height * BATTLE_CAMERA.ground / (sourceHeight * sourceGround),
-    height * (1 - BATTLE_CAMERA.ground) / (sourceHeight * (1 - sourceGround)));
+    height * targetGround / (sourceHeight * sourceGround),
+    height * (1 - targetGround) / (sourceHeight * (1 - sourceGround)));
   const dw = sourceWidth * scale;
   const dh = sourceHeight * scale;
-  return { x: (width - dw) / 2, y: height * BATTLE_CAMERA.ground - dh * sourceGround, width: dw, height: dh };
+  return { x: (width - dw) / 2, y: height * targetGround - dh * sourceGround, width: dw, height: dh };
 }
