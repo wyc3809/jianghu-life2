@@ -115,7 +115,8 @@ describe('演武台特性（core/life/sparDuel.ts）', () => {
     expect(sparEliteCount(stage)).toBe(2);
     expect(foes.slice(0, n).every((f) => f.trait === undefined)).toBe(true);
     expect(foes.slice(n, -1).every((f) => f.tier === 'elite' && f.trait === 'charge')).toBe(true);
-    expect(foes.at(-1)).toMatchObject({ tier: 'boss', trait: 'charge', name: '赤髮寨主' });
+    expect(foes.at(-1)).toMatchObject({ tier: 'boss', trait: 'charge', name: '伏林刀客' });
+    expect(sparStageFoes(20).at(-1)).toMatchObject({ tier: 'boss', trait: 'charge', name: '赤髮寨主' });
   });
 
   it('test_town_boss_guard_reduces_spar_damage', () => {

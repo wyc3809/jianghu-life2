@@ -15,6 +15,9 @@ it('所有守關人與章末首領兩景都有對應 WebP，赤髮寨主分拖�
       expect(arrivalArt(boss,true)).toBe('road_storm');
     }
   }
+  expect(art.has('hanqi')).toBe(true);
+  expect(art.has('bamboo_boss')).toBe(false);
+  art.add('bamboo_boss'); // 留待第二章，照驗保留嘅原畫
   for (const id of [...regionalBosses,'nvcike','daoke','tiemian','gouke']) expect(art.has(id)).toBe(true);
   for (const id of art) {
     const bytes=readFileSync('public/ink/spar/arrival/'+id+'.webp');

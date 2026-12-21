@@ -8,6 +8,7 @@ const campaignLooks: Record<number,string> = {
 };
 
 export function arrivalArt(foe: Pick<SparFoe,'id'|'look'>, storm: boolean) {
+  if (foe.id === 'hanqi') return 'hanqi';
   // 霧弦傳令沿用輕身影衛的戰鬥骨架，登場以佩劍及長緞辨識。
   if (foe.id === 'spar_chapter_20_warden') return 'nvcike';
   const look = regionalBosses.includes(foe.id) ? foe.id : campaignLooks[foe.look] ?? 'peak_boss';

@@ -453,6 +453,13 @@ export function createProgressionSlice(
           addJadePending(draft, JADE_PER_SPAR_SCENE);
         }
         c.flags.spar_stage = clearedStage + 1;
+        if (clearedStage === 40 && !c.flags.qd_duel_won) {
+          c.flags.qd_duel_won = true;
+          if (c.flags.qd_page === 16 && String(c.flags.qd_choices ?? '').length > 11) {
+            c.flags.qd_page = 17;
+            c.flags.qd_next_stage = 41;
+          }
+        }
         // 演武每 10 關首領首次擊破必跌鍛造台（2026-11-28）
         awardSparStageForgeTable(draft, clearedStage);
       });

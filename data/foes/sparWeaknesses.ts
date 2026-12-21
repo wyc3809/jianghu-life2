@@ -1,7 +1,7 @@
 import type { WeaponKind } from '@data/equipment/catalog';
 
 export type SparOpening =
-  | { kind: 'weapon'; weapon: WeaponKind | 'unarmed' }
+  | { kind: 'weapon'; weapon: WeaponKind | 'unarmed'; counter?: true }
   | { kind: 'pierce' | 'multiHit' | 'heavy' | 'feint' | 'blind' | 'defenseBreak' | 'stun' | 'drain' };
 
 type SparWindow = 'charging' | 'wounded';
@@ -17,7 +17,7 @@ export const SPAR_BOSS_WEAKNESSES: Readonly<Partial<Record<number, SparWeakness>
   10: { kind: 'pierce', clue: '他護住胸口，腋下的衣縫卻露了出來。' },
   20: { kind: 'heavy', when: 'charging', clue: '他雙手舉刀過頂時，兩肋全無遮掩。' },
   30: { kind: 'bleed', clue: '他揉了揉腕上舊傷，袖口又泛起一點紅。' },
-  40: { kind: 'multiHit', clue: '他擋得住頭一下，收臂卻總慢半拍。' },
+  40: { kind: 'weapon', weapon: 'blade', counter: true, clue: '他每劈一刀，總會停上一瞬，等你回刀。' },
   50: { kind: 'heavy', clue: '石階被他踩得一沉，他竟未移開半步。' },
   60: { kind: 'feint', when: 'wounded', clue: '氣息一亂，他便盯著對手的肩膀搶攻。' },
   70: { kind: 'art', art: 'art_thunder_blade', fallback: { kind: 'weapon', weapon: 'blade' }, clue: '驛外才響一聲悶雷，他便縮了縮持刀的手。' },

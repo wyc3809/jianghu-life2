@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 
 // 飾帶結點依各張透明原畫定位，從肩、髮束或袖口起筆。
 const knots: Record<string,[number,number]> = {
-  road_boss:[.48,.21], road_storm:[.36,.26], town_boss:[.62,.21],
+  hanqi:[.63,.065], road_boss:[.48,.21], road_storm:[.36,.26], town_boss:[.62,.21],
   bamboo_boss:[.5,.18], inn_boss:[.32,.15], gate_boss:[.47,.24],
   peak_boss:[.47,.3], daoke:[.47,.16], nvcike:[.42,.13],
   gouke:[.41,.15], tiemian:[.27,.07],

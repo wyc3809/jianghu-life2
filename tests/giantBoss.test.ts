@@ -13,7 +13,8 @@ it('每關守將都有對應圖集，每格都在透明 WebP 範圍內', () => {
     expect(isGiantId(id)).toBe(true);
     seen.add(id);
   }
-  expect(seen).toEqual(new Set(Object.keys(cells)));
+  expect(seen.has('bamboo_boss')).toBe(false); // 影門門主留待第二章
+  expect(new Set([...seen, 'bamboo_boss'])).toEqual(new Set(Object.keys(cells)));
   for (const [id, frames] of Object.entries(cells)) {
     const file = readFileSync('public/ink/spar/giant/' + id + '.webp');
     expect(file.toString('ascii', 8, 16)).toBe('WEBPVP8X');

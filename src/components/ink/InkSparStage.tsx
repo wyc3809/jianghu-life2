@@ -1,3 +1,4 @@
+import { sparEncounter, QD_AFTER_BATTLE } from '@data/foes/qiandengSpar';
 import { arrivalArt } from '../../spar/bossArrival';
 import { isGiantId } from '../../spar/giantBoss';
 import { seasonalBackdrop } from '../../spar/presentation';
@@ -66,6 +67,7 @@ interface Props {
   /** 浮層內容，壓喺 canvas 之上 */
   overlay?: ReactNode;
   /** 鎮居場景的地名，其他場景用目前關卡地名。 */
+  trialButton?: React.RefObject<HTMLButtonElement | null>;
   homePlace?: string;
 }
 
@@ -131,7 +133,7 @@ function ClearNoteText({ text }: { text: string }) {
   );
 }
 
-export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin, enemies = ENEMY_POOL, background = SPAR_DEFAULT_BACKGROUND, overlay, homePlace, season = 'spring' }: Props) {
+export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin, enemies = ENEMY_POOL, background = SPAR_DEFAULT_BACKGROUND, overlay, homePlace, trialButton, season = 'spring' }: Props) {
   const seasonRef = useRef(season);
   seasonRef.current = season;
   const [portalHost] = useState(() => document.createElement('div'));
@@ -154,7 +156,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   const [snap, setSnap] = useState<SparDuelSnapshot | null>(null);
   // 每次敗退或過關都會重建敵陣。只認今次遇到嘅首領，唔沿用上一場嘅點擊。
   const [challenged, setChallenged] = useState<SparDuelSnapshot['foe']>(null);
-  const boss = snap?.foe?.boss && homeVisible && !failed ? snap.foe : null;
+  const encounter = snap && sparEncounter(snap.stage);
+  const boss = snap?.foe?.boss && encounter === 'challenge' && homeVisible && !failed ? snap.foe : null;
   const bossBattle = boss !== null && boss === challenged;
   const waitingBoss = boss && !bossBattle ? boss : null;
   const bossKey = bossBattle ? `${snap!.stage}:${snap!.foe!.name}` : '';
@@ -202,7 +205,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       const key = `${st.seed}:${String(st.character.flags.legacy_generation ?? 1)}:${st.character.name}`;
       let duel = DUEL_CACHE.get(key);
       if (!duel) {
-        duel = new SparDuel(sparHeroStats(st), sparSavedStage(st), sparRand(st.seed, sparSavedStage(st)));
+        duel = new SparDuel(sparHeroStats(st), sparSavedStage(st), sparRand(st.seed, sparSavedStage(st)), undefined, !!st.character.flags.qd_duel_won);
         // 重開遊戲：由上次嘅敵人同血量接住打，唔重置（2026-12-20）
         duel.restoreProgress(sparSavedProgress(st));
         DUEL_CACHE.clear();
@@ -272,11 +275,12 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       if (!r) return false;
       sync();
       if (!r.stageCleared) return false;
+      const clue = r.clearedStage === 40 && useLifeStore.getState().state?.character.flags.qd_duel_won ? undefined : QD_AFTER_BATTLE[r.clearedStage];
       const reward = useLifeStore.getState().sparStageClear(r.clearedStage);
       const cleared = r.clearedStage === SPAR_CAMPAIGN_END ? '演武主線通關' : `第 ${r.clearedStage} 關 過關`;
-      setClearNote(`${cleared}　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
+      setClearNote(clue ?? `${cleared}　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
       if (noteTimer) clearTimeout(noteTimer);
-      noteTimer = setTimeout(() => setClearNote(null), 2400);
+      noteTimer = setTimeout(() => setClearNote(null), clue ? 4300 : 2400);
       return true;
     };
     const combat: SparCombatHooks | undefined = duel
@@ -309,7 +313,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
             // 重新載入時可能接住一個已死嘅敵人：先結算換人，先決定出邊個
             settleDeadFoe();
             const f = duel.foe;
-            return { boss: f?.boss ?? false, look: f?.look, tier: f?.tier, trait: f?.trait, accent: f?.accent, attackTempo: f?.attackTempo };
+            const guardScale = !f?.boss || duel.stage > 40 || duel.stage % 10 === 0 ? undefined : sparEncounter(duel.stage) === 'lieutenant' ? 1.28 : 1;
+            return { guardScale, boss: f?.boss ?? false, look: f?.look, tier: f?.tier, trait: f?.trait, accent: f?.accent, attackTempo: f?.attackTempo };
           },
           heroMayAttack: () => { if(duel.rounds.phase!=='hero'||stage?.foeAttackActive)return false; if(duel.skipStunnedHero()){setCallout('穴道受制');sync();return false;}return true; },
           foeMayAttack: () => {
@@ -403,7 +408,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         stopLoop();
         return;
       }
-      const liveKey = duel?.foe?.boss ? `${duel.stage}:${duel.foe.name}` : '';
+      const liveKey = duel?.foe?.boss && sparEncounter(duel.stage) === 'challenge' ? `${duel.stage}:${duel.foe.name}` : '';
       // 同一即時對戰等揭幕先繼續；其他頁面／事件期間唔喺背後派演武獎勵。
       if (homeRef.current && (!liveKey || (bossRef.current && enteredKeyRef.current === liveKey))) {
         if (liveKey) {
@@ -747,9 +752,14 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {createPortal(<div className={bossBattle ? 'ink-spar-battle-canvas' : 'ink-spar-stage'} ref={wrapRef} aria-label="切磋演武">
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
       {!bossBattle && overlay}
+      {snap?.foe?.boss && encounter === 'lieutenant' && !reduceMotion && !motionReduced() &&
+        <div className="qd-lieutenant" key={foeKey} aria-hidden="true">
+          <img src={enemies[snap.foe.look]?.part.src} alt="" />
+          <b>{snap.foe.name}</b>
+        </div>}
       {waitingBoss && <InkBossArrival key={foeKey} foe={waitingBoss}
         still={reduceMotion || motionReduced()} fallback={enemies[waitingBoss.look]?.part.src} />}
-      {waitingBoss && <button type="button" className="ink-spar-challenge"
+      {waitingBoss && <button ref={waitingBoss.id === "hanqi" ? trialButton : undefined} type="button" className="ink-spar-challenge"
         aria-label={`挑戰首領：${waitingBoss.name}`}
         onClick={() => {
           const duel = duelRef.current;
@@ -758,7 +768,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           setSnap(duel.snapshot());
           setChallenged(waitingBoss);
         }}>
-        挑戰首領
+        {waitingBoss.id === "hanqi" ? "接下試刀" : "挑戰首領"}
       </button>}
       {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-still={reduceMotion || undefined}>
         <p className="ink-spar-caption">{snap && snap.stage > SPAR_SCENE_SPAN ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
@@ -770,7 +780,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           </div>
           {snap.foe && <div className="ink-spar-enemy-info" aria-label="敵人資料">
             <span key={foeKey} className={`ink-spar-enemy-name${snap.foe.tier === 'elite' ? ' is-elite' : ''}`}>
-              {waitingBoss ? <small>首領</small> : snap.foe.tier === 'elite' && <small>精英</small>}{snap.foe.name}
+              {waitingBoss ? <small>首領</small> : snap.foe.boss && encounter === 'lieutenant' ? <small>副將</small> : snap.foe.tier === 'elite' && <small>精英</small>}{snap.foe.name}
             </span>
             <div className="ink-spar-bar ink-spar-bar--foe" role="meter" aria-label={`${snap.foe.name}氣血`}
               aria-valuemin={0} aria-valuemax={snap.foe.maxHp} aria-valuenow={Math.max(0, snap.foeHp)}>
