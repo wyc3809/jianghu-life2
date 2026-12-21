@@ -350,3 +350,39 @@
   font-size: 13px;
   color: #5a4c3e;
 }
+
+/* 事件結算 B：淡朱砂掃底，正負靠符號分辨。最終值留喺原位，滾數唔推郁排版。 */
+.ink-battle-result .ink-bres-lines[data-cinnabar] li {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  animation: none;
+  gap: 8px;
+}
+.ink-battle-result .ink-bres-lines[data-cinnabar] li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #b33b292b;
+  mask: var(--ui-delta) center / 100% 100% no-repeat;
+}
+.ink-bres-lines[data-sweeping] li::before {
+  --edge: var(--result-edge, 114%);
+  clip-path: polygon(0 0, calc(var(--edge) - 13%) 0, calc(var(--edge) - 5%) 18%,
+    calc(var(--edge) - 9%) 22%, var(--edge) 36%, calc(var(--edge) - 6%) 39%,
+    calc(var(--edge) - 2%) 52%, calc(var(--edge) - 8%) 57%, calc(var(--edge) - 1%) 69%,
+    calc(var(--edge) - 9%) 73%, calc(var(--edge) - 4%) 82%, calc(var(--edge) - 13%) 100%, 0 100%);
+}
+.ink-battle-result .ink-bres-lines[data-cinnabar] li :is(.ink-bres-line-name, b) {
+  color: #802c22;
+}
+.ink-battle-result .ink-bres-lines[data-cinnabar] li b {
+  min-width: 0;
+  position: relative;
+}
+.ink-battle-result .ink-bres-lines[data-cinnabar] li b span { color: inherit; font-size: inherit; }
+.ink-bres-lines [data-roll] { display: none; }
+.ink-bres-lines[data-sweeping] .ink-bres-final { opacity: 0; }
+.ink-bres-lines[data-sweeping] [data-roll] { display: block; position: absolute; inset: 0; }

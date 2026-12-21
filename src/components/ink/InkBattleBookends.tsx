@@ -2,12 +2,14 @@
  * 手遊式戰鬥包裝（2026-11-29 第 104 項第一期，見 design/gdd/multiplayer-season.md §3.1）：
  * 開打前「對陣頁」、打完「結算頁」。純演出：只顯示已結算嘅結果同伺服器真係派咗嘅獎勵，唔做假寶箱。
  */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useEffect, useRef, type ReactNode } from 'react';
 import type { CharacterAppearance } from '@interfaces/appearance';
 import { BATTLE_VS_MS } from '@data/redesign/battleBookendParams';
 import type { StrengthTip } from '@core/life/battleCompare';
 import { InkModal } from './InkModal';
 import { AppearanceCanvas } from './InkAppearance';
+import { sweepResults } from '../../ui/resultSweep';
+import { useSkipJsAnimation } from '../../hooks/useStillMode';
 import { motionReduced } from '../../ui/inkMotion';
 import { inkArtUrl } from '../../ui/inkAssets';
 import './battle-bookends.css';
@@ -92,7 +94,8 @@ const TIP_TEXT: Record<StrengthTip['kind'], { title: string; body: string; go?: 
  * 結算頁：勝負、星級、獎勵（只列真實派發）、戰力對比、輸咗嘅變強建議。
  * stars 唔傳就唔顯示星級（例如世界首領改用論功段）。
  */
-export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTip, extra, onClose, seal, story }: {
+export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTip, extra, onClose, seal, story, sweep = false }: {
+  sweep?: boolean;
   won: boolean | null;
   /** 印字；唔傳就按勝負（勝／敗／畢）。事件、修煉等用「定、修、武、晉、裝」 */
   seal?: string;
@@ -107,6 +110,14 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
   extra?: ReactNode;
   onClose: () => void;
 }) {
+  const list = useRef<HTMLUListElement>(null);
+  const skipMotion = useSkipJsAnimation();
+  const sweepKey = sweep ? JSON.stringify(lines.map(l => [l.label,l.value])) : '';
+  useLayoutEffect(() => {
+    if (list.current && sweepKey && !skipMotion && !motionReduced() && !document.hidden) {
+      return sweepResults(list.current);
+    }
+  }, [sweepKey, skipMotion]);
   const t = tip ? TIP_TEXT[tip.kind] : null;
   const r = ratings && ratings.mine != null && ratings.theirs != null ? ratings : null;
   const share = r ? r.mine! / Math.max(1, r.mine! + r.theirs!) : 0;
@@ -124,10 +135,14 @@ export function InkBattleResult({ won, heading, stars, lines, ratings, tip, onTi
         <div className="ink-bres-scroll">
         {story && <div className="ink-bres-story">{story}</div>}
         {lines.length > 0 && (
-          <ul className="ink-bres-lines">
+          <ul ref={list} className="ink-bres-lines" data-cinnabar={sweep || undefined}>
             {lines.map((l, i) => (
-              <li key={`${l.label}-${i}`} className={`is-${l.tone ?? 'plain'}`} style={{ animationDelay: `${0.5 + i * 0.12}s` }}>
-                <span className="ink-bres-line-name">{l.icon && <img src={l.icon} alt="" width={24} height={24} />}{l.label}</span><b>{l.value}</b>
+              <li key={`${l.label}-${i}`} className={`is-${l.tone ?? 'plain'}`} style={sweep ? undefined : { animationDelay: `${0.5 + i * 0.12}s` }}>
+                <span className="ink-bres-line-name">{l.icon && <img src={l.icon} alt="" width={24} height={24} />}{l.label}</span>
+                <b>{sweep ? <>
+                  <span className="ink-bres-final">{l.value}</span>
+                  <span data-roll={l.value} aria-hidden="true">{l.value}</span>
+                </> : l.value}</b>
               </li>
             ))}
           </ul>
