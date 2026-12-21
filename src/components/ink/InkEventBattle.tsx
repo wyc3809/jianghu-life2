@@ -4,7 +4,7 @@
  * 結算頁內容由 lastResult（核心已結算）而嚟，介面只顯示。
  */
 import { hpScale, scaleReplay } from '@core/life/hpView';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { appearanceOf, readAppearance } from '@interfaces/appearance';
@@ -21,6 +21,8 @@ import { foeLook } from './InkAutoBattle';
 export function InkEventBattle({ state, replay, onDone, reduceMotion }: {
   state: LifeGameState; replay: CombatReplay; onDone: () => void; reduceMotion: boolean;
 }) {
+  const scale = hpScale(state.character);
+  const displayReplay = useMemo(() => scaleReplay(replay, scale, scale), [replay, scale]);
   const foeAppearance = replay.foeAppearance
     ? readAppearance(replay.foeAppearance)
     : appearanceForIndex(foeLook(replay.foeName, Boolean(replay.foeBoss)));
@@ -32,7 +34,7 @@ export function InkEventBattle({ state, replay, onDone, reduceMotion }: {
         left: { name: state.character.name, appearance: appearanceOf(state.character), rating: combatRating(state) },
         right: { name: replay.foeName, appearance: foeAppearance, caption: replay.foeTitle },
       }}
-      renderBattle={(finish) => <InkAutoBattleView replay={scaleReplay(replay, hpScale(state.character), hpScale(state.character))} onDone={finish} reduceMotion={reduceMotion} />}
+      renderBattle={(finish) => <InkAutoBattleView replay={displayReplay} onDone={finish} reduceMotion={reduceMotion} />}
       onDone={onDone}
     />,
     document.body,

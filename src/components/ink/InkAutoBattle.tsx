@@ -90,7 +90,16 @@ function sceneOf(replay: CombatReplay): string {
  * 出招次序同傷害照自動戰鬥紀錄（core/life/autoCombat.ts）逐招播。
  * 下面主修外功七卷：已得嘅卷亮起，輪到嗰卷發紅；頭頂彈「卷幾・招名」。
  */
-export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = false, season = 'spring', notice, battleBackdropSrc, review, character, rewardCoins = 6, liveClock, actorLook, allies, onHit }: Props) {
+export function InkAutoBattle(props: Props) {
+  // 一次掛載播一場。父層每次換算血量、刷新名冊都可能傳入新物件，
+  // 但戰報同出場陣容已經定案。新一場由上層重新掛載或換 key。
+  const [opening] = useState(() => ({
+    replay: props.replay, character: props.character, allies: props.allies,
+    unified: props.unified ?? false, season: props.season ?? 'spring',
+    battleBackdropSrc: props.battleBackdropSrc, rewardCoins: props.rewardCoins ?? 6,
+  }));
+  const { replay, character, allies, unified, season, battleBackdropSrc, rewardCoins } = opening;
+  const { onDone, reduceMotion = false, notice, review, liveClock, actorLook, onHit } = props;
   useBgmScene('combat');
   const onHitRef = useRef(onHit);
   onHitRef.current = onHit;
@@ -374,7 +383,7 @@ export function InkAutoBattle({ replay, onDone, reduceMotion = false, unified = 
         if (qa.__martialBattleStage === stage) delete qa.__martialBattleStage;
       }
     };
-    // 一場演出一個引擎：replay 變先重開
+    // 時鐘、速度、減少動態同結算回調由 ref 讀取最新值。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replay, unified, season, battleBackdropSrc, character, rewardCoins, alliesKey]);
 

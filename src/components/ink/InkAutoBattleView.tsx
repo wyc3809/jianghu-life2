@@ -1,3 +1,4 @@
+import { seasonalBackdrop } from '../../spar/presentation';
 import type { ComponentProps } from 'react';
 import type { CombatReplay } from '@interfaces/lifeEngine';
 import { InkAutoBattle } from './InkAutoBattle';
@@ -20,5 +21,5 @@ export function InkAutoBattleView({ replay, onDone, reduceMotion = false, notice
   const season = seasonToInk(month);
   return <InkAutoBattle replay={replay} onDone={onDone} unified season={season} notice={notice} allies={allies} onHit={onHit}
     reduceMotion={reduceMotion || systemReduced || motionReduced()}
-    battleBackdropSrc={`${import.meta.env.BASE_URL || '/'}ink/art/battle-preview/${season}.webp`} />;
+    battleBackdropSrc={seasonalBackdrop(season)} />;
 }

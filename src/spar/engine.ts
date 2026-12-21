@@ -1900,11 +1900,12 @@ export class SparStage {
       const drawSeason = (season: SparSeason, alpha: number) => {
         ctx.save(); ctx.globalAlpha = alpha;
         const image = this.presentation === 'battle' && this.battleBackdrop ? this.battleBackdrop : this.art!.seasons[season];
-        if (this.presentation === 'battle') {
-          const rect = fitBattleBackdrop(this.cssW, this.cssH, image.naturalWidth, image.naturalHeight,
-            this.battleBackdrop ? BATTLE_PORTRAIT_GROUND : SPAR_PRESENTATION.ground);
-          ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height);
-        } else ctx.drawImage(image, 0, 0, this.cssW, this.cssH);
+        // 共用四季原畫，直幅同舊橫幅各有石台落腳線；裁景唔拉闊人物。
+        const portrait = image.naturalHeight > image.naturalWidth;
+        const rect = fitBattleBackdrop(this.cssW, this.cssH, image.naturalWidth, image.naturalHeight,
+          portrait ? BATTLE_PORTRAIT_GROUND : SPAR_PRESENTATION.ground,
+          this.presentation === 'battle' ? BATTLE_CAMERA.ground : SPAR_PRESENTATION.ground);
+        ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height);
         ctx.restore();
       };
       if (this.previousSeason && this.seasonFade < 1) drawSeason(this.previousSeason, 1);
