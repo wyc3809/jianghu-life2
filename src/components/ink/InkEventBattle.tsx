@@ -65,6 +65,7 @@ export function InkResultCard({ title, seal, battle, deltas, story, onClose }: {
       seal={battle ? (battle.fled ? '遁' : undefined) : seal ?? '定'}
       heading={heading}
       stars={battle?.won ? battle.stars : undefined}
+      sweep
       lines={resultLines(deltas)}
       tip={battle?.won === false ? battle.tip ?? null : null}
       onTip={(kind) => { onClose(); goStronger(kind); }}
