@@ -48,6 +48,7 @@ const EMPTY_CHAT:LiveMessages & {blockedNames?:Record<string,string>}={messages:
 const banners:Record<string,string>={qiandeng:'courtyard',market:'market',bamboo:'bamboo-practice',road:'mountain-road',inn:'rain-inn',fort:'sect-gate'};
 type Channel={target?:string;room?:string};
 const tierName=(t?:number)=>CULTIVATION_TIERS[Math.max(0,Math.min(CULTIVATION_TIERS.length-1,t??0))]?.name??'';
+const liveModes = ['江湖','純聊天'] as const;
 const sectMark=(id?:string|null)=>id?getSectContent(id)?.name?.slice(0,1)??'':'';
 const roomOf=(p?:{live?:{room?:string}}|null)=>liveRoom(p?.live?.room).id;
 /** 本季尚餘日數（下月一日香港凌晨四時換季） */
@@ -72,7 +73,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const busy=useRef(false),refreshing=useRef(false),refreshAgain=useRef(false),alive=useRef(true),epoch=useRef(0),offset=useRef(0);
  const joinedRef=useRef(false),renewRequested=useRef(false),entryWanted=useRef(true),nameRef=useRef(name),backRef=useRef(onBack);
  nameRef.current=name;backRef.current=onBack;
- const [mode,setMode]=useState<'聊天'|'江湖'|'純聊天'>('聊天');
+ const [mode,setMode]=useState<(typeof liveModes)[number]>('江湖');
  const [sheet,setSheet]=useState<'mode'|'red'|'targets'|'income'|'claim'|null>(null);
  const [travel,setTravel]=useState<OnlinePeer|null>(null);
  const [seatIds,setSeats]=useState<string[]>([]);
@@ -290,7 +291,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    <button className="live-back" onClick={onBack} aria-label={backLabel}>‹</button>
    <div><h2>同遊江湖</h2>
     {joined&&<div><button aria-label={'換頻道 · '+myRoom.name} disabled={pending||!!me?.busy||legacy} onClick={()=>setRooms(true)}>{myRoom.name} ▾</button>
-    <button onClick={()=>setSheet('mode')}>{mode} ▾</button></div>}</div>
+    <button aria-label={'畫面模式 · '+mode} onClick={()=>setSheet('mode')}>{mode} ▾</button></div>}</div>
    {joined&&<><button onClick={()=>setSheet('targets')}>對手 <b>{targets.length}</b></button>
     <button className="ridge-red" disabled={!connected||pending||!!me?.busy} onClick={()=>setSheet('red')}>{me?.live?.red?'開紅中':'開紅'}</button>
     <button aria-label="同遊活動" onClick={()=>setPanel('activities')}>⋯</button></>}
@@ -298,7 +299,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
   {(error||networkError)&&<div role="alert" className="live-toast is-alert">{error||networkError} <button onClick={()=>{setError('');void refresh();}}>重試</button><button onClick={()=>{setError('');setNetworkError('');}}>收起</button></div>}
   {notice&&<div role="status" className="live-toast">{notice}</div>}
   {!joined?<div className="live-intro" role="status">正在走入同遊江湖……</div>:<>
-   {mode!=='純聊天'&&<div className={'ridge-wrap'+(mode==='江湖'?' wide':'')}>
+   {mode==='江湖'&&<div className="ridge-wrap">
     {!!protection&&!activeFight&&<small className="ridge-protection">戰敗保護　{countdown}</small>}
     <LiveRidge art={'ai/banners/banner-'+banners[myRoom.id]+'.webp'} seats={seatIds.map(id=>here.find(p=>p.id===id))} reduced={reduced} fight={activeFight} watch={spectate} offset={offset.current} battle={snapshot?.battles.find(b=>b.id===activeFight?.id)}
      inspect={p=>{if(p.id===me?.id)setPeersOpen(true);else setActor({peer:p,message:{id:'',seq:0,sender:p.id,name:p.name,body:'',created_at:'',recipient:null}});}}/>
@@ -340,8 +341,8 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <button type="submit" onMouseDown={e=>e.preventDefault()} disabled={pending||!draft.trim()||!connected||!writable}>傳書</button>
    </form>
   </>}
-  {sheet&&<InkPersonSheet className="chat-sheet" title={{mode:'畫面模式',targets:'尋找對手',red:me?.live?.red?'收紅':'開紅',income:'野外所得',claim:'領取所得'}[sheet]} onClose={()=>setSheet(null)}>
-   {sheet==='mode'&&<div className="live-quick">{(['聊天','江湖','純聊天'] as const).map(m=><button key={m} className={'online-frame'+(mode===m?' is-hot':'')} onClick={()=>{setMode(m);setSheet(null);}}>{m}</button>)}</div>}
+  {sheet&&<InkPersonSheet className={sheet==='mode'?'chat-sheet live-mode-sheet':'chat-sheet'} title={{mode:'畫面模式',targets:'尋找對手',red:me?.live?.red?'收紅':'開紅',income:'野外所得',claim:'領取所得'}[sheet]} onClose={()=>setSheet(null)}>
+   {sheet==='mode'&&<div className="live-quick">{liveModes.map(m=><button key={m} aria-pressed={mode===m} className={'online-frame'+(mode===m?' is-hot':'')} onClick={()=>{setMode(m);setSheet(null);}}>{m}</button>)}</div>}
    {sheet==='targets'&&<div className="live-room-scroll">
     <h3>此地 · {local.length}</h3>
     {!!me?.wildShield&&me.wildShield>now&&<p>戰敗保護 {countdown} · 保護結束後可再交手</p>}{local.map(opponent)}
