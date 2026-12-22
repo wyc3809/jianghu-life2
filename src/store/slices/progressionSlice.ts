@@ -1,4 +1,5 @@
-import { advanceStory, scheduleChapter } from '@core/life/qiandeng';
+import { advanceStory, chapterOne, scheduleChapter } from '@core/life/qiandeng';
+import { advanceYanmen, scheduleYanmen } from '@core/life/yanmen';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { awardSparStageForgeTable } from '@core/life/forge';
 import { awardSparBossIron } from '@core/life/weaponRefine';
@@ -380,7 +381,7 @@ export function createProgressionSlice(
     scheduleChapter: () => {
       const { state } = get();
       if (!state) return;
-      const next = produce(state, draft => { scheduleChapter(draft); });
+      const next = produce(state, draft => { if (Number(draft.character.flags.qd_page ?? 0) >= chapterOne.length) scheduleYanmen(draft); else scheduleChapter(draft); });
       if (next === state) return;
       set({ state: next });
       void save(next, true);
@@ -389,7 +390,7 @@ export function createProgressionSlice(
     readChapter: (page, answer) => {
       const { state } = get();
       if (!state) return;
-      const next = produce(state, draft => { advanceStory(draft, page, answer); });
+      const next = produce(state, draft => { if (Number(draft.character.flags.qd_page ?? 0) >= chapterOne.length) advanceYanmen(draft, page, answer); else advanceStory(draft, page, answer); });
       if (next === state) return;
       set({ state: next });
       void save(next, true);

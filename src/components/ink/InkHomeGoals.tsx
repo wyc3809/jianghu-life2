@@ -1,4 +1,5 @@
 import { chapterDue } from '@core/life/qiandeng';
+import { yanmenDue } from '@core/life/yanmen';
 import { useEffect, useState } from 'react';
 import { InkChapter } from './InkChapter';
 import { InkAccountTasks } from './InkAccountTasks';
@@ -42,7 +43,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
   const goal = currentGoal(state);
   const guide = newbieGuide(state);
   const showGuide = useOnceCoach(state, section === 'task' && !story && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
-  const due = section === 'task' && !busy && !story && !tasksOpen && !detailOpen && !guideBlocked && !showGuide && chapterDue(state);
+  const due = section === 'task' && !busy && !story && !tasksOpen && !detailOpen && !guideBlocked && !showGuide && (chapterDue(state) || yanmenDue(state));
   useEffect(() => {
     if (!due) return;
     const timer = window.setInterval(() => {
@@ -64,7 +65,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
       {section === 'task' && showGuide && guide && <InkNewbieGuide key={guide.step} scene={guide.step} home title={guide.title} onDismiss={dismiss}
         action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => act(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
       {section !== 'harvest' && <div className="ink-goal ink-task-bar" aria-label="任務欄">
-        <button type="button" className="qd-open" aria-label="主線 · 一柄不值錢的刀" disabled={busy} onClick={() => {schedule();setStory(true);}}>
+        <button type="button" className="qd-open" aria-label={Number(state.character.flags.qd_page ?? 0) >= 19 ? '主線 · 雁門雪' : '主線 · 一柄不值錢的刀'} disabled={busy} onClick={() => {schedule();setStory(true);}}>
           <InkIcon name="scroll" size={44} label="主線" className="ink-task-icon" />
         </button>
         <div className="ink-task-main">

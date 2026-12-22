@@ -15,6 +15,7 @@ import {
 import { startCombat } from './combat';
 import { newbieEquipmentDone } from './equipment';
 import { storyGoal } from './qiandeng';
+import { yanmenGoal } from './yanmen';
 
 export type GoalAction = 'trial' | 'equip' | 'breakthrough' | 'duel' | 'story';
 
@@ -69,7 +70,7 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
   const tier = currentCultivationTier(state);
   const next = nextCultivationLevel(state);
   const kicker = '當前目標';
-  const story = !canAttemptBreakthrough(state) ? storyGoal(state) : null;
+  const story = !canAttemptBreakthrough(state) ? storyGoal(state) ?? yanmenGoal(state) : null;
   if (story) return story;
   if (!next) {
     return { id: 'peak', kicker, title: '已至武道巔峰', detail: '繼續過月，闖蕩江湖、傳承家族。' };
