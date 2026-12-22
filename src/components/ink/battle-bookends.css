@@ -376,7 +376,7 @@
     calc(var(--edge) - 9%) 73%, calc(var(--edge) - 4%) 82%, calc(var(--edge) - 13%) 100%, 0 100%);
 }
 .ink-battle-result .ink-bres-lines[data-cinnabar] li :is(.ink-bres-line-name, b) {
-  color: #802c22;
+  color: var(--ui-ink, #25241f);
 }
 .ink-battle-result .ink-bres-lines[data-cinnabar] li b {
   min-width: 0;
