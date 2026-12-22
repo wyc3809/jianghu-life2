@@ -1,6 +1,7 @@
 import { memoryLines } from './qiandengOrigin';
 import { LEGACY_FEATURES_ENABLED, isLegacyEventPaused } from '@data/redesign/legacyFeatures';
 import { syncForgedRegistry } from './forge';
+import { backfillSparIron } from './weaponRefine';
 import { ensureCombatPreset } from './loadoutPresets';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
 import type { LifeCharacter, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
@@ -356,6 +357,8 @@ function migrateLadderV2(c: LifeGameState['character']): void {
 export function migrateLifeState(raw: LifeGameState): LifeGameState {
   // 打造品要喺計裝備加成之前登記（2026-11-28 鍛造台）
   syncForgedRegistry(raw);
+  // 兵器淬鍊（2026-12-22）：已打過嘅演武首領補發淬鐵
+  if (raw.character?.flags) backfillSparIron(raw);
   if (raw.moments?.some(moment => moment.kind === 'rank')) {
     raw.moments = raw.moments.filter(moment => moment.kind !== 'rank');
   }

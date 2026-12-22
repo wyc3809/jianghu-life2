@@ -4,6 +4,7 @@ import { GEAR_SLOTS, GEAR_SLOT_META, blankEquipment, getGearDef, type GearDef, t
 import { combatPowerScore, previewEquipDelta } from '@core/life/equipment';
 import { forgeEquipmentLines } from '@core/life/forge';
 export { equipmentArtUrl } from './equipmentArt';
+import { refinedAttack } from '@core/life/weaponStats';
 
 export const EQUIPMENT_SLOTS: readonly GearSlot[] = GEAR_SLOTS;
 export const EQUIPMENT_LABEL: Record<GearSlot, string> = Object.fromEntries(GEAR_SLOT_META.map((s) => [s.id, s.label])) as Record<GearSlot, string>;
@@ -45,11 +46,13 @@ export function equipmentCandidates(c: LifeCharacter, slot: GearSlot, rarity: Ge
 }
 
 /** 比較候選與目前底材；不隱藏負差值，完整詞綴另外保留。 */
-export function equipmentStatRows(current?: GearDef | null, selected?: GearDef | null, scale = 1) {
+export function equipmentStatRows(current?: GearDef | null, selected?: GearDef | null, scale = 1, c?: LifeCharacter) {
   const stats = [['攻擊', 'attack'], ['防禦', 'defense'], ['氣血', 'maxHpBonus'], ['內力', 'maxQiBonus'], ['武學', 'martialBonus']] as const;
-  return stats.filter(([, key]) => (current?.[key] ?? 0) !== 0 || (selected?.[key] ?? 0) !== 0)
+  // 兵器攻擊計埋淬鍊星（有角色先計）
+  const value = (def: GearDef | null | undefined, key: typeof stats[number][1]) => key === 'attack' && c && def ? refinedAttack(c, def) : def?.[key] ?? 0;
+  return stats.filter(([, key]) => value(current, key) !== 0 || value(selected, key) !== 0)
     .map(([label, key]) => {
-      const before = gearShownValue(label, current?.[key] ?? 0, scale), after = gearShownValue(label, selected?.[key] ?? 0, scale);
+      const before = gearShownValue(label, value(current, key), scale), after = gearShownValue(label, value(selected, key), scale);
       return { label, before, after, delta: after - before };
     });
 }

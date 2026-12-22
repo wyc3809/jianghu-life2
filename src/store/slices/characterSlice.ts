@@ -21,13 +21,14 @@ import { applySectWarSeat } from '@core/life/sectWarHonor';
 import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, type WorldBossFightResult } from '@core/life/worldBoss';
 import { WORLD_BOSS_SHARED_BONUS } from '@data/redesign/worldBossParams';
 import { forgeItem, markForgeSeen, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
+import { dismantleWeapon, refineWeapon, type RefineResult } from '@core/life/weaponRefine';
 import { claimSeasonRewards } from '@core/life/seasonRewards';
 
 export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'refineWeapon' | 'dismantleWeapon' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
   return {
     setTitles: ids => {
       const { state, combatReplay } = get();
@@ -163,6 +164,28 @@ export function createCharacterSlice(
       const next = produce(state, (draft) => { out = meltForgedGear(draft, id); });
       if (!out.ok) return out;
       save(next);
+      set({ state: next });
+      return out;
+    },
+
+    refineWeapon: (id: string) => {
+      const { state, combatReplay } = get();
+      if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat || combatReplay) return { ok: false };
+      let out: RefineResult = { ok: false };
+      const next = produce(state, (draft) => { out = refineWeapon(draft, id); });
+      if (!out.ok) return out;
+      save(next, true);
+      set({ state: next });
+      return out;
+    },
+
+    dismantleWeapon: (id: string) => {
+      const { state, combatReplay } = get();
+      if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat || combatReplay) return { ok: false, iron: 0, silver: 0 };
+      let out: ReturnType<typeof dismantleWeapon> = { ok: false, iron: 0, silver: 0 };
+      const next = produce(state, (draft) => { out = dismantleWeapon(draft, id); });
+      if (!out.ok) return out;
+      save(next, true);
       set({ state: next });
       return out;
     },

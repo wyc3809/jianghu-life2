@@ -1,6 +1,7 @@
 import { advanceStory, scheduleChapter } from '@core/life/qiandeng';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { awardSparStageForgeTable } from '@core/life/forge';
+import { awardSparBossIron } from '@core/life/weaponRefine';
 import { useAncestryStore } from '../ancestryStore';
 import { COACH_HINTS, coachHintFlag } from '@core/life/coachHints';
 import { BREAKTHROUGH_FIRST_JADE, BREAKTHROUGH_JADE_STEP } from '@data/redesign/martialEconomyParams';
@@ -462,6 +463,8 @@ export function createProgressionSlice(
         }
         // 演武每 10 關首領首次擊破必跌鍛造台（2026-11-28）
         awardSparStageForgeTable(draft, clearedStage);
+        // 演武每 10 關首領首次擊破得淬鐵（2026-12-22 兵器淬鍊）
+        awardSparBossIron(draft, clearedStage);
       });
       save(next, false);
       set({ state: next });

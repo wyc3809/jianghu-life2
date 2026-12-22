@@ -292,6 +292,10 @@ export interface LifeCharacter {
   forgedGear?: ForgedGearRecord[];
   /** 最近一次打造嘅逐敲紀錄（未播完嘅動畫可以重播） */
   forgeLast?: ForgeSessionRecord | null;
+  /** 兵器淬鍊星數（兵器 id → 星；2026-12-22，見 design/gdd/weapon-refine.md） */
+  weaponRefine?: Record<string, number>;
+  /** 淬鐵存量（淬鍊材料） */
+  quenchIron?: number;
   /** 秘笈升階（帳戶家族收藏嘅鏡像，畀戰鬥計威力用；見 core/life/gacha.ts） */
   manualStars?: Record<string, number>;
   /** 外功七卷：已得嘅卷號（1–7）；冇記錄＝只有卷一 */
@@ -764,6 +768,8 @@ export const lifeCharacterSchema = z.object({
     strikes: z.array(z.object({ rarity: z.string(), upgraded: z.boolean(), lines: z.array(z.string()) })),
     special: z.string().optional(), seen: z.boolean(),
   }).nullable().optional(),
+  weaponRefine: z.record(z.string(), z.number()).optional(),
+  quenchIron: z.number().optional(),
   manualStars: z.record(z.string(), z.number()).optional(),
   volumes: z.record(z.string(), z.array(z.number())).optional(),
   sectId: z.string().nullable(),
