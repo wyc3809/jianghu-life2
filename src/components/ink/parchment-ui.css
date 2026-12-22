@@ -610,3 +610,25 @@ body .ink-weapon-refine { min-height:44px; padding:4px 10px 6px; border:0; font:
 body .ink-weapon-dismantle { min-height:40px; padding:4px 10px; font-size:14px; color:#24261f; border:1px solid rgba(70,52,34,.32); background:var(--ui-fiber) center/320px repeat, var(--ui-paper); }
 body .ink-weapon-refine:disabled,body .ink-weapon-dismantle:disabled { opacity:.5; }
 body .ink-weapon-warn { margin:0; font-size:12px; color:#a33a32; }
+/* 兵器詳情字效（EA0.140.2）：品階流光、數字滾動、淬鍊成功閃字 */
+body .ink-weapon-head h3.ink-weapon-name:is(.is-epic,.is-mythic,.is-divine) {
+  --sheen-base:#6d3f8c; --sheen-hi:#c7a6dc;
+  background:linear-gradient(105deg, var(--sheen-base) 0 38%, var(--sheen-hi) 48%, #fff6e0 50%, var(--sheen-hi) 52%, var(--sheen-base) 62% 100%) 100% 0/260% 100% no-repeat;
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,251,242,.9)) drop-shadow(0 0 .6px rgba(40,24,12,.45));
+  animation:ink-name-sheen 3.8s ease-in-out .4s infinite;
+}
+body .ink-weapon-head h3.ink-weapon-name.is-mythic { --sheen-base:#a45a17; --sheen-hi:#e6bf6a; }
+body .ink-weapon-head h3.ink-weapon-name.is-divine { --sheen-base:#a33a32; --sheen-hi:#e2b24f; }
+@keyframes ink-name-sheen { 0% { background-position:100% 0; } 55%,100% { background-position:0% 0; } }
+body .ink-roll { display:inline-block; font-variant-numeric:tabular-nums; }
+body .ink-weapon-lines li.is-flash { animation:ink-row-flash 1.1s ease-out; border-radius:2px; }
+body .ink-weapon-lines li.is-flash > span + span { animation:ink-value-pop .55s cubic-bezier(.2,1.6,.4,1), ink-value-red 1.1s ease-out; display:inline-block; transform-origin:left center; }
+@keyframes ink-value-red { 0%,55% { color:#a33a32; } 100% { color:inherit; } }
+@keyframes ink-row-flash { 0% { background:rgba(163,58,50,.0); } 18% { background:rgba(163,58,50,.16); } 100% { background:rgba(163,58,50,0); } }
+@keyframes ink-value-pop { 0% { transform:scale(1); } 40% { transform:scale(1.22); } 100% { transform:scale(1); } }
+body .ink-weapon-stars i.is-new { display:inline-block; animation:ink-star-stamp .6s cubic-bezier(.2,1.4,.4,1); }
+@keyframes ink-star-stamp { 0% { transform:scale(2.2) rotate(-12deg); opacity:0; } 60% { transform:scale(.9); opacity:1; } 100% { transform:scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  body .ink-weapon-head h3.ink-weapon-name, body .ink-weapon-lines li.is-flash, body .ink-weapon-lines li.is-flash > span + span, body .ink-weapon-stars i.is-new { animation:none; }
+}
