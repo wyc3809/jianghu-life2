@@ -1,3 +1,4 @@
+import { paperRim, revealInk } from './inkStroke';
 import { volumeMotion } from './volumeMotion';
 import { ART_BRUSH, sampleBrush, type BrushScore } from './brushScore';
 /** 逐門生成式位圖特效：只讀真實結果，粒子保留自己張圖，換招唔會串圖。 */
@@ -25,19 +26,19 @@ export class MartialIdentityFx {
     if (score) {
       const [, count, size, life] = score;
       for (let i = 0; i < count; i++) {
-        add(s.textures.signature, at, size * (i ? .72 : 1), life, score[0] === 'gather' || score[0] === 'split' ? 0 : i * .078, 0, i ? .57 : .96, 0, score, i);
+        add(s.textures.signature, at, size * (i ? .71 : 1.10), life, score[0] === 'gather' || score[0] === 'split' ? 0 : i * .078, 0, i ? .41 : .96, 0, score, i);
       }
     } else add(s.textures.signature, at, s.premium ? 1.6 : .76, s.premium ? .58 : .3, 0, 0, s.premium ? .95 : .72);
     if (s.premium) {
-      add(s.textures.detail, s.hero, 1.05, .62, .025, -.16, .68, .12);
-      add(s.textures.detail, at, .8, .45, .09, .22, .7, -.1);
+      add(s.textures.detail, s.hero, 1.05, .62, .025, -.16, .47, .12);
+      add(s.textures.detail, at, .8, .45, .09, .22, .44, -.1);
       if (s.crit && !s.support) {
-        add(s.textures.signature, at, 2, .5, .065, -.12, .56);
-        add(s.textures.finish, at, 1.3, .55, .13, .15, .85, .1);
+        add(s.textures.signature, at, 2, .5, .065, -.12, .32);
+        add(s.textures.finish, at, 1.3, .55, .13, .15, s.killed ? .35 : .74, .1);
       }
       if (s.killed && !s.support) {
-        add(s.textures.finish, at, 2.2, .78, .1, 0, .95, .2);
-        add(s.textures.detail, at, 1.4, .8, .2, -.3, .65, -.15);
+        add(s.textures.finish, at, 2.2, .78, .17, 0, .95, .2);
+        add(s.textures.detail, at, 1.4, .8, .2, -.3, .42, -.15);
       }
     }
     // 頂多同時40張小位圖；舊圖自然釋放，唔保留已切走嘅整套圖集。
@@ -50,18 +51,36 @@ export class MartialIdentityFx {
     this.layers = this.layers.filter(p => p.age < p.delay + p.life);
   }
   /** 手繪位圖合成，唔畫程序人物、符號或假命中。 */
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, behind = false): void {
     for (const p of this.layers) {
       const age = p.age - p.delay;
-      if (age < 0) continue;
+      if (age <= 0 || (behind && (!p.score || p.index || age < .035))) continue;
       const t = Math.min(1, age / p.life); const ease = 1 - (1 - t) ** 3;
-      const path = p.score && sampleBrush(p.score, p.index, t, p.gap);
+      // 餘墨遲半筆，留喺人物背後。主筆先快後慢，收勢時露返剪影。
+      const phase = behind ? t - .035 / p.life : t;
+      const path = p.score && sampleBrush(p.score, p.index, phase, p.gap);
       const size = p.size * (path?.scale ?? (.68 + ease * .38));
       ctx.save();
       ctx.translate(p.x + (path ? path.x * p.unit * p.facing : p.drift * t), p.y + (path ? path.y * p.unit : -p.size * .08 * t));
       if (p.facing < 0) ctx.scale(-1, 1);
       ctx.rotate(path?.angle ?? p.rotation * ease);
-      ctx.globalAlpha *= p.alpha * Math.min(1, t * 12) * (1 - t) ** .7;
+      if (p.score) {
+        const spread = Math.min(1, phase * 2.85);
+        revealInk(ctx, p.score, size, 1 - (1 - spread) ** 2);
+        if (behind) {
+          ctx.globalAlpha *= .23 * Math.sin(Math.PI * t);
+          ctx.scale(1.16 + t * .2, 1.16 + t * .2);
+        } else {
+          ctx.globalAlpha *= .83 * p.alpha * Math.min(1, t * 18) * (1 - Math.max(0, (t - .28) / .72)) ** 1.6;
+          if (!p.index && t < .45 && p.image.naturalWidth > 0) {
+            ctx.save();
+            ctx.globalAlpha *= .92 * (1 - t / .45);
+            const edge = size * .022;
+            ctx.drawImage(paperRim(p.image), -size / 2 + edge, -size / 2 - edge, size, size);
+            ctx.restore();
+          }
+        }
+      } else ctx.globalAlpha *= p.alpha * Math.min(1, t * 12) * (1 - t) ** .7;
       ctx.drawImage(p.image, -size / 2, -size / 2, size, size); ctx.restore();
     }
   }
