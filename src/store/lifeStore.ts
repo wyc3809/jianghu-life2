@@ -143,6 +143,10 @@ export interface LifeStore {
   forgeMarkSeen: () => void;
   /** 熔煉打造品，退回部分銀兩 */
   meltForged: (id: string) => { ok: boolean; refund: number; reason?: string };
+  /** 兵器淬鍊一次（銀兩＋淬鐵） */
+  refineWeapon: (id: string) => import('@core/life/weaponRefine').RefineResult;
+  /** 拆解兵器得淬鐵（打造品另退銀兩） */
+  dismantleWeapon: (id: string) => { ok: boolean; reason?: string; iron: number; silver: number };
   /** 「獲得新裝備」彈窗：換上或先收好 */
   resolveGearCompare: (action: 'equip' | 'keep') => void;
   foundSect: (sectName: string) => void;

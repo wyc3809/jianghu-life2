@@ -5,6 +5,7 @@ import { GEAR_CATALOG, GEAR_SLOTS, blankEquipment, getGearDef, type GearCombatBo
 import { torsoHpFactor } from './injuryMath';
 import { pushMoment } from './moments';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
+import { refinedAttack } from './weaponStats';
 
 /** 沿用整裝披掛的品階排序，只讀已持有物品。 */
 export function bestOwnedGear(c: LifeCharacter, slot: GearSlot): GearDef | undefined {
@@ -104,7 +105,7 @@ export function gearTotals(c: LifeCharacter): {
   const defs = equippedDefs(c);
   return defs.reduce(
     (acc, d) => ({
-      attack: acc.attack + (d.attack ?? 0),
+      attack: acc.attack + (d.slot === 'weapon' ? refinedAttack(c, d) : (d.attack ?? 0)),
       defense: acc.defense + (d.defense ?? 0),
       maxHpBonus: acc.maxHpBonus + (d.maxHpBonus ?? 0),
       maxQiBonus: acc.maxQiBonus + (d.maxQiBonus ?? 0),

@@ -9,6 +9,7 @@ import { EQUIPMENT_LABEL, EQUIPMENT_RARITIES, equipmentArtUrl, equipmentCandidat
 import { inkArtUrl } from '../../ui/inkAssets';
 import { inkPopIn } from '../../ui/inkMotion';
 import { InkPersonSheet } from './InkPersonSheet';
+import { InkWeaponDetail } from './InkWeaponDetail';
 import { newbieGuide } from '@core/life/newbieGuide';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
 import { InkNewbieGuide } from './InkNewbieGuide';
@@ -27,6 +28,8 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const [details, setDetails] = useState(false);
   const [detailTarget,setDetailTarget]=useState<'current'|'selected'>('selected');
   const [error, setError] = useState('');
+  const [weaponSheet, setWeaponSheet] = useState<string | null>(null);
+  const weaponDef = weaponSheet ? getGearDef(weaponSheet) : undefined;
   const gate = useRef(false), grid = useRef<HTMLDivElement>(null);
   const candidates = useMemo(() => equipmentCandidates(c, slot, rarity, sort), [c, slot, rarity, sort]);
   const current = currentId ? getGearDef(currentId) : null;
@@ -34,7 +37,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const valid = Boolean(selected && selected.slot === slot);
   const changed = valid && selectedId !== currentId;
   const preview = valid ? previewEquipDelta(c, selectedId!) : null;
-  const rows = equipmentStatRows(current, selected, hpScale(c));
+  const rows = equipmentStatRows(current, selected, hpScale(c), c);
   const comparison = useRef<HTMLTableSectionElement>(null);
   useLayoutEffect(() => {
     const changedValues = comparison.current?.querySelectorAll('[data-changed]');
@@ -51,7 +54,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
       {def ? <img key={def.id} ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width="72" height="72" /> : null}
       <div className="ink-equipment-column-values">
         <button type="button" className="ink-equipment-name" disabled={!def} title={def ? displayGearName(def) : undefined}
-          aria-label={candidate ? '查看選中裝備詳情' : '查看目前裝備詳情'} onClick={() => {setDetailTarget(candidate?'selected':'current');setDetails(true);setChooser(null);grid.current?.scrollTo({top:0});}}>
+          aria-label={candidate ? '查看選中裝備詳情' : '查看目前裝備詳情'} onClick={() => {if(def?.slot==='weapon'){setWeaponSheet(def.id);return;}setDetailTarget(candidate?'selected':'current');setDetails(true);setChooser(null);grid.current?.scrollTo({top:0});}}>
           {def ? displayGearName(def) : candidate ? '尚未選擇' : '空置'}
         </button>
       </div>
@@ -102,6 +105,9 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
         </tbody>
       </table>}
     </section>
+    {weaponDef && <InkPersonSheet title="兵器詳情" onClose={() => setWeaponSheet(null)} className="ink-weapon-sheet">
+      <InkWeaponDetail state={state} def={weaponDef} busy={busy} />
+    </InkPersonSheet>}
     {error && <p className="ink-equipment-error" role="alert">{error}</p>}
     <button type="button" className="ink-equipment-confirm" disabled={busy || !changed} onClick={() => {
       if (gate.current || busy || !changed || !selectedId || !c.gear.includes(selectedId) || getGearDef(selectedId)?.slot !== slot) return;

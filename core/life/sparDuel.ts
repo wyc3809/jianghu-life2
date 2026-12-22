@@ -1,3 +1,5 @@
+import { weaponCombat } from './weaponStats';
+import { COMBO_POWER } from '@data/redesign/weaponParams';
 import { QD_GUARDS } from '@data/foes/qiandengSpar';
 import { SparRounds } from './sparRounds';
 import { sumInternalPassives, sumEvasionBonus, type CombatMoveDef } from '@data/skills/catalog';
@@ -66,6 +68,12 @@ export interface SparHeroStats {
   reflect?: number;
   gearLifesteal?: number;
   gearBleedChance?: number;
+  /** 攻擊入面兵器嗰部分（已乘境界倍率）：每擊按兵器種類浮動 */
+  weaponAtk?: number;
+  /** 兵器攻擊每擊浮動（±） */
+  weaponSpread?: number;
+  /** 每擊多出半招嘅機率（輕兵器高） */
+  comboChance?: number;
 }
 
 /** 修為境界每升一境，演武數值 ×1.32（對應 15 境曲線，頂境約 ×48） */
@@ -83,7 +91,7 @@ export interface SparHeroBreakdown {
   scale: number;
   hp: { fromHealth: number; fromMartial: number };
   atk: { base: number; fromMartial: number; fromWeapon: number };
-  crit: { base: number; fromDanShi: number; fromWuXing: number; cap: number };
+  crit: { base: number; fromDanShi: number; fromWuXing: number; fromWeapon: number; cap: number };
   lifesteal: { fromSkills: number; fromGear: number; cap: number; skillNames: string[] };
   /** 回血武學（有先會擊倒回血） */
   heal: { skillNames: string[]; onKill: number };
@@ -110,10 +118,12 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const passive = sumInternalPassives(equippedMartialArts(c), c.skillRanks, c.manualStars);
   const gearFx = sumGearCombatBonuses(c);
   const atk = { base: 24 + (passive.attack ?? 0), fromMartial: martial * 1.6, fromWeapon: gear.attack * SPAR_WEAPON_ATK_MUL };
+  const weapon = weaponCombat(c);
   const crit = {
     base: CRIT_BASE,
     fromDanShi: (c.attributes.danShi ?? 0) * 0.003,
     fromWuXing: (c.attributes.wuXing ?? 0) * 0.001,
+    fromWeapon: weapon.critRate,
     cap: CRIT_CAP,
   };
   // 無回血技唔會自動回血：吸血只計已學武學招式＋裝備詞條；過關回血要有回血招式
@@ -140,14 +150,17 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const stats: SparHeroStats = {
     maxHp: Math.max(1, Math.round(c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0))),
     atk: Math.round((atk.base + atk.fromMartial + atk.fromWeapon) * scale),
-    critRate: Math.min(CRIT_CAP, crit.base + crit.fromDanShi + crit.fromWuXing),
-    critMul: 1.85,
+    critRate: Math.min(CRIT_CAP, crit.base + crit.fromDanShi + crit.fromWuXing + crit.fromWeapon),
+    critMul: 1.85 + weapon.critDamage,
     lifesteal: Math.min(LIFESTEAL_CAP, lifesteal.fromSkills + lifesteal.fromGear),
     killHeal: heal.onKill,
     guard: Math.min(GUARD_CAP, guard.fromArmor),
     evasion: Math.min(.5, sumEvasionBonus(equippedMartialArts(c),c.skillRanks,c.manualStars) + gearFx.evasion),
     reflect: Math.min(.4, (passive.reflect ?? 0) + gearFx.reflect),
     gearLifesteal: gearFx.lifesteal,
+    weaponAtk: Math.round(atk.fromWeapon * scale),
+    weaponSpread: weapon.spread,
+    comboChance: weapon.combo,
     gearBleedChance: gearFx.bleedChance,
   };
   return { stats, tier, scale, hp, atk, crit, lifesteal, heal, guard, martial, gearAttack: gear.attack, gearDefense: gear.defense };
@@ -400,6 +413,8 @@ export interface SparHeroHit {
   fx: TraitFx[];
   /** 反震：主角扣幾多血 */
   reflect: number;
+  /** 輕兵器連擊：今招多出咗半招 */
+  combo?: boolean;
 }
 
 export interface SparFoeHit {
@@ -566,14 +581,21 @@ export class SparDuel {
     }
     const weakness = foe.weakness;
     let total=0,heal=0,reflect=0,crit=false;const fx:TraitFx[]=[];
-    for(let hit=0;hit<Math.max(1,move?.multiHit??1)&&this.foeHp>0;hit++) {
+    let combo=false;
+    const hits=Math.max(1,move?.multiHit??1);
+    for(let hit=0;hit<hits+(combo?1:0)&&this.foeHp>0;hit++) {
+      const extra=hit>=hits;
       const critical=this.rand()<this.hero.critRate;crit ||= critical;
-      const spread=.9+this.rand()*.2;
+      const roll=this.rand(),spread=.9+roll*.2;
+      // 兵器部分按種類浮動（同一擲，唔多耗隨機數）
+      const w=this.hero.weaponSpread??0,weaponAtk=Math.min(this.hero.atk,this.hero.weaponAtk??0);
+      const atkHit=w>0?this.hero.atk-weaponAtk+weaponAtk*(1-w+2*w*roll):this.hero.atk;
+      const hitPower=extra?COMBO_POWER:1;
       const defense=move ? Math.max(0,SPAR_FOE_DEFENSE[foe.tier]+this.foeEffects.defenseMod)*(1-(move.pierce??0)) : 0;
       const opening = this.counterReady ? 1.35 : move && weakness && sparWeaknessIsOpen(weakness, this.foeHp / foe.maxHp, this.foeCharging)
         ? sparWeaknessDamageMult(weakness, move, artId) : 1;
       this.counterReady = false;
-      const raw=Math.max(1,Math.round(this.hero.atk*Math.max(0,power)*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening));
+      const raw=Math.max(1,Math.round(atkHit*Math.max(0,power)*hitPower*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening));
       const t=traitOnFoeHit(this.traits,raw);
       // 反震以敵人自身攻擊為上限（2026-11-28 平衡檢視 B1）：主角攻擊跟境界放大、氣血冇，
       // 照受擊傷害反彈會令第 41 關起嘅反震首領變成打唔過嘅死局。
@@ -584,7 +606,9 @@ export class SparDuel {
       const gained=Math.min(this.hero.maxHp-this.heroHp,Math.round(damage*rate));heal+=gained;this.heroHp+=gained;
       const back=Math.min(t.reflect,Math.max(0,this.heroHp-1));reflect+=back;this.heroHp-=back;
       this.foeEffects.hp=this.foeHp;this.foeEffects.maxHp=foe.maxHp;this.foeEffects.controlResistance=foe.boss?BOSS_CONTROL_RESISTANCE:0;
-      if(move?.stunChance)applyControl(this.foeEffects,move.stunChance,this.fxRng);
+      if(move?.stunChance&&!extra)applyControl(this.foeEffects,move.stunChance,this.fxRng);
+      // 連擊：最後一下打完先擲，輕兵器多出半招
+      if(hit===hits-1&&!combo&&(this.hero.comboChance??0)>0&&this.foeHp>0&&this.rand()<this.hero.comboChance!)combo=true;
     }
     if(move) {
       this.heroEffects.hp=this.heroHp;this.heroEffects.maxHp=this.hero.maxHp;
@@ -597,7 +621,7 @@ export class SparDuel {
     if(this.rounds.phase==='foe')this.heroEffects.stunProtected=false;
     const killed=this.foeHp<=0;
     const foeCue = !killed && total > 0 ? appliedFoeCue(before, this.foeEffects) : undefined;
-    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(foeCue ? { foeCue } : {})};
+    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(combo?{combo}:{}),...(foeCue ? { foeCue } : {})};
   }
 
   /** 敵人一擊：主角減傷後扣血；蓄力／狂怒加倍、噬血回血、分影多打一擊 */

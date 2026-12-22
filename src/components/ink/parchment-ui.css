@@ -580,3 +580,28 @@ body .ink-art-study .ink-art-study-proficiency {
 }
 .ink-art-study-proficiency small { color: var(--ui-reading-muted); font-size: 11px; }
 .ink-art-study-proficiency .ink-stat-number { font-size: 22px; line-height: 1; }
+/* 兵器詳情（淬鍊、宜用、傷害區間；2026-12-22） */
+body .ink-person-sheet.ink-weapon-sheet { height:auto; max-height:88dvh; display:flex; flex-direction:column; }
+body .ink-weapon-detail { display:flex; flex-direction:column; min-height:0; flex:1; padding:4px 2px 6px; font-size:14px; color:#24261f; }
+body .ink-weapon-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; }
+body .ink-weapon-head { display:grid; grid-template-columns:72px minmax(0,1fr); gap:10px; align-items:center; }
+body .ink-weapon-head > img { width:72px; height:72px; object-fit:contain; background:var(--ui-card) center/100% 100% no-repeat; }
+body .ink-weapon-head h3 { margin:0; font:700 20px/1.3 var(--ui-title); color:#24261f; }
+body .ink-weapon-head h3.is-epic { color:#6d3f8c; } body .ink-weapon-head h3.is-mythic { color:#a45a17; } body .ink-weapon-head h3.is-divine { color:#a33a32; }
+body .ink-weapon-head p { margin:2px 0 0; font-size:12px; color:#5d564a; }
+body .ink-weapon-stars { letter-spacing:2px; font-size:16px!important; line-height:1.2; }
+body .ink-weapon-stars span { color:#c9bda6; } body .ink-weapon-stars span.is-on { color:#a33a32; }
+body .ink-weapon-meta { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:10px 0 6px; }
+body .ink-weapon-meta > div { padding:5px 8px; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/320px repeat; }
+body .ink-weapon-meta dt { font-size:12px; color:#5d564a; } body .ink-weapon-meta dd { margin:0; font-size:14px; font-weight:700; }
+body .ink-weapon-lines { list-style:none; margin:6px 0; padding:6px 8px; border-top:1px solid #c7baa2; border-bottom:1px solid #c7baa2; display:grid; gap:3px; }
+body .ink-weapon-lines li { display:flex; justify-content:space-between; gap:8px; font-size:14px; }
+body .ink-weapon-lines.is-affix { border-top:0; padding-top:0; }
+body .ink-weapon-desc { margin:6px 0 10px; font-size:14px; line-height:1.6; color:#3d382f; }
+body .ink-weapon-actions { display:grid; gap:6px; }
+body .ink-weapon-iron { display:flex; align-items:center; gap:5px; margin:0; font-size:14px; }
+body .ink-weapon-iron img { width:20px; height:20px; object-fit:contain; }
+body .ink-weapon-refine { min-height:44px; padding:4px 10px 6px; border:0; font:700 14px/1.3 var(--game-ui-font); color:#fff8ec; background:var(--ui-brush) center/100% 100% no-repeat; }
+body .ink-weapon-dismantle { min-height:40px; padding:4px 10px; font-size:14px; color:#24261f; border:1px solid rgba(70,52,34,.32); background:var(--ui-fiber) center/320px repeat, var(--ui-paper); }
+body .ink-weapon-refine:disabled,body .ink-weapon-dismantle:disabled { opacity:.5; }
+body .ink-weapon-warn { margin:0; font-size:12px; color:#a33a32; }
