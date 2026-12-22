@@ -66,19 +66,19 @@ export function weaponDetailView(state: LifeGameState, def: GearDef): WeaponDeta
   const fx = def.combat ?? {};
   const affixes: WeaponAffixRow[] = [
     ...(sig ? [
-      { kind: 'sig' as const, label: '暴擊率', value: `＋${pct(sig.critRate)}`, off: !sigOn },
-      { kind: 'sig' as const, label: '暴擊傷害', value: `＋${pct(sig.critDamage)}`, off: !sigOn },
+      { kind: 'sig' as const, label: '暴擊率', value: `+${pct(sig.critRate)}`, off: !sigOn },
+      { kind: 'sig' as const, label: '暴擊傷害', value: `+${pct(sig.critDamage)}`, off: !sigOn },
     ] : []),
-    ...(def.maxHpBonus ? [{ kind: 'base' as const, label: '氣血', value: `＋${num(gearShownValue('氣血', def.maxHpBonus, scale))}` }] : []),
-    ...(def.maxQiBonus ? [{ kind: 'base' as const, label: '內力', value: `＋${num(gearShownValue('內力', def.maxQiBonus, scale))}` }] : []),
-    ...(def.defense ? [{ kind: 'base' as const, label: '防禦', value: `＋${num(def.defense)}` }] : []),
-    ...(def.martialBonus ? [{ kind: 'base' as const, label: '武學', value: `＋${num(def.martialBonus)}` }] : []),
-    ...(fx.hitBonus ? [{ kind: 'magic' as const, tag: '準心', label: '命中', value: `＋${pct(fx.hitBonus)}` }] : []),
-    ...(fx.evasion ? [{ kind: 'magic' as const, tag: '流雲', label: '閃避', value: `＋${pct(fx.evasion)}` }] : []),
-    ...(fx.reflect ? [{ kind: 'magic' as const, tag: '反震', label: '反彈', value: `＋${pct(fx.reflect)}` }] : []),
-    ...(fx.pierce ? [{ kind: 'magic' as const, tag: '破甲', label: '破防', value: `＋${pct(fx.pierce)}` }] : []),
-    ...(fx.lifesteal ? [{ kind: 'magic' as const, tag: '吞血', label: '吸血', value: `＋${pct(fx.lifesteal)}` }] : []),
-    ...(fx.bleedChance ? [{ kind: 'magic' as const, tag: '見血', label: '出血', value: `＋${pct(fx.bleedChance)}` }] : []),
+    ...(def.maxHpBonus ? [{ kind: 'base' as const, label: '氣血', value: `+${num(gearShownValue('氣血', def.maxHpBonus, scale))}` }] : []),
+    ...(def.maxQiBonus ? [{ kind: 'base' as const, label: '內力', value: `+${num(gearShownValue('內力', def.maxQiBonus, scale))}` }] : []),
+    ...(def.defense ? [{ kind: 'base' as const, label: '防禦', value: `+${num(def.defense)}` }] : []),
+    ...(def.martialBonus ? [{ kind: 'base' as const, label: '武學', value: `+${num(def.martialBonus)}` }] : []),
+    ...(fx.hitBonus ? [{ kind: 'magic' as const, tag: '準心', label: '命中', value: `+${pct(fx.hitBonus)}` }] : []),
+    ...(fx.evasion ? [{ kind: 'magic' as const, tag: '流雲', label: '閃避', value: `+${pct(fx.evasion)}` }] : []),
+    ...(fx.reflect ? [{ kind: 'magic' as const, tag: '反震', label: '反彈', value: `+${pct(fx.reflect)}` }] : []),
+    ...(fx.pierce ? [{ kind: 'magic' as const, tag: '破甲', label: '破防', value: `+${pct(fx.pierce)}` }] : []),
+    ...(fx.lifesteal ? [{ kind: 'magic' as const, tag: '吞血', label: '吸血', value: `+${pct(fx.lifesteal)}` }] : []),
+    ...(fx.bleedChance ? [{ kind: 'magic' as const, tag: '見血', label: '出血', value: `+${pct(fx.bleedChance)}` }] : []),
     ...(def.special ? [{ kind: 'legendary' as const, tag: def.special.name, label: def.special.description, value: def.special.chance ? pct(def.special.chance) : '' }] : []),
   ];
   const cost = refineCost(def, stars);

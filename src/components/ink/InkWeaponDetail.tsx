@@ -62,25 +62,22 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
       <div>
         <h3 className={`is-${def.rarity}`}>{displayGearName(def)}</h3>
         <p>{v.rarity} · {v.kind}</p>
-        <p className="ink-weapon-stars" aria-label={`淬鍊 ${v.stars} 星，上限 ${v.maxStars} 星`}>
-          {Array.from({ length: v.maxStars }, (_, i) => <span key={i} className={i < v.stars ? 'is-on' : ''}>★</span>)}
-        </p>
       </div>
     </header>
-    <dl className="ink-weapon-meta">
-      {v.signature && <div><dt>宜用</dt><dd>{v.signature.label}{v.signature.active ? '' : '（未配）'}</dd></div>}
-      <div><dt>兵器評分</dt><dd className="ink-stat-number">{v.score.toLocaleString('zh-Hant')}</dd></div>
-    </dl>
-    <ul className="ink-weapon-lines" ref={lines}>
-      {v.main.map((m) => <li key={m.label} className={m.major ? 'is-major' : undefined}><span className="ink-weapon-label">{m.label}</span><b className="ink-weapon-value">{m.value}</b></li>)}
+    <ul className="ink-weapon-lines is-meta" ref={lines}>
+      <li><span>［淬鍊］</span><span className="ink-weapon-stars" aria-label={`${v.stars} 星，上限 ${v.maxStars} 星`}>
+        {Array.from({ length: v.maxStars }, (_, i) => <i key={i} className={i < v.stars ? 'is-on' : ''}>★</i>)}
+      </span></li>
+      {v.signature && <li><span>宜用</span><span>{v.signature.label}{v.signature.active ? '' : '（未配）'}</span></li>}
+      <li className="is-score"><span>兵器評分</span><span>{v.score.toLocaleString('zh-Hant')}</span></li>
     </ul>
-    {v.affixes.length > 0 && <ul className="ink-weapon-lines is-affix" ref={affixes}>
-      {v.affixes.map((a) => a.kind === 'legendary'
-        ? <li key={a.tag} className="is-legendary"><span className="ink-weapon-fx-name">{a.tag}</span><span className="ink-weapon-fx-text">{a.label}{a.value ? `（${a.value}機率）` : ''}</span></li>
-        : <li key={a.kind + a.label} className={`is-${a.kind}${a.off ? ' is-off' : ''}`}>
-            <span className="ink-weapon-label">{a.tag && <i className="ink-weapon-tag">{a.tag}</i>}{a.label}</span>
-            <b className="ink-weapon-value">{a.value}</b>
-          </li>)}
+    <ul className="ink-weapon-lines" ref={affixes}>
+      {v.main.map((m) => <li key={m.label}><span>{m.label}</span><span>{m.value}</span></li>)}
+      {v.affixes.filter((a) => a.kind === 'base').map((a) => <li key={a.label}><span>{a.label}</span><span>{a.value}</span></li>)}
+      {v.affixes.filter((a) => a.kind === 'sig' || a.kind === 'magic').map((a) => <li key={a.kind + a.label} className={`is-bonus${a.off ? ' is-off' : ''}`}><span>{a.label}</span><span>{a.value}</span></li>)}
+    </ul>
+    {v.affixes.some((a) => a.kind === 'legendary') && <ul className="ink-weapon-lines is-fx">
+      {v.affixes.filter((a) => a.kind === 'legendary').map((a) => <li key={a.tag}><span className="ink-weapon-fx-name">{a.tag}</span>：{a.label}{a.value ? `（${a.value}機率）` : ''}</li>)}
     </ul>}
     <p className="ink-weapon-desc">{v.description}</p>
     </div>
