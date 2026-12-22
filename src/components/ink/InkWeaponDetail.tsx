@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { inkPopIn } from '../../ui/inkMotion';
+import { inkCountTo, inkPopIn, motionReduced } from '../../ui/inkMotion';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import type { GearDef } from '@data/equipment/catalog';
 import { displayGearName } from '@data/equipment/affixes';
@@ -12,6 +12,33 @@ import { InkResultCard } from './InkEventBattle';
 
 const IRON_ICON = 'art/forge/blank-ingot.webp';
 
+/** 數字由舊值（初開由零）滾到新值；hold 時停喺舊值，放手先滾；升咗就成行朱砂一閃 */
+function RollValue({ text, hold }: { text: string; hold: boolean }) {
+  const parts = text.split(/(\d[\d,]*)/);
+  const refs = useRef<(HTMLSpanElement | null)[]>([]);
+  const shown = useRef<number[] | null>(null);
+  useLayoutEffect(() => {
+    if (hold) return;
+    const nums = parts.filter((_, i) => i % 2 === 1).map((n) => Number(n.replace(/,/g, '')));
+    const prev = shown.current;
+    const anims = nums.map((to, k) => {
+      const el = refs.current[k];
+      const comma = /,/.test(parts[k * 2 + 1] ?? '') || to >= 1000;
+      const fmt = (n: number) => comma ? Math.round(n).toLocaleString('zh-Hant') : String(Math.round(n));
+      return inkCountTo(el, prev?.[k] ?? 0, to, fmt, prev ? 420 : 360);
+    });
+    if (prev && nums.some((n, k) => n > (prev[k] ?? 0)) && !motionReduced()) {
+      const row = refs.current[0]?.closest('li');
+      row?.classList.remove('is-flash'); void row?.offsetWidth; row?.classList.add('is-flash');
+    }
+    shown.current = nums;
+    return () => { for (const a of anims) a?.pause(); };
+  }, [text, hold]);
+  return <span>{parts.map((p, i) => i % 2 === 1
+    ? <span key={i} className="ink-roll" ref={(el) => { refs.current[(i - 1) / 2] = el; }} />
+    : p)}</span>;
+}
+
 /**
  * 兵器詳情（換裝彈窗內）：淬鍊星、宜用、評分、傷害區間、出手、詞條；淬鍊同拆解。
  * 只讀狀態；改動經 store 指令，結果用統一結果卡。
@@ -23,6 +50,14 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
   const [confirm, setConfirm] = useState(false);
   const [result, setResult] = useState<{ title: string; seal: string; deltas: string[]; story: string } | null>(null);
   const gate = useRef(false);
+  const hold = !!result;
+  const shownStars = useRef(v.stars), [newStar, setNewStar] = useState(-1);
+  useLayoutEffect(() => {
+    if (hold) return;
+    if (v.stars > shownStars.current && !motionReduced()) setNewStar(v.stars - 1); else setNewStar(-1);
+    shownStars.current = v.stars;
+  }, [v.stars, hold]);
+  const stars = hold ? shownStars.current : v.stars;
   const lines = useRef<HTMLUListElement>(null), affixes = useRef<HTMLUListElement>(null);
   // 數值行逐行墨入（減少動態時唔播）
   useLayoutEffect(() => {
@@ -60,20 +95,20 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
     <header className="ink-weapon-head">
       <img ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt={`${displayGearName(def)}立繪`} width="72" height="72" />
       <div>
-        <h3 className={`is-${def.rarity}`}>{displayGearName(def)}</h3>
+        <h3 className={`ink-weapon-name is-${def.rarity}`} data-text={displayGearName(def)}>{displayGearName(def)}</h3>
         <p>{v.rarity} · {v.kind}</p>
       </div>
     </header>
     <ul className="ink-weapon-lines is-meta" ref={lines}>
       <li><span>［淬鍊］</span><span className="ink-weapon-stars" aria-label={`${v.stars} 星，上限 ${v.maxStars} 星`}>
-        {Array.from({ length: v.maxStars }, (_, i) => <i key={i} className={i < v.stars ? 'is-on' : ''}>★</i>)}
+        {Array.from({ length: v.maxStars }, (_, i) => <i key={i} className={`${i < stars ? 'is-on' : ''}${i === newStar ? ' is-new' : ''}`}>★</i>)}
       </span></li>
       {v.signature && <li><span>宜用</span><span>{v.signature.label}{v.signature.active ? '' : '（未配）'}</span></li>}
-      <li className="is-score"><span>兵器評分</span><span>{v.score.toLocaleString('zh-Hant')}</span></li>
+      <li className="is-score"><span>兵器評分</span><RollValue text={v.score.toLocaleString('zh-Hant')} hold={hold} /></li>
     </ul>
     <ul className="ink-weapon-lines" ref={affixes}>
-      {v.main.map((m) => <li key={m.label}><span>{m.label}</span><span>{m.value}</span></li>)}
-      {v.affixes.filter((a) => a.kind === 'base').map((a) => <li key={a.label}><span>{a.label}</span><span>{a.value}</span></li>)}
+      {v.main.map((m) => <li key={m.label}><span>{m.label}</span><RollValue text={m.value} hold={hold} /></li>)}
+      {v.affixes.filter((a) => a.kind === 'base').map((a) => <li key={a.label}><span>{a.label}</span><RollValue text={a.value} hold={hold} /></li>)}
       {v.affixes.filter((a) => a.kind === 'sig' || a.kind === 'magic').map((a) => <li key={a.kind + a.label} className={`is-bonus${a.off ? ' is-off' : ''}`}><span>{a.label}</span><span>{a.value}</span></li>)}
     </ul>
     {v.affixes.some((a) => a.kind === 'legendary') && <ul className="ink-weapon-lines is-fx">
