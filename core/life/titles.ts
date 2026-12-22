@@ -1,3 +1,4 @@
+import { YM_ENDING_TITLE, type YanmenEnding } from '@data/redesign/yanmenEndings';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { pushMoment } from './moments';
 import { ENDING_TITLE, type Ending } from '@data/redesign/qiandengEndings';
@@ -64,6 +65,15 @@ const TITLE_RULES: TitleDef[] = [
     label: ENDING_TITLE[e],
     requirement: '完成第一章對應結局',
     test: (s) => s.character.flags.qd_ending === e,
+  })),
+  // 主線第二章結局（只作紀念，冇加成）
+  ...(Object.keys(YM_ENDING_TITLE) as YanmenEnding[]).map((e): TitleDef => ({
+    id: `title_ym_${e}`,
+    tier: 1,
+    category: 'fame',
+    label: YM_ENDING_TITLE[e],
+    requirement: '完成第二章對應結局',
+    test: (s) => s.character.flags.ym_ending === e,
   })),
   // tier 1 — 入門／閒談
   {

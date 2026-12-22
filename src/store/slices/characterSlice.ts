@@ -10,6 +10,7 @@ import { equipGear, resolveGearCompare as resolveGearCompareAction } from '@core
 import { sanitizePlayerLine } from '@core/life/playerText';
 import { ensureNewbieReward, startNewbieTrial } from '@core/life/goals';
 import { startChapterDuel } from '@core/life/qiandeng';
+import { startYanmenDuel, yanmenProgress } from '@core/life/yanmen';
 import { claimBanditRewards } from '@core/life/banditRewards';
 import { claimGuildCo } from '@core/life/guildCo';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
@@ -265,7 +266,7 @@ export function createCharacterSlice(
       if (!state || state.phase !== 'playing' || state.pendingCombat) return;
       let logs: string[] = [];
       const next = produce(state, (draft) => {
-        logs = startChapterDuel(draft);
+        logs = yanmenProgress(draft).action === 'duel' ? startYanmenDuel(draft) : startChapterDuel(draft);
       });
       if (!logs.length) return;
       void save(next);

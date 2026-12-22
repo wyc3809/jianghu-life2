@@ -128,6 +128,17 @@ export const GEAR_CATALOG: GearDef[] = [
     description: '周百川臨行前所贈。刀不值錢，可握著它的人，得值錢。',
   },
   {
+    id: 'yanmen-wristguard',
+    name: '雁紋護腕',
+    slot: 'accessory',
+    rarity: 'rare',
+    defense: 3,
+    maxQiBonus: 15,
+    combat: { hitBonus: 0.03 },
+    keepsake: true,
+    description: '柳靜姝繡的一隻雁，跟著你從千燈走到雁門，又走了回來。',
+  },
+  {
     id: 'pine-armor',
     name: '松紋皮甲',
     slot: 'armor',
