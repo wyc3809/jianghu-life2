@@ -38,7 +38,7 @@ it('test_brush_score_回放反向同減少動態_落空不畫命中', () => {
   fx.step(.1);
   const xs: number[] = [];
   fx.draw({globalAlpha: 1, save(){}, restore(){}, translate(x: number){ xs.push(x); },
-    scale(){}, rotate(){}, drawImage(){}} as unknown as CanvasRenderingContext2D);
+    scale(){}, rotate(){}, beginPath(){}, moveTo(){}, lineTo(){}, clip(){}, drawImage(){}} as unknown as CanvasRenderingContext2D);
   expect(xs).toHaveLength(2);
   expect(xs.every(x => x > 30 && x < 130)).toBe(true);
 });
