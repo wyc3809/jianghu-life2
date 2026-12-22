@@ -21,7 +21,7 @@
 | Legacy / death / coach | `legacy.ts` / `death.ts` / `tutorial.ts` | stable |
 | Story chapters | — | **cancelled** |
 | Forge & extra gear slots | `core/life/forge.ts`、`design/gdd/forge-system.md` | EA0.123.0 |
-| Weapon refine（淬鍊、淬鐵、宜用） | `core/life/weaponRefine.ts`、`core/life/weaponStats.ts`、`design/gdd/weapon-refine.md` | 待上線 |
+| Weapon refine（淬鍊、淬鐵、宜用） | `core/life/weaponRefine.ts`、`core/life/weaponStats.ts`、`design/gdd/weapon-refine.md` | EA0.140.0 |
 | Multiplayer season / assist / revenge | `design/gdd/multiplayer-season.md` | 第一期 EA0.126.0 |
 
 ## Leap packages
