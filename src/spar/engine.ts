@@ -1788,6 +1788,7 @@ export class SparStage {
     const artAnchors = this.artFx.count && !this.reviewEffectsOff ? this.artAnchors() : null;
     const artSprites = artAnchors ? this.artSpriteImages() : this.artSprites;
     if (artAnchors) this.artFx.draw(ctx, artSprites, artAnchors, 'back');
+    if (!this.reviewEffectsOff && !this.quiet) this.identityFx.draw(ctx, true);
 
     // 地面淡墨影（跳起時影留喺地、細啲）
     const heroOff = this.artHeroOffset();
@@ -1843,7 +1844,7 @@ export class SparStage {
 
     // 外功白光（驚雷劈落、聽雨刺破）
     if (this.artFlash > 0.01 && !this.reviewEffectsOff) {
-      ctx.fillStyle = `rgba(255, 252, 240, ${this.artFlash * 0.55})`;
+      ctx.fillStyle = `rgba(255, 252, 240, ${this.artFlash * 0.13})`;
       ctx.fillRect(0, 0, this.cssW, this.cssH);
     }
     // 敵影受擊白閃：全台微微提亮一瞬（極輕）
