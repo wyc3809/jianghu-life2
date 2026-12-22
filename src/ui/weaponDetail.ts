@@ -4,7 +4,7 @@
  */
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { WEAPON_KIND_LABEL, rarityLabel, type GearDef } from '@data/equipment/catalog';
-import { listGearAffixes, formatAffixDisplay } from '@data/equipment/affixes';
+
 import { REFINE_MAX_STARS, type WeaponPace } from '@data/redesign/weaponParams';
 import { gearShownValue, hpScale } from '@core/life/hpView';
 import { refineStars, refinedAttack, signatureActive, signatureBonus, weaponTune } from '@core/life/weaponStats';
@@ -13,6 +13,16 @@ import { equipmentPiecePower } from './personEquipment';
 
 const PACE_LABEL: Record<WeaponPace, string> = { fast: '快', mid: '中', slow: '慢' };
 const pct = (n: number) => `${Math.round(n * 100)}%`;
+
+export interface WeaponAffixRow {
+  kind: 'sig' | 'base' | 'magic' | 'legendary';
+  label: string;
+  value: string;
+  /** 詞條名（準心、破甲…）／獨特效果名 */
+  tag?: string;
+  /** 宜用未觸發 */
+  off?: boolean;
+}
 
 export interface WeaponDetailView {
   name: string;
@@ -23,9 +33,9 @@ export interface WeaponDetailView {
   score: number;
   signature: { label: string; active: boolean } | null;
   /** 主數值行（名、值） */
-  main: { label: string; value: string }[];
-  /** 詞條行 */
-  affixes: string[];
+  main: { label: string; value: string; major?: boolean }[];
+  /** 詞條行：宜用暴擊、基礎加成、詞條、獨特效果 */
+  affixes: WeaponAffixRow[];
   description: string;
   refine: { silver: number; iron: number; chance: number; dropOnFail: boolean; blocked: string | null } | null;
   ironOwned: number;
@@ -47,13 +57,29 @@ export function weaponDetailView(state: LifeGameState, def: GearDef): WeaponDeta
   const shown = gearShownValue('攻擊', refinedAttack(c, def), scale);
   const sig = signatureBonus(def);
   const main = [
-    { label: '傷害', value: `${Math.round(shown * (1 - tune.spread)).toLocaleString('zh-Hant')}～${Math.round(shown * (1 + tune.spread)).toLocaleString('zh-Hant')}` },
+    { label: '傷害', value: `${Math.round(shown * (1 - tune.spread)).toLocaleString('zh-Hant')}～${Math.round(shown * (1 + tune.spread)).toLocaleString('zh-Hant')}`, major: true },
     { label: '出手', value: PACE_LABEL[tune.pace] },
     ...(tune.combo ? [{ label: '連擊', value: pct(tune.combo) }] : []),
   ];
-  const affixes = [
-    ...(sig ? [`暴擊率＋${pct(sig.critRate)}`, `暴擊傷害＋${pct(sig.critDamage)}`] : []),
-    ...listGearAffixes(def).filter((l) => !(l.tier === 'base' && l.text.startsWith('威'))).map(formatAffixDisplay),
+  const sigOn = signatureActive(c, def);
+  const num = (n: number) => n.toLocaleString('zh-Hant');
+  const fx = def.combat ?? {};
+  const affixes: WeaponAffixRow[] = [
+    ...(sig ? [
+      { kind: 'sig' as const, label: '暴擊率', value: `＋${pct(sig.critRate)}`, off: !sigOn },
+      { kind: 'sig' as const, label: '暴擊傷害', value: `＋${pct(sig.critDamage)}`, off: !sigOn },
+    ] : []),
+    ...(def.maxHpBonus ? [{ kind: 'base' as const, label: '氣血', value: `＋${num(gearShownValue('氣血', def.maxHpBonus, scale))}` }] : []),
+    ...(def.maxQiBonus ? [{ kind: 'base' as const, label: '內力', value: `＋${num(gearShownValue('內力', def.maxQiBonus, scale))}` }] : []),
+    ...(def.defense ? [{ kind: 'base' as const, label: '防禦', value: `＋${num(def.defense)}` }] : []),
+    ...(def.martialBonus ? [{ kind: 'base' as const, label: '武學', value: `＋${num(def.martialBonus)}` }] : []),
+    ...(fx.hitBonus ? [{ kind: 'magic' as const, tag: '準心', label: '命中', value: `＋${pct(fx.hitBonus)}` }] : []),
+    ...(fx.evasion ? [{ kind: 'magic' as const, tag: '流雲', label: '閃避', value: `＋${pct(fx.evasion)}` }] : []),
+    ...(fx.reflect ? [{ kind: 'magic' as const, tag: '反震', label: '反彈', value: `＋${pct(fx.reflect)}` }] : []),
+    ...(fx.pierce ? [{ kind: 'magic' as const, tag: '破甲', label: '破防', value: `＋${pct(fx.pierce)}` }] : []),
+    ...(fx.lifesteal ? [{ kind: 'magic' as const, tag: '吞血', label: '吸血', value: `＋${pct(fx.lifesteal)}` }] : []),
+    ...(fx.bleedChance ? [{ kind: 'magic' as const, tag: '見血', label: '出血', value: `＋${pct(fx.bleedChance)}` }] : []),
+    ...(def.special ? [{ kind: 'legendary' as const, tag: def.special.name, label: def.special.description, value: def.special.chance ? pct(def.special.chance) : '' }] : []),
   ];
   const cost = refineCost(def, stars);
   const refineBlock = refineBlockReason(state, def.id);

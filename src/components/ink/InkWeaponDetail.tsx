@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { inkPopIn } from '../../ui/inkMotion';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import type { GearDef } from '@data/equipment/catalog';
 import { displayGearName } from '@data/equipment/affixes';
@@ -22,6 +23,13 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
   const [confirm, setConfirm] = useState(false);
   const [result, setResult] = useState<{ title: string; seal: string; deltas: string[]; story: string } | null>(null);
   const gate = useRef(false);
+  const lines = useRef<HTMLUListElement>(null), affixes = useRef<HTMLUListElement>(null);
+  // 數值行逐行墨入（減少動態時唔播）
+  useLayoutEffect(() => {
+    const els = [...(lines.current?.children ?? []), ...(affixes.current?.children ?? [])];
+    const reveal = inkPopIn(els as HTMLElement[], { step: 45, y: 4 });
+    return () => { reveal?.revert(); };
+  }, [def.id]);
   const run = (fn: () => void) => { if (gate.current || busy) return; gate.current = true; try { fn(); } finally { gate.current = false; } };
 
   const doRefine = () => run(() => {
@@ -63,11 +71,16 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
       {v.signature && <div><dt>宜用</dt><dd>{v.signature.label}{v.signature.active ? '' : '（未配）'}</dd></div>}
       <div><dt>兵器評分</dt><dd className="ink-stat-number">{v.score.toLocaleString('zh-Hant')}</dd></div>
     </dl>
-    <ul className="ink-weapon-lines">
-      {v.main.map((m) => <li key={m.label}><span>{m.label}</span><b className="ink-stat-number">{m.value}</b></li>)}
+    <ul className="ink-weapon-lines" ref={lines}>
+      {v.main.map((m) => <li key={m.label} className={m.major ? 'is-major' : undefined}><span className="ink-weapon-label">{m.label}</span><b className="ink-weapon-value">{m.value}</b></li>)}
     </ul>
-    {v.affixes.length > 0 && <ul className="ink-weapon-lines is-affix">
-      {v.affixes.map((a) => <li key={a}>{a}</li>)}
+    {v.affixes.length > 0 && <ul className="ink-weapon-lines is-affix" ref={affixes}>
+      {v.affixes.map((a) => a.kind === 'legendary'
+        ? <li key={a.tag} className="is-legendary"><span className="ink-weapon-fx-name">{a.tag}</span><span className="ink-weapon-fx-text">{a.label}{a.value ? `（${a.value}機率）` : ''}</span></li>
+        : <li key={a.kind + a.label} className={`is-${a.kind}${a.off ? ' is-off' : ''}`}>
+            <span className="ink-weapon-label">{a.tag && <i className="ink-weapon-tag">{a.tag}</i>}{a.label}</span>
+            <b className="ink-weapon-value">{a.value}</b>
+          </li>)}
     </ul>}
     <p className="ink-weapon-desc">{v.description}</p>
     </div>
