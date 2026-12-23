@@ -97,3 +97,5 @@ body:has(.ink-unified-battle) .ink-task-dock { visibility: hidden; }
 .ink-spar-boss-screen--unified { padding: 0; }
 .ink-unified-canvas-host > div, .ink-spar-battle-canvas { width: 100%; height: 100%; }
 .ink-spar-battle-canvas { position: relative; overflow: hidden; }
+/* 未解鎖嘅加速／跳過：淡墨字，唔可以撳（2026-12-23） */
+.ink-unified-controls button.is-locked { cursor: default; color: #8d8574; letter-spacing: 0; padding: 6px 8px; opacity: .78; }
