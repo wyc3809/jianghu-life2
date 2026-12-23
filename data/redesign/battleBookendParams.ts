@@ -10,3 +10,7 @@ export const BATTLE_TIP_GAP = 0.1;
 export const BATTLE_VS_MS = 2400;
 /** 世界首領重播同場俠客數（單機用 NPC） */
 export const WORLD_BOSS_ALLY_COUNT = 3;
+/** 戰鬥「加速 ×2」：演武台過咗第幾關先開（2026-12-23 玩家定） */
+export const BATTLE_SPEED_UNLOCK_STAGE = 5;
+/** 戰鬥「跳過」：演武台過咗第幾關先開（2026-12-23 玩家定） */
+export const BATTLE_SKIP_UNLOCK_STAGE = 10;

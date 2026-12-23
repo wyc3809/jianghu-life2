@@ -2,6 +2,11 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { InkBrushBar, clampPct } from './InkBrush';
 import './unifiedBattle.css';
+import { useLifeStore } from '../../store/lifeStore';
+import { battleControls } from '@core/life/battleControls';
+import { BATTLE_SKIP_UNLOCK_STAGE, BATTLE_SPEED_UNLOCK_STAGE } from '@data/redesign/battleBookendParams';
+
+const STAGE_CN: Record<number, string> = { 3: '三', 5: '五', 8: '八', 10: '十', 15: '十五', 20: '二十' };
 
 export interface BattleVitals {
   name: string;
@@ -40,6 +45,10 @@ function HealthRow({ vitals, enemy, boss }: { vitals: BattleVitals; enemy?: bool
 /** 相同血條／操作框架；戰鬥數字由呼叫方供應，唔喺UI計傷害。 */
 export function InkUnifiedBattleFrame({ title, round, fast, onSpeed, onSkip, hero, foe, boss, scene, callout, skills, notice, entrance, entering = false, trait }: Props) {
   const rootRef = useRef<HTMLElement>(null);
+  // 加速、跳過按演武台進度解鎖（過第五關加速、過第十關跳過）
+  const canSpeed = useLifeStore((st) => battleControls(st.state).speed);
+  const canSkip = useLifeStore((st) => battleControls(st.state).skip);
+  const controls = { speed: canSpeed, skip: canSkip };
   useEffect(() => {
     const shell = document.querySelector('.scroll-shell');
     const wasInert = shell?.hasAttribute('inert');
@@ -57,8 +66,12 @@ export function InkUnifiedBattleFrame({ title, round, fast, onSpeed, onSkip, her
         <div className="ink-unified-controls">
           <span className="ink-unified-round">第 {round} 回合</span>
           <div>
-            {onSpeed&&<button type="button" disabled={entering} className={fast ? 'is-fast' : ''} aria-pressed={fast} onClick={onSpeed}>加速 ×2</button>}
-            <button type="button" disabled={entering} onClick={onSkip}>跳過 ›</button>
+            {onSpeed&&(controls.speed
+              ? <button type="button" disabled={entering} className={fast ? 'is-fast' : ''} aria-pressed={fast} onClick={onSpeed}>加速 ×2</button>
+              : <button type="button" disabled className="is-locked">{STAGE_CN[BATTLE_SPEED_UNLOCK_STAGE] ?? BATTLE_SPEED_UNLOCK_STAGE}關後加速</button>)}
+            {controls.skip
+              ? <button type="button" disabled={entering} onClick={onSkip}>跳過 ›</button>
+              : <button type="button" disabled className="is-locked">{STAGE_CN[BATTLE_SKIP_UNLOCK_STAGE] ?? BATTLE_SKIP_UNLOCK_STAGE}關後跳過</button>}
           </div>
         </div>
         <div className="ink-unified-vitals" aria-label="雙方氣血比較">

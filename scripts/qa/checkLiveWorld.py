@@ -43,7 +43,7 @@ with sync_playwright() as pw:
  a.get_by_label('對話頻道').select_option('');a.get_by_role('button',name='開紅',exact=True).click() if a.get_by_role('button',name='開紅',exact=True).count() else None
  peer=a.locator('.live-peer').filter(has_text='測試青乙');peer.get_by_role('button',name='交手',exact=True).click();d=a.get_by_role('dialog',name='確認同遊交手');d.wait_for();assert d.evaluate('e=>e.matches("dialog:modal")');a.screenshot(path=str(OUT/'confirm-390.jpg'),type='jpeg',quality=93);d.get_by_role('button',name='確認交手',exact=True).click()
  a.get_by_role('dialog',name='自動交手：同遊交鋒').wait_for(timeout=30000);bp.get_by_role('dialog',name='自動交手：同遊交鋒').wait_for(timeout=30000);a.wait_for_timeout(2500);a.screenshot(path=str(OUT/'battle-390.jpg'),type='jpeg',quality=94);bp.screenshot(path=str(OUT/'battle-peer-390.jpg'),type='jpeg',quality=94)
- assert not a.get_by_role('button',name='加速 ×2',exact=True).count()
+ assert a.get_by_role('button',name='加速 ×2',exact=True).count()  # 2026-12-23：同遊交手同首領交手一樣可加速
  a.get_by_role('dialog',name='自動交手：同遊交鋒').wait_for(state='detached',timeout=60000);bp.get_by_role('dialog',name='自動交手：同遊交鋒').wait_for(state='detached',timeout=60000);bp.get_by_text(re.compile('戰敗保護 [0-9]+秒')).wait_for(timeout=15000);bp.screenshot(path=str(OUT/'protected-390.jpg'),type='jpeg',quality=93)
  for w,h in [(320,568),(430,932)]:
   a.set_viewport_size({'width':w,'height':h});healthy(a);a.screenshot(path=str(OUT/f'lobby-{w}.jpg'),type='jpeg',quality=93)
