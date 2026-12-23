@@ -6,7 +6,7 @@ import { hpScale, scaleReplay } from '@core/life/hpView';
 import { useMemo, type ReactNode } from 'react';
 import type { OnlineBattle } from '@interfaces/online';
 import { battleStars, characterRating, replayHpLeft, strengthTip } from '@core/life/battleCompare';
-import { InkAutoBattle } from './InkAutoBattle';
+import { InkAutoBattleView } from './InkAutoBattleView';
 import { InkBattleFlow, type BattleResultProps } from './InkBattleFlow';
 import type { ResultLine } from './InkBattleBookends';
 
@@ -51,7 +51,7 @@ export default function InkOnlineBattleFlow({ battle, me, reduceMotion, notice, 
         right: { name: replay.foeName, appearance: replay.foeAppearance, rating: ratings.theirs, caption: battle.before[other] != null ? `第 ${battle.before[other]} 名` : undefined },
       }}
       renderBattle={(finish) => (
-        <InkAutoBattle replay={scaleReplay(replay, hpScale(mine), hpScale(theirs))} character={mine} rewardCoins={0} unified reduceMotion={reduceMotion} notice={notice} onDone={finish} />
+        <InkAutoBattleView replay={scaleReplay(replay, hpScale(mine), hpScale(theirs))} rewardCoins={0} reduceMotion={reduceMotion} notice={notice} actorLook={{ sectId: mine?.sectId ?? null, weaponId: mine?.equipment?.weapon ?? null }} onDone={finish} />
       )}
       result={result}
       onDone={onDone}
