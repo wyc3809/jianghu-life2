@@ -21,7 +21,6 @@ import type { GuildSnapshot } from '@interfaces/guild';
 import { useBgmScene } from '../../audio/bgm';
 import { InkBattleFlow } from './InkBattleFlow';
 import { liveWatchReplay, liveWatchResult, liveWatchVs } from './liveBattleResult';
-import { BATTLE_VS_MS } from '@data/redesign/battleBookendParams';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, SECT_ROOM_PREFIX, WILD_SHADOW, WILD_SILVER_MUL, liveRoom, WILD, luckAt } from '@data/redesign/liveRoomParams';
 import {LiveRidge,chooseSeats} from './LiveRidge';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
@@ -42,7 +41,8 @@ import { receiveNews } from '../../online/newsFeed';
 /** 快語：一撳即發（2026-12-16 聊天室體驗） */
 const QUICK_LINES=['抱拳見禮。','久仰大名。','山賊出沒，一起圍剿！','切磋一場如何？','多謝相助。','後會有期。'];
 const clock=(t:number)=>new Date(t).toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false});
-const Battle=lazy(()=>import('./InkAutoBattle').then(m=>({default:m.InkAutoBattle})));
+// 同遊交手同首領交手用同一套戰鬥畫面（季節水墨背景、墨暈入場、加速、跳過；2026-12-23 玩家要求）
+const Battle=lazy(()=>import('./InkAutoBattleView').then(m=>({default:m.InkAutoBattleView})));
 
 const EMPTY_CHAT:LiveMessages & {blockedNames?:Record<string,string>}={messages:[],blocked:[]};
 const banners:Record<string,string>={qiandeng:'courtyard',market:'market',bamboo:'bamboo-practice',road:'mountain-road',inn:'rain-inn',fort:'sect-gate'};
@@ -473,9 +473,9 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
   </InkPersonSheet>}
   {confirm&&<InkModal aria-label="確認同遊交手" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>與{confirm.name}交手？</h3><p>戰敗損失未領所得一成，得勝可取對方損失的一半。同一對手每日限掠奪一次。</p><button type="button" className="ink-btn ink-btn--primary" disabled={pending||!canFight(peerOf(confirm.id)??confirm)} onClick={()=>void run(async()=>{await liveCommand('attack',{target:confirm.id});setConfirm(null);setPeersOpen(false);})}>確認交手</button><button type="button" className="ink-btn" onClick={()=>setConfirm(null)}>再想想</button></div></InkModal>}
   {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><InkBattleFlow key={watch.id}
-    // 同遊有共同開戰時間：對陣頁只用開戰前嘅空檔，唔拖慢同步（第 104 項第一期）
-    vs={{title:'同遊交鋒',durationMs:Math.min(BATTLE_VS_MS,Math.max(0,watch.startedAt-(Date.now()+offset.current))),...liveWatchVs(watch,snapshot)}}
-    renderBattle={finish=><Battle replay={liveWatchReplay(watch,snapshot)} actorLook={watch.look} rewardCoins={0} unified reduceMotion={reduced||motionReduced()} liveClock={{startedAt:watch.startedAt,endsAt:watch.endsAt,offsetMs:offset.current}} notice={<span>同遊交鋒 · 同步演出 · 離開演出不影響戰果</span>} onDone={finish}/>}
+    // 對陣頁同首領交手一樣完整展示；戰果由伺服器定，演出快慢唔影響結果
+    vs={{title:'同遊交鋒',...liveWatchVs(watch,snapshot)}}
+    renderBattle={finish=><Battle replay={liveWatchReplay(watch,snapshot)} actorLook={watch.look} rewardCoins={0} reduceMotion={reduced||motionReduced()} onDone={finish}/>}
     result={liveWatchResult(watch,snapshot?.me.id,snapshot)}
     onDone={closeWatch}/></Suspense>}
  </section>;
