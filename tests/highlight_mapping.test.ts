@@ -115,3 +115,25 @@ describe('武學令結果身份', () => {
     expect(config.rewards[0]!.name).toBe(def.name);
   });
 });
+
+it.each([
+  [9, 1, 9, 0],
+  [10, 0, 9, 3],
+  [14, 0, 13, 3],
+  [6, 0, 5, 0],
+])('breakthrough shows both limits at their own tier and stage %i/%i', (tier, stage, oldTier, oldStage) => {
+  const state = fresh();
+  const c = state.character;
+  Object.assign(c.cultivation, { tier, stage });
+  const before = hpScale({ cultivation: { tier: oldTier, stage: oldStage } });
+  const after = hpScale(c);
+  const cfg = breakthroughHighlight(state, {
+    success: true, lines: [], oldTierName: '前境', newTierName: '新境', minor: stage > 0,
+    hpGain: 10, qiGain: 20, martialGain: 3,
+  });
+  expect(cfg?.rewards[0]?.stats).toEqual([
+    { label: '氣血上限', from: Math.round((c.maxHealth - 10) * before), to: Math.round(c.maxHealth * after) },
+    { label: '內力上限', from: Math.round((c.maxQi - 20) * before), to: Math.round(c.maxQi * after) },
+    { label: '武學', from: c.martial - 3, to: c.martial },
+  ]);
+});
