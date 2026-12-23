@@ -357,7 +357,7 @@ export function InkPlayScreen({ state }: Props) {
     [momentKey],
   );
   const breakthroughFx = useMemo(
-    () => (breakthroughResult && canUseWebGL() ? breakthroughHighlight(state, breakthroughResult, freeJade) : null),
+    () => (breakthroughResult ? breakthroughHighlight(state, breakthroughResult, freeJade) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [breakthroughResult],
   );
@@ -935,14 +935,10 @@ export function InkPlayScreen({ state }: Props) {
         <InkFoeDisposition state={state} combat={combat} onResolve={combatResolveFoe} />
       )}
 
-      {breakthroughResult &&
-        (breakthroughFx ? (
-          <Suspense fallback={null}>
-            <HighlightFxLazy config={breakthroughFx} onDone={clearBreakthroughResult} />
-          </Suspense>
-        ) : (
-          <InkBreakthroughModal result={breakthroughResult} onClose={clearBreakthroughResult} />
-        ))}
+      {breakthroughResult && (
+        <InkBreakthroughModal result={breakthroughResult} stats={breakthroughFx?.rewards[0]?.stats}
+          onClose={clearBreakthroughResult} />
+      )}
 
       {/* 習得演出先於本次結果；寶箱仍先於換裝詢問。 */}
       {headMoment &&
