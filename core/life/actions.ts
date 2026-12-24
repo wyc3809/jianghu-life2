@@ -20,7 +20,8 @@ import {
 } from './flavor';
 import { startCombat } from './combat';
 import { getSkillDef } from '@data/skills/catalog';
-import { teachSectArtForStanding, tryGainSectStanding } from './sectStanding';
+import { gainSectContribution, sectTrialBlockReason, startSectTrial, teachSectArtForStanding } from './sectStanding';
+import { SECT_CONTRIB, SECT_DONATE_SILVER_BASE } from '@data/redesign/sectParams';
 import { defaultNature, meetsNatureGate, natureGateHint } from './nature';
 import { ensureMasterBond } from './bonds';
 import { rollRandomFragment } from './manualFragments';
@@ -51,6 +52,7 @@ export type PracticeActionId =
   | 'sect_meditate'
   | 'sect_namecard'
   | 'sect_politics'
+  | 'sect_trial'
   | 'sect_leave'
   | 'seek_child'
   | 'designate_heir';
@@ -88,7 +90,8 @@ export const SECT_INNER_ACTIONS: PracticeAction[] = [
   { id: 'sect_meditate', label: '靜室修煉', hint: '門中心法，閉目調息' },
   { id: 'sect_namecard', label: '名帖往來', hint: '接待外派，交好或交惡' },
   { id: 'sect_politics', label: '山門站隊', hint: '門中風波，選邊或調解' },
-  { id: 'sect_donate', label: '捐獻山門', hint: '費銀隨地位升，必得晉升；每日一次' },
+  { id: 'sect_donate', label: '捐獻山門', hint: '費銀隨地位升，換門派貢獻；每日一次' },
+  { id: 'sect_trial', label: '晉升考核', hint: '貢獻與境界足夠時挑戰門中長輩，得勝即晉升' },
 ];
 
 export { SECT_DEFS, ART_DEFS };
@@ -105,7 +108,7 @@ export function fineForgeCost(state: LifeGameState): number {
 
 /** 捐獻山門費用：基數 × (地位＋1) */
 export function sectDonateCost(c: LifeGameState['character']): number {
-  return TEST_SILVER_SINKS.sectDonateBase * ((c.sectStanding ?? 0) + 1);
+  return SECT_DONATE_SILVER_BASE * ((c.sectStanding ?? 0) + 1);
 }
 
 function clamp(n: number, min: number, max: number): number {
@@ -265,7 +268,7 @@ export function applyPracticeOutcome(
       c.reputation += 1;
       c.martial += 1;
       logs.push(`你完成${state.sects[c.sectId].name}差事，得銀 ${meritPay} 兩。`);
-      const stand = tryGainSectStanding(state, 0.28);
+      const stand = gainSectContribution(state, SECT_CONTRIB.duty);
       if (stand) logs.push(stand);
       break;
     }
@@ -282,7 +285,7 @@ export function applyPracticeOutcome(
       const adv = tryAdvanceRandomSkill(state, 'practice');
       if (adv) logs.push(adv);
       else if (!teach) logs.push('你似懂非懂，回去還得再練。');
-      const stand = tryGainSectStanding(state, 0.22);
+      const stand = gainSectContribution(state, SECT_CONTRIB.askElder);
       if (stand) logs.push(stand);
       break;
     }
@@ -317,7 +320,7 @@ export function applyPracticeOutcome(
         const adv = tryAdvanceRandomSkill(state, 'combat');
         if (adv) logs.push(adv);
       }
-      const stand = tryGainSectStanding(state, 0.2);
+      const stand = gainSectContribution(state, SECT_CONTRIB.guard);
       if (stand) logs.push(stand);
       break;
     }
@@ -348,7 +351,7 @@ export function applyPracticeOutcome(
         const adv = tryAdvanceRandomSkill(state, 'practice');
         if (adv) logs.push(adv);
       }
-      const stand = tryGainSectStanding(state, 0.18);
+      const stand = gainSectContribution(state, SECT_CONTRIB.meditate);
       if (stand) logs.push(stand);
       break;
     }
@@ -360,7 +363,7 @@ export function applyPracticeOutcome(
       c.money = Math.max(0, c.money - 3);
       c.reputation += 1;
       logs.push('你持帖接待外派使者，茶過三巡，山門人情略增。');
-      const stand = tryGainSectStanding(state, 0.24);
+      const stand = gainSectContribution(state, SECT_CONTRIB.namecard);
       if (stand) logs.push(stand);
       if (rng.chance(0.2)) {
         c.flags.master_bond = Math.min(100, (Number(c.flags.master_bond ?? 0) || 0) + 4);
@@ -377,7 +380,7 @@ export function applyPracticeOutcome(
         c.reputation += 2;
         c.flags.sect_politics_elder = true;
         logs.push('你站定長老一邊，門中風波暫歇，人情偏向你。');
-        const stand = tryGainSectStanding(state, 0.35);
+        const stand = gainSectContribution(state, SECT_CONTRIB.politics);
         if (stand) logs.push(stand);
       } else if (rng.chance(0.5)) {
         c.flags.sect_rival_anger = true;
@@ -387,6 +390,10 @@ export function applyPracticeOutcome(
         c.reputation += 1;
         logs.push('你兩頭勸和，風波未起，卻也無功無過。');
       }
+      break;
+    }
+    case 'sect_trial': {
+      logs.push(...startSectTrial(state));
       break;
     }
     case 'sect_leave': {
@@ -563,13 +570,10 @@ export function applyPracticeOutcome(
         logs.push(`捐獻要${cost}兩，你錢袋不夠。`);
         break;
       }
-      const stand = tryGainSectStanding(state, 100);
-      if (!stand) {
-        logs.push('你在門中已位極人臣，捐獻只換得一聲多謝。');
-        break;
-      }
+      // 2026-12-24：捐獻唔再直接升級，只換門派貢獻
       c.money -= cost;
-      logs.push(`你捐出${cost}兩修繕山門。`, stand);
+      const stand = gainSectContribution(state, SECT_CONTRIB.donate);
+      logs.push(`你捐出${cost}兩修繕山門。`, ...(stand ? [stand] : []));
       break;
     }
     case 'seek_child': {
@@ -627,6 +631,10 @@ export function practiceBlockReason(state: LifeGameState, actionId: PracticeActi
   if (actionId.startsWith('sect_') && (!c.sectId || (actionId !== 'sect_leave' && !state.sects[c.sectId]))) return '你尚未拜入有效門派。';
   if (actionId === 'sect_donate') {
     if ((c.sectStanding ?? 0) >= MAX_SECT_STANDING) return '你在門中已位極人臣，無須再捐。';
+  }
+  if (actionId === 'sect_trial') {
+    const why = sectTrialBlockReason(state);
+    if (why) return why;
     const fee=sectDonateCost(c);if(c.money<fee)return `捐獻要${fee}兩，尚欠${fee-c.money}兩。`;
   }
   if (actionId === 'study_art' && !ART_DEFS.some(a=>a.id===opts?.artId)) return '你尚未選定要修習的雅藝。';

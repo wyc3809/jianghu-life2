@@ -11,7 +11,7 @@ import {
 } from '../core/life/cultivation';
 import { REALM_STAGE_COUNT } from '../data/redesign/cultivationPacing';
 import { createNewLife, migrateLifeState } from '../core/life/gameState';
-import { tryGainSectStanding } from '../core/life/sectStanding';
+import { promoteSect } from '../core/life/sectStanding';
 import { ACHIEVEMENT_RULES } from '../core/life/achievements';
 import { MAX_SECT_STANDING, SECT_RANKS, sectStandingName } from '../data/content/packs';
 import type { LifeGameState } from '../interfaces/lifeEngine';
@@ -67,7 +67,7 @@ describe('ladder v2: sect ranks', () => {
     const state = fresh(13);
     state.character.sectId = 'sect_qingyun';
     state.character.sectStanding = 0;
-    for (let i = 0; i < 200; i++) tryGainSectStanding(state, 1);
+    for (let i = 0; i < 200; i++) promoteSect(state);
     expect(state.character.sectStanding).toBe(7);
   });
 });

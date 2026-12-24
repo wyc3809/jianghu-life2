@@ -1,4 +1,5 @@
 /** 交手、論劍及多人共用的整門連招、換門、調息及回內規則。 */
+import { sectArtMult } from './sectArtBonus';
 import type { LifeCharacter, CombatFighterState } from '@interfaces/lifeEngine';
 import { BASIC_STRIKE, REST_QI_MOVE, getSkillDef, sumInternalPassives, type CombatMoveDef } from '@data/skills/catalog';
 import { artVolumeMoves } from '@data/skills/volumes';
@@ -20,7 +21,7 @@ export interface MartialTurnPlan { kind: 'art' | 'meditate' | 'basic'; cost: num
 export function internalQiRegen(c: LifeCharacter): { flat: number; percent: number } {
   const id = supportMartialSlots(c).internal;
   const percent = id ? INTERNAL_PERCENT_REGEN[id] ?? 0 : 0;
-  const scale = id ? rankPowerMult(c.skillRanks[id] ?? 0) * (1 + (c.manualStars?.[id] ?? 0) * MANUAL_STAR_BONUS) : 1;
+  const scale = id ? rankPowerMult(c.skillRanks[id] ?? 0) * (1 + (c.manualStars?.[id] ?? 0) * MANUAL_STAR_BONUS) * sectArtMult(c, id) : 1;
   return { flat: percent ? 0 : sumInternalPassives(equippedMartialArts(c), c.skillRanks, c.manualStars).qiRegen ?? 0, percent: percent * scale };
 }
 
@@ -61,7 +62,7 @@ export function resolveMartialTurn(actor: CombatFighterState, target: CombatFigh
     const def = item.skillId ? getSkillDef(item.skillId) : undefined;
     const weapon = c.equipment.weapon ? getGearDef(c.equipment.weapon) : undefined;
     const synergy = def?.weaponKind ? weaponSynergyForLoadout(weapon?.weaponKind, def.weaponKind, 0) : { power: 1, hit: 0 };
-    lines.push(...resolveStrike(actor, target, item.move, rng, (item.skillId ? rankPowerMult(c.skillRanks[item.skillId] ?? 0) : 1) * synergy.power, synergy.hit));
+    lines.push(...resolveStrike(actor, target, item.move, rng, (item.skillId ? rankPowerMult(c.skillRanks[item.skillId] ?? 0) * sectArtMult(c, item.skillId) : 1) * synergy.power, synergy.hit));
     if (target.hp < before) lines.push(...applyGearSpecialOnHit(actor, target, rng));
     if (actor.hp <= 0) lines.push(...tryGearRevive(actor));
     if (target.hp <= 0) lines.push(...tryGearRevive(target));

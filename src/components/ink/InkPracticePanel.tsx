@@ -27,7 +27,7 @@ function actionHint(act: PracticeAction, state: LifeGameState): string {
   const blocked=practiceBlockReason(state,act.id);
   if(blocked)return blocked;
   if (act.id === 'sect_donate') {
-    return `費銀${sectDonateCost(c)}兩，必得晉升；每日一次`;
+    return `費銀${sectDonateCost(c)}兩，門派貢獻＋20；每日一次`;
   }
   const focused = act.id === 'train_martial' ? martialSlots(c).find((id) => id !== null)
     : act.id === 'train_internal' ? supportMartialSlots(c).internal
@@ -100,7 +100,7 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
   ) : (
     <>
       <p className="ink-note">今日門務餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect} 次</p>
-      <p className="ink-note">完成門派差事、比武或靜修可提升門派地位，逐步解鎖四套門派武學。</p>
+      <p className="ink-note">門務、比武、捐獻可累積門派貢獻；貢獻與境界足夠，即可挑戰晉升考核，得勝後晉升並獲本派武學卷。</p>
       <ul className="ink-skill-list ink-sect-progress">
         {describeSectProgress(state).map((line) => (
           <li key={line}>{line}</li>

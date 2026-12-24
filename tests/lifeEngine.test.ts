@@ -841,7 +841,7 @@ describe('life event engine', () => {
 
   it('joining sect teaches standing-0 art and standing can unlock more', async () => {
     const { performPracticeAction } = await import('../core/life/actions');
-    const { tryGainSectStanding } = await import('../core/life/sectStanding');
+    const { promoteSect } = await import('../core/life/sectStanding');
     const { artForStanding } = await import('../data/content/packs');
     initRng(8);
     const state = createNewLife(8);
@@ -861,7 +861,7 @@ describe('life event engine', () => {
     expect(state.character.sectStanding).toBe(0);
     // force standing ups
     for (let i = 0; i < 20 && (state.character.sectStanding ?? 0) < 3; i++) {
-      tryGainSectStanding(state, 1);
+      promoteSect(state);
     }
     expect(state.character.sectStanding).toBe(3);
     expect(state.character.skills).toContain(artForStanding('sect_qingyun', 3)!);

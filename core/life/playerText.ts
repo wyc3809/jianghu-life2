@@ -237,14 +237,14 @@ export function sanitizePlayerLines(lines: string[]): string[] {
 
 /** 行首即為消長芯片（不含敘事前綴） */
 export function isStatDeltaLine(line: string): boolean {
-  return /^(銀兩|淬鐵|淬鍊|氣血上限|氣血|名望|威望|武學|書頁|內息|內力上限|內力|裝備|新武學·|武功＋|成就·|心性|天下|疲勞|閱事|膽識|悟性|魅力|根骨|福緣|人情|記下|獲得|後續|傷勢|餘波|屬性|掉落|毒性|氣血受損|修為|[俠邪狂惡][+\-＋－↑↓]+)/.test(
+  return /^(銀兩|淬鐵|淬鍊|門派貢獻|氣血上限|氣血|名望|威望|武學|書頁|內息|內力上限|內力|裝備|新武學·|武功＋|成就·|心性|天下|疲勞|閱事|膽識|悟性|魅力|根骨|福緣|人情|記下|獲得|後續|傷勢|餘波|屬性|掉落|毒性|氣血受損|修為|[俠邪狂惡][+\-＋－↑↓]+)/.test(
     line.trim(),
   );
 }
 
 /** 句中嵌著的數值消長，如「內息 +16」「氣血上限＋8（現 300）」 */
 const EMBEDDED_STAT_CLAUSE =
-  /(銀兩|淬鐵|氣血上限|氣血|名望|武學|書頁|內息|內力上限|內力)\s*([＋+\-－])\s*(\d+)(?:\s*（現\s*\d+）)?/g;
+  /(銀兩|淬鐵|門派貢獻|氣血上限|氣血|名望|武學|書頁|內息|內力上限|內力)\s*([＋+\-－])\s*(\d+)(?:\s*（現\s*\d+）)?/g;
 
 function normalizeDeltaChip(label: string, sign: string, amount: string): string {
   const n = Number(amount);
