@@ -127,6 +127,8 @@ function emptyCombatAgg(): AggregatedGearCombat {
     pierce: 0,
     lifesteal: 0,
     bleedChance: 0,
+    critRate: 0,
+    combo: 0,
   };
 }
 
@@ -140,6 +142,9 @@ function addCombat(
   if (bonus.hitBonus) acc.hitBonus += bonus.hitBonus;
   if (bonus.evasion) acc.evasion += bonus.evasion;
   if (bonus.reflect) acc.reflect += bonus.reflect;
+  // 頭飾暴擊、鞋具連擊：任何部位都計（2026-12-24 每部位一個主要作用）
+  if (bonus.critRate) acc.critRate += bonus.critRate;
+  if (bonus.combo) acc.combo += bonus.combo;
   if (!weaponOnly || isWeapon) {
     if (bonus.pierce) acc.pierce += bonus.pierce;
     if (bonus.lifesteal) acc.lifesteal += bonus.lifesteal;
@@ -252,8 +257,8 @@ export function previewEquipDelta(c: LifeCharacter, gearId: string): EquipPrevie
   const attackDelta = attackAfter - attackBefore;
   const defenseDelta = defenseAfter - defenseBefore;
   const bits: string[] = [];
-  if (attackDelta) bits.push(`威${attackDelta > 0 ? '＋' : ''}${attackDelta}`);
-  if (defenseDelta) bits.push(`禦${defenseDelta > 0 ? '＋' : ''}${defenseDelta}`);
+  if (attackDelta) bits.push(`攻擊${attackDelta > 0 ? '＋' : ''}${attackDelta}`);
+  if (defenseDelta) bits.push(`防禦${defenseDelta > 0 ? '＋' : ''}${defenseDelta}`);
   bits.push(`戰意${powerDelta > 0 ? '＋' : ''}${powerDelta}`);
   return {
     gearId,

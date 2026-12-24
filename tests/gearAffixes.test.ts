@@ -12,7 +12,7 @@ describe('Diablo-style gear affixes', () => {
   it('splits base stats and named magic affixes', () => {
     const sword = getGearDef('old-sword')!;
     const lines = listGearAffixes(sword);
-    expect(lines.some((l) => l.tier === 'base' && l.text.includes('威＋'))).toBe(true);
+    expect(lines.some((l) => l.tier === 'base' && l.text.includes('攻擊＋'))).toBe(true);
     expect(lines.some((l) => l.tier === 'magic' && l.name === '準心')).toBe(true);
     expect(RARITY_SHORT[sword.rarity]).toBe('凡');
   });

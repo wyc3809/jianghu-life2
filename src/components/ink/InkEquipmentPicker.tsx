@@ -38,6 +38,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const changed = valid && selectedId !== currentId;
   const preview = valid ? previewEquipDelta(c, selectedId!) : null;
   const rows = equipmentStatRows(current, selected, hpScale(c), c);
+  const powerPct = preview && preview.powerBefore > 0 ? ((preview.powerAfter - preview.powerBefore) / preview.powerBefore) * 100 : 0;
   const comparison = useRef<HTMLTableSectionElement>(null);
   useLayoutEffect(() => {
     const changedValues = comparison.current?.querySelectorAll('[data-changed]');
@@ -113,6 +114,6 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
       if (gate.current || busy || !changed || !selectedId || !c.gear.includes(selectedId) || getGearDef(selectedId)?.slot !== slot) return;
       gate.current = true;
       if(onEquip(selectedId))onClose();else {gate.current=false;setError('未能更換裝備，請於交手結束後重試。');}
-    }}>{selectedId === currentId && valid ? '目前已裝備' : '換上'}</button>
+    }}>{selectedId === currentId && valid ? '目前已裝備' : <>換上{changed && preview && <span className="ink-equipment-power-delta" data-direction={powerPct > 0 ? 'up' : powerPct < 0 ? 'down' : 'same'}>戰力 {powerPct > 0 ? '+' : powerPct < 0 ? '−' : '±'}{Math.abs(powerPct) >= 10 ? Math.round(Math.abs(powerPct)) : Math.abs(powerPct).toFixed(1)}%</span>}</>}</button>
   </InkPersonSheet>;
 }

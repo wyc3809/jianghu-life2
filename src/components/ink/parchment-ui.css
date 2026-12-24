@@ -632,3 +632,7 @@ body .ink-weapon-stars i.is-new { display:inline-block; animation:ink-star-stamp
 @media (prefers-reduced-motion: reduce) {
   body .ink-weapon-head h3.ink-weapon-name, body .ink-weapon-lines li.is-flash, body .ink-weapon-lines li.is-flash > span + span, body .ink-weapon-stars i.is-new { animation:none; }
 }
+/* 換裝戰力升跌（2026-12-24）：併入「換上」掣，唔加高彈窗 */
+body .ink-equipment-power-delta { margin-left:10px; font:700 18px/1 var(--game-ui-font); font-variant-numeric:tabular-nums; vertical-align:middle; }
+body .ink-equipment-power-delta[data-direction='up'] { color:#ffe9a8; }
+body .ink-equipment-power-delta[data-direction='down'] { color:#fff8ec; opacity:.85; }

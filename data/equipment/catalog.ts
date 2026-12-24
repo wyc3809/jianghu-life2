@@ -39,6 +39,10 @@ export interface GearCombatBonus {
   pierce?: number;
   lifesteal?: number;
   bleedChance?: number;
+  /** 暴擊率（頭飾主數值；2026-12-24） */
+  critRate?: number;
+  /** 連擊率：每擊多出半招（鞋具主數值；2026-12-24） */
+  combo?: number;
 }
 
 export type GearSpecialEffectKind = 'burst' | 'stun_proc' | 'revive';
@@ -100,8 +104,7 @@ export const GEAR_CATALOG: GearDef[] = [
     name: '青布衣',
     slot: 'armor',
     rarity: 'common',
-    defense: 2,
-    combat: { evasion: 0.01 },
+    defense: 4,
     description: '離家時母親縫好的衣裳。',
   },
   {
@@ -132,8 +135,7 @@ export const GEAR_CATALOG: GearDef[] = [
     name: '雁紋護腕',
     slot: 'accessory',
     rarity: 'rare',
-    defense: 3,
-    maxQiBonus: 15,
+    maxQiBonus: 28,
     combat: { hitBonus: 0.03 },
     keepsake: true,
     description: '柳靜姝繡的一隻雁，跟著你從千燈走到雁門，又走了回來。',
@@ -153,9 +155,8 @@ export const GEAR_CATALOG: GearDef[] = [
     name: '踏雲靴',
     slot: 'accessory',
     rarity: 'rare',
-    defense: 4,
-    maxQiBonus: 15,
-    combat: { evasion: 0.05 },
+    maxQiBonus: 28,
+    combat: { hitBonus: 0.03, evasion: 0.02 },
     description: '步履輕捷，似可踏雲。',
   },
   {
@@ -164,20 +165,20 @@ export const GEAR_CATALOG: GearDef[] = [
     slot: 'accessory',
     rarity: 'rare',
     martialBonus: 5,
-    maxQiBonus: 25,
-    combat: { hitBonus: 0.04 },
+    maxQiBonus: 28,
+    combat: { hitBonus: 0.03 },
     description: '門中信物，內息更穩。',
   },
   // ── 2026-11-28 新部位：頭飾、披風、鞋具（凡至珍；絕以上只可打造） ──
-  { id: 'bamboo-hat', name: '竹笠', slot: 'head', rarity: 'common', maxQiBonus: 5, combat: { hitBonus: 0.01 }, description: '擋得風雨，也遮得幾分行藏。' },
-  { id: 'green-gauze-hood', name: '青紗頭巾', slot: 'head', rarity: 'fine', maxQiBonus: 10, combat: { hitBonus: 0.02 }, description: '束髮輕便，出手時視線不受遮擋。' },
-  { id: 'jade-hair-crown', name: '束髮玉冠', slot: 'head', rarity: 'rare', maxQiBonus: 18, martialBonus: 3, combat: { hitBonus: 0.03 }, description: '玉冠端正，運氣時心神愈定。' },
-  { id: 'hemp-cloak', name: '麻布披風', slot: 'cloak', rarity: 'common', defense: 1, maxHpBonus: 10, description: '粗麻縫成，夜宿荒郊時可當被褥。' },
-  { id: 'felt-mantle', name: '青氈斗篷', slot: 'cloak', rarity: 'fine', defense: 4, maxHpBonus: 20, description: '氈面厚實，寒風與流矢都擋去幾分。' },
-  { id: 'dark-feather-cloak', name: '玄羽大氅', slot: 'cloak', rarity: 'rare', defense: 6, maxHpBonus: 35, combat: { reflect: 0.02 }, description: '羽毛層疊，刀鋒掠過時每每滑開。' },
-  { id: 'straw-sandals', name: '草鞋', slot: 'feet', rarity: 'common', combat: { evasion: 0.01 }, description: '腳底透氣，走慣了倒也輕快。' },
-  { id: 'cloth-boots', name: '布靴', slot: 'feet', rarity: 'fine', defense: 1, combat: { evasion: 0.02 }, description: '千層底納得結實，奔走百里不磨腳。' },
-  { id: 'swift-boots', name: '快靴', slot: 'feet', rarity: 'rare', defense: 2, combat: { evasion: 0.03, hitBonus: 0.01 }, description: '鹿皮軟底，落地無聲，身法更見靈動。' },
+  { id: 'bamboo-hat', name: '竹笠', slot: 'head', rarity: 'common', maxQiBonus: 5, combat: { critRate: 0.02 }, description: '擋得風雨，也遮得幾分行藏。' },
+  { id: 'green-gauze-hood', name: '青紗頭巾', slot: 'head', rarity: 'fine', maxQiBonus: 10, combat: { critRate: 0.03 }, description: '束髮輕便，出手時視線不受遮擋。' },
+  { id: 'jade-hair-crown', name: '束髮玉冠', slot: 'head', rarity: 'rare', maxQiBonus: 18, martialBonus: 3, combat: { critRate: 0.045 }, description: '玉冠端正，運氣時心神愈定。' },
+  { id: 'hemp-cloak', name: '麻布披風', slot: 'cloak', rarity: 'common', maxHpBonus: 10, combat: { evasion: 0.02 }, description: '粗麻縫成，夜宿荒郊時可當被褥。' },
+  { id: 'felt-mantle', name: '青氈斗篷', slot: 'cloak', rarity: 'fine', maxHpBonus: 20, combat: { evasion: 0.03 }, description: '氈面厚實，寒風與流矢都擋去幾分。' },
+  { id: 'dark-feather-cloak', name: '玄羽大氅', slot: 'cloak', rarity: 'rare', maxHpBonus: 35, combat: { evasion: 0.045, reflect: 0.02 }, description: '羽毛層疊，刀鋒掠過時每每滑開。' },
+  { id: 'straw-sandals', name: '草鞋', slot: 'feet', rarity: 'common', combat: { combo: 0.02 }, description: '腳底透氣，走慣了倒也輕快。' },
+  { id: 'cloth-boots', name: '布靴', slot: 'feet', rarity: 'fine', defense: 1, combat: { combo: 0.03 }, description: '千層底納得結實，奔走百里不磨腳。' },
+  { id: 'swift-boots', name: '快靴', slot: 'feet', rarity: 'rare', defense: 2, combat: { combo: 0.045, hitBonus: 0.01 }, description: '鹿皮軟底，落地無聲，身法更見靈動。' },
   {
     id: 'inkrain-sword',
     name: '墨雨劍',
@@ -344,7 +345,7 @@ export const GEAR_CATALOG: GearDef[] = [
     name: '驚雷戰甲',
     slot: 'armor',
     rarity: 'mythic',
-    defense: 26,
+    defense: 32,
     maxHpBonus: 70,
     maxQiBonus: 20,
     combat: { reflect: 0.06 },
@@ -361,7 +362,7 @@ export const GEAR_CATALOG: GearDef[] = [
     name: '金絲軟甲',
     slot: 'armor',
     rarity: 'divine',
-    defense: 36,
+    defense: 46,
     maxHpBonus: 100,
     maxQiBonus: 30,
     combat: { reflect: 0.08, evasion: 0.03 },
@@ -380,8 +381,7 @@ export const GEAR_CATALOG: GearDef[] = [
     rarity: 'divine',
     martialBonus: 15,
     maxQiBonus: 80,
-    defense: 8,
-    combat: { hitBonus: 0.08, evasion: 0.04 },
+    combat: { hitBonus: 0.07 },
     special: {
       kind: 'burst',
       name: '寒月奪魄',
@@ -518,10 +518,10 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 /** 披掛基礎一行（威／禦／氣血／內息／武學） */
 export function formatGearStatLine(def: GearDef): string {
   const parts: string[] = [];
-  if (def.attack) parts.push(`威＋${def.attack}`);
-  if (def.defense) parts.push(`禦＋${def.defense}`);
+  if (def.attack) parts.push(`攻擊＋${def.attack}`);
+  if (def.defense) parts.push(`防禦＋${def.defense}`);
   if (def.maxHpBonus) parts.push(`氣血＋${def.maxHpBonus}`);
-  if (def.maxQiBonus) parts.push(`內息＋${def.maxQiBonus}`);
+  if (def.maxQiBonus) parts.push(`內力＋${def.maxQiBonus}`);
   if (def.martialBonus) parts.push(`武學＋${def.martialBonus}`);
   return parts.join(' · ');
 }
@@ -531,12 +531,14 @@ export function formatGearCombatLine(def: GearDef): string {
   const c = def.combat;
   if (!c) return '';
   const parts: string[] = [];
-  if (c.hitBonus) parts.push(`準＋${pct(c.hitBonus)}`);
-  if (c.evasion) parts.push(`身法＋${pct(c.evasion)}`);
-  if (c.reflect) parts.push(`反震${pct(c.reflect)}`);
-  if (c.pierce) parts.push(`破甲${pct(c.pierce)}`);
-  if (c.lifesteal) parts.push(`吸敵氣血${pct(c.lifesteal)}`);
-  if (c.bleedChance) parts.push(`見血${pct(c.bleedChance)}`);
+  if (c.critRate) parts.push(`暴擊＋${pct(c.critRate)}`);
+  if (c.combo) parts.push(`連擊＋${pct(c.combo)}`);
+  if (c.hitBonus) parts.push(`命中＋${pct(c.hitBonus)}`);
+  if (c.evasion) parts.push(`閃避＋${pct(c.evasion)}`);
+  if (c.reflect) parts.push(`反震＋${pct(c.reflect)}`);
+  if (c.pierce) parts.push(`破甲＋${pct(c.pierce)}`);
+  if (c.lifesteal) parts.push(`吸血＋${pct(c.lifesteal)}`);
+  if (c.bleedChance) parts.push(`出血＋${pct(c.bleedChance)}`);
   return parts.length ? `特效：${parts.join('、')}` : '';
 }
 

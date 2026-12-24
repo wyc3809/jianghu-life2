@@ -92,7 +92,7 @@ export interface SparHeroBreakdown {
   scale: number;
   hp: { fromHealth: number; fromMartial: number };
   atk: { base: number; fromMartial: number; fromWeapon: number };
-  crit: { base: number; fromDanShi: number; fromWuXing: number; fromWeapon: number; cap: number };
+  crit: { base: number; fromDanShi: number; fromWuXing: number; fromWeapon: number; fromGear: number; cap: number };
   lifesteal: { fromSkills: number; fromGear: number; cap: number; skillNames: string[] };
   /** 回血武學（有先會擊倒回血） */
   heal: { skillNames: string[]; onKill: number };
@@ -106,7 +106,10 @@ export interface SparHeroBreakdown {
 const CRIT_BASE = 0.1;
 const CRIT_CAP = 0.45;
 const LIFESTEAL_CAP = 0.25;
-const GUARD_CAP = 0.6;
+/** 減傷上限（2026-12-24：由 0.6 改 0.75，配合新公式唔再咁易頂到） */
+const GUARD_CAP = 0.75;
+/** 減傷＝防禦 ÷ (防禦 ＋ 呢個數)：防禦 14 約 19%，46 約 43%，80 約 57% */
+export const GUARD_DEFENSE_K = 60;
 
 export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const c = state.character;
@@ -125,6 +128,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     fromDanShi: (c.attributes.danShi ?? 0) * 0.003,
     fromWuXing: (c.attributes.wuXing ?? 0) * 0.001,
     fromWeapon: weapon.critRate,
+    fromGear: gearFx.critRate,
     cap: CRIT_CAP,
   };
   // 無回血技唔會自動回血：吸血只計已學武學招式＋裝備詞條；過關回血要有回血招式
@@ -147,11 +151,12 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     skillNames: stealSkills,
   };
   const heal = { skillNames: healSkills, onKill: healSkills.length ? SPAR_KILL_HEAL : 0 };
-  const guard = { fromArmor: 1 - (1 - Math.min(GUARD_CAP, gear.defense * 0.012)) * (100 / (100 + (passive.defense ?? 0))), cap: GUARD_CAP };
+  const def = Math.max(0, gear.defense);
+  const guard = { fromArmor: 1 - (1 - def / (def + GUARD_DEFENSE_K)) * (100 / (100 + (passive.defense ?? 0))), cap: GUARD_CAP };
   const stats: SparHeroStats = {
     maxHp: Math.max(1, Math.round(c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0))),
     atk: Math.round((atk.base + atk.fromMartial + atk.fromWeapon) * scale),
-    critRate: Math.min(CRIT_CAP, crit.base + crit.fromDanShi + crit.fromWuXing + crit.fromWeapon),
+    critRate: Math.min(CRIT_CAP, crit.base + crit.fromDanShi + crit.fromWuXing + crit.fromWeapon + crit.fromGear),
     critMul: 1.85 + weapon.critDamage,
     lifesteal: Math.min(LIFESTEAL_CAP, lifesteal.fromSkills + lifesteal.fromGear),
     killHeal: heal.onKill,
@@ -161,7 +166,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     gearLifesteal: gearFx.lifesteal,
     weaponAtk: Math.round(atk.fromWeapon * scale),
     weaponSpread: weapon.spread,
-    comboChance: weapon.combo,
+    comboChance: weapon.combo + gearFx.combo,
     gearBleedChance: gearFx.bleedChance,
   };
   return { stats, tier, scale, hp, atk, crit, lifesteal, heal, guard, martial, gearAttack: gear.attack, gearDefense: gear.defense };
