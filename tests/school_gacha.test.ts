@@ -97,10 +97,11 @@ describe('六流派小卡池與舊收藏相容', () => {
     expect(selectSchoolGachaPool(m, 'jianghu', schoolGachaPools('zhenben')[0]!.id)).toBe(false);
     expect(selectSchoolGachaPool(m, 'jianghu', 'missing')).toBe(false);
     expect(JSON.stringify(m)).toBe(snapshot);
-    m.jade = { free: 600, paidTest: 0 };
+    // 2026-12-24：珍本池可用免費玉石，玉石唔夠先抽唔到
+    m.jade = { free: 30, paidTest: 0 };
     const selection = activeSchoolGachaPool(m, 'jianghu').id;
     expect(pull(m, 'zhenben', 1)).toBeNull();
-    expect(m.jade.free).toBe(600);
+    expect(m.jade.free).toBe(30);
     expect(activeSchoolGachaPool(m, 'jianghu').id).toBe(selection);
   });
   it('test_school_wish_lists_match_preview_and_currency_restrictions', () => {

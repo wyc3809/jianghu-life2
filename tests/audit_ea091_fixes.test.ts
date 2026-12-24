@@ -76,22 +76,12 @@ describe('審計 A1：事件開打判定', () => {
 
 describe('審計 A2：測試付費玉石每日一次', () => {
   const noon = Date.UTC(2026, 9, 25, 4); // 香港 12:00
-  it('test_test_jade_second_claim_same_day_gives_nothing', () => {
+  it('test_test_jade_grant_停派_領取冇嘢', () => {
+    // 2026-12-24 平衡檢視：玩家定即刻停派每日測試額度
     const m = emptyAncestry();
-    expect(grantTestPaidJade(m, noon)).toBe(TEST_PAID_JADE_GRANT);
-    expect(grantTestPaidJade(m, noon + 3600_000)).toBe(0);
-    expect(m.jade!.paidTest).toBe(TEST_PAID_JADE_GRANT);
-    expect(testPaidJadeClaimedToday(m, noon)).toBe(true);
-  });
-
-  it('test_test_jade_resets_at_4am_hong_kong', () => {
-    const m = emptyAncestry();
-    grantTestPaidJade(m, noon);
-    const before4am = Date.UTC(2026, 9, 25, 19, 59); // 香港 26 日 03:59
-    const after4am = Date.UTC(2026, 9, 25, 20, 1); // 香港 26 日 04:01
-    expect(grantTestPaidJade(m, before4am)).toBe(0);
-    expect(grantTestPaidJade(m, after4am)).toBe(TEST_PAID_JADE_GRANT);
-    expect(m.jade!.paidTest).toBe(TEST_PAID_JADE_GRANT * 2);
+    expect(grantTestPaidJade(m, noon)).toBe(0);
+    expect(m.jade?.paidTest ?? 0).toBe(0);
+    expect(testPaidJadeClaimedToday(m, noon)).toBe(false);
   });
 
   it('test_test_jade_daily_amount_is_one_ten_pull', () => {

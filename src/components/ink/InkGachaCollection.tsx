@@ -4,7 +4,8 @@ import { getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
 import { VOLUME_COUNT, hasVolumes, volumeLabel } from '@data/skills/volumes';
 import { MANUAL_MAX_STARS, PAGES_PER_DUPLICATE, PAGES_PER_EXCHANGE, TEST_SILVER_SINKS } from '@data/redesign/testParams';
 import { SCHOOLS, primarySchoolOfSkill, type SchoolId } from '@data/redesign/schools';
-import { FREE_POOL, manualUpgradeCost, silverPagesLeft } from '@core/life/gacha';
+import { FREE_POOL, manualUpgradeCost, manualUpgradeSilver, pageIronLeft, silverPagesLeft } from '@core/life/gacha';
+import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
 import { collectionVolumes } from '@core/life/volumes';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { codexCoverUrl } from '../../fx/highlight/codexAppearance';
@@ -19,6 +20,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
   const meta = useAncestryStore(s => s.meta);
   const exchange = useAncestryStore(s => s.exchangePages);
   const buySilverPages = useAncestryStore(s => s.buySilverPages);
+  const buyPageIron = useAncestryStore(s => s.buyPageIron);
   const upgrade = useAncestryStore(s => s.upgradeManual);
   const pulp = useAncestryStore(s => s.pulpManual);
   const learn = useAncestryStore(s => s.learnManual);
@@ -40,6 +42,9 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
   const silverLeft = silverPagesLeft(meta, Date.now());
   const book = manuals[detail];
   const upgradeCost = manualUpgradeCost(meta, detail);
+  const upgradeSilver = manualUpgradeSilver(meta, detail);
+  const ironLeft = pageIronLeft(meta, Date.now());
+  const money = state.character.money;
   const openExchange = () => { setSwap(''); setVolume(0); setChoosing(false); setReceipt(''); submit.current = false; setSheet('exchange'); };
   const confirmExchange = () => {
     if (submit.current || !canExchange) return;
@@ -71,13 +76,13 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
     {sheet === 'rules' && <GachaSheet title="入藏說明" onClose={() => setSheet(null)}>
       <h4>卷次與收藏</h4><p>外功分七卷，一卷為一招。已獲秘笈保留在收藏中；收藏卷次與目前已學卷次分開顯示。</p>
       <h4>書頁與重複</h4><p>重複秘笈自動轉為 {PAGES_PER_DUPLICATE} 書頁。書頁為通用兌換材料，與人物頁指定武學的殘譜分開計算。舊存檔保留的重複本，可在藏本詳情轉頁。</p>
-      <h4>藏本升階</h4><p>依次消耗100／200／300書頁，每階效果增加10%，最多 {MANUAL_MAX_STARS} 階。實際費用在藏本詳情顯示。</p>
+      <h4>藏本升階</h4><p>依次消耗{MANUAL_STAR_PAGE_COSTS.join('／')}書頁，第四、五階另需{MANUAL_STAR_SILVER_COSTS.filter(n => n > 0).map(n => n.toLocaleString('zh-Hant')).join('／')}兩銀；每階效果增加10%，最多 {MANUAL_MAX_STARS} 階。</p>
     </GachaSheet>}
     {sheet === 'detail' && book && <GachaSheet title={skillLabel(detail)} onClose={() => setSheet(null)} footer={<div className="ink-codex-manual-actions">
       {!state.character.skills.includes(detail) && <button type="button" className="ink-btn ink-btn--primary" onClick={() => learn(detail)}>學習</button>}
-      <button type="button" className="ink-btn" disabled={upgradeCost === null || pages < (upgradeCost ?? Infinity)} onClick={() => upgrade(detail)}>{upgradeCost === null ? '藏本已滿階' : `升階 · ${upgradeCost}頁`}</button>
+      <button type="button" className="ink-btn" disabled={upgradeCost === null || pages < (upgradeCost ?? Infinity) || money < upgradeSilver} onClick={() => upgrade(detail)}>{upgradeCost === null ? '藏本已滿階' : `升階 · ${upgradeCost}頁${upgradeSilver ? `＋${upgradeSilver.toLocaleString('zh-Hant')}兩` : ''}`}</button>
       <button type="button" className="ink-btn" disabled={book.copies < 1} onClick={() => pulp(detail)}>舊重複本轉頁{book.copies ? ` · ${book.copies}本` : ''}</button>
-      <p>現有書頁 {pages.toLocaleString('zh-Hant')} 頁{upgradeCost !== null && pages < upgradeCost ? ` · 尚欠 ${upgradeCost - pages} 頁升階` : ''}</p>
+      <p>現有書頁 {pages.toLocaleString('zh-Hant')} 頁{upgradeCost !== null && pages < upgradeCost ? ` · 尚欠 ${upgradeCost - pages} 頁升階` : ''}{upgradeCost !== null && money < upgradeSilver ? ` · 尚欠 ${(upgradeSilver - money).toLocaleString('zh-Hant')} 兩` : ''}</p>
     </div>}><InkSkillSchools id={detail}/><InkMartialDetails character={state.character} collection={meta} id={detail}/></GachaSheet>}
     {sheet === 'exchange' && <GachaSheet title={choosing ? '選擇兌換武學' : '書頁兌換'} onClose={() => setSheet(null)} footer={!choosing && <div className="ink-codex-exchange-confirm">
       <p role="status">{receipt || (!swap ? '先選擇武學，再確認兌換。' : pages < PAGES_PER_EXCHANGE ? `尚欠 ${PAGES_PER_EXCHANGE - pages} 書頁` : `本次使用 ${PAGES_PER_EXCHANGE} 書頁`)}</p>
@@ -89,6 +94,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
         {hasVolumes(swap) && <div className="ink-codex-exchange-volumes" role="group" aria-label="選擇兌換卷次">{Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1).map(v => <button type="button" key={v} disabled={!missing.includes(v)} aria-pressed={volume === v} onClick={() => setVolume(v)}>{volumeLabel(swap, v)}<small>{missing.includes(v) ? volume === v ? '已選擇' : '未得' : '已入藏'}</small></button>)}</div>}
         <p>每次自選一卷未持有的外功；內功及身法按整門兌換。已收錄的卷不會重複扣頁。</p>
         <section className="ink-codex-silver"><h4>銀兩換書頁</h4><p>今世銀兩 {state.character.money.toLocaleString('zh-Hant')} 兩 · 今日餘 {silverLeft} 次</p><button type="button" className="ink-btn" disabled={silverLeft <= 0 || state.character.money < TEST_SILVER_SINKS.pagesSilverCost} onClick={buySilverPages}>{silverLeft <= 0 ? '今日已換完' : `${TEST_SILVER_SINKS.pagesSilverCost}兩換${TEST_SILVER_SINKS.pagesPerExchange}頁`}</button>{silverLeft > 0 && state.character.money < TEST_SILVER_SINKS.pagesSilverCost && <small>尚欠 {TEST_SILVER_SINKS.pagesSilverCost - state.character.money} 兩</small>}</section>
+        <section className="ink-codex-silver"><h4>書頁換淬鐵</h4><p>淬鐵 {state.character.quenchIron ?? 0} · 今日餘 {ironLeft} 次</p><button type="button" className="ink-btn" disabled={ironLeft <= 0 || pages < PAGES_TO_IRON.pages} onClick={buyPageIron}>{ironLeft <= 0 ? '今日已換完' : `${PAGES_TO_IRON.pages}頁換${PAGES_TO_IRON.iron}淬鐵`}</button>{ironLeft > 0 && pages < PAGES_TO_IRON.pages && <small>尚欠 {PAGES_TO_IRON.pages - pages} 頁</small>}</section>
       </>}
     </GachaSheet>}
   </div>;

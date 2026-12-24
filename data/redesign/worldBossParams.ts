@@ -35,4 +35,19 @@ export const WORLD_BOSS_TIERS: readonly { minRatio: number; name: string; tables
  * 血池＝呢個數（以首領一條命為單位）；全服討伐成功，每位出過手嘅人額外得一台。
  */
 export const WORLD_BOSS_SHARED_POOL = 60;
+
+/**
+ * 全服一隻首領（2026-12-24 平衡檢視，玩家定）：
+ * 總血量（傷害實數）＝上週出手人數 × 每場平均傷害 × 每日次數 × 7 × 呢個比例，取唔低過保底。
+ * 目標大約第五、六日先打完。保底用模擬：第 1 境一場約 700、第 9 境約 3 萬、第 12 境約 10 萬。
+ */
+export const WORLD_BOSS_POOL_FILL = 0.8;
+export const WORLD_BOSS_POOL_FLOOR = 1_000_000;
+/** 個人分級按全服累計傷害排名：排名百分比（0＝第一）細過呢個數即入該段（由高段到低段）；其餘出過手＝初戰 */
+export const WORLD_BOSS_RANK_TIERS: readonly { tier: number; topShare: number }[] = [
+  { tier: 4, topShare: 0.05 },
+  { tier: 3, topShare: 0.15 },
+  { tier: 2, topShare: 0.3 },
+  { tier: 1, topShare: 0.5 },
+];
 export const WORLD_BOSS_SHARED_BONUS: GearRarity = 'mythic';

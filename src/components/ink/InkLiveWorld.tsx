@@ -31,10 +31,11 @@ import { WILD_XP_GRACE_MS } from '@data/redesign/liveRoomParams';
 import { SEASON_DROP_TIERS, SEASON_REVENGE_MUL, SEASON_TIERS } from '@data/redesign/seasonParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
 import { seasonKey, seasonTierIndex } from '@core/online/season';
+import { WILD_BAG_MS, wildBagFull } from '@core/online/wild';
 import type { GearRarity } from '@data/equipment/catalog';
 import { InkBrushBar } from './InkBrush';
 import { SECT_WAR_OPEN } from '@data/redesign/launchFlags';
-import { rememberWorldHint } from '../../cloud/online';
+import { rememberWildBag, rememberWorldHint } from '../../cloud/online';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { receiveNews } from '../../online/newsFeed';
 
@@ -139,6 +140,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     useLifeStore.getState().receiveRankTitles(rankTitleProof(s));
     offset.current=s.serverNow-(sent+Date.now())/2;setSnapshot(previous=>!previous||s.revision>=previous.revision?s:previous);setConnected(true);setNetworkError('');
     // 2026-12-20 修正：只用同遊嘅玩家都要收伺服器派嘅玉石（勝場、季末、補發）同江湖快報；之前只有舊江湖頁先入帳
+    {const w=s.me.wild,inWild=s.me.live?.joined&&liveRoom(s.me.live.room).wild;rememberWildBag(w&&(inWild||w.elapsed>=WILD_BAG_MS)?Date.now()+Math.max(0,WILD_BAG_MS-w.elapsed):null);}
     if(s.me.live?.joined){rememberWorldHint();useAncestryStore.getState().receiveOnlineJade(`public:${s.me.id}`,s.me.jadeEarnedTotal??0,s.me.paidJadeGrantTotal??0);receiveNews(s);}
     if(s.me.live?.joined){
      // 伺服器話我身處嘅地點換咗（例如離線回安全頻道），此地頻道跟住重讀
@@ -202,7 +204,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const local=targets.filter(p=>roomOf(p)===myRoom.id);
  const away=targets.filter(p=>roomOf(p)!==myRoom.id);
  const activeFight=snapshot?.liveBattles?.find(b=>(b.attacker===me?.id||b.defender===me?.id)&&b.endsAt>now);
- const wild=me?.wild,elapsed=wild?.elapsed??0,nextLuck=WILD.steps.find(([min])=>min*60000>elapsed);
+ const wild=me?.wild,elapsed=wild?.elapsed??0,bagFull=wildBagFull(wild),nextLuck=WILD.steps.find(([min])=>min*60000>elapsed);
  const countdown=new Date(protection*1000).toISOString().slice(11,19);
  const canFight=(p:OnlinePeer)=>me?.live?.red&&!(me.wildShield&&me.wildShield>now)&&p.live?.red&&myRoom.wild&&roomOf(p)===myRoom.id&&p.id!==me?.id&&!me?.busy&&!p.busy&&(p.online||WILD_SHADOW)&&p.protectedUntil<=now;
  const rate=ONLINE_TEST.onlineSilverPerMinute*(myRoom.wild?WILD_SILVER_MUL:1);
@@ -305,7 +307,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
      inspect={p=>{if(p.id===me?.id)setPeersOpen(true);else setActor({peer:p,message:{id:'',seq:0,sender:p.id,name:p.name,body:'',created_at:'',recipient:null}});}}/>
    </div>}
    {mode==='純聊天'&&<button className="ridge-status" onClick={activeFight?spectate:()=>setPeersOpen(true)}>{activeFight?activeFight.names.join(' 對 ')+'　觀戰 ›':protection?'戰敗保護 '+countdown+(myRoom.wild?' · 氣運繼續累積':' · 安全區'):hereOnline+' 人在線 · '+hereShadow+' 道影子'}</button>}
-   <button className="ridge-income" onClick={()=>setSheet('income')}><span>氣運 <b>×{luckAt(elapsed)}</b></span>│<span>銀兩 <b>{(wild?.silver??0).toLocaleString()}</b></span>│<span>修為 <b>{(wild?.xp??0).toLocaleString()}</b></span>›</button>
+   <button className={`ridge-income${bagFull?' is-full':''}`} onClick={()=>setSheet('income')}>{bagFull?<span><b>行囊已滿</b> · 領取後繼續累積</span>:<><span>氣運 <b>×{luckAt(elapsed)}</b></span>│<span>銀兩 <b>{(wild?.silver??0).toLocaleString()}</b></span>│<span>修為 <b>{(wild?.xp??0).toLocaleString()}</b></span></>}›</button>
    <div className="live-tabs" role="tablist" aria-label="聊天頻道">{tabs.map(t=>{
     const mark=t.id===tab&&unread?{count:unread,ping:chat.messages.slice(-unread).some(m=>mentioned(m.body,options.name))}:badge(t.id);
     return <button key={t.id} role="tab" aria-selected={tab===t.id} disabled={t.disabled} onClick={()=>{if(t.id==='pm'&&tab==='pm')setPm('');setTab(t.id);}}>{t.label}
@@ -362,7 +364,8 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <p>銀兩 {wild?.silver??0}　修為 {wild?.xp??0}　免費玉石 {wild?.jade??0}</p>
     <p>寶物 · 免費玉石每累積 {WILD.minutesPerJade} 分鐘基礎收益得一枚，開紅與氣運可加快累積。</p>
     {wild&&wild.offline>=WILD.hoursOffline*3600000&&<p>離線收益已滿，重返野外後繼續累積。</p>}
-    <p>開紅戰敗損失未領收益一成，入袋財物、裝備及付費玉石不受影響。</p>
+    <p>行囊 {Math.min(WILD.bagHours,Math.floor(elapsed/3600000))}／{WILD.bagHours} 時{bagFull?' · 已滿，領取後先再累積':''}　今日掛機玉石上限 {WILD.jadeDailyCap}。</p>
+    <p>開紅戰敗損失未領收益一成，入袋財物、裝備及付費玉石不受影響。擊敗境界低你兩重或以上的人，搶不到財物，並記「恃強凌弱」一日。</p>
     {!!protection&&<p>戰敗保護 {countdown}</p>}
     <button className="online-frame is-hot" disabled={pending||!!me?.busy||!wild||!(wild.silver||wild.xp||wild.jade)} onClick={()=>setSheet('claim')}>領取所得</button>
     {!myRoom.wild&&<button className="online-frame" onClick={()=>{setSheet(null);setRooms(true);}}>前往野外</button>}

@@ -26,6 +26,8 @@ import {
   exchangePages,
   grantTestPaidJade,
   exchangeSilverForPages,
+  exchangePagesForIron,
+  manualUpgradeSilver,
   pull,
   pulpManual,
   setWish,
@@ -81,6 +83,8 @@ interface AncestryStore {
   exchangePages: (artId: string, volume?: number) => void;
   /** 今世銀兩換帳戶書頁（每日有上限） */
   buySilverPages: () => void;
+  /** 書頁換淬鐵 */
+  buyPageIron: () => void;
   /** 測試版：領付費玉石測試額度（每日一次） */
   grantTestJade: () => void;
   /** 由家族收藏學一門秘笈（今世角色） */
@@ -176,8 +180,37 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
   setWish: (banner, id) => mutate(get, set, (m) => setWish(m, banner, id)),
   selectSchoolPool: (banner, id) => mutate(get, set, (m) => selectSchoolGachaPool(m, banner, id)),
   upgradeManual: (id) => {
-    mutate(get, set, (m) => upgradeManual(m, id));
+    const life = useLifeStore.getState().state;
+    if (!manualUpgradeSilver(get().meta, id) || !life) {
+      mutate(get, set, (m) => upgradeManual(m, id));
+      get().checkMilestones();
+      return;
+    }
+    // 第 4、5 階要今世銀兩：同時改帳戶同角色
+    if (life.phase !== 'playing' || !life.character.alive) return;
+    const meta = structuredClone(get().meta);
+    let ok = false;
+    const next = produce(life, (draft) => { ok = upgradeManual(meta, id, draft.character); });
+    if (!ok) return;
+    persistAncestry(meta);
+    set({ meta });
+    useLifeStore.setState({ state: next });
+    schedulePersist(next, { immediate: true });
+    queueCloudSync(next);
     get().checkMilestones();
+  },
+  buyPageIron: () => {
+    const life = useLifeStore.getState().state;
+    if (!life || life.phase !== 'playing' || !life.character.alive) return;
+    const meta = structuredClone(get().meta);
+    let gained = 0;
+    const next = produce(life, (draft) => { gained = exchangePagesForIron(meta, draft.character, Date.now()); });
+    if (!gained) return;
+    persistAncestry(meta);
+    set({ meta });
+    useLifeStore.setState({ state: next });
+    schedulePersist(next, { immediate: true });
+    queueCloudSync(next);
   },
   pulpManual: (id) => mutate(get, set, (m) => pulpManual(m, id)),
   exchangePages: (id, volume) => { mutate(get, set, (m) => exchangePages(m, id, volume)); get().checkMilestones(); },

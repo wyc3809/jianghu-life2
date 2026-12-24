@@ -1,5 +1,9 @@
 /** 第44項玩家逐項確認的規則；個別配平值仍以實際原型驗收為準。 */
-export const MANUAL_STAR_PAGE_COSTS = [100, 200, 300] as const;
+export const MANUAL_STAR_PAGE_COSTS = [100, 200, 300, 500, 800] as const;
+/** 第 4、5 階另收今世銀兩（2026-12-24 平衡檢視：書頁同銀兩中後期去處） */
+export const MANUAL_STAR_SILVER_COSTS = [0, 0, 0, 20000, 50000] as const;
+/** 書頁換淬鐵：每次幾多頁換 1 淬鐵、每日幾次（2026-12-24 平衡檢視） */
+export const PAGES_TO_IRON = { pages: 80, iron: 1, dailyLimit: 5 } as const;
 export const NATURAL_QI_REGEN_RATIO = 0.01;
 export const MEDITATE_QI_RATIO = 0.3;
 export const BOSS_CONTROL_RESISTANCE = 0.3;
@@ -61,5 +65,11 @@ export const EVENT_FOE_DIFFICULTY = {
   strong: { base: 1.3, perTier: 0.035 },
   boss: { base: 1.05, perTier: 0.06 },
 } as const;
+/**
+ * 強敵／首領跟玩家實力（2026-12-24 平衡檢視，玩家定）：對手基準取「境界中位數」同「玩家實力 × 呢個比例」較高者，
+ * 再乘難度倍率。普通／弱敵唔受影響。真實數據：第 9 境玩家事件交手 59 戰 59 勝。
+ */
+export const EVENT_FOE_PLAYER_FLOOR = 0.8;
+export const EVENT_FOE_FOLLOW_POWERS: readonly string[] = ['strong', 'boss'];
 /** 日常有效修煉候選；整裝、飲酒及失敗操作不計。 */
 export const DAILY_TRAINING_ACTIONS: readonly string[] = ['train_martial','train_internal','train_qinggong','temper_body','sect_ask_elder','sect_guard','sect_meditate'];

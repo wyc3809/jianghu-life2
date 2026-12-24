@@ -11,6 +11,8 @@ import { settleOnlineWorld } from './rules';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { combatRating } from '../life/combatRating';
 import { emptyWild, payWild } from './wild';
+/** 恃強凌弱惡名：以稱號形式顯示喺名牌（2026-12-24 平衡檢視） */
+const BULLY_TITLE = '恃強凌弱';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, WILD_SHADOW, liveRoom } from '@data/redesign/liveRoomParams';
 import { recentNews } from './news';
 import { liveEnemy, seasonBoard, seasonTierIndex } from './season';
@@ -215,7 +217,7 @@ function peerPower(character: LifeCharacter): number | undefined {
 /** 只回傳自己戰報／收據及其他玩家可公開嘅身份與排名。 */
 export function sharedSnapshot(world: OnlineWorld, user: string, now: number, battles: OnlineBattle[], confirmedRequests: string[]): OnlineSnapshot {
   return structuredClone({ serverNow: now, revision: world.revision, me: { ...world.players[user], rankOneEarned: world.players[user].rankOneEarned === true, topFourWon: holdsTopFour(world.players[user]) }, population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now), bandit: banditView(world, user, now), news: recentNews(world),
-    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: onlineTitleLabels(rankedCharacter(p)), live:p.live&&!p.wild?{...p.live,red:false}:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
+    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: [...((p.bullyUntil ?? 0) > now ? [BULLY_TITLE] : []), ...onlineTitleLabels(rankedCharacter(p))], live:p.live&&!p.wild?{...p.live,red:false}:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
     liveBattles: world.battles.filter(b=>b.mode==='red').map(b=>({id:b.id,attacker:b.attacker,defender:b.defender,startedAt:b.startedAt,endsAt:b.endsAt,names:[b.characters[b.attacker].name,b.characters[b.defender].name]})),
     battles: [...world.battles.filter(b=>b.attacker===user||b.defender===user),...battles].filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i), confirmedRequests, params: { protectionMs: ONLINE_TEST.protectionMs, onlineSilverPerMinute: ONLINE_TEST.onlineSilverPerMinute, offlineSilverPerMinute: ONLINE_TEST.offlineSilverPerMinute, offlineCapMs: ONLINE_TEST.offlineCapMs },
   });

@@ -24,7 +24,7 @@ import { SPAR_STAGE_TIME_LIMIT_SEC } from '@data/redesign/cultivationPacing';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { gearTotals, sumGearCombatBonuses } from './equipment';
 import { activeCultivationGain } from './cultivation';
-import { TEST_ACTIVE_CULTIVATION_SECONDS } from '@data/redesign/testParams';
+import { SPAR_COMBO_CAP, SPAR_CRIT, TEST_ACTIVE_CULTIVATION_SECONDS } from '@data/redesign/testParams';
 import { getSkillDef } from '@data/skills/catalog';
 import { FOE_BY_NAME, FOE_REGIONS, FOE_SPRITE_IDS, lookForFoeName, type FoeEntry, type FoeLook, type FoeRegion } from '@data/foes/roster';
 import type { FoeTier, FoeTraitId } from '@data/foes/traits';
@@ -103,8 +103,8 @@ export interface SparHeroBreakdown {
   gearDefense: number;
 }
 
-const CRIT_BASE = 0.1;
-const CRIT_CAP = 0.45;
+const CRIT_BASE = SPAR_CRIT.base;
+const CRIT_CAP = SPAR_CRIT.cap;
 const LIFESTEAL_CAP = 0.25;
 /** 減傷上限（2026-12-24：由 0.6 改 0.75，配合新公式唔再咁易頂到） */
 const GUARD_CAP = 0.75;
@@ -125,8 +125,8 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const weapon = weaponCombat(c);
   const crit = {
     base: CRIT_BASE,
-    fromDanShi: (c.attributes.danShi ?? 0) * 0.003,
-    fromWuXing: (c.attributes.wuXing ?? 0) * 0.001,
+    fromDanShi: (c.attributes.danShi ?? 0) * SPAR_CRIT.danShi,
+    fromWuXing: (c.attributes.wuXing ?? 0) * SPAR_CRIT.wuXing,
     fromWeapon: weapon.critRate,
     fromGear: gearFx.critRate,
     cap: CRIT_CAP,
@@ -166,7 +166,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     gearLifesteal: gearFx.lifesteal,
     weaponAtk: Math.round(atk.fromWeapon * scale),
     weaponSpread: weapon.spread,
-    comboChance: weapon.combo + gearFx.combo,
+    comboChance: Math.min(SPAR_COMBO_CAP, weapon.combo + gearFx.combo),
     gearBleedChance: gearFx.bleedChance,
   };
   return { stats, tier, scale, hp, atk, crit, lifesteal, heal, guard, martial, gearAttack: gear.attack, gearDefense: gear.defense };

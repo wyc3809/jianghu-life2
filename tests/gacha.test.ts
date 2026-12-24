@@ -6,7 +6,6 @@ import {
   addFreeJade,
   bannerState,
   exchangePages,
-  grantTestPaidJade,
   pull,
   pulpManual,
   setWish,
@@ -25,9 +24,6 @@ import {
 } from '../data/redesign/testParams';
 import { getSkillDef } from '../data/skills/catalog';
 
-/** 固定時間（香港 2026-10-25 中午）；測試額度每日一次 */
-const DAY0 = Date.UTC(2026, 9, 25, 4);
-
 describe('jade + gacha (agreed-design §3.1 §3.2)', () => {
   it('test_premium_pool_is_19_new_arts_about_20_percent', () => {
     expect(PREMIUM_POOL).toHaveLength(19);
@@ -37,19 +33,29 @@ describe('jade + gacha (agreed-design §3.1 §3.2)', () => {
     for (const id of PREMIUM_POOL) expect(getSkillDef(id)?.sectId).toBeUndefined();
   });
 
-  it('test_free_jade_never_draws_premium_and_paid_only_banner_rejects_free_jade', () => {
+  it('test_free_jade_never_draws_premium_on_jianghu_and_zhenben_accepts_free_jade', () => {
     const m = emptyAncestry();
     addFreeJade(m, GACHA_COST_PER_PULL * 200);
     const res = pull(m, 'jianghu', 200)!;
     expect(res.every((r) => !r.isPremium)).toBe(true);
+    // 2026-12-24：停派測試額度後，珍本池可用免費玉石
     addFreeJade(m, GACHA_COST_PER_PULL * 10);
-    expect(pull(m, 'zhenben', 1)).toBeNull(); // 只有免費玉石，抽唔到珍本池
+    expect(pull(m, 'zhenben', 1)).not.toBeNull();
+    expect(m.jade!.free).toBe(GACHA_COST_PER_PULL * 9);
+  });
+
+  it('test_zhenben_spends_old_paid_balance_first', () => {
+    const m = emptyAncestry();
+    m.jade = { free: 100, paidTest: 30 };
+    pull(m, 'zhenben', 1);
+    expect(m.jade!.paidTest).toBe(0);
+    expect(m.jade!.free).toBe(100 - (GACHA_COST_PER_PULL - 30));
   });
 
   it('test_jade_spent_free_first_and_balances_separate', () => {
     const m = emptyAncestry();
     addFreeJade(m, 100);
-    grantTestPaidJade(m, DAY0);
+    m.jade!.paidTest = 600;
     const paidBefore = m.jade!.paidTest;
     pull(m, 'jianghu', 2);
     expect(m.jade!.free).toBe(0);
@@ -73,11 +79,13 @@ describe('jade + gacha (agreed-design §3.1 §3.2)', () => {
   it('test_duplicate_upgrade_cap_and_pages_exchange_free_pool_only', () => {
     const m = emptyAncestry();
     m.manuals = { [FREE_POOL[0]!]: { stars: 0, copies: 5 } };
-    m.pages = 600;
-    for (let i = 0; i < MANUAL_MAX_STARS; i++) expect(upgradeManual(m, FREE_POOL[0]!)).toBe(true);
-    expect(upgradeManual(m, FREE_POOL[0]!)).toBe(false);
+    m.pages = 1900;
+    const hero = { money: 70000 };
+    for (let i = 0; i < MANUAL_MAX_STARS; i++) expect(upgradeManual(m, FREE_POOL[0]!, hero)).toBe(true);
+    expect(upgradeManual(m, FREE_POOL[0]!, hero)).toBe(false);
     expect(m.manuals[FREE_POOL[0]!].copies).toBe(5);
     expect(m.pages).toBe(0);
+    expect(hero.money).toBe(0);
     expect(pulpManual(m, FREE_POOL[0]!)).toBe(true);
     expect(m.pages).toBe(PAGES_PER_DUPLICATE);
     m.pages = PAGES_PER_EXCHANGE;

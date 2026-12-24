@@ -6,6 +6,18 @@ const clientId = crypto.randomUUID();
 let titlesPending = false;
 let publishingTitles = false;
 
+const BAG = 'jianghu-wild-bag-full-at';
+
+/** 野外行囊幾時滿（主畫面提示用；只係估算，領取或離開野外就清走） */
+export function rememberWildBag(fullAt: number | null): void {
+  try { if (fullAt === null) localStorage.removeItem(BAG); else localStorage.setItem(BAG, String(Math.round(fullAt))); } catch { /* 冇提示照玩 */ }
+}
+
+/** 行囊估計已滿 */
+export function wildBagLikelyFull(now = Date.now()): boolean {
+  try { const at = Number(localStorage.getItem(BAG)); return at > 0 && now >= at; } catch { return false; }
+}
+
 export function rememberWorldHint(): void {
   try { localStorage.setItem(JOINED, '1'); } catch { /* 本頁仍可繼續玩 */ }
 }

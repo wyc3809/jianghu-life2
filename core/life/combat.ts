@@ -1,7 +1,7 @@
 import { internalQiRegen } from './martialTurn';
 import { rollForgeDrop } from './forge';
 import { appearanceOf } from '@interfaces/appearance';
-import { BOSS_CONTROL_RESISTANCE, MEDITATE_QI_RATIO, EVENT_FOE_HP_MULT, EVENT_FOE_CHAIN, EVENT_FOE_ATK_MULT, EVENT_FOE_BASELINE, EVENT_FOE_DIFFICULTY } from '@data/redesign/martialEconomyParams';
+import { BOSS_CONTROL_RESISTANCE, MEDITATE_QI_RATIO, EVENT_FOE_HP_MULT, EVENT_FOE_CHAIN, EVENT_FOE_ATK_MULT, EVENT_FOE_BASELINE, EVENT_FOE_DIFFICULTY, EVENT_FOE_PLAYER_FLOOR, EVENT_FOE_FOLLOW_POWERS } from '@data/redesign/martialEconomyParams';
 import { equippedMartialArts } from './martialLoadout';
 import {
   BASIC_STRIKE,
@@ -219,6 +219,29 @@ export function eventFoeScale(
   return { martial: b.martial, maxHp: b.maxHp * multiplier, attack: b.attack * multiplier, tier: t };
 }
 
+/**
+ * 強敵／首領：境界基準同「玩家實力 × EVENT_FOE_PLAYER_FLOOR」取較高（逐項），再乘同一難度倍率。
+ * @param you 玩家當刻嘅氣血上限、攻擊、武學
+ */
+export function eventFoeScaleFor(
+  tier: number,
+  power: keyof typeof EVENT_FOE_DIFFICULTY,
+  you: { maxHp: number; attack: number; martial: number },
+): { martial: number; maxHp: number; attack: number; tier: number } {
+  const base = eventFoeScale(tier, power);
+  if (!EVENT_FOE_FOLLOW_POWERS.includes(power)) return base;
+  const t = base.tier;
+  const b = EVENT_FOE_BASELINE[t]!;
+  const mult = base.maxHp / b.maxHp;
+  const k = EVENT_FOE_PLAYER_FLOOR;
+  return {
+    tier: t,
+    martial: Math.max(base.martial, Math.round(you.martial * k)),
+    maxHp: Math.max(base.maxHp, you.maxHp * k * mult),
+    attack: Math.max(base.attack, you.attack * k * mult),
+  };
+}
+
 export function startCombat(
   state: LifeGameState,
   opts: {
@@ -237,7 +260,7 @@ export function startCombat(
   const foePower = opts.foePower ?? 'normal';
   const style = inferFoeAiStyle(opts.foeName, foePower);
   const player = buildPlayerFighter(state);
-  const foe = buildFoe(opts.foeName, foePower, eventFoeScale(state.character.cultivation.tier, foePower));
+  const foe = buildFoe(opts.foeName, foePower, eventFoeScaleFor(state.character.cultivation.tier, foePower, { maxHp: player.maxHp, attack: player.attack, martial: state.character.martial }));
   if (foePower === 'boss') foe.controlResistance = BOSS_CONTROL_RESISTANCE;
   const combat: PendingCombat = {
     id: `cbt_${state.year}_${state.month}_${state.character.stats.combats}`,

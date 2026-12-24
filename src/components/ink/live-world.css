@@ -220,6 +220,8 @@ body .scroll-shell--live .ink-panel.ink-live{
 .ridge-player.hostile canvas{filter:drop-shadow(0 1px 4px #bd34224a)}
 .ink-live .ridge-income,.ink-live .ridge-status{display:flex;align-items:center;justify-content:space-around;padding:0 5px;background:none;border:none;box-shadow:none;min-height:0;height:clamp(32px,4.8cqh,44px);font:13px var(--game-ui-font);color:#706351}
 .ridge-income b{font-size:clamp(13px,3.8cqw,17px);color:#206357}
+.ink-live .ridge-income.is-full{color:#a33a32;font-weight:700}
+.ink-live .ridge-income.is-full b{color:#a33a32}
 .ink-live .ridge-status{color:#24554b;background:radial-gradient(ellipse,#bdd8c865,transparent 76%);font-weight:bold}
 .ink-live .live-tabs button[aria-selected=true]{background:url('/ink/art/parchment-ui/brush-underline.webp') center bottom/70% 4px no-repeat}
 .ink-live .live-chat .live-msg{flex-direction:row;margin-top:10px}

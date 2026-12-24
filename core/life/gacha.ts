@@ -3,7 +3,7 @@
  *
  * 兩個卡池：
  *   - 江湖秘笈（jianghu）：免費／付費玉石都用得（先扣免費），只出一般江湖武學或書頁。
- *   - 珍本奇功（zhenben）：只限付費玉石，可出19門珍本奇功、一般江湖武學或書頁。
+ *   - 珍本奇功（zhenben）：先扣舊付費額度再扣免費玉石（2026-12-24 停派測試額度後開放），可出19門珍本奇功、一般江湖武學或書頁。
  * 非保底抽取：20%武功、80%書頁；武功命中後沿用原有心願／珍本權重。
  * 免費玉石永遠抽唔到珍本奇功；書頁兌換亦只限免費池（唔可以繞過）。
  * 心願保底：每池揀一門心願，連續 GACHA_WISH_PITY 抽未出，下一抽必出；換代、換心願都保留進度。
@@ -17,7 +17,7 @@ import { addCollectionVolume } from './volumes';
 import { economyDay } from './accountEconomy';
 import { createRng } from '@core/random';
 import { activeSchoolGachaPool, schoolGachaPools, schoolPoolForArt } from './schoolGachaPools';
-import { MANUAL_STAR_PAGE_COSTS } from '@data/redesign/martialEconomyParams';
+import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
 import {
   GACHA_COST_PER_PULL,
   GACHA_ART_RATE,
@@ -28,14 +28,15 @@ import {
   PAGES_PER_DUPLICATE,
   PAGES_PER_EXCHANGE,
   TEST_PAID_JADE_GRANT,
+  TEST_PAID_JADE_GRANT_ENABLED,
   TEST_SILVER_SINKS,
 } from '@data/redesign/testParams';
 
 export type BannerId = 'jianghu' | 'zhenben';
 
-export const BANNERS: Record<BannerId, { name: string; blurb: string; paidOnly: boolean }> = {
-  jianghu: { name: '江湖秘笈', blurb: '可使用免費及付費測試玉石 · 江湖武學／書頁', paidOnly: false },
-  zhenben: { name: '珍本奇功', blurb: '只限付費玉石 · 可出19門珍本奇功／書頁', paidOnly: true },
+export const BANNERS: Record<BannerId, { name: string; blurb: string; paidOnly: boolean; paidFirst?: boolean }> = {
+  jianghu: { name: '江湖秘笈', blurb: '江湖武學／書頁', paidOnly: false },
+  zhenben: { name: '珍本奇功', blurb: '可出19門珍本奇功／書頁', paidOnly: false, paidFirst: true },
 };
 
 /** 免費池：所有唔係珍本嘅武學（約 80%） */
@@ -134,9 +135,13 @@ export function pull(meta: AncestryMeta, banner: BannerId, n: number): PullResul
   const m = ensure(meta);
   const cost = GACHA_COST_PER_PULL * n;
   if (spendableJade(meta, banner) < cost) return null;
-  // 扣玉石：江湖池先扣免費；珍本池只扣付費
+  // 扣玉石：江湖池先扣免費；珍本池先扣舊付費額度
   if (BANNERS[banner].paidOnly) m.jade.paidTest -= cost;
-  else {
+  else if (BANNERS[banner].paidFirst) {
+    const fromPaid = Math.min(m.jade.paidTest, cost);
+    m.jade.paidTest -= fromPaid;
+    m.jade.free -= cost - fromPaid;
+  } else {
     const fromFree = Math.min(m.jade.free, cost);
     m.jade.free -= fromFree;
     m.jade.paidTest -= cost - fromFree;
@@ -186,14 +191,43 @@ export function pull(meta: AncestryMeta, banner: BannerId, n: number): PullResul
   return out;
 }
 
-/** 重複本升階（最多 MANUAL_MAX_STARS） */
-export function upgradeManual(meta: AncestryMeta, id: string): boolean {
+/**
+ * 藏本升階（最多 MANUAL_MAX_STARS）：扣書頁；第 4、5 階另扣今世銀兩。
+ * @param character 今世角色（要銀兩嗰幾階必須提供）
+ */
+export function upgradeManual(meta: AncestryMeta, id: string, character?: { money: number }): boolean {
   const e = ensure(meta).manuals[id];
   const cost = manualUpgradeCost(meta, id);
+  const silver = manualUpgradeSilver(meta, id);
   if (!e || cost === null || (meta.pages ?? 0) < cost) return false;
+  if (silver > 0 && (!character || character.money < silver)) return false;
   meta.pages! -= cost;
+  if (silver > 0) character!.money -= silver;
   e.stars += 1;
   return true;
+}
+
+/** 下一階銀兩成本（0＝唔使銀兩） */
+export function manualUpgradeSilver(meta: AncestryMeta, id: string): number {
+  const e = meta.manuals?.[id];
+  return e ? MANUAL_STAR_SILVER_COSTS[e.stars] ?? 0 : 0;
+}
+
+/** 今日仲可以用書頁換幾多次淬鐵 */
+export function pageIronLeft(meta: AncestryMeta, now: number): number {
+  const used = meta.pageIron?.day === economyDay(now) ? meta.pageIron.count : 0;
+  return Math.max(0, PAGES_TO_IRON.dailyLimit - used);
+}
+
+/** 書頁換淬鐵：扣帳戶書頁，入今世角色淬鐵；回傳換到幾多淬鐵（0＝書頁唔夠或今日用完） */
+export function exchangePagesForIron(meta: AncestryMeta, character: { quenchIron?: number }, now: number): number {
+  if (pageIronLeft(meta, now) <= 0 || (meta.pages ?? 0) < PAGES_TO_IRON.pages) return 0;
+  const day = economyDay(now);
+  const used = meta.pageIron?.day === day ? meta.pageIron.count : 0;
+  ensure(meta).pages -= PAGES_TO_IRON.pages;
+  character.quenchIron = Math.max(0, Math.floor(character.quenchIron ?? 0)) + PAGES_TO_IRON.iron;
+  meta.pageIron = { day, count: used + 1 };
+  return PAGES_TO_IRON.iron;
 }
 
 /** 下一階書頁成本；未收藏或已滿階不提供升階。 */
@@ -238,7 +272,8 @@ export function testPaidJadeClaimedToday(meta: AncestryMeta, now: number): boole
 
 /** 測試版：每日領一次付費玉石測試額度（唔係真錢，分開記帳）；今日領過就回傳 0 */
 export function grantTestPaidJade(meta: AncestryMeta, now: number): number {
-  if (testPaidJadeClaimedToday(meta, now)) return 0;
+  // 2026-12-24 平衡檢視：玩家定即刻停派，已領照保留
+  if (!TEST_PAID_JADE_GRANT_ENABLED || testPaidJadeClaimedToday(meta, now)) return 0;
   const jade = ensure(meta).jade;
   jade.paidTest += TEST_PAID_JADE_GRANT;
   jade.testDay = economyDay(now);

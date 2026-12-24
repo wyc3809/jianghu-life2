@@ -1,4 +1,4 @@
-import { accrueWild, plunder } from './wild';
+import { accrueWild, isBully, markBully, plunder } from './wild';
 import { topFour } from './rankTitles';
 import type { OnlinePlayer, OnlineWorld } from '@interfaces/online';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
@@ -20,7 +20,7 @@ export function accrueOnlineRewards(p: OnlinePlayer, now: number): void {
   if (now <= p.rewardAt) return;
   const onlineMs = Math.max(0, Math.min(now, p.onlineUntil) - p.rewardAt);
   const offlineMs = now - p.rewardAt - onlineMs;
-  accrueWild(p,onlineMs,offlineMs);
+  accrueWild(p,onlineMs,offlineMs,now);
   const allowed = Math.min(offlineMs, Math.max(0, ONLINE_TEST.offlineCapMs - p.offlineAccruedMs));
   // 同遊身處野外頻道：在線銀兩 ×WILD_SILVER_MUL（2026-11-30 第 105 項）；離線部分照舊
   const wildMul = p.live?.joined && liveRoom(p.live.room).wild ? WILD_SILVER_MUL : 1;
@@ -72,7 +72,10 @@ export function settleOnlineWorld(world: OnlineWorld, now: number): void {
       const day = economyDay(battle.endsAt);
       if(!winner.jadeDay || day>winner.jadeDay.day)winner.jadeDay={day,attackWins:0,defendWins:0,opponents:[]};
       const d=winner.jadeDay,role=battle.winner===battle.attacker?'attackWins':'defendWins';
-      if(d.day===day && d[role]<ONLINE_DAILY_WIN_LIMIT && !d.opponents.includes(loserId)) {
+      // 恃強凌弱：冇玉石，記惡名
+      const bully = isBully(winner, loser);
+      if (bully) markBully(winner, battle.endsAt);
+      if(!bully && d.day===day && d[role]<ONLINE_DAILY_WIN_LIMIT && !d.opponents.includes(loserId)) {
         const jade=role==='attackWins'?ONLINE_ATTACK_WIN_JADE:ONLINE_DEFEND_WIN_JADE;
         d[role]++;d.opponents.push(loserId);winner.jadeEarnedTotal=(winner.jadeEarnedTotal??0)+jade;
         battle.jadeAwards={ [winner.id]:jade };

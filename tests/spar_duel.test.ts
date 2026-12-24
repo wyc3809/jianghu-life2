@@ -53,8 +53,9 @@ describe('spar duel (演武台對打)', () => {
     const hit = d.heroStrike();
     expect(hit.crit).toBe(true);
     expect(hit.dmg).toBe(200);
-    expect(hit.heal).toBe(20);
-    expect(d.heroHp).toBe(520);
+    // 2026-12-24 吸血系數 0.01：1000 × 0.1 × (200/100) × 0.01 ＝ 2
+    expect(hit.heal).toBe(2);
+    expect(d.heroHp).toBe(502);
   });
 
   it('test_kill_minions_then_boss_clears_stage', () => {

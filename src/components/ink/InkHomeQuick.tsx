@@ -1,3 +1,4 @@
+import { wildBagLikelyFull } from '../../cloud/online';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { GACHA_COST_PER_PULL } from '@data/redesign/testParams';
 import { encounterRoute } from '@core/life/encounters';
@@ -36,7 +37,7 @@ export function InkHomeQuick({ state, onOpen, onlineAvailable=true }: Props) {
     },
     { id: 'huashan', icon: 'swords', label: '論劍' },
     { id: 'skills', icon: 'scroll', label: '武學', badge: (state.character.skills?.length ?? 0) === 0 },
-    { id: 'live', icon: 'fan', label: '同遊江湖', dim:!onlineAvailable },
+    { id: 'live', icon: 'fan', label: '同遊江湖', dim:!onlineAvailable, badge: onlineAvailable && wildBagLikelyFull() ? '滿' : false },
   ];
   return (
     <nav className="ink-quick" aria-label="功能入口">

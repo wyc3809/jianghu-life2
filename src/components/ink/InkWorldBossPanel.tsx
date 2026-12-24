@@ -9,7 +9,7 @@ import type { WorldBossSkin } from '@data/foes/worldBossSkins';
 import { useEffect, useRef, useState } from 'react';
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_TRAITS } from '@data/foes/traits';
-import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
+import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_RANK_TIERS, WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
 import { worldBossReplay, worldBossRewardText, worldBossStatus, worldBossTierIndex, type WorldBossLogEntry } from '@core/life/worldBoss';
 import type { WorldBossOverview } from '@core/online/worldBoss';
@@ -49,6 +49,8 @@ const WORLD_BOSS_NPC_ALLIES = ['江湖俠客・青衫', '江湖俠客・斗笠',
 
 /** 重播期間嘅即時戰況：本次傷害佔比、下一個論功段 */
 function WorldBossTicker({ ratio, best, shared }: { ratio: number; best: number; shared: boolean }) {
+  // 全服模式論功按排名，唔顯示比例門檻
+  if (shared) return <span className="ink-world-boss-ticker">本次 <b>{pct(ratio)}</b> · 全服共鬥</span>;
   const next = WORLD_BOSS_TIERS.find((t) => t.minRatio > ratio);
   const reached = [...WORLD_BOSS_TIERS].reverse().find((t) => t.minRatio <= ratio);
   return (
@@ -64,14 +66,15 @@ function WorldBossTicker({ ratio, best, shared }: { ratio: number; best: number;
 
 /** 結算頁：傷害、佔比、今次論功段、新高（只列已結算數字；鍛造台下週先派） */
 function worldBossResult(r: Shown): BattleResultProps {
-  const tier = worldBossTierIndex(r.ratio);
+  const tier = r.shared ? r.rankTier ?? -1 : worldBossTierIndex(r.ratio);
   return {
     won: null,
     heading: r.heroDown ? '你被首領擊退' : '九十息已過，首領退回霧中',
     lines: [
       { label: '本次傷害', value: fmt(r.damage), tone: 'gain' },
-      { label: '佔首領氣血', value: pct(r.ratio), tone: 'gain' },
-      { label: '論功段', value: tier >= 0 ? `「${WORLD_BOSS_TIERS[tier]!.name}」` : '未入段', tone: tier >= 0 ? 'gain' : 'plain' },
+      ...(r.shared ? [] : [{ label: '佔首領氣血', value: pct(r.ratio), tone: 'gain' as const }]),
+      ...(r.shared && r.rank ? [{ label: '全服排名', value: `第 ${r.rank} 名`, tone: 'gain' as const }] : []),
+      { label: r.shared ? '預計論功' : '論功段', value: tier >= 0 ? `「${WORLD_BOSS_TIERS[tier]!.name}」` : '未入段', tone: tier >= 0 ? 'gain' : 'plain' },
       ...(r.newBest ? [{ label: '本週紀錄', value: '新高', tone: 'gain' as const }] : []),
       ...(r.shared ? [{ label: '全服血池', value: '已計入', tone: 'plain' as const }] : []),
     ],
@@ -85,6 +88,9 @@ interface Shown {
   heroDown: boolean;
   newBest: boolean;
   shared: boolean;
+  /** 全服模式：出手後排名同預計論功段 */
+  rank?: number;
+  rankTier?: number;
   /** 對打重播所需（舊伺服器冇就退回跳字） */
   log?: WorldBossLogEntry[];
   heroMaxHp?: number;
@@ -116,17 +122,21 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   const timers = useRef<number[]>([]);
 
   // 換週先派上週獎勵；再問全服戰況
+  // 全服模式：論功段由伺服器換週定案，所以先問總覽再派
   useEffect(() => {
-    const lines = useLifeStore.getState().worldBossClaim();
-    if (lines.length) setNotice(lines);
     let alive = true;
+    const claim = (server?: { tier?: number; sharedWin?: boolean }) => {
+      const lines = useLifeStore.getState().worldBossClaim(server);
+      if (lines.length && alive) setNotice(lines);
+    };
     worldBossOverview()
       .then((o) => {
         if (!alive) return;
+        claim(o && o.me.lastWeekTier !== undefined ? { tier: o.me.lastWeekTier, sharedWin: o.me.lastWeekShared } : undefined);
         setShared(o);
-        if (o?.defeated && o.me.total > 0) useLifeStore.getState().worldBossSharedWin();
+        if (o && o.me.total > 0) useLifeStore.getState().worldBossSharedWin(o.me.rankTier);
       })
-      .catch(() => alive && setShared(null));
+      .catch(() => { if (alive) { claim(); setShared(null); } });
     return () => { alive = false; timers.current.forEach(clearTimeout); };
   }, []);
 
@@ -165,9 +175,9 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       if (online === undefined) { setFrozen(null); return; }
       const store = useLifeStore.getState();
       if (online) {
-        const r = store.worldBossChallenge({ ratio: online.ratio, sharedWin: online.sharedWin });
+        const r = store.worldBossChallenge({ ratio: online.ratio, sharedWin: online.sharedWin, rankTier: online.overview.me.rankTier });
         setShared(online.overview);
-        if (r.ok) play({ damage: online.damage, ratio: online.ratio, strikes: online.strikes, heroDown: online.heroDown, newBest: r.newBest, shared: true, log: online.log, heroMaxHp: online.heroMaxHp, bossHp: online.bossHp, week: online.overview.week });
+        if (r.ok) play({ damage: online.damage, ratio: online.ratio, strikes: online.strikes, heroDown: online.heroDown, newBest: r.newBest, shared: true, rank: online.overview.me.rank, rankTier: online.overview.me.rankTier, log: online.log, heroMaxHp: online.heroMaxHp, bossHp: online.bossHp, week: online.overview.week });
         else setFrozen(null);
       } else {
         const r = store.worldBossChallenge();
@@ -180,6 +190,8 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   };
 
   const sharedReady = shared && shared !== 'loading' ? shared : null;
+  const meritTier = sharedReady ? sharedReady.me.rankTier ?? -1 : status.tierIndex;
+  const rankShare = (index: number) => WORLD_BOSS_RANK_TIERS.find((t) => t.tier === index)?.topShare;
   const bossFigureSrc = boss.skin ? inkArtUrl(`spar/sil/enemy-${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name);
   // 同場俠客：全服模式用本週出過手嘅真實玩家名；唔夠（或單機）補 NPC，名牌寫明江湖俠客
   const allyNames = [
@@ -237,7 +249,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       <section className="ink-boss-trait"><strong>{trait.name}</strong><p>{trait.blurb}</p></section>
       <dl className="ink-boss-ledger">
         <div><dt>本週最高</dt><dd>{pct(status.bestRatio)}</dd></div>
-        {sharedReady && <div><dt>我的累積</dt><dd>{pct(sharedReady.me.total)}</dd></div>}
+        {sharedReady && <div><dt>我的累積</dt><dd>{fmt(sharedReady.me.total)}{sharedReady.me.rank ? ` · 第 ${sharedReady.me.rank} 名` : ''}</dd></div>}
         <div><dt>今日出手</dt><dd>{WORLD_BOSS_DAILY_TRIES - status.triesLeft}</dd></div>
         <div><dt>今日餘下</dt><dd>{status.triesLeft}／{WORLD_BOSS_DAILY_TRIES}</dd></div>
       </dl>
@@ -258,7 +270,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
             <p className="ink-world-boss-mine">討伐成功後，出過手者下週多得一張曠世鍛造台。</p>
             {sharedReady.top.length > 0 && (
               <ol className="ink-world-boss-top">
-                {sharedReady.top.slice(0, 5).map((t, i) => <li key={`${t.name}-${i}`}><InkRankSeal position={i+1}/><div className="ink-board-name">{t.name}<InkRankTag level={i===0?3:i<3?2:1} label={i===0?'傷害榜首':i<3?'三甲':'前五'}/></div><b>{pct(t.total)}</b></li>)}
+                {sharedReady.top.slice(0, 5).map((t, i) => <li key={`${t.name}-${i}`}><InkRankSeal position={i+1}/><div className="ink-board-name">{t.name}<InkRankTag level={i===0?3:i<3?2:1} label={i===0?'傷害榜首':i<3?'三甲':'前五'}/></div><b>{fmt(t.total)}</b></li>)}
               </ol>
             )}
           </>
@@ -266,11 +278,11 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       </div>
 
       <section className="ink-world-boss-card ink-world-boss-merit" aria-label="本週論功">
-        <p className="ink-world-boss-prize">下週論功 · {worldBossRewardText(status.tierIndex)}</p>
+        <p className="ink-world-boss-prize">下週論功 · {worldBossRewardText(meritTier)}</p>
         <ol className="ink-world-boss-tiers" role="list" aria-label="論功門檻">
           {WORLD_BOSS_TIERS.map((tier, index) => {
-            const current = index === status.tierIndex;
-            const next = index === status.tierIndex + 1;
+            const current = index === meritTier;
+            const next = index === meritTier + 1;
             return <li key={tier.name} aria-current={current ? 'step' : undefined} data-next={next || undefined}>
               <div className="ink-world-boss-tier-name">
                 <b>{tier.name}</b>
@@ -278,7 +290,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
                 {next && <span className="ink-world-boss-tier-next">下一檔</span>}
               </div>
               <small>{tier.tables.map((rarity) => FORGE_RARITY_NAME[rarity]).join('＋')}</small>
-              <span className="ink-stat-number">≥ {pct(tier.minRatio)}</span>
+              <span className="ink-stat-number">{sharedReady ? (rankShare(index) ? `全服前 ${Math.round(rankShare(index)! * 100)}%` : '出過手') : `≥ ${pct(tier.minRatio)}`}</span>
             </li>;
           })}
         </ol>

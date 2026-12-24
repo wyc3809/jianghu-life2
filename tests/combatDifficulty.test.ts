@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildFoe, eventFoeScale, startCombat } from '../core/life/combat';
+import { buildFoe, eventFoeScale, eventFoeScaleFor, startCombat } from '../core/life/combat';
+import { EVENT_FOE_BASELINE } from '../data/redesign/martialEconomyParams';
 import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import { startHuashanBracket } from '../core/life/huashan';
@@ -46,7 +47,8 @@ describe('combat difficulty', () => {
     expect(foe.maxHp).toBeGreaterThan(player.maxHp * 0.35);
     // 強敵可有略高氣血及兩段武學，普通對手仍由上例檢查較弱。
     expect(foe.maxHp).toBeGreaterThan(player.maxHp);
-    expect(foe.maxHp).toBeLessThan(player.maxHp * 1.5);
+    // 2026-12-24：強敵武學跟玩家八成，氣血略升
+    expect(foe.maxHp).toBeLessThan(player.maxHp * 1.6);
     expect(foe.actionHits).toBe(2);
     expect(foe.attack).toBeLessThan(player.attack);
   });
@@ -86,5 +88,26 @@ describe('combat difficulty', () => {
     expect(breakthroughChance(state)).toBeCloseTo(0.555);
     state.character.cultivation.tier = 13;
     expect(effectiveCultivationRate(state)).toBeGreaterThanOrEqual(1284000 / (24 * 3600));
+  });
+
+  it('test_事件強敵_玩家遠超境界中位數_強敵跟玩家八成而普通敵唔變', () => {
+    // Arrange：第 9 境，玩家數值係中位數三倍
+    const b = EVENT_FOE_BASELINE[9]!;
+    const you = { maxHp: b.maxHp * 3, attack: b.attack * 3, martial: b.martial * 3 };
+    // Act
+    const strong = eventFoeScaleFor(9, 'strong', you);
+    const normal = eventFoeScaleFor(9, 'normal', you);
+    const strongBase = eventFoeScale(9, 'strong');
+    // Assert
+    const mult = strongBase.maxHp / b.maxHp;
+    expect(strong.maxHp).toBeCloseTo(you.maxHp * 0.8 * mult);
+    expect(strong.attack).toBeCloseTo(you.attack * 0.8 * mult);
+    expect(strong.martial).toBe(Math.round(you.martial * 0.8));
+    expect(normal).toEqual(eventFoeScale(9, 'normal'));
+  });
+
+  it('test_事件強敵_玩家弱過中位數_維持境界基準', () => {
+    const you = { maxHp: 100, attack: 10, martial: 5 };
+    expect(eventFoeScaleFor(9, 'boss', you)).toEqual(eventFoeScale(9, 'boss'));
   });
 });

@@ -3,10 +3,10 @@
  * 晉升＝貢獻夠＋境界夠＋贏晉升考核；捐獻唔再直接升級。
  */
 
-/** 升到第 n 級（index＝職級）要嘅累計門派貢獻：記名 0 → 掌門 1600 */
-export const SECT_PROMOTION_CONTRIB: readonly number[] = [0, 40, 120, 260, 460, 740, 1100, 1600];
-/** 升到第 n 級要嘅境界（cultivation.tier） */
-export const SECT_PROMOTION_TIER: readonly number[] = [0, 0, 1, 2, 4, 5, 7, 9];
+/** 升到第 n 級（index＝職級）要嘅累計門派貢獻：記名 0 → 掌門 1500（2026-12-24 平衡檢視：重度玩家約一個月到掌門，每日約 50） */
+export const SECT_PROMOTION_CONTRIB: readonly number[] = [0, 40, 120, 240, 420, 680, 1000, 1500];
+/** 升到第 n 級要嘅境界（cultivation.tier）；2026-12-24 掌門 9→7 */
+export const SECT_PROMOTION_TIER: readonly number[] = [0, 0, 1, 2, 3, 4, 5, 7];
 /** 晉升考核對手（按要升到嘅職級） */
 export const SECT_TRIAL_FOES: readonly { name: string; power: 'normal' | 'strong' | 'boss' }[] = [
   { name: '', power: 'normal' },
