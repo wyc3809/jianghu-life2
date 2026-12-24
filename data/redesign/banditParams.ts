@@ -15,9 +15,9 @@ export interface BanditDef {
 }
 
 export const BANDITS: readonly BanditDef[] = [
-  { room: 'road', name: '山道響馬', hp: 2400, silver: 60, xpSec: 600 },
-  { room: 'inn', name: '客棧獨行盜', hp: 3600, silver: 150, xpSec: 900 },
-  { room: 'fort', name: '黑風寨二當家', hp: 4800, silver: 300, xpSec: 1200 },
+  { room: 'road', name: '山道響馬', hp: 2400, silver: 30, xpSec: 600 },
+  { room: 'inn', name: '客棧獨行盜', hp: 3600, silver: 75, xpSec: 900 },
+  { room: 'fort', name: '黑風寨二當家', hp: 4800, silver: 150, xpSec: 1200 },
 ];
 
 /** 每隻山賊存在嘅時段（同一時段打倒咗就等下一個時段） */

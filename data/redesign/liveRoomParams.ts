@@ -42,10 +42,10 @@ export function liveRoom(id: string | null | undefined): LiveRoom {
   return LIVE_ROOMS.find((r) => r.id === id) ?? LIVE_ROOMS.find((r) => r.id === LIVE_SAFE_ROOM)!;
 }
 
-/** 野外額外收益試行值。倍率只作用於其後時間，半級為最小單位。 */
+/** 野外額外收益試行值。倍率只作用於其後時間，半級為最小單位。銀兩 2026-12-24 玩家要求減半（10→5）。 */
 export const WILD = {
   hoursOffline: 8, protectionMs: 2 * 3600000,
-  normal: 3, red: 6, silverPerMinute: 10, xpPerMinute: 30, minutesPerJade: 60,
+  normal: 3, red: 6, silverPerMinute: 5, xpPerMinute: 30, minutesPerJade: 60,
   steps: [[0,1],[15,1.5],[30,2],[60,2.5],[120,3],[240,4]],
 } as const;
 export function luckAt(ms:number) {
