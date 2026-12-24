@@ -1,4 +1,5 @@
 import { weaponCombat } from './weaponStats';
+import { lifestealHeal } from './lifesteal';
 import { COMBO_POWER } from '@data/redesign/weaponParams';
 import { QD_GUARDS } from '@data/foes/qiandengSpar';
 import { SparRounds } from './sparRounds';
@@ -603,7 +604,8 @@ export class SparDuel {
       fx.push(...t.fx);
       const damage=Math.min(this.foeHp,t.dmg);total+=damage;this.foeHp=Math.max(0,this.foeHp-damage);
       const rate=move ? Math.min(.25,(move.lifesteal??0)+(this.hero.gearLifesteal??0)) : this.hero.lifesteal;
-      const gained=Math.min(this.hero.maxHp-this.heroHp,Math.round(damage*rate));heal+=gained;this.heroHp+=gained;
+      // 吸血按自己攻擊換算（唔再按對住敵人血量放大嘅傷害實數回血）
+      const gained=Math.min(this.hero.maxHp-this.heroHp,lifestealHeal(this.hero.maxHp,rate,damage,this.hero.atk));heal+=gained;this.heroHp+=gained;
       const back=Math.min(t.reflect,Math.max(0,this.heroHp-1));reflect+=back;this.heroHp-=back;
       this.foeEffects.hp=this.foeHp;this.foeEffects.maxHp=foe.maxHp;this.foeEffects.controlResistance=foe.boss?BOSS_CONTROL_RESISTANCE:0;
       if(move?.stunChance&&!extra)applyControl(this.foeEffects,move.stunChance,this.fxRng);

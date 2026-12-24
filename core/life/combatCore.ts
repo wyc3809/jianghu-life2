@@ -1,3 +1,4 @@
+import { lifestealHeal } from './lifesteal';
 import type { SeededRng } from '@core/random';
 import {
   BASIC_STRIKE,
@@ -128,7 +129,8 @@ export function resolveOneHit(
 
   const stealRate = (move.lifesteal ?? 0) + (attacker.gearLifesteal ?? 0);
   if (stealRate > 0) {
-    const steal = Math.max(1, Math.round(mitigated * stealRate * (0.85 + powerMult * 0.15)));
+    // 吸血按自己攻擊換算（2026-12-24），同演武台一致
+    const steal = lifestealHeal(attacker.maxHp, stealRate, mitigated, attacker.attack);
     attacker.hp = clamp(attacker.hp + steal, 0, attacker.maxHp);
     lines.push(`${attacker.name}借力回氣，回復 ${steal} 點氣血。`);
   }

@@ -1,3 +1,4 @@
+import { WILD } from '../data/redesign/liveRoomParams';
 import {expect,it} from 'vitest';
 import {SharedWorldService,type SharedWorld,type SharedRepository,type WorldReceipt} from '../core/online/sharedWorld';
 import {createNewLife} from '../core/life/gameState';
@@ -146,7 +147,8 @@ it('野外按段累積，離線八小時封頂，領取重送只入帳一次',as
  const f=fixture();await f.wild(0);await f.call(0,'leave');
  const read=async()=>((await f.call(0,'world')) as OnlineSnapshot).me;
  f.advance(20*60000);
- expect((await read()).wild?.silver).toBe((15+5*1.5)*60);
+ // 銀兩以每分鐘 WILD.silverPerMinute 計（2026-12-24 減半）
+ expect((await read()).wild?.silver).toBe((15+5*1.5)*60*WILD.silverPerMinute/10);
  f.advance(8*3600000);
  const before=(await read()).wild!;
  expect(before.elapsed).toBe(8*3600000);
@@ -170,7 +172,7 @@ it('離線只扣戰敗當時一成，兩小時保護，重遇同一人唔重扣'
   return (await f.call(1,'world') as OnlineSnapshot).me;
  };
  const a=await fight(22);
- const original=Math.floor(a.wild!.elapsed/1000);
+ const original=Math.floor(a.wild!.elapsed/1000*WILD.silverPerMinute/10);
  expect(a.wild!.silver).toBe(original-Math.floor(original/10));
  expect(f.state().payload.world.players[ids[0]].banditRewards![0].silver).toBe(Math.floor(original/20));
  f.setNow(a.protectedUntil-1);
