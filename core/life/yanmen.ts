@@ -61,16 +61,16 @@ export const chapterTwo: YanmenPage[] = [
 ];
 
 /** 序二〈來信〉按第一章結局 */
-const LETTER: Record<Ending, string> = {
+export const LETTER: Record<Ending, string> = {
   sharp: '渡口來了條運鹽的船。船家遞給你一卷油紙，說是一個缺指的客人托他捎的。\n裡頭是一張雁門的路引，和韓七歪歪斜斜的幾行字。\n「霍大哥撐不過今冬。周百川進了雁門城，就再沒出來。」',
   half: '你把韓七當日留下的信又翻了出來。燈下細看，信尾還有一行極淡的字，先前竟沒留意。\n「若過了中秋，他還沒回來，到雁門找我。」\n中秋，已經過了兩個月。',
   dark: '船夫老鄭說，這幾日有兩個北地口音的人，在渡口打聽武館的事。\n柳靜姝替你補衣裳時，從周百川留下的舊包袱裡摸出一張折得極小的圖。\n圖上畫著一道關，關前寫了兩個字：雁門。',
 };
 /** 第十幕一〈分劍臺〉韓七一句（按第一章結局） */
-const HAN_GREET: Record<Ending, string> = { sharp: '「路引沒白給你。」', half: '「你到底還是來了。」', dark: '「是你？周百川那個掃院子的？」' };
+export const HAN_GREET: Record<Ending, string> = { sharp: '「路引沒白給你。」', half: '「你到底還是來了。」', dark: '「是你？周百川那個掃院子的？」' };
 
 /** 第十三幕結局：指向杜衡嘅線索（答案序號、揀咗邊個、講出嚟嘅一句） */
-const CLUES: [number, Answer, string][] = [
+export const CLUES: [number, Answer, string][] = [
   [1, '乙', '「山寺裡燒名冊的人，交出去的銅牌上刻著一個『杜』字。」'],
   [3, '甲', '「回雁驛燒剩的軍冊，蓋著雁門關的軍印。判官府為甚麼要燒它？」'],
   [6, '乙', '「追殺我們的校尉，腰牌背面刻著『判官府』。」'],
@@ -83,7 +83,7 @@ export function yanmenEnding(answers: string): YanmenEnding {
   return n >= YM_ENDING_CLUES.clear ? 'clear' : n >= YM_ENDING_CLUES.half ? 'half' : 'buried';
 }
 
-const TRUTH: Record<YanmenEnding, { body: string; choice: Record<Answer, [string, string]> }> = {
+export const TRUTH: Record<YanmenEnding, { body: string; choice: Record<Answer, [string, string]> }> = {
   clear: {
     body: '段無咎的刀落在地上。\n你把一路查到的事，一樁一樁說了出來。\n{clues}\n臺下的老兵、驛卒、青蘆澤的百姓，一個接一個站了起來。\n杜衡被摘了官帽，押下臺去。',
     choice: { 甲: ['扶周百川起身', '周百川站起來，拍了拍膝上的土。\n「二十年了。」他看著霍長風，「師兄，我來還你一命。」'], 乙: ['把舊刀交還周百川', '周百川沒有接。\n「刀給了你，就是你的。」他轉身走向霍長風。「我欠的，我自己還。」'] },
@@ -97,7 +97,7 @@ const TRUTH: Record<YanmenEnding, { body: string; choice: Record<Answer, [string
     choice: { 甲: ['握緊那個字', '你攥緊拳頭，指甲陷進了肉裡。\n周百川按住你的肩。「記住就好。這筆帳，不急在今日。」'], 乙: ['問周百川那是誰', '周百川看著你的掌心，很久才開口。\n「杜。」他說，「雁門判官，杜衡。」'] },
   },
 };
-const OUTRO: Record<YanmenEnding, string> = {
+export const OUTRO: Record<YanmenEnding, string> = {
   clear: '韓七牽著馬跟在後頭，說要去千燈討一碗沈長庚的酒。',
   half: '阿滿撐船送你們過河，說等開春，她也要去千燈看看。',
   buried: '你回頭望了一眼雁門關。那個字，你記住了。',

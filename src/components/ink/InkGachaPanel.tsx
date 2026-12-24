@@ -10,14 +10,13 @@ import {
   GACHA_PAGES_PER_PULL,
   GACHA_WISH_PITY,
   PAGES_PER_EXCHANGE,
-  TEST_PAID_JADE_GRANT,
 } from '@data/redesign/testParams';
 import { volumeLabel } from '@data/skills/volumes';
 import { gachaBaseOdds } from '@core/life/gachaOdds';
 import { equippedMartialArts } from '@core/life/martialLoadout';
 import { activeSchoolGachaPool, schoolGachaPools } from '@core/life/schoolGachaPools';
 import { primarySchoolOfSkill, SCHOOLS } from '@data/redesign/schools';
-import { BANNERS, bannerState, spendableJade, wishPool, testPaidJadeClaimedToday, type BannerId } from '@core/life/gacha';
+import { BANNERS, bannerState, spendableJade, wishPool, type BannerId } from '@core/life/gacha';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { useLifeStore } from '../../store/lifeStore';
 import { playInkTap } from '../../audio/inkAudio';
@@ -45,9 +44,7 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
   const gachaPull = useAncestryStore((s) => s.gachaPull);
   const setWish = useAncestryStore((s) => s.setWish);
   const selectPool = useAncestryStore((s) => s.selectSchoolPool);
-  const grantTest = useAncestryStore((s) => s.grantTestJade);
   // meta 改咗（領完）會重新 render；跨日要重開秘笈閣先刷新，夠用
-  const testClaimed = testPaidJadeClaimedToday(meta, Date.now());
   const combatBusy = useLifeStore((s) => Boolean(s.state?.pendingCombat || s.combatReplay));
   const [banner, setBanner] = useState<BannerId>('jianghu');
   const [view, setView] = useState<'draw' | 'shelf'>('draw');
@@ -107,13 +104,12 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
       </header>
       <div className="ink-codex-wallet" aria-label="玉石餘額">
         <span><InkIcon name="jade" size={18} />免費 <b>{jade.free.toLocaleString('zh-Hant')}</b></span>
-        <span><InkIcon name="jade-paid" size={18} />付費測試 <b>{jade.paidTest.toLocaleString('zh-Hant')}</b></span>
-        <button type="button" aria-label={testClaimed ? '今日已領測試額度' : `領測試額度＋${TEST_PAID_JADE_GRANT}`} disabled={testClaimed} onClick={grantTest}>＋</button>
+        {jade.paidTest > 0 && <span><InkIcon name="jade-paid" size={18} />舊額度 <b>{jade.paidTest.toLocaleString('zh-Hant')}</b></span>}
       </div>
       {view === 'draw' && <div className="ink-codex-draw">
         <div className="ink-codex-banners" role="tablist" aria-label="卡池">
           {BANNER_IDS.map(id => <button key={id} type="button" role="tab" aria-selected={banner === id} onClick={() => setBanner(id)}>
-            <strong>{BANNERS[id].name}</strong><small>{id === 'jianghu' ? '免費玉石可用' : '僅限付費玉石'}</small>
+            <strong>{BANNERS[id].name}</strong><small>{id === 'jianghu' ? '江湖武學' : '珍本奇功'}</small>
           </button>)}
         </div>
         <div className="ink-codex-volume">
@@ -139,8 +135,8 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
             <span>{n === 1 ? '抽一次' : '抽十次'}</span><small><InkIcon name={banner === 'zhenben' ? 'jade-paid' : 'jade'} size={18} />{GACHA_COST_PER_PULL*n} 玉石</small>
           </button>)}
         </div>
-        <p id="ink-codex-availability" className="ink-codex-availability" role="status">{combatBusy ? '交手結束後可抽取' : !canPay(1) ? `單抽尚欠 ${(GACHA_COST_PER_PULL - spendableJade(meta, banner)).toLocaleString('zh-Hant')} ${banner === 'zhenben' ? '付費測試玉石' : '玉石'}` : !canPay(10) ? `十連尚欠 ${(GACHA_COST_PER_PULL * 10 - spendableJade(meta, banner)).toLocaleString('zh-Hant')} 玉石` : ''}</p>
-        <p className="ink-codex-fineprint">{banner === 'jianghu' ? '優先使用免費玉石 · 本池不產出珍本' : '使用付費測試玉石 · 測試版不收取真實款項'}</p>
+        <p id="ink-codex-availability" className="ink-codex-availability" role="status">{combatBusy ? '交手結束後可抽取' : !canPay(1) ? `單抽尚欠 ${(GACHA_COST_PER_PULL - spendableJade(meta, banner)).toLocaleString('zh-Hant')} 玉石` : !canPay(10) ? `十連尚欠 ${(GACHA_COST_PER_PULL * 10 - spendableJade(meta, banner)).toLocaleString('zh-Hant')} 玉石` : ''}</p>
+        <p className="ink-codex-fineprint">{banner === 'jianghu' ? '本池不產出珍本' : '可出珍本奇功'}</p>
         {lastPull?.length ? <button type="button" className="ink-codex-last" onClick={() => setSheet('results')}>上次抽取 {lastPull.length} 份 · 查看結果 ›</button> : null}
       </div>}
       {view === 'shelf' && <InkGachaCollection state={state} onDraw={() => setView('draw')}/>}
@@ -158,8 +154,6 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
             <p>心願保底保證指定武學，不保證新卷；外功每次隨機獲得一卷。十連沒有額外折扣或獨立保證。</p>
           </div>
           <p>更換流派／小冊保留保底；心願不在新冊時須重新選擇。武學可跨派裝備。</p>
-          <p>付費玉石為模擬測試額度，不收取真實款項。</p>
-          <button className="ink-btn" type="button" disabled={testClaimed} onClick={grantTest}>{testClaimed ? '今日已領測試額度' : `領測試額度＋${TEST_PAID_JADE_GRANT}（每日一次）`}</button>
         </>}
         {sheet === 'school' && <><InkSchoolTabs value={pool.school} label="抽卡流派" onChange={id => { if (id !== 'all') { selectPool(banner,schoolGachaPools(banner,id)[0]!.id); setSheet(null); } }} /><p>流派限定本冊抽取範圍，裝備可自由跨派配搭。</p></>}
         {sheet === 'pack' && <><p>{school.name} · 更換小冊保留保底；不在新冊的心願須重新選擇。</p><div className="ink-codex-pack-options">{schoolPacks.map(pack => <button type="button" key={pack.id} aria-pressed={pack.id === pool.id} onClick={() => { selectPool(banner, pack.id); setSheet(null); }}><strong>第{pack.part}冊</strong><small>{pack.arts.length}門武學</small><span>{pack.id === pool.id ? '目前小冊' : '選擇此冊'}</span></button>)}</div></>}

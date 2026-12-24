@@ -12,8 +12,8 @@ import {
   worldBossWeek,
 } from '../core/life/worldBoss';
 import { forgeTableCount } from '../core/life/forge';
-import { WorldBossService, type WorldBossWorld } from '../core/online/worldBoss';
-import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_SHARED_POOL, WORLD_BOSS_TIERS } from '../data/redesign/worldBossParams';
+import { WorldBossService, worldBossPoolFor, worldBossRankTiers, type WorldBossWorld } from '../core/online/worldBoss';
+import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_POOL_FLOOR, WORLD_BOSS_POOL_FILL, WORLD_BOSS_TIERS } from '../data/redesign/worldBossParams';
 import type { LifeGameState } from '../interfaces/lifeEngine';
 
 // 2026-11-25（週三）香港中午
@@ -59,14 +59,22 @@ describe('世界首領（單機）', () => {
     expect(worldBossStatus(s, NOW + 86400_000).triesLeft).toBe(WORLD_BOSS_DAILY_TRIES);
   });
 
-  it('test_world_boss_weekly_reward_by_best_tier_once', () => {
+  it('test_world_boss_weekly_reward_by_rank_tier_once', () => {
+    // 2026-12-24：全服模式論功按排名段
     const s = fresh(3);
-    challengeWorldBoss(s, NOW, { ratio: WORLD_BOSS_TIERS[2]!.minRatio + 0.001 });
+    challengeWorldBoss(s, NOW, { ratio: 0.001, rankTier: 2 });
     expect(claimWorldBossReward(s, NOW)).toBeNull();
     const claim = claimWorldBossReward(s, NOW + WEEK_MS)!;
     expect(claim.tables).toEqual(WORLD_BOSS_TIERS[2]!.tables);
     expect(forgeTableCount(s, 'mythic')).toBe(1);
     expect(claimWorldBossReward(s, NOW + WEEK_MS)).toBeNull();
+  });
+
+  it('test_world_boss_server_final_tier_overrides_projection', () => {
+    const s = fresh(8);
+    challengeWorldBoss(s, NOW, { ratio: 0.5, rankTier: 4 });
+    const claim = claimWorldBossReward(s, NOW + WEEK_MS, 'mythic', { tier: 1, sharedWin: false })!;
+    expect(claim.tables).toEqual(WORLD_BOSS_TIERS[1]!.tables);
   });
 
   it('test_world_boss_shared_win_adds_bonus_table', () => {
@@ -106,10 +114,43 @@ describe('世界首領（全服）', () => {
   it('test_shared_world_boss_server_computes_damage_and_drains_pool', async () => {
     const h = service(fresh(5));
     const o = await h.svc.execute(user, { action: 'overview' }) as { poolLeft: number };
-    expect(o.poolLeft).toBe(WORLD_BOSS_SHARED_POOL);
-    const r = await h.svc.execute(user, { action: 'challenge', requestId: 'req-00000001' }) as { ratio: number; overview: { poolLeft: number } };
+    expect(o.poolLeft).toBe(WORLD_BOSS_POOL_FLOOR);
+    const r = await h.svc.execute(user, { action: 'challenge', requestId: 'req-00000001' }) as { damage: number; ratio: number; overview: { poolLeft: number; me: { rank?: number; rankTier?: number } } };
     expect(r.ratio).toBeGreaterThan(0);
-    expect(r.overview.poolLeft).toBeCloseTo(WORLD_BOSS_SHARED_POOL - r.ratio, 6);
+    expect(r.overview.poolLeft).toBeCloseTo(WORLD_BOSS_POOL_FLOOR - r.damage, 6);
+    expect(r.overview.me.rank).toBe(1);
+    expect(r.overview.me.rankTier).toBe(4);
+  });
+
+  it('test_world_boss_rank_tiers_by_share', () => {
+    const users = Array.from({ length: 20 }, (_, i) => `u${i}`);
+    const t = worldBossRankTiers(users);
+    expect(t.u0).toBe(4);
+    expect(t.u1).toBe(3);
+    expect(t.u3).toBe(2);
+    expect(t.u6).toBe(1);
+    expect(t.u10).toBe(0);
+    expect(t.u19).toBe(0);
+  });
+
+  it('test_world_boss_pool_follows_last_week_players_and_damage', () => {
+    expect(worldBossPoolFor(undefined)).toBe(WORLD_BOSS_POOL_FLOOR);
+    expect(worldBossPoolFor({ participants: 2, perFight: 100 })).toBe(WORLD_BOSS_POOL_FLOOR);
+    expect(worldBossPoolFor({ participants: 100, perFight: 20000 })).toBe(Math.round(100 * 20000 * WORLD_BOSS_DAILY_TRIES * 7 * WORLD_BOSS_POOL_FILL));
+  });
+
+  it('test_world_boss_week_rotation_freezes_rank_tiers_for_claim', async () => {
+    const h = service(fresh(9));
+    await h.svc.execute(user, { action: 'challenge', requestId: 'req-30000001' });
+    const later = new WorldBossService({
+      load: async () => structuredClone(h.world),
+      profile: async () => fresh(9),
+      receipt: async () => null,
+      save: async () => true,
+    }, () => NOW + WEEK_MS, () => 1);
+    const o = await later.execute(user, { action: 'overview' }) as { me: { lastWeekTier?: number }; poolMax: number };
+    expect(o.me.lastWeekTier).toBe(4);
+    expect(o.poolMax).toBe(WORLD_BOSS_POOL_FLOOR);
   });
 
   it('test_shared_world_boss_rejects_client_damage_and_repeats_receipt', async () => {

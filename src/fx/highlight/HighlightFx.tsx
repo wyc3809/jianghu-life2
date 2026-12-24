@@ -503,7 +503,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
           </div>
           <div ref={gemPillRef} className={styles.pill} title={config.balances.gem.label}>
             <img src={codex ? inkIconUrl('jade-paid', 22) : iconDataUrl('gem', 22)} alt="" />
-            {codex && <small>付費測試</small>}
+            {codex && <small>舊額度</small>}
             <span ref={gemValRef}>{config.balances.gem.value.toLocaleString()}</span>
           </div>
           <button

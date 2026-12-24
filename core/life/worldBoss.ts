@@ -209,6 +209,9 @@ interface WorldBossRecord {
   tries: number;
   /** 全服討伐成功而且有出手（伺服器回報） */
   sharedWin?: boolean;
+  /** 全服模式：論功按全服排名（2026-12-24），rankTier＝最近一次伺服器回報嘅預計段 */
+  shared?: boolean;
+  rankTier?: number;
 }
 
 function readRecord(state: LifeGameState): WorldBossRecord | null {
@@ -258,12 +261,19 @@ export interface WorldBossClaim {
  * 上週獎勵：換週後第一次叫就派（唔計每日跌落上限），之後清走紀錄。
  * 介面打開首領頁同挑戰前都會叫。
  */
-export function claimWorldBossReward(state: LifeGameState, now = Date.now(), sharedBonus?: GearRarity): WorldBossClaim | null {
+export function claimWorldBossReward(
+  state: LifeGameState,
+  now = Date.now(),
+  sharedBonus?: GearRarity,
+  server?: { tier?: number; sharedWin?: boolean },
+): WorldBossClaim | null {
   const rec = readRecord(state);
   const week = worldBossWeek(now);
   if (!rec || rec.week >= week.index) return null;
-  const idx = worldBossTierIndex(rec.best);
-  const tables = [...(WORLD_BOSS_TIERS[idx]?.tables ?? []), ...(rec.sharedWin && sharedBonus ? [sharedBonus] : [])];
+  // 全服模式：用伺服器換週定案嘅排名段；攞唔到就用最後一次預計段
+  const idx = server?.tier ?? (rec.shared ? rec.rankTier ?? -1 : worldBossTierIndex(rec.best));
+  const won = server?.sharedWin ?? rec.sharedWin;
+  const tables = [...(WORLD_BOSS_TIERS[idx]?.tables ?? []), ...(won && sharedBonus ? [sharedBonus] : [])];
   delete state.character.flags.world_boss;
   if (!tables.length) return { tables, lines: [] };
   const c = state.character;
@@ -282,7 +292,7 @@ export type WorldBossFailReason = 'no_tries' | 'not_playing';
 export function challengeWorldBoss(
   state: LifeGameState,
   now = Date.now(),
-  shared?: { ratio: number; sharedWin?: boolean },
+  shared?: { ratio: number; sharedWin?: boolean; rankTier?: number },
 ): { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean } | { ok: false; reason: WorldBossFailReason } {
   if (state.phase !== 'playing' || !state.character.alive) return { ok: false, reason: 'not_playing' };
   // 上週未領嘅先派，免新一週紀錄蓋過
@@ -300,6 +310,8 @@ export function challengeWorldBoss(
   let ratio: number;
   if (shared) {
     ratio = shared.ratio;
+    rec.shared = true;
+    if (shared.rankTier !== undefined) rec.rankTier = shared.rankTier;
     if (shared.sharedWin) rec.sharedWin = true;
   } else {
     result = simulateWorldBossFight(state, week, (state.seed ^ Math.imul(attempt + 1, 0x2545f491)) >>> 0);
@@ -310,6 +322,16 @@ export function challengeWorldBoss(
   if (newBest) rec.best = ratio;
   writeRecord(state, rec);
   return { ok: true, result, ratio, newBest };
+}
+
+/** 全服總覽回報：記低預計排名段（伺服器冇回應時換週用） */
+export function noteWorldBossRank(state: LifeGameState, rankTier: number, now = Date.now()): boolean {
+  const rec = readRecord(state);
+  if (!rec || rec.week !== worldBossWeek(now).index || (rec.shared && rec.rankTier === rankTier)) return false;
+  rec.shared = true;
+  rec.rankTier = rankTier;
+  writeRecord(state, rec);
+  return true;
 }
 
 /** 全服討伐成功而自己本週有出手（伺服器總覽回報）：記低，下週論功多一台 */

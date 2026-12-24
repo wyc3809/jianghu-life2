@@ -23,6 +23,10 @@ export interface OnlinePlayer {
   /** 營運補發付費玉石累計（帳戶按高水位接收） */
   paidJadeGrantTotal?: number;
   wild?: import('../core/online/wild').Wild;
+  /** 野外掛機玉石今日已得（每日上限） */
+  wildJadeDay?: { day: string; count: number };
+  /** 恃強凌弱惡名到期時間 */
+  bullyUntil?: number;
   wildShield?: number;
   raids?: { day:string; ids:string[] };
   live?: { joined: boolean; red: boolean; room?: string };

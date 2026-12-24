@@ -36,6 +36,8 @@ export interface AncestryMeta {
   pages?: number;
   /** 銀兩換書頁：當日日期同已換次數（每日有上限） */
   silverPages?: { day: string; count: number };
+  /** 今日書頁換淬鐵次數 */
+  pageIron?: { day: string; count: number };
   /** 已領過玉石嘅成就 id（帳戶首次） */
   jadeAchv?: string[];
   /** 在線奇遇（見 core/life/encounters.ts） */
@@ -106,6 +108,7 @@ export const ancestryMetaSchema = z.object({
   manuals: z.record(z.string(), z.object({ stars: z.number().int().min(0), copies: z.number().int().min(0), vols: z.array(z.number().int()).optional() })).optional(),
   pages: z.number().int().min(0).optional(),
   silverPages: z.object({ day: z.string(), count: z.number().int().min(0) }).optional(),
+  pageIron: z.object({ day: z.string(), count: z.number().int().min(0) }).optional(),
   jadeAchv: z.array(z.string()).optional(),
   economy: z.object({
     highestTier: z.number().int().min(0), guides: z.array(z.string()), rewards: z.array(z.string()),

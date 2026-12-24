@@ -2,7 +2,7 @@ import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE } from '../data/redesign
 import { describe, expect, it } from 'vitest';
 import { createNewLife } from '@core/life/gameState';
 import { emptyAncestry, parseAncestry } from '@core/life/ancestry';
-import { exchangePages, upgradeManual, pull, setWish, bannerState } from '@core/life/gacha';
+import { exchangePages, exchangePagesForIron, pageIronLeft, upgradeManual, pull, setWish, bannerState } from '@core/life/gacha';
 import { collectionVolumes, ownedVolumes, addCollectionVolume } from '@core/life/volumes';
 import { normalPreset, characterForPreset, setPresetMartialSlot, setDuelGear } from '@core/life/loadoutPresets';
 import { martialTurnPlan, resolveMartialTurn, internalQiRegen } from '@core/life/martialTurn';
@@ -55,6 +55,21 @@ describe('第44項書頁及卷次',()=>{
     const m=emptyAncestry();m.pages=600;m.manuals={art_river_fist:{stars:0,copies:4,vols:[7]}};
     for(const remaining of [500,300,0]){expect(upgradeManual(m,'art_river_fist')).toBe(true);expect(m.pages).toBe(remaining);}
     expect(upgradeManual(m,'art_river_fist')).toBe(false);expect(m.manuals.art_river_fist).toEqual({stars:3,copies:4,vols:[7]});
+  });
+  it('test_upgrade_第四階_要書頁同銀兩_銀兩唔夠唔扣書頁',()=>{
+    const m=emptyAncestry();m.pages=500;m.manuals={art_river_fist:{stars:3,copies:0}};
+    const poor={money:19999};
+    expect(upgradeManual(m,'art_river_fist',poor)).toBe(false);expect(m.pages).toBe(500);expect(poor.money).toBe(19999);
+    expect(upgradeManual(m,'art_river_fist')).toBe(false);
+    const rich={money:20000};
+    expect(upgradeManual(m,'art_river_fist',rich)).toBe(true);expect(m.pages).toBe(0);expect(rich.money).toBe(0);expect(m.manuals.art_river_fist.stars).toBe(4);
+  });
+  it('test_書頁換淬鐵_每日五次_書頁唔夠唔換',()=>{
+    const m=emptyAncestry();m.pages=80*6;const c:{quenchIron?:number}={};const now=Date.UTC(2026,11,24,6);
+    for(let i=0;i<5;i++)expect(exchangePagesForIron(m,c,now)).toBe(1);
+    expect(exchangePagesForIron(m,c,now)).toBe(0);expect(c.quenchIron).toBe(5);expect(m.pages).toBe(80);
+    expect(pageIronLeft(m,now+86400000)).toBe(5);
+    m.pages=79;expect(exchangePagesForIron(m,c,now+86400000)).toBe(0);
   });
 });
 

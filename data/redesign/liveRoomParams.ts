@@ -47,7 +47,15 @@ export const WILD = {
   hoursOffline: 8, protectionMs: 2 * 3600000,
   normal: 3, red: 6, silverPerMinute: 5, xpPerMinute: 30, minutesPerJade: 60,
   steps: [[0,1],[15,1.5],[30,2],[60,2.5],[120,3],[240,4]],
+  /** 行囊：未領收益最多積幾多小時份量，滿咗停止累積（2026-12-24 平衡檢視） */
+  bagHours: 12,
+  /** 野外掛機玉石每日上限（2026-12-24 平衡檢視） */
+  jadeDailyCap: 120,
 } as const;
+/** 恃強凌弱：打低自己幾多個境界或以上嘅人，搶唔到嘢、冇玉石，記惡名（2026-12-24 平衡檢視） */
+export const BULLY_TIER_GAP = 2;
+/** 惡名維持幾耐 */
+export const BULLY_MARK_MS = 24 * 3600000;
 export function luckAt(ms:number) {
   let mul=1;
   for(const [min,m] of WILD.steps) if(ms>=min*60000)mul=m;

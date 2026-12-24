@@ -51,7 +51,7 @@ export const chapterOne: StoryPage[] = [
 ];
 
 /** 第十三幕結局：按前文拎到幾多條指向韓七嘅線索 */
-const CLUES: [number, Answer, string][] = [
+export const CLUES: [number, Answer, string][] = [
   [0, '乙', '「柴房裡那截青色蜀錦，是從你衣襟上扯下來的。」'],
   [4, '甲', '「前夜到百草堂治傷、付了一整錠銀子的外地人，也是你。」'],
   [5, '乙', '「柳姑娘記得，賣蜀錦的行商少了一根指頭。」'],
@@ -65,7 +65,7 @@ export function chapterEnding(answers: string): Ending {
 /** 讀完第一章贈嘅紀念刀（數值同精鋼刀一樣，只係紀念） */
 export const CHAPTER_ONE_BLADE = 'qiandeng-old-blade';
 
-const TRUTH: Record<Ending, { body: string; choice: Record<Answer, [string, string]> }> = {
+export const TRUTH: Record<Ending, { body: string; choice: Record<Answer, [string, string]> }> = {
   sharp: {
     body: '韓七收了手，捂著袖口退開兩步。\n你把這些日子查到的事，一樁一樁說了出來。\n{clues}\n韓七沉默良久，終於點了點頭。\n「刀是我偷的。霍大哥確實沒死，可他病得厲害，躺在雁門的破廟裡，連床也下不了。」\n「我得先弄清楚，周百川還是不是當年那個人。」',
     choice: { 甲: ['「你本可以直說。」','「直說？他當年砍過大哥一刀。我怎知他不會再砍第二刀？」\n周百川沒有辯解，只是把那柄舊刀拔了起來。'], 乙: ['「霍長風想要甚麼？」','「他想在死前回一趟雁門關，把當年沒說完的話說完。」\n周百川握著茶碗的手，停了很久。'] },
@@ -79,7 +79,7 @@ const TRUTH: Record<Ending, { body: string; choice: Record<Answer, [string, stri
     choice: { 甲: ['去追他','船早已不見蹤影。\n你攥著布條回到武館，周百川正對著那封信出神。'], 乙: ['拿信給周百川','周百川讀完信，把它湊到燈上燒了。\n「他說得對。這筆債，是該還了。」'] },
   },
 };
-const OUTRO: Record<Ending, string> = {
+export const OUTRO: Record<Ending, string> = {
   sharp: '韓七坐在船頭等他，朝你揚了揚那隻缺指的手。',
   half: '他沒說要去多久，你也沒問。',
   dark: '直到小船轉過山腳，你才想起，還沒問過他會不會回來。',

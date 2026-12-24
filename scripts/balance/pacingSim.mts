@@ -14,6 +14,8 @@
  * 用法：DAYS=60 npx vite-node scripts/balance/pacingSim.mts
  */
 import { initRng } from '../../core/random';
+import { choreoForArt } from '../../src/fx/art/recipes';
+import { SPAR_CLIPS } from '../../src/spar/rig';
 import { createNewLife } from '../../core/life/gameState';
 import { startMonth, applyChoice, resolvePendingEvent, lookupEvent } from '../../core/life/eventEngine';
 import { runAutoCombat } from '../../core/life/autoCombat';
@@ -22,7 +24,7 @@ import { tickCultivation, canAttemptBreakthrough, attemptCultivationBreakthrough
 import { tickActionPoints } from '../../core/life/actionPoints';
 import { performPracticeAction } from '../../core/life/actions';
 import { accrueIdleSilver, harvestIdleSilver } from '../../core/life/idleHarvest';
-import { SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageReward } from '../../core/life/sparDuel';
+import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageReward } from '../../core/life/sparDuel';
 import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
 import { challengeWorldBoss, claimWorldBossReward, simulateWorldBossFight, worldBossWeek } from '../../core/life/worldBoss';
 import { equipGear, combatPowerScore } from '../../core/life/equipment';
@@ -57,7 +59,7 @@ const PROFILES = [
 ] as const;
 const SEED = Number(process.env.SEED ?? 42);
 const START = Date.UTC(2026, 10, 1, 1); // 香港早上九時
-const HERO_MOVE_SEC = 1.6, FOE_MOVE_SEC = 1.0, NEXT_FOE_SEC = 2.0, EVENT_SEC = 35;
+const EVENT_SEC = 35;
 
 let simNow = START;
 const realNow = Date.now;
@@ -65,23 +67,33 @@ Date.now = () => simNow;
 
 function settle(meta: AncestryMeta, s: LifeGameState) { settleLifeIntoAccount(meta, s); }
 
-/** 演武一場：回傳勝負、擊倒人數、用時（秒） */
+/**
+ * 演武一場：回傳勝負、擊倒人數、用時（秒）。
+ * 2026-12-24 平衡檢視：用時改用真實動作長度（同 sparCampaignTiming 一致），舊版每招估 1.6 秒，
+ * 令模擬快過真實玩家三至五倍（瑜 58 日 168 關、秋波 59 日 46 關）。
+ */
 function sparFight(s: LifeGameState, stage: number) {
   const duel = new SparDuel(sparHeroStats(s), stage, sparRand(s.seed, stage));
-  const rounds = (duel as unknown as { rounds?: { phase: string; beginMove(c: LifeGameState['character']): { power: number } | null; commitHeroMove(): boolean; commitFoeMove(): boolean } }).rounds!;
-  let sec = 0, kills = 0;
+  const rounds = duel.rounds;
+  let sec = 1, kills = 0, champion = false;
+  const next = () => { kills++; sec += SPAR_CLIPS['enemy-death']!.dur + .9; return duel.advance().stageCleared; };
   for (let tick = 0; tick < 6000; tick++) {
     if (sec > SPAR_STAGE_TIME_LIMIT_SEC) return { won: false, kills, sec };
+    if (duel.foe?.boss && !champion) { champion = true; sec += 1.2; }
     if (rounds.phase === 'hero') {
+      if (duel.skipStunnedHero()) { sec += .65; continue; }
       const move = rounds.beginMove(s.character);
       if (!move || !rounds.commitHeroMove()) return { won: false, kills, sec };
-      sec += HERO_MOVE_SEC;
-      const hit = duel.heroStrike(move.power);
-      if (hit.killed) { kills++; sec += NEXT_FOE_SEC; if (duel.advance().stageCleared) return { won: true, kills, sec }; }
+      sec += (choreoForArt(move.artId)?.dur ?? SPAR_CLIPS.attack!.dur) + .35;
+      const hit = duel.heroStrike(move.power, move.move, move.artId);
+      if (hit.killed && next()) return { won: true, kills, sec };
     } else {
-      sec += FOE_MOVE_SEC;
-      if (duel.foeStrike().heroDown) return { won: false, kills, sec };
+      if (duel.skipStunnedFoe()) { rounds.commitFoeMove(); sec += .65; if (duel.foeHp <= 0 && next()) return { won: true, kills, sec }; continue; }
+      sec += .18 + .55 / (duel.foe?.attackTempo ?? 1);
       rounds.commitFoeMove();
+      const hit = duel.foeStrike();
+      if (hit.heroDown) return { won: false, kills, sec: sec + 1.6 };
+      if (hit.foeKilled && next()) return { won: true, kills, sec };
     }
   }
   return { won: false, kills, sec };
@@ -259,6 +271,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       let budget = onlineSec;
       while (budget > 0 && s.character.alive) {
         const stage = sparSavedStage(s);
+        if (stage > SPAR_CAMPAIGN_END) break; // 終關後唔再推
         const r = sparFight(s, stage);
         budget -= r.sec; stats.sparSec += r.sec; stats.lastFightSec = Math.round(r.sec);
         const used = martialSlots(s.character).filter(Boolean) as string[];

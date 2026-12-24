@@ -19,7 +19,7 @@ import type { LifeStore } from '../lifeStore';
 import { APPEARANCE_HEADS, APPEARANCE_OUTFITS, APPEARANCE_TONES, appearanceKey, appearanceOf, readAppearance } from '@interfaces/appearance';
 import { canWearCostume,isCostumeId,isFashionId } from '@interfaces/costumes';
 import { applySectWarSeat } from '@core/life/sectWarHonor';
-import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, type WorldBossFightResult } from '@core/life/worldBoss';
+import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, noteWorldBossRank, type WorldBossFightResult } from '@core/life/worldBoss';
 import { WORLD_BOSS_SHARED_BONUS } from '@data/redesign/worldBossParams';
 import { forgeItem, markForgeSeen, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
 import { dismantleWeapon, refineWeapon, type RefineResult } from '@core/life/weaponRefine';
@@ -70,11 +70,14 @@ export function createCharacterSlice(
       void save(next);
       set({ state: next, ...(combatReplay && { combatReplay: { ...combatReplay, next: verify(combatReplay.next) } }) });
     },
-    worldBossSharedWin: () => {
+    worldBossSharedWin: (rankTier) => {
       const { state } = get();
       if (!state) return;
       let changed = false;
-      const next = produce(state, (draft) => { changed = markWorldBossSharedWin(draft); });
+      const next = produce(state, (draft) => {
+        if (rankTier !== undefined && rankTier >= 0) changed = noteWorldBossRank(draft, rankTier) || changed;
+        changed = markWorldBossSharedWin(draft) || changed;
+      });
       if (!changed) return;
       save(next);
       set({ state: next });
@@ -113,18 +116,18 @@ export function createCharacterSlice(
       return lines;
     },
 
-    worldBossClaim: () => {
+    worldBossClaim: (server) => {
       const { state } = get();
       if (!state || state.phase !== 'playing') return [];
       let lines: string[] = [];
-      const next = produce(state, (draft) => { lines = claimWorldBossReward(draft, Date.now(), WORLD_BOSS_SHARED_BONUS)?.lines ?? []; });
+      const next = produce(state, (draft) => { lines = claimWorldBossReward(draft, Date.now(), WORLD_BOSS_SHARED_BONUS, server)?.lines ?? []; });
       if (next === state) return [];
       save(next);
       set({ state: next });
       return lines;
     },
 
-    worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean }) => {
+    worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean; rankTier?: number }) => {
       const { state } = get();
       if (!state || state.pendingCombat) return { ok: false as const, reason: 'not_playing' as const };
       let out: ReturnType<typeof challengeWorldBoss> = { ok: false, reason: 'not_playing' };

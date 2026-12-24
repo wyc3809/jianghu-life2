@@ -89,7 +89,7 @@ export const GACHA_WISH_RATE = 0.025;
 export const GACHA_PREMIUM_RATE = 0.06;
 
 /** 重複秘笈：升階上限——玩家揀最多 3 次 */
-export const MANUAL_MAX_STARS = 3;
+export const MANUAL_MAX_STARS = 5;
 /** 每升一階：武學效果＋10%——玩家揀 */
 export const MANUAL_STAR_BONUS = 0.1;
 /** 一本重複秘笈轉幾多書頁——玩家揀 20 */
@@ -108,6 +108,8 @@ export const JADE_PER_MILESTONE = 60; // 家族里程碑（首次）
  * 原本撳一下＝一次保底（2400）而且冇上限，令免費玉石設計失效（2026-10-25 審計 A2，玩家揀每日一次 600）。
  */
 export const TEST_PAID_JADE_GRANT = GACHA_COST_PER_PULL * 10;
+/** 每日付費測試額度開關（2026-12-24 玩家定：即刻停派） */
+export const TEST_PAID_JADE_GRANT_ENABLED = false;
 
 /** 戰力階級門檻：首版測試參數，跟綜合實戰能力，唔跟威望。 */
 export const COMBAT_RATING_TIERS = [
@@ -139,10 +141,10 @@ export const SPAR_KILL_HEAL = 0.12;
 /**
  * 吸血換算（2026-12-24 玩家定：按自己攻擊換算，所有戰鬥）：
  * 回血 = 自己氣血上限 × 吸血率 × (今擊傷害 ÷ 自己攻擊) × 呢個系數。
- * 一擊正常命中（傷害約等於攻擊）時，吸血 25% 回約 2.5% 氣血；暴擊、重招按傷害多回。
+ * 2026-12-24 平衡檢視：0.1→0.01，目標首領戰吸血約抵銷受傷三成（scripts/balance/lifestealSim.mts 平均約 34%）。
  * 舊算法按傷害實數回血，傷害跟敵人血量放大，高境界一擊可回六七成氣血。
  */
-export const LIFESTEAL_HP_FACTOR = 0.1;
+export const LIFESTEAL_HP_FACTOR = 0.01;
 /** 第38項候選值：前三關保留入門緩衝，其後使用完整敵人攻擊。 */
 export const SPAR_OPENING_ATK_FACTORS = [0.5, 0.68, 0.84] as const;
 /** 綜合戰力顯示權重；首版測試參數，唔會反過來改戰鬥結果。 */
@@ -154,3 +156,11 @@ export const SCHOOL_GACHA_POOL_MAX = 8;
 
 /** 玩家確認：最多五門外功，流派自由配搭；內功及身法各一門獨立計算。 */
 export const MARTIAL_LOADOUT_LIMIT = 5;
+
+/**
+ * 演武暴擊（2026-12-24 玩家定：屬性貢獻減半，等頭飾同兵器專屬暴擊唔會白費）。
+ * 暴擊率＝底數＋膽識×danShi＋悟性×wuXing＋兵器專屬＋裝備，封頂 cap。
+ */
+export const SPAR_CRIT = { base: 0.1, danShi: 0.0015, wuXing: 0.0005, cap: 0.45 } as const;
+/** 連擊機率保險上限（兵器＋鞋具） */
+export const SPAR_COMBO_CAP = 0.3;

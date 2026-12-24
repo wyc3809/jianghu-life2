@@ -123,10 +123,10 @@ export interface LifeStore {
   huashanClose: () => void;
   /** 免費換裝（不耗修煉次數） */
   equipOwned: (gearId: string, preset?: 'normal' | 'duel') => void;
-  /** 全服討伐成功而自己有出手：記低，下週論功多一台 */
-  worldBossSharedWin: () => void;
-  /** 世界首領：換週後派上週獎勵，回傳提示文字 */
-  worldBossClaim: () => string[];
+  /** 全服總覽回報：記低預計排名段；全服討伐成功而自己有出手就記低，下週論功多一台 */
+  worldBossSharedWin: (rankTier?: number) => void;
+  /** 世界首領：換週後派上週獎勵（server＝伺服器定案嘅排名段），回傳提示文字 */
+  worldBossClaim: (server?: { tier?: number; sharedWin?: boolean }) => string[];
   /** 多人季末獎勵：領鍛造台（玉石由伺服器入帳），回傳敘事行 */
   seasonRewardClaim: (rewards: import('@core/life/seasonRewards').SeasonRewardRecord[] | undefined) => string[];
   /** 幫會每日共修獎勵（每段一次） */
@@ -134,7 +134,7 @@ export interface LifeStore {
   /** 頻道山賊獎勵（伺服器 banditRewards，高水位領一次） */
   banditRewardClaim: (rewards: import('@interfaces/online').OnlineBanditReward[] | undefined) => string[];
   /** 世界首領挑戰一次（shared＝全服模式由伺服器計好嘅結果） */
-  worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean }) =>
+  worldBossChallenge: (shared?: { ratio: number; sharedWin?: boolean; rankTier?: number }) =>
     | { ok: true; result: WorldBossFightResult | null; ratio: number; newBest: boolean }
     | { ok: false; reason: 'no_tries' | 'not_playing' };
   /** 鍛造台：打造（結果即時存檔，之後介面播動畫） */
