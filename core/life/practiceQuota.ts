@@ -27,6 +27,7 @@ export function practiceQuotaFor(action: PracticeActionId): PracticeQuota | unde
     case 'sect_donate':
       return 'donation';
     case 'sect_leave':
+    case 'sect_trial':
     case 'equip_best':
       return undefined;
     case 'drink_wine':

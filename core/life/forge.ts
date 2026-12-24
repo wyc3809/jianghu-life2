@@ -192,10 +192,10 @@ interface LineSpec {
   kind: 'main' | 'sub' | 'affix';
 }
 
-const PCT_KEYS: readonly ForgeStatKey[] = ['hitBonus', 'evasion', 'reflect', 'pierce', 'lifesteal', 'bleedChance'];
+const PCT_KEYS: readonly ForgeStatKey[] = ['hitBonus', 'evasion', 'reflect', 'pierce', 'lifesteal', 'bleedChance', 'critRate', 'combo'];
 const STAT_LABEL: Record<ForgeStatKey, string> = {
   attack: '攻擊', defense: '防禦', maxHpBonus: '氣血', maxQiBonus: '內力', martialBonus: '武學',
-  hitBonus: '命中', evasion: '閃避', reflect: '反震', pierce: '破甲', lifesteal: '吸血', bleedChance: '流血',
+  hitBonus: '命中', evasion: '閃避', reflect: '反震', pierce: '破甲', lifesteal: '吸血', bleedChance: '流血', critRate: '暴擊', combo: '連擊',
 };
 
 function lineValue(spec: LineSpec, rarity: GearRarity): number {
@@ -245,7 +245,7 @@ const BASE_NAMES: Record<string, readonly string[]> = {
 const PREFIX_BY_KEY: Record<ForgeStatKey, readonly string[]> = {
   attack: ['裂石', '奔雷'], defense: ['磐石', '鐵壁'], maxHpBonus: ['長生', '龜息'], maxQiBonus: ['凝神', '抱元'],
   martialBonus: ['悟道', '通玄'], hitBonus: ['穿楊', '追星'], evasion: ['流雲', '踏雪'], reflect: ['鎮嶽', '金剛'],
-  pierce: ['斷金', '破軍'], lifesteal: ['飲血', '噬魂'], bleedChance: ['血棘', '赤痕'],
+  pierce: ['斷金', '破軍'], lifesteal: ['飲血', '噬魂'], bleedChance: ['血棘', '赤痕'], critRate: ['驚鴻', '奪命'], combo: ['疾風', '連環'],
 };
 
 export interface ForgeRequest {

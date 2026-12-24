@@ -264,18 +264,23 @@ describe('審計 B4：銀兩用途', () => {
     expect(s.character.money).toBe(10_000 - cost);
   });
 
-  it('test_sect_donate_promotes_once_per_real_day', async () => {
+  it('test_sect_donate_gives_contribution_once_per_real_day_without_promotion', async () => {
+    // 2026-12-24 玩家改規則：捐獻只換門派貢獻，唔再直接升級
     const { performPracticeAction, sectDonateCost } = await import('../core/life/actions');
+    const { sectContribution } = await import('../core/life/sectStanding');
+    const { SECT_CONTRIB } = await import('../data/redesign/sectParams');
     const s = freshLife();
     s.character.sectId = Object.keys(s.sects)[0] ?? 'sect_qa';
     s.character.sectStanding = 0;
     s.character.money = 10_000;
     const cost = sectDonateCost(s.character);
+    const before = sectContribution(s);
     performPracticeAction(s, 'sect_donate');
-    expect(s.character.sectStanding).toBe(1);
+    expect(s.character.sectStanding).toBe(0);
     expect(s.character.money).toBe(10_000 - cost);
+    expect(sectContribution(s)).toBe(before + SECT_CONTRIB.donate);
     performPracticeAction(s, 'sect_donate');
-    expect(s.character.sectStanding).toBe(1);
+    expect(sectContribution(s)).toBe(before + SECT_CONTRIB.donate);
   });
 
   it('test_fine_forge_cost_scales_with_tier', async () => {

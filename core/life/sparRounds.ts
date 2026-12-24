@@ -1,3 +1,4 @@
+import { sectArtMult } from './sectArtBonus';
 import type { LifeCharacter } from '@interfaces/lifeEngine';
 import { volumeMove } from '@data/skills/volumes';
 import { MANUAL_STAR_BONUS } from '@data/redesign/testParams';
@@ -20,7 +21,7 @@ export function sparRoundMoves(c: LifeCharacter, rotationTurn: number): SparRoun
   const stars = c.manualStars?.[artId] ?? 0;
   return ownedVolumes(c, artId).map(volume => {
     const move = volumeMove(artId, volume)!;
-    return { artId, volume, moveName: move.name, move, power: move.power * (1 + MANUAL_STAR_BONUS * stars) * rankPowerMult(c.skillRanks[artId] ?? 0) };
+    return { artId, volume, moveName: move.name, move, power: move.power * (1 + MANUAL_STAR_BONUS * stars) * rankPowerMult(c.skillRanks[artId] ?? 0) * sectArtMult(c, artId) };
   });
 }
 

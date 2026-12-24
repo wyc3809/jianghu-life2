@@ -35,7 +35,9 @@ import { applyNatureDelta } from './nature';
 import type { NatureAttr } from '@interfaces/lifeEngine';
 import { syncRngFromState, snapshotRng } from './gameState';
 import { pushChronicle } from './chronicle';
-import { tryGainSectStanding } from './sectStanding';
+import { gainSectContribution, promoteSect, SECT_TRIAL_EVENT } from './sectStanding';
+import { SECT_CONTRIB } from '@data/redesign/sectParams';
+import { sectArtMult } from './sectArtBonus';
 import { getRng } from '@core/random';
 import type { CombatFoeCue, LifeGameState, CombatFighterState, PendingCombat as PendingCombatState } from '@interfaces/lifeEngine';
 import {
@@ -376,7 +378,7 @@ function enemyChooseMove(
 
 function needsFoeDisposition(combat: PendingCombat): boolean {
   // 主線〈試刀〉係切磋，唔可以殺／廢對手
-  return combat.source !== 'spar' && combat.eventId !== 'qd_duel' && combat.eventId !== 'ym_duel';
+  return combat.source !== 'spar' && combat.eventId !== 'qd_duel' && combat.eventId !== 'ym_duel' && combat.eventId !== 'sect_trial';
 }
 
 function enterVictoryResolve(state: LifeGameState): string[] {
@@ -565,9 +567,11 @@ function finishCombatWin(state: LifeGameState, dispositionLabel?: CombatFoeDispo
     if (gearName) lines.push(`戰利品：「${gearName}」`);
   }
   if (combat.source === 'spar' && c.sectId) {
-    const stand = tryGainSectStanding(state, 0.55);
+    const stand = gainSectContribution(state, SECT_CONTRIB.sparWin);
     if (stand) lines.push(stand);
   }
+  // 晉升考核得勝先升級（2026-12-24）
+  if (combat.eventId === SECT_TRIAL_EVENT) lines.push(...promoteSect(state));
   for (const sid of combat.usedExternalSkillIds) {
     const adv = tryAdvanceSkill(state, sid, 'combat');
     if (adv) lines.push(adv);
@@ -920,7 +924,7 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
       const combo = checkCombo(historyMoves);
 
       const modeLifesteal = modeLifestealBonus(combat.player.internalMode);
-      const powerMult = (sid ? rankPowerMult(rank) : 1) * wpn.power * modeAttackMult(combat.player.internalMode);
+      const powerMult = (sid ? rankPowerMult(rank) * sectArtMult(state.character, sid) : 1) * wpn.power * modeAttackMult(combat.player.internalMode);
       let comboStanceMult = playerStanceMult;
       let effectiveMove = move;
       let savedFoeEvasion: number | null = null;

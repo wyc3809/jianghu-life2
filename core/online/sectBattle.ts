@@ -1,3 +1,4 @@
+import { sectArtMult } from '../life/sectArtBonus';
 import { createRng, type SeededRng } from '../random';
 import { appearanceOf } from '@interfaces/appearance';
 import type { CombatFighterState, LifeCharacter } from '@interfaces/lifeEngine';
@@ -75,7 +76,7 @@ function strike(u: Unit, target: Unit, move: MartialTurnPlan['moves'][number], n
   const synergy = def?.weaponKind ? weaponSynergyForLoadout(weapon?.weaponKind, def.weaponKind, 0) : { power: 1, hit: 0 };
   // 成本已在整門起手扣一次；每卷沿用既有命中、熟練、裝備、控制與回復計算。
   resolveStrike(u.f, target.f, move.move, rng,
-    (move.skillId ? rankPowerMult(u.c.skillRanks[move.skillId] ?? 0) : 1) * synergy.power * (secondary ? P.splashPower : 1), synergy.hit);
+    (move.skillId ? rankPowerMult(u.c.skillRanks[move.skillId] ?? 0) * sectArtMult(u.c, move.skillId) : 1) * synergy.power * (secondary ? P.splashPower : 1), synergy.hit);
   if (target.f.hp < before) applyGearSpecialOnHit(u.f, target.f, rng);
   if (u.f.hp <= 0) tryGearRevive(u.f);
   if (target.f.hp <= 0) tryGearRevive(target.f);
