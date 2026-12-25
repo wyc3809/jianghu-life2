@@ -151,6 +151,53 @@ export function teachSectArtForStanding(state: LifeGameState, standing: number):
   return [learned.story, ...learned.achievements].filter(Boolean).join(' ') || null;
 }
 
+/** 門派頁畫面資料（2026-12-25 改版：地位印、貢獻進度、武學傳承階梯） */
+export interface SectProgressView {
+  standingName: string;
+  standing: number;
+  maxStanding: number;
+  contrib: number;
+  needContrib: number;
+  nextName: string | null;
+  needTier: number;
+  tierOk: boolean;
+  ready: boolean;
+  bonusPct: number;
+  trait: string;
+  arts: { name: string; rankName: string; state: 'learned' | 'secret' | 'askable' | 'locked' }[];
+}
+
+/** 已入門派先有；冇門派回 null */
+export function sectProgressView(state: LifeGameState): SectProgressView | null {
+  const c = state.character;
+  if (!c.sectId) return null;
+  const sect = getSectContent(c.sectId);
+  if (!sect) return null;
+  const standing = ensureSectStanding(c);
+  const st = sectTrialStatus(state);
+  return {
+    standingName: sectStandingName(standing),
+    standing,
+    maxStanding: MAX_SECT_STANDING,
+    contrib: st.contrib,
+    needContrib: st.next === null ? 0 : st.needContrib,
+    nextName: st.next === null ? null : sectStandingName(st.next),
+    needTier: st.needTier,
+    tierOk: st.tier >= st.needTier,
+    ready: st.ready,
+    bonusPct: Math.round(sectRankBonus(c) * 100),
+    trait: sect.trait,
+    arts: sect.arts.map((art) => {
+      const learned = c.skills.includes(art.skillId);
+      return {
+        name: skillLabel(art.skillId),
+        rankName: sectStandingName(art.standing),
+        state: learned ? (secretMult(c, art.skillId) > 1 ? 'secret' : 'learned') : standing < art.standing ? 'locked' : 'askable',
+      };
+    }),
+  };
+}
+
 export function describeSectProgress(state: LifeGameState): string[] {
   const c = state.character;
   if (!c.sectId) return [];

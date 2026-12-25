@@ -340,3 +340,34 @@ html body .ink-subpage-head { display:flex; flex-direction:column; align-items:s
 html body .ink-subpage-head .ink-jianghu-back { align-self:flex-start; font-size:16px; margin:0; }
 html body .ink-subpage-head h3 { margin:0 !important; padding:0 0 10px !important; border:0 !important; text-align:center; font:700 28px var(--ui-title) !important; background:var(--ui-underline) center bottom/120px 8px no-repeat !important; }
 html body .ink-subpage-head h3::before, html body .ink-subpage-head h3::after { display:none !important; }
+
+/* 已入門派狀態區（2026-12-25） */
+html body .ink-sect-hero { display:flex; align-items:center; gap:12px; padding:10px 12px; background:var(--ui-card) center/100% 100% no-repeat; }
+html body .ink-sect-hero > img { width:64px; height:64px; object-fit:contain; flex:none; }
+html body .ink-sect-hero-main { display:flex; flex-direction:column; gap:4px; min-width:0; }
+html body .ink-sect-rank-seal { align-self:flex-start; padding:3px 14px; font:700 18px var(--ui-title); color:#fbf6ea; background:var(--ui-brush) center/100% 100% no-repeat, #a33a32; }
+html body .ink-sect-rank-pips { display:inline-flex; gap:5px; }
+html body .ink-sect-rank-pips i { width:10px; height:10px; transform:rotate(45deg); border:1px solid #a33a32; }
+html body .ink-sect-rank-pips i[data-on] { background:#a33a32; }
+html body .ink-sect-hero-main small { font-size:12px; color:#206357; }
+html body .ink-sect-trait { margin:6px 2px 8px; font-size:12px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-sect-contrib { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/384px repeat, #fbf6ea; }
+html body .ink-sect-contrib .ink-brush-bar { height:12px; }
+html body .ink-sect-contrib-row { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; }
+html body .ink-sect-contrib-row b { font-variant-numeric:tabular-nums; }
+html body .ink-sect-contrib-row i { font-style:normal; font-size:13px; color:#a33a32; }
+html body .ink-sect-contrib-row i[data-ok] { color:#206357; }
+html body .ink-sect-ready { margin:0; text-align:center; font:700 15px var(--game-ui-font); color:#a33a32; }
+html body .ink-sect-sub { display:flex; align-items:center; gap:8px; margin:12px 0 6px; font:700 17px 'Jianghu Wuxia Titles', var(--game-ui-font); color:#a33a32; }
+html body .ink-sect-sub small { margin-left:auto; font:400 12px var(--game-ui-font); color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-sect-rules-open { margin-left:auto; background:none; border:0; min-height:36px; font:400 13px var(--game-ui-font); color:#a33a32; }
+html body .ink-sect-arts { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+html body .ink-sect-arts li { display:grid; grid-template-columns:68px 1fr auto; align-items:center; gap:8px; padding:7px 10px; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/384px repeat, #fbf6ea; }
+html body .ink-sect-arts li small { font-size:12px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-sect-arts li strong { font:400 16px var(--ui-title); }
+html body .ink-sect-arts li em { font-style:normal; font-size:12px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-sect-arts li[data-state=learned] em { color:#206357; }
+html body .ink-sect-arts li[data-state=secret] em { color:#fbf6ea; padding:1px 8px; background:var(--ui-brush) center/100% 100% no-repeat, #a33a32; }
+html body .ink-sect-arts li[data-state=askable] em { color:#a33a32; }
+html body .ink-sect-arts li[data-state=locked] { opacity:.6; }
+html body .ink-sect-rules { margin:6px 0 0; padding-left:18px; font-size:14px; line-height:1.8; }
