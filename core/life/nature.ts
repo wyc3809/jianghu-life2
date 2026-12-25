@@ -108,6 +108,16 @@ export function meetsNatureGate(c: LifeCharacter, gate: NatureGate | undefined):
   return true;
 }
 
+/** 逐項列出心性要求同而家合唔合（門派卡用）：label 例如「俠」、need 例如「16+」「≤42」 */
+export function natureGateChecks(c: LifeCharacter, gate: NatureGate | undefined): { key: NatureAttr; label: string; need: string; ok: boolean }[] {
+  if (!gate) return [];
+  const n = ensureNature(c);
+  const out: { key: NatureAttr; label: string; need: string; ok: boolean }[] = [];
+  for (const [k, v] of Object.entries(gate.min ?? {})) out.push({ key: k as NatureAttr, label: natureLabels[k as NatureAttr], need: `${v}+`, ok: (n[k as NatureAttr] ?? 0) >= (v ?? 0) });
+  for (const [k, v] of Object.entries(gate.max ?? {})) out.push({ key: k as NatureAttr, label: natureLabels[k as NatureAttr], need: `≤${v}`, ok: (n[k as NatureAttr] ?? 0) <= (v ?? 0) });
+  return out;
+}
+
 export function natureGateHint(gate: NatureGate | undefined): string | null {
   if (!gate) return null;
   const bits: string[] = [];

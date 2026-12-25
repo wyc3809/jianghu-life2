@@ -15,6 +15,7 @@ import { EQUIPMENT_SLOTS, EQUIPMENT_LABEL, equipmentArtUrl } from '../../ui/pers
 import { InkBadge } from './InkBadge';
 import { InkBrushBar, clampPct } from './InkBrush';
 import { InkIcon } from './InkIcon';
+import type { InkIconKey } from '../../ui/inkIcons';
 import { InkNatureMark } from './InkNatureMark';
 import { InkEquipmentPicker } from './InkEquipmentPicker';
 import { InkPersonSheet } from './InkPersonSheet';
@@ -52,10 +53,12 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
   const showGuide = useOnceCoach(state, guide && guide.step !== 'trial' ? guide.step === 'equip' ? 'equip_person' : 'ready' : null);
   const dismiss = useLifeStore(s => s.dismissCoach);
   useEffect(() => {if(!notice)return;const timer=window.setTimeout(()=>setNotice(''),2400);return()=>window.clearTimeout(timer);},[notice]);
-  const entries: { view: PersonView; label: string }[] = [
-    {view:'titles',label:'稱號'}, {view:'overview',label:'修行詳情'}, {view:'cultivation',label:'境界修行'}, {view:'combat',label:'戰力詳解'},
-    {view:'attrs',label:'身世與身法'}, {view:'gear',label:'裝備與詞綴'},
-    {view:'people',label:'人際'}, {view:'achievements',label:'成就'}, {view:'roots',label:'江湖根腳'},
+  // 2026-12-25：人物詳情改菱形器物牌（同主畫面入口一致），下面細字寫現況
+  const entries: { view: PersonView; label: string; icon: InkIconKey; note?: string }[] = [
+    {view:'titles',label:'稱號',icon:'banner'}, {view:'overview',label:'修行詳情',icon:'censer'},
+    {view:'cultivation',label:'境界修行',icon:'qi',note:currentCultivationTier(state).name}, {view:'combat',label:'戰力詳解',icon:'swords'},
+    {view:'attrs',label:'身世身法',icon:'hat'}, {view:'gear',label:'裝備詞綴',icon:'pouch'},
+    {view:'people',label:'人際',icon:'tea',note:`${Object.keys(state.npcs ?? {}).length} 人`}, {view:'achievements',label:'成就',icon:'tablet'}, {view:'roots',label:'江湖根腳',icon:'house'},
   ];
   return <section className="ink-person-overview" aria-label="人物與裝備">
     <header className="ink-person-top"><button type="button" aria-label="返回鎮居" onClick={onBack}>返回鎮居</button><h2>人物</h2><span /></header>
@@ -85,6 +88,6 @@ export function InkPersonOverview({ state, preset, busy, onPreset, onEquip, onVi
     {forgeOpen&&<InkForgeScreen onClose={()=>setForgeOpen(false)}/>}
     {appearanceOpen&&<InkAppearancePicker appearance={appearanceOf(c)} sectId={c.sectId} sectStanding={c.sectStanding} flags={c.flags} busy={busy} onConfirm={setAppearance} onClose={()=>setAppearanceOpen(false)}/>}
     {slot && <InkEquipmentPicker key={`${preset}:${slot}`} state={state} slot={slot} preset={preset} busy={busy} onEquip={id => { const ok=onEquip(id); if(ok)setNotice(`${preset==='normal'?'普通':'對戰'}配搭已更新。`); return ok; }} onClose={() => setSlot(null)}/>}
-    {more && <InkPersonSheet title="人物詳情" onClose={() => setMore(false)}><nav className="ink-person-more" aria-label="人物更多功能">{entries.map(entry => <button type="button" key={entry.view} onClick={() => {setMore(false);onView(entry.view);}}>{entry.label}</button>)}<button type="button" onClick={() => {setMore(false);onStats();}}>人物誌</button><button type="button" disabled={busy} onClick={() => {onBest();setMore(false);}}>整裝披掛</button></nav></InkPersonSheet>}
+    {more && <InkPersonSheet title="人物詳情" onClose={() => setMore(false)}><nav className="ink-person-more ink-person-tiles" aria-label="人物更多功能">{entries.map(entry => <button type="button" key={entry.view} onClick={() => {setMore(false);onView(entry.view);}}><InkIcon name={entry.icon} size={66} label={entry.label}/>{entry.note && <small>{entry.note}</small>}</button>)}<button type="button" onClick={() => {setMore(false);onStats();}}><InkIcon name="book" size={66} label="人物誌"/></button><button type="button" disabled={busy} onClick={() => {onBest();setMore(false);}}><InkIcon name="scroll" size={66} label="整裝"/></button></nav></InkPersonSheet>}
   </section>;
 }

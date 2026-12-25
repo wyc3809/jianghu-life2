@@ -272,3 +272,65 @@ html body .ink-task-act { min-width:64px; min-height:40px; padding:0 12px; font-
 html body .ink-task-status { min-width:64px; text-align:center; font-size:14px; color:#206357; }
 html body .ink-task-status.is-muted { color:var(--ui-reading-muted, #7a6a55); }
 html body .ink-task-seal { width:40px; height:40px; margin:0 12px; display:grid; place-items:center; font:700 18px var(--ui-title, serif); color:#fbf6ea; background:var(--ui-brush) center/100% 100% no-repeat, #a33a32; transform:rotate(-8deg); }
+
+/* 擇門拜師門派卡（2026-12-25） */
+html body .ink-sect-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+html body .ink-sect-card { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 8px 12px; text-align:center; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/384px repeat, #fbf6ea; color:var(--ui-ink, #2f2618); min-height:0; font:inherit; }
+html body .ink-sect-card img { width:52px; height:52px; object-fit:contain; }
+html body .ink-sect-card strong { font:700 18px var(--ui-title); }
+html body .ink-sect-card small { font-size:12px; line-height:1.4; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-sect-card[data-off] { opacity:.55; }
+html body .ink-sect-card-stamp { position:absolute; top:6px; right:6px; width:32px; height:32px; display:grid; place-items:center; font:700 13px var(--ui-title); color:#fbf6ea; background:var(--ui-brush) center/100% 100% no-repeat, #a33a32; transform:rotate(-10deg); }
+html body .ink-sect-card-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin-top:3px; }
+html body .ink-sect-card-chips i { font-style:normal; font-size:12px; padding:1px 6px; border:1px solid #a33a3266; color:#a33a32; white-space:nowrap; }
+html body .ink-sect-card-chips i[data-ok] { border-color:#20635766; color:#206357; }
+html body .ink-sect-detail { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+html body .ink-sect-detail > header { align-self:stretch; display:flex; justify-content:space-between; align-items:center; }
+html body .ink-sect-detail > header h3 { font:700 28px var(--ui-title); margin:0; }
+html body .ink-sect-detail-hint { font-size:16px; margin:0; }
+html body .ink-sect-detail-trait { font-size:14px; color:var(--ui-reading-muted, #7a6a55); margin:0; }
+html body .ink-sect-detail-reason { font-size:14px; color:#a33a32; margin:0; }
+html body .ink-sect-detail .ink-btn--primary { min-width:180px; margin-top:6px; }
+
+/* 人物詳情器物牌（2026-12-25）：三欄菱形圖示，唔用白色長方掣 */
+html body .ink-person-more.ink-person-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 6px; padding:6px 2px; }
+html body .ink-person-tiles > button { display:flex; flex-direction:column; align-items:center; gap:3px; min-height:0; padding:4px 2px; background:none !important; border:0 !important; box-shadow:none; }
+html body .ink-person-tiles > button::before { display:none !important; }
+html body .ink-person-tiles > button strong { font:700 15px var(--game-ui-font); color:var(--ui-ink, #2f2618); }
+html body .ink-person-tiles > button small { font-size:11px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-person-tiles > button:disabled { opacity:.5; }
+
+/* 華山論劍：賽程三格＋規則彈窗（2026-12-25） */
+html body .ink-hs-head { display:flex; align-items:center; justify-content:space-between; margin:8px 0; font-size:14px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-hs-rules-open { background:none; border:0; min-height:44px; padding:0 4px; font-size:14px; color:#a33a32; }
+html body .ink-hs-rounds { list-style:none; margin:4px 0 14px; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+html body .ink-hs-rounds li { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/384px repeat, #fbf6ea; }
+html body .ink-hs-rounds li[data-current] { border-color:transparent; background:var(--ui-selected) center/100% 100% no-repeat, #fbf6ea; }
+html body .ink-hs-rounds li:not(:last-child)::after { content:''; position:absolute; right:-11px; top:50%; width:12px; height:2px; background:#2f2618; }
+html body .ink-hs-rounds strong { font:700 20px var(--ui-title); }
+html body .ink-hs-rounds span { display:inline-flex; align-items:center; gap:3px; font-weight:700; color:#206357; font-variant-numeric:tabular-nums; }
+html body .ink-hs-rules > header { display:flex; justify-content:space-between; align-items:center; }
+html body .ink-hs-rules > header h3 { font:700 28px var(--ui-title); margin:0; }
+html body .ink-hs-rules ul { margin:10px 0 0; padding-left:18px; font-size:14px; line-height:1.8; }
+
+/* 換裝比較：舊 → 新（2026-12-25，取代四欄表格） */
+html body .ink-equipment-stat-rows { grid-column:1 / -1; list-style:none; margin:6px 0 0; padding:0; display:grid; gap:4px; }
+html body .ink-equipment-stat-rows li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 8px; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/384px repeat, #fbf6ea; }
+html body .ink-equipment-stat-name { font:400 16px/1.15 var(--ui-title); }
+html body .ink-equipment-stat-flow { display:inline-flex; align-items:baseline; gap:6px; font-size:15px; font-variant-numeric:tabular-nums; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-equipment-stat-flow i { font-style:normal; }
+html body .ink-equipment-stat-flow b { color:var(--ui-ink, #2f2618); }
+html body .ink-equipment-stat-flow b[data-direction=up], html body .ink-equipment-stat-flow em[data-direction=up] { color:#206357; }
+html body .ink-equipment-stat-flow b[data-direction=down], html body .ink-equipment-stat-flow em[data-direction=down] { color:#a33a32; }
+html body .ink-equipment-stat-flow em { font-style:normal; font-weight:700; font-size:13px; }
+
+/* 修習雅藝熟練度筆刷條（2026-12-25） */
+html body .ink-art-study .ink-art-study-proficiency { width:88px; justify-items:stretch; border-left:0; }
+html body .ink-art-study-proficiency .ink-brush-bar { height:10px; }
+html body .ink-art-study-proficiency small { text-align:right; font-size:12px; }
+
+/* 世界首領本週三印格（2026-12-25） */
+html body .ink-boss-ledger.ink-boss-seals { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
+html body .ink-boss-seals div { padding:10px 4px; border:1px solid rgba(70,52,34,.18) !important; background:var(--ui-fiber) center/384px repeat, #fbf6ea; display:flex; flex-direction:column-reverse; align-items:center; gap:2px; }
+html body .ink-boss-seals dd { font:700 20px var(--ui-title); color:#a33a32; margin:0; }
+html body .ink-boss-seals dt { font-size:12px; color:var(--ui-reading-muted, #7a6a55); }

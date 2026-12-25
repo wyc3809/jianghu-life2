@@ -39,7 +39,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const preview = valid ? previewEquipDelta(c, selectedId!) : null;
   const rows = equipmentStatRows(current, selected, hpScale(c), c);
   const powerPct = preview && preview.powerBefore > 0 ? ((preview.powerAfter - preview.powerBefore) / preview.powerBefore) * 100 : 0;
-  const comparison = useRef<HTMLTableSectionElement>(null);
+  const comparison = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const changedValues = comparison.current?.querySelectorAll('[data-changed]');
     const reveal = inkPopIn(changedValues, { step: 38, y: 3 });
@@ -92,19 +92,15 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
       {compareColumn(current, false)}
       <img className="ink-equipment-arrow" src={inkArtUrl('art/parchment-ui/icon-arrow.webp')} alt="" width="34" height="34" />
       {compareColumn(selected, true)}
-      {rows.length > 0 && <table className="ink-equipment-stat-ledger" aria-label="裝備屬性比較">
-        <thead><tr><th scope="col">屬性</th><th scope="col">目前</th><th scope="col">選中</th><th scope="col">升跌</th></tr></thead>
-        <tbody ref={comparison}>
-          {rows.map(({ label, before, after, delta }) => <tr key={label}>
-            <th scope="row">{label}</th>
-            <td className="ink-stat-number">{before}</td>
-            <td className="ink-stat-number">{selected ? after : '—'}</td>
-            <td>{selected && delta !== 0
-              ? <span className="ink-stat-change" data-direction={delta > 0 ? 'up' : 'down'} data-changed>{delta > 0 ? '+' : '−'}{Math.abs(delta)}</span>
-              : '—'}</td>
-          </tr>)}
-        </tbody>
-      </table>}
+      {/* 2026-12-25：唔用四欄表格，每行直接寫「舊 → 新」同升跌色 */}
+      {rows.length > 0 && <ul className="ink-equipment-stat-rows" aria-label="裝備屬性比較" ref={comparison}>
+        {rows.map(({ label, before, after, delta }) => <li key={label}>
+          <span className="ink-equipment-stat-name">{label}</span>
+          <span className="ink-equipment-stat-flow">
+            {selected && delta !== 0 ? <>{before}<i aria-hidden>→</i><b data-direction={delta > 0 ? 'up' : 'down'} data-changed>{after}</b><em data-direction={delta > 0 ? 'up' : 'down'}>{delta > 0 ? '▲' : '▼'}{Math.abs(delta)}</em></> : <b>{selected ? after : before}</b>}
+          </span>
+        </li>)}
+      </ul>}
     </section>
     {weaponDef && <InkPersonSheet title="兵器詳情" onClose={() => setWeaponSheet(null)} className="ink-weapon-sheet">
       <InkWeaponDetail state={state} def={weaponDef} busy={busy} />

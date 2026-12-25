@@ -108,7 +108,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
         <dl className="ink-idle">
           <div>
             <dt><InkIcon name="censer" size={18} />掛機修為</dt>
-            <dd>＋{rate.toFixed(2)}／秒</dd>
+            <dd>＋{Math.round(rate * 3600).toLocaleString('zh-Hant')}／時</dd>
           </div>
           <div>
             <dt><InkIcon name="silver" size={18} />掛機銀兩</dt>
