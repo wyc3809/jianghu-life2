@@ -79,6 +79,7 @@ export function InkSettingsPanel({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled);
   const [mix, setMix] = useState<AudioMix>(getAudioMix);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const update = (patch: Partial<AudioMix>, ch: Channel) => {
     const next = setAudioMix(patch);
     setMix(next);
@@ -141,7 +142,7 @@ export function InkSettingsPanel({
             onToggle={() => update({ sfxOn: !mix.sfxOn }, 'sfx')}
             onLevel={(v) => update({ sfxLevel: v }, 'sfx')}
           />
-          <p className="ink-settings-note ink-settings-credits">音樂鳴謝（OpenGameArt）：{BGM_CREDITS.map((c, i) => <span key={c.scene}>{i ? '；' : ''}<a href={c.url} target="_blank" rel="noreferrer">{c.title}</a> · {c.author}（{c.license}）</span>)}。曲目均未經改動旋律，僅調整音量及首尾淡入淡出。</p>
+          <button type="button" className="ink-btn ink-btn--quiet ink-settings-credits-open" onClick={() => setCreditsOpen(true)}>音樂鳴謝 ›</button>
         </section>
 
         {hapticsSupported() && (
@@ -178,6 +179,18 @@ export function InkSettingsPanel({
           </p>
           <p className="ink-settings-note">江湖未央 · Early Access</p>
         </footer>
+        {creditsOpen && (
+          <section className="ink-settings-credits-sheet" role="dialog" aria-label="音樂鳴謝">
+            <header className="ink-settings-head">
+              <h3>音樂鳴謝</h3>
+              <button type="button" className="ink-icon-btn" onClick={() => setCreditsOpen(false)} aria-label="收起音樂鳴謝">
+                <img src={`${import.meta.env.BASE_URL}ink/art/parchment-ui/icon-close.webp`} alt="" width="22" height="22" />收起
+              </button>
+            </header>
+            <ul>{BGM_CREDITS.map((c) => <li key={c.scene}><strong>{c.title}</strong><span>{c.author} · {c.license}</span></li>)}</ul>
+            <p>曲目來自 OpenGameArt，均未改動旋律，只調整音量及首尾淡入淡出。</p>
+          </section>
+        )}
       </div>
     </dialog>,
     document.body,

@@ -248,3 +248,27 @@ html body .ink-battle-result .ink-bres-lines li { align-items: center; }
 html body .ink-battle-result .ink-bres-line-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 html body .ink-battle-result .ink-bres-line-name img { flex: none; }
 html body .ink-battle-result .ink-bres-lines li b { text-align: right; overflow-wrap: anywhere; }
+
+/* 日常與成長任務卡（2026-12-25）：宣紙細框、一卡一主掣、筆刷進度、朱紅「領」印 */
+html body .ink-task-head { display:flex; align-items:center; gap:10px; margin:6px 0 8px; }
+html body .ink-task-head h4 { margin:0; font:700 17px 'Jianghu Wuxia Titles', var(--game-ui-font); color:#a33a32; }
+html body .ink-task-hint { margin-left:auto; font-size:12px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-task-pips { display:inline-flex; gap:5px; }
+html body .ink-task-pips i { width:12px; height:12px; transform:rotate(45deg); border:1px solid #a33a32; background:transparent; }
+html body .ink-task-pips i[data-on] { background:#a33a32; }
+html body .ink-task-cards { list-style:none; margin:0 0 14px; padding:0; display:grid; gap:8px; }
+html body .ink-task-card { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:10px; padding:10px 12px; border:1px solid rgba(70,52,34,.18); background:var(--ui-fiber) center/384px repeat, #fbf6ea; }
+html body .ink-task-card[data-state=locked] { opacity:.55; }
+html body .ink-task-card[data-state=done] { opacity:.72; }
+html body .ink-task-card[data-state=ready] { border-color:#a33a3299; }
+html body .ink-task-body { min-width:0; display:flex; flex-direction:column; gap:2px; }
+html body .ink-task-body strong { font-size:15px; color:var(--ui-ink, #2f2618); }
+html body .ink-task-body small { font-size:12px; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-task-progress { display:flex; align-items:center; gap:8px; margin-top:4px; }
+html body .ink-task-progress .ink-brush-bar { flex:1; height:10px; }
+html body .ink-task-progress span { font-size:12px; font-variant-numeric:tabular-nums; color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-task-reward { display:inline-flex; align-items:center; gap:3px; font-size:14px; font-weight:700; color:#206357; font-variant-numeric:tabular-nums; }
+html body .ink-task-act { min-width:64px; min-height:40px; padding:0 12px; font-size:14px; }
+html body .ink-task-status { min-width:64px; text-align:center; font-size:14px; color:#206357; }
+html body .ink-task-status.is-muted { color:var(--ui-reading-muted, #7a6a55); }
+html body .ink-task-seal { width:40px; height:40px; margin:0 12px; display:grid; place-items:center; font:700 18px var(--ui-title, serif); color:#fbf6ea; background:var(--ui-brush) center/100% 100% no-repeat, #a33a32; transform:rotate(-8deg); }
