@@ -371,3 +371,18 @@ html body .ink-sect-arts li[data-state=secret] em { color:#fbf6ea; padding:1px 8
 html body .ink-sect-arts li[data-state=askable] em { color:#a33a32; }
 html body .ink-sect-arts li[data-state=locked] { opacity:.6; }
 html body .ink-sect-rules { margin:6px 0 0; padding-left:18px; font-size:14px; line-height:1.8; }
+
+/* 華山論劍真人週賽（EA0.144.0）：按鈕直排置中，唔會一行兩個參差 */
+html body .ink-huashan-panel .ink-hs-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+html body .ink-huashan-panel .ink-hs-actions > .ink-btn {
+  width: 100%;
+  margin: 0;
+  min-height: 44px;
+  font-size: 15px;
+}
+html body .ink-huashan-panel .ink-hs-last { margin-top: 14px; }

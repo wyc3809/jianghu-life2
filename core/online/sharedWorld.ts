@@ -17,6 +17,7 @@ import { LIVE_ROOMS, LIVE_SAFE_ROOM, WILD_SHADOW, liveRoom } from '@data/redesig
 import { recentNews } from './news';
 import { liveEnemy, seasonBoard, seasonTierIndex } from './season';
 import { BanditError, banditView, ensureBandits, strikeBandit } from './bandit';
+import { huashanView, joinHuashan, settleHuashan } from './huashanWeekly';
 
 export interface SharedWorld {
   revision: number;
@@ -33,7 +34,7 @@ export interface SharedRepository {
   /** 世界、戰報及收據喺同一Postgres交易CAS提交。 */
   save(state: SharedWorld, expected: number, battles: OnlineBattle[], receipt: WorldReceipt | null): Promise<boolean>;
 }
-const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'wildClaim', 'red', 'attack', 'room', 'revenge', 'bandit', 'titles']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
+const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'wildClaim', 'red', 'attack', 'room', 'revenge', 'bandit', 'titles', 'huashan', 'huashanJoin']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
 const empty = z.object({}).strict();
 const registration = z.object({ name: z.string().trim().min(1).max(12).regex(/^[\p{L}\p{N}·]+$/u) }).strict();
 
@@ -58,6 +59,8 @@ export class SharedWorldService {
       const dueBattle=world.battles.some(b=>b.settledAt===null&&b.endsAt<=now);
       settleOnlineWorld(world, now);
       ensureBandits(world, now);
+      // 華山論劍：換週一次過抽籤（有變動就要保存）
+      const drew = settleHuashan(world, now);
       if (input.action === 'register'||input.action === 'liveEnter') {
         const { name } = registration.parse(data);
         const profile=this.repo.profile ? await this.repo.profile(user) : undefined;
@@ -77,6 +80,14 @@ export class SharedWorldService {
       }
       const me = world.players[user];
       if (!me) throw new OnlineError(404, '未有江湖身份，請先入籍。');
+      if (input.action === 'huashanJoin') {
+        empty.parse(data);
+        const profile = this.repo.profile ? await this.repo.profile(user) : undefined;
+        if (this.repo.profile && !profile) throw new OnlineError(409, '尚未取得已保存的對戰配搭，請稍後再試。');
+        if (profile && !me.busy) me.character = refreshedProfile(profile, me.character);
+        try { joinHuashan(world, user); } catch (e) { throw new OnlineError(409, (e as Error).message); }
+      }
+      if (input.action === 'huashan') empty.parse(data);
       if (input.action === 'titles') {
         empty.parse(data);
         const profile = await this.repo.profile?.(user);
@@ -124,7 +135,8 @@ export class SharedWorldService {
           restored = true;
         }
       }
-      if(input.action==='world'&&!dueBattle&&!restored){
+      if(input.action==='huashan'&&!dueBattle&&!restored&&!drew)return huashanView(world,user);
+      if(input.action==='world'&&!dueBattle&&!restored&&!drew){
         const [reports,confirmed]=await Promise.all([history ?? this.repo.history(user),this.repo.confirmed(user)]);
         return sharedSnapshot(world,user,now,reports,confirmed);
       }
@@ -199,6 +211,7 @@ export class SharedWorldService {
       if (!await this.repo.save(state, expected, battles, receipt)) continue;
       if (dueBattle) history = undefined; // 結算前讀取嘅舊戰報未有最新排名及賽季分數。
       if (input.action === 'leave' || input.action === 'logout' || input.action === 'titles') return { ok: true };
+      if (input.action === 'huashan' || input.action === 'huashanJoin') return huashanView(world, user);
       if (result !== undefined) return result;
       const [reports,confirmed]=await Promise.all([history ?? this.repo.history(user),this.repo.confirmed(user)]);
       return sharedSnapshot(world, user, now, reports, confirmed);

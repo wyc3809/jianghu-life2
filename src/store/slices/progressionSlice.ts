@@ -24,9 +24,7 @@ import { queueCloudSync } from '../../cloud/sync';
 import { loadLifeSave, persistLife } from '@core/life/saveIndexedDb';
 import { installPersistLifecycle } from '../persistSchedule';
 import {
-  startHuashanBracket,
-  clearCompletedHuashan,
-  runPlayerHuashanDuel,
+  claimOnlineHuashan,
 } from '@core/life/huashan';
 import {
   foundSect as foundSectAction,
@@ -79,9 +77,7 @@ export function createProgressionSlice(
   | 'setDebugOpen'
   | 'importState'
   | 'clearSeal'
-  | 'huashanStart'
-  | 'huashanFight'
-  | 'huashanClose'
+  | 'huashanClaim'
   | 'foundSect'
   | 'recruitDisciple'
   | 'teachDisciple'
@@ -275,12 +271,12 @@ export function createProgressionSlice(
 
     clearSeal: () => set({ sealText: null }),
 
-    huashanStart: () => {
+    huashanClaim: (season, placement, wins) => {
       const { state } = get();
       if (!state) return;
       let logs: string[] = [];
       const next = produce(state, (draft) => {
-        logs = startHuashanBracket(draft);
+        logs = claimOnlineHuashan(draft, season, placement, wins);
       });
       void save(next);
       set({
@@ -289,30 +285,11 @@ export function createProgressionSlice(
         flashLines: [],
         lastResult: {
           title: '華山論劍',
-          choiceText: '持帖報名',
+          choiceText: '領取名次獎勵',
           feedback: sanitizePlayerLine(logs.join('\n')),
           deltas: [],
         },
       });
-    },
-
-    huashanFight: () => {
-      const { state } = get();
-      if (!state?.huashan?.pendingMatchId) return;
-      const next = produce(state, (draft) => { runPlayerHuashanDuel(draft); });
-      // 對陣、演出同戰果由論劍頁依次顯示，唔再疊一般事件彈窗。
-      save(next, true);
-      set({ state: next, sealText: null, flashLines: [], lastResult: null });
-    },
-
-    huashanClose: () => {
-      const { state } = get();
-      if (!state) return;
-      const next = produce(state, (draft) => {
-        clearCompletedHuashan(draft);
-      });
-      void save(next);
-      set({ state: next });
     },
 
     foundSect: (sectName: string) => {
