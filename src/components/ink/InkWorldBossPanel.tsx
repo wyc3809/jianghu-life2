@@ -247,11 +247,13 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
 
       {boss.skin && <p className="ink-boss-legend">{legends[boss.skin.id]}</p>}
       <section className="ink-boss-trait"><strong>{trait.name}</strong><p>{trait.blurb}</p></section>
-      <dl className="ink-boss-ledger">
-        <div><dt>本週最高</dt><dd>{pct(status.bestRatio)}</dd></div>
-        {sharedReady && <div><dt>我的累積</dt><dd>{fmt(sharedReady.me.total)}{sharedReady.me.rank ? ` · 第 ${sharedReady.me.rank} 名` : ''}</dd></div>}
-        <div><dt>今日出手</dt><dd>{WORLD_BOSS_DAILY_TRIES - status.triesLeft}</dd></div>
-        <div><dt>今日餘下</dt><dd>{status.triesLeft}／{WORLD_BOSS_DAILY_TRIES}</dd></div>
+      {/* 2026-12-25：數字行改三個印格 */}
+      <dl className="ink-boss-ledger ink-boss-seals">
+        {sharedReady
+          ? <div><dt>全服排名</dt><dd>{sharedReady.me.rank ? `第 ${sharedReady.me.rank} 名` : '未出手'}</dd></div>
+          : <div><dt>本週最高</dt><dd>{pct(status.bestRatio)}</dd></div>}
+        <div><dt>預計論功</dt><dd>{meritTier >= 0 ? WORLD_BOSS_TIERS[meritTier]!.name : '未入段'}</dd></div>
+        <div><dt>今日可戰</dt><dd>{status.triesLeft}／{WORLD_BOSS_DAILY_TRIES}</dd></div>
       </dl>
       <div className="ink-world-boss-actions">
         <button type="button" className="ink-world-boss-go" disabled={busy || status.triesLeft <= 0} onClick={() => void challenge()}>

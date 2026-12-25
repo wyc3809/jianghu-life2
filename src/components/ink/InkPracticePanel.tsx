@@ -2,14 +2,15 @@ import { PRACTICE_DAILY_LIMITS, practiceRemaining } from '@core/life/practiceQuo
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
 import { getSkillDef } from '@data/skills/catalog';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { PRACTICE_ACTIONS, SECT_INNER_ACTIONS, SECT_DEFS, ART_DEFS, practiceBlockReason, sectDonateCost, type PracticeAction, type PracticeActionId } from '@core/life/actions';
-import { natureGateHint } from '@core/life/nature';
+import { PRACTICE_ACTIONS, SECT_INNER_ACTIONS, ART_DEFS, practiceBlockReason, sectDonateCost, type PracticeAction, type PracticeActionId } from '@core/life/actions';
 import { describeSectProgress } from '@core/life/sectStanding';
 import { artProficiency, ART_MASTERY_THRESHOLD } from '@core/life/arts';
 import type { InkAiAssetId } from '../../ui/inkAiCatalog';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { motifBadgeIconUrl } from '../../ui/inkIcons';
 import { InkBadge } from './InkBadge';
+import { InkBrushBar } from './InkBrush';
+import { InkSectPicker } from './InkSectPicker';
 
 export type PracticeView = 'main' | 'sect' | 'arts';
 
@@ -75,28 +76,7 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
   const sectId = state.character.sectId;
   const sect = sectId ? state.sects[sectId] : null;
   return !sect ? (
-    <>
-      <p className="ink-note">各門派有不同的入門條件，符合條件後可拜師。</p>
-      <div className="ink-practice-grid">
-        {SECT_DEFS.map(s => {
-          const reason = practiceBlockReason(state, 'join_sect', { sectId: s.id });
-          const gate = natureGateHint(s.natureGate);
-          return <button
-            key={s.id}
-            type="button"
-            className="ink-practice-btn"
-            disabled={busy || Boolean(reason)}
-            onClick={() => {
-              onPractice('join_sect', { sectId: s.id });
-              onAffiliationChange?.();
-            }}
-          >
-            <strong>{s.name}</strong>
-            <span>{reason ?? [s.hint, gate].filter(Boolean).join(' · ')}</span>
-          </button>;
-        })}
-      </div>
-    </>
+    <InkSectPicker state={state} busy={busy} onPractice={onPractice} onAffiliationChange={onAffiliationChange} />
   ) : (
     <>
       <p className="ink-note">今日門務餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect} 次</p>
@@ -198,9 +178,6 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             </button>
           </div>
           <p className="ink-note">今日雅藝餘 {practiceRemaining(state, 'arts')}／{PRACTICE_DAILY_LIMITS.arts} 次</p>
-          <p className="ink-note">
-            琴棋書畫、佛道邪學可提供不同加成；熟練度達 {ART_MASTERY_THRESHOLD} 可悟對應武功。
-          </p>
           <div className="ink-practice-grid">
             {ART_DEFS.map((a) => (
               <button
@@ -213,7 +190,11 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
                 }}
               >
                 <span className="ink-art-study-copy"><strong>{a.name}</strong><span>{a.hint}</span></span>
-                <span className="ink-art-study-proficiency"><small>熟練度</small><b className="ink-stat-number">{artProficiency(state, a.id)}</b></span>
+                {/* 2026-12-25：熟練度改筆刷進度條，滿咗寫已悟 */}
+                <span className="ink-art-study-proficiency">
+                  <InkBrushBar pct={(Math.min(artProficiency(state, a.id), ART_MASTERY_THRESHOLD) / ART_MASTERY_THRESHOLD) * 100} tone={artProficiency(state, a.id) >= ART_MASTERY_THRESHOLD ? 'cinnabar' : 'ink'} />
+                  <small>{artProficiency(state, a.id) >= ART_MASTERY_THRESHOLD ? '已悟' : `${artProficiency(state, a.id)}／${ART_MASTERY_THRESHOLD}`}</small>
+                </span>
               </button>
             ))}
           </div>

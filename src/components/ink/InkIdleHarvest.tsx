@@ -45,8 +45,8 @@ export function InkIdleHarvest({ state, onHarvest, busy }: {
         <button type="button" className="ink-idle-close" aria-label="關閉掛機收成" onClick={() => setOpen(false)} autoFocus>收起</button>
       </header>
       <dl className="ink-idle-details">
-        <div><dt><InkIcon name="censer" size={24} />掛機修為</dt><dd>＋{effectiveCultivationRate(state).toFixed(2)}<small>／秒</small></dd></div>
-        <div><dt><InkIcon name="silver" size={24} />掛機銀兩</dt><dd>＋{idleSilverPerHour(state).toFixed(1)}<small>／時</small></dd></div>
+        <div><dt><InkIcon name="censer" size={24} />掛機修為</dt><dd>＋{Math.round(effectiveCultivationRate(state) * 3600).toLocaleString('zh-Hant')}<small>／時</small></dd></div>
+        <div><dt><InkIcon name="silver" size={24} />掛機銀兩</dt><dd>＋{Math.round(idleSilverPerHour(state)).toLocaleString('zh-Hant')}<small>／時</small></dd></div>
         <div><dt><InkIcon name="swords" size={24} />演武每關</dt><dd><span>銀兩＋{reward.silver}</span><span>修為＋{sparStageClearXp(state, sparSavedStage(state)).toLocaleString('zh-Hant')}</span></dd></div>
       </dl>
       <div className="ink-idle-pending"><span>待收成銀兩{pending >= cap && <em>已滿</em>}</span>
