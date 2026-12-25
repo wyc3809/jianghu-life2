@@ -25,6 +25,7 @@ import { loadLifeSave, persistLife } from '@core/life/saveIndexedDb';
 import { installPersistLifecycle } from '../persistSchedule';
 import {
   claimOnlineHuashan,
+  applySijueTitle,
 } from '@core/life/huashan';
 import {
   foundSect as foundSectAction,
@@ -78,6 +79,7 @@ export function createProgressionSlice(
   | 'importState'
   | 'clearSeal'
   | 'huashanClaim'
+  | 'huashanSijue'
   | 'foundSect'
   | 'recruitDisciple'
   | 'teachDisciple'
@@ -270,6 +272,20 @@ export function createProgressionSlice(
     },
 
     clearSeal: () => set({ sealText: null }),
+
+    huashanSijue: (key, week, announce) => {
+      const { state } = get();
+      if (!state) return;
+      let logs: string[] = [];
+      const next = produce(state, (draft) => {
+        logs = applySijueTitle(draft, key, week, announce);
+      });
+      if (next === state) return;
+      void save(next);
+      set(logs.length
+        ? { state: next, sealText: '劍', flashLines: [], lastResult: { title: '華山四絕', choiceText: '自號', feedback: sanitizePlayerLine(logs.join('\n')), deltas: [] } }
+        : { state: next });
+    },
 
     huashanClaim: (season, placement, wins) => {
       const { state } = get();

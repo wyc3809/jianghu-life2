@@ -17,7 +17,9 @@ import { LIVE_ROOMS, LIVE_SAFE_ROOM, WILD_SHADOW, liveRoom } from '@data/redesig
 import { recentNews } from './news';
 import { liveEnemy, seasonBoard, seasonTierIndex } from './season';
 import { BanditError, banditView, ensureBandits, strikeBandit } from './bandit';
-import { huashanView, joinHuashan, settleHuashan } from './huashanWeekly';
+import { huashanView, joinHuashan, pickSijue, settleHuashan, sijueHolders } from './huashanWeekly';
+import { SIJUE_KEYS, SIJUE_LABEL } from '@data/redesign/sijueParams';
+const SIJUE_LABELS = new Set<string>(Object.values(SIJUE_LABEL));
 
 export interface SharedWorld {
   revision: number;
@@ -34,7 +36,7 @@ export interface SharedRepository {
   /** 世界、戰報及收據喺同一Postgres交易CAS提交。 */
   save(state: SharedWorld, expected: number, battles: OnlineBattle[], receipt: WorldReceipt | null): Promise<boolean>;
 }
-const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'wildClaim', 'red', 'attack', 'room', 'revenge', 'bandit', 'titles', 'huashan', 'huashanJoin']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
+const envelope = z.object({ action: z.enum(['register', 'world', 'heartbeat', 'leave', 'logout', 'challenge', 'claim', 'loadout', 'liveEnter', 'liveLeave', 'liveHeartbeat', 'wildClaim', 'red', 'attack', 'room', 'revenge', 'bandit', 'titles', 'huashan', 'huashanJoin', 'sijuePick']), clientId: z.uuid(), data: z.unknown().optional() }).strict();
 const empty = z.object({}).strict();
 const registration = z.object({ name: z.string().trim().min(1).max(12).regex(/^[\p{L}\p{N}·]+$/u) }).strict();
 
@@ -88,6 +90,10 @@ export class SharedWorldService {
         try { joinHuashan(world, user); } catch (e) { throw new OnlineError(409, (e as Error).message); }
       }
       if (input.action === 'huashan') empty.parse(data);
+      if (input.action === 'sijuePick') {
+        const { key } = z.object({ key: z.enum(SIJUE_KEYS) }).strict().parse(data);
+        try { pickSijue(world, user, key, now); } catch (e) { throw new OnlineError(409, (e as Error).message); }
+      }
       if (input.action === 'titles') {
         empty.parse(data);
         const profile = await this.repo.profile?.(user);
@@ -135,7 +141,7 @@ export class SharedWorldService {
           restored = true;
         }
       }
-      if(input.action==='huashan'&&!dueBattle&&!restored&&!drew)return huashanView(world,user);
+      if(input.action==='huashan'&&!dueBattle&&!restored&&!drew)return huashanView(world,user,now);
       if(input.action==='world'&&!dueBattle&&!restored&&!drew){
         const [reports,confirmed]=await Promise.all([history ?? this.repo.history(user),this.repo.confirmed(user)]);
         return sharedSnapshot(world,user,now,reports,confirmed);
@@ -211,7 +217,7 @@ export class SharedWorldService {
       if (!await this.repo.save(state, expected, battles, receipt)) continue;
       if (dueBattle) history = undefined; // 結算前讀取嘅舊戰報未有最新排名及賽季分數。
       if (input.action === 'leave' || input.action === 'logout' || input.action === 'titles') return { ok: true };
-      if (input.action === 'huashan' || input.action === 'huashanJoin') return huashanView(world, user);
+      if (input.action === 'huashan' || input.action === 'huashanJoin' || input.action === 'sijuePick') return huashanView(world, user, now);
       if (result !== undefined) return result;
       const [reports,confirmed]=await Promise.all([history ?? this.repo.history(user),this.repo.confirmed(user)]);
       return sharedSnapshot(world, user, now, reports, confirmed);
@@ -229,8 +235,9 @@ function peerPower(character: LifeCharacter): number | undefined {
 
 /** 只回傳自己戰報／收據及其他玩家可公開嘅身份與排名。 */
 export function sharedSnapshot(world: OnlineWorld, user: string, now: number, battles: OnlineBattle[], confirmedRequests: string[]): OnlineSnapshot {
+  const sijue = sijueHolders(world, now);
   return structuredClone({ serverNow: now, revision: world.revision, me: { ...world.players[user], rankOneEarned: world.players[user].rankOneEarned === true, topFourWon: holdsTopFour(world.players[user]) }, population: Object.keys(world.players).length, seasonBoard: seasonBoard(world, user, now), bandit: banditView(world, user, now), news: recentNews(world),
-    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: [...((p.bullyUntil ?? 0) > now ? [BULLY_TITLE] : []), ...onlineTitleLabels(rankedCharacter(p))], live:p.live&&!p.wild?{...p.live,red:false}:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
+    peers: Object.values(world.players).sort((a, b) => a.rank - b.rank).map(p => ({ id: p.id, name: p.character.name, appearance: appearanceOf(p.character), titles: [...(sijue[p.id] ? [sijue[p.id]!] : []), ...((p.bullyUntil ?? 0) > now ? [BULLY_TITLE] : []), ...onlineTitleLabels(rankedCharacter(p)).filter(l => !SIJUE_LABELS.has(l))], live:p.live&&!p.wild?{...p.live,red:false}:p.live, sectId: p.character.sectId ?? null, tier: p.character.cultivation?.tier ?? 0, seasonTier: seasonTierIndex(p.season?.points ?? 0), power: peerPower(rankedCharacter(p)), rank: p.rank, online: p.onlineUntil > now, protectedUntil: p.protectedUntil, busy: p.busy })),
     liveBattles: world.battles.filter(b=>b.mode==='red').map(b=>({id:b.id,attacker:b.attacker,defender:b.defender,startedAt:b.startedAt,endsAt:b.endsAt,names:[b.characters[b.attacker].name,b.characters[b.defender].name]})),
     battles: [...world.battles.filter(b=>b.attacker===user||b.defender===user),...battles].filter((b,i,a)=>a.findIndex(x=>x.id===b.id)===i), confirmedRequests, params: { protectionMs: ONLINE_TEST.protectionMs, onlineSilverPerMinute: ONLINE_TEST.onlineSilverPerMinute, offlineSilverPerMinute: ONLINE_TEST.offlineSilverPerMinute, offlineCapMs: ONLINE_TEST.offlineCapMs },
   });

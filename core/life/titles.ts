@@ -9,7 +9,17 @@ import { ART_MASTERY_THRESHOLD, TAOHUA_CULTURE_ARTS, artProficiency } from './ar
 import { getGearDef } from '@data/equipment/catalog';
 import { canonicalSkillId, getSkillDef } from '@data/skills/catalog';
 import { MARTIAL_RANKS } from './martialRanks';
+import { SIJUE_KEYS, SIJUE_LABEL, type SijueKey } from '@data/redesign/sijueParams';
+import { getHuashanSeasonKey } from './huashanSeason';
 export const RANK_ONE_TITLE_ID = 'title_number_one';
+export const sijueTitleId = (key: SijueKey) => `title_sijue_${key}`;
+
+/** 本週有效嘅四絕稱號（flags.sijue_key＋sijue_week＝本週） */
+export function activeSijue(character: LifeCharacter, now = new Date()): SijueKey | null {
+  const key = character.flags.sijue_key;
+  return typeof key === 'string' && (SIJUE_KEYS as readonly string[]).includes(key) && character.flags.sijue_week === getHuashanSeasonKey(now)
+    ? (key as SijueKey) : null;
+}
 export const TITLE_SLOT_LIMIT = 3;
 
 /** 稱號戰鬥加成——同裝備／武學被動同一套疊加邏輯，只計入裝備的稱號 */
@@ -309,6 +319,15 @@ const TITLE_RULES: TitleDef[] = [
     bonus: { attack: 8, defense: 4, hitBonus: 0.05 },
     test: s => s.character.flags.online_top_four_verified === true,
   },
+  // 華山四絕（2026-12-25）：上屆論劍甲組頭四名揀定，只保留一屆；純榮銜冇加成
+  ...SIJUE_KEYS.map((key): TitleDef => ({
+    id: sijueTitleId(key),
+    requirement: '華山論劍甲組頭四名按名次擇定，只保留一屆',
+    tier: 5,
+    category: 'legend',
+    label: SIJUE_LABEL[key],
+    test: () => false,
+  })),
 
   // 開宗立派
   {
@@ -469,6 +488,7 @@ function earnedTitles(character: LifeCharacter): EarnedTitle[] {
   return TITLE_RULES.filter(rule => {
     if (rule.id === RANK_ONE_TITLE_ID) return character.flags.online_rank_one_verified === true;
     if (rule.id === 'title_top4') return character.flags.online_top_four_verified === true;
+    if (rule.id.startsWith('title_sijue_')) return rule.id === `title_sijue_${activeSijue(character)}`;
     return ids.has(rule.id);
   })
     .map(rule => ({ id: rule.id, label: resolveLabel(rule, character), tier: rule.tier, bonus: rule.bonus }))

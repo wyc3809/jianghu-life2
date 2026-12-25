@@ -87,18 +87,18 @@ export async function publicOnlineRequest(path: string, data: unknown, keepalive
  * 華山論劍全服週賽（core/online/huashanWeekly.ts）。
  * 讀取時未入籍回傳 null；報名時未入籍就先用人物名入籍再報。
  */
-export async function huashanRequest(action: 'huashan' | 'huashanJoin', name?: string): Promise<import('@core/online/huashanWeekly').OnlineHuashanView | null> {
+export async function huashanRequest(action: 'huashan' | 'huashanJoin' | 'sijuePick', name?: string, data: unknown = {}): Promise<import('@core/online/huashanWeekly').OnlineHuashanView | null> {
   if (!publicOnline) throw new Error('華山論劍暫未開放。');
   const read = async (r: Response) => {
     const body = await r.json().catch(() => ({})) as { error?: string };
     if (!r.ok) throw new Error(body.error || '論劍名冊暫時未能打開，請稍後再試。');
     return body as import('@core/online/huashanWeekly').OnlineHuashanView;
   };
-  let res = await publicOnlineRequest(action, {}, false);
+  let res = await publicOnlineRequest(action, data, false);
   if (res.status === 404) {
-    if (action === 'huashan' || !name) return null;
+    if (action !== 'huashanJoin' || !name) return null;
     await read(await publicOnlineRequest('login', { name }, false));
-    res = await publicOnlineRequest(action, {}, false);
+    res = await publicOnlineRequest(action, data, false);
   }
   return read(res);
 }

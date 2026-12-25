@@ -11,15 +11,27 @@ import { battleStars, replayHpLeft } from '@core/life/battleCompare';
 import { combatRating } from '@core/life/combatRating';
 import { simulateContestDuel } from '@core/life/duelSim';
 import { getHuashanSeasonKey, huashanSeasonLabel, HUASHAN_MIN_MARTIAL } from '@core/life/huashan';
-import { huashanMatchSeed, type OnlineHuashanView } from '@core/online/huashanWeekly';
+import { HUASHAN_BRONZE_ID, huashanMatchSeed, type OnlineHuashanView } from '@core/online/huashanWeekly';
+import { SIJUE_KEYS, SIJUE_LABEL, SIJUE_TURN_MS, type SijueKey } from '@data/redesign/sijueParams';
 import { huashanRequest } from '../../cloud/online';
 
 type Props = {
   state: LifeGameState;
   onClaim: (season: string, placement: number, wins: (1 | 2 | 3)[]) => void;
+  onSijue: (key: SijueKey, week: string, announce: boolean) => void;
 };
 
 const ROUND_LABEL: Record<1 | 2 | 3, string> = { 1: '八強', 2: '四絕', 3: '決賽' };
+const matchLabel = (m: HuashanBracketMatch) => (m.id === HUASHAN_BRONZE_ID ? '季軍戰' : ROUND_LABEL[m.round]);
+/** 籤表分段：八強、四絕、季軍戰、決賽 */
+const SECTIONS: { label: string; pick: (m: HuashanBracketMatch) => boolean }[] = [
+  { label: '八強', pick: (m) => m.round === 1 },
+  { label: '四絕', pick: (m) => m.round === 2 },
+  { label: '季軍戰', pick: (m) => m.id === HUASHAN_BRONZE_ID },
+  { label: '決賽', pick: (m) => m.round === 3 && m.id !== HUASHAN_BRONZE_ID },
+];
+/** 一個時辰＝兩小時 */
+const shichenLeft = (ms: number) => Math.max(1, Math.ceil(ms / 7200000));
 
 type Last = NonNullable<OnlineHuashanView['last']>;
 
@@ -28,11 +40,11 @@ function BracketView({ last, me }: { last: Last; me: string }) {
   const name = (id: string) => (!id ? '輪空' : id === me ? `${last.group.contestants[id]?.name ?? '？'}（你）` : last.group.contestants[id]?.name ?? '？');
   return (
     <div className="ink-bracket" aria-label="論劍籤表">
-      {([1, 2, 3] as const).map((round) => (
-        <div key={round} className="ink-bracket-round">
-          <h4 className="ink-bracket-round-title">{ROUND_LABEL[round]}</h4>
+      {SECTIONS.map((sec) => (
+        <div key={sec.label} className="ink-bracket-round">
+          <h4 className="ink-bracket-round-title">{sec.label}</h4>
           <ul className="ink-bracket-matches">
-            {last.group.matches.filter((m) => m.round === round).map((m) => (
+            {last.group.matches.filter(sec.pick).map((m) => (
               <li key={m.id} className={`ink-bracket-match${m.aId === me || m.bId === me ? ' ink-bracket-match--you' : ''}`}>
                 <span className="ink-bracket-vs">
                   <em className={m.winnerId && m.winnerId === m.aId ? 'ink-bracket-win' : undefined}>{name(m.aId)}</em>
@@ -40,7 +52,7 @@ function BracketView({ last, me }: { last: Last; me: string }) {
                   <em className={m.winnerId && m.winnerId === m.bId ? 'ink-bracket-win' : undefined}>{name(m.bId)}</em>
                 </span>
                 {m.winnerId && m.aId && m.bId && <span className="ink-bracket-tag ink-bracket-tag--done">勝：{name(m.winnerId)}</span>}
-                {m.winnerId && (!m.aId || !m.bId) && <span className="ink-bracket-tag">輪空晉級</span>}
+                {m.winnerId && (!m.aId || !m.bId) && <span className="ink-bracket-tag">{m.id === HUASHAN_BRONZE_ID ? '不戰而勝' : '輪空晉級'}</span>}
               </li>
             ))}
           </ul>
@@ -55,10 +67,10 @@ function replayMatch(last: Last, me: string, m: HuashanBracketMatch): CombatRepl
   const meIsA = m.aId === me;
   const a: ContestantBuild = { ...last.group.contestants[m.aId]!, isPlayer: meIsA };
   const b: ContestantBuild = { ...last.group.contestants[m.bId]!, isPlayer: !meIsA };
-  return simulateContestDuel({ title: `華山論劍·${ROUND_LABEL[m.round]}`, a, b, seed: huashanMatchSeed(last.season, last.place.group, m.id), aIsPlayer: meIsA }).replay;
+  return simulateContestDuel({ title: `華山論劍·${matchLabel(m)}`, a, b, seed: huashanMatchSeed(last.season, last.place.group, m.id), aIsPlayer: meIsA }).replay;
 }
 
-export function InkHuashanPanel({ state, onClaim }: Props) {
+export function InkHuashanPanel({ state, onClaim, onSijue }: Props) {
   const season = getHuashanSeasonKey();
   const [view, setView] = useState<OnlineHuashanView | null | 'loading'>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -66,14 +78,17 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [watching, setWatching] = useState<HuashanBracketMatch | null>(null);
 
-  const load = useCallback(async (action: 'huashan' | 'huashanJoin') => {
+  const [picking, setPicking] = useState<SijueKey | null>(null);
+  const load = useCallback(async (action: 'huashan' | 'huashanJoin' | 'sijuePick', data?: { key: SijueKey }) => {
     setBusy(true);
     setError(null);
     try {
-      setView(await huashanRequest(action, state.character.name));
+      setView(await huashanRequest(action, state.character.name, data ?? {}));
+      return true;
     } catch (e) {
       setError((e as Error).message);
       setView((v) => (v === 'loading' ? null : v));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -88,6 +103,14 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
   const lowMartial = state.character.martial < HUASHAN_MIN_MARTIAL;
   const replay = useMemo(() => (watching && last ? replayMatch(last, me, watching) : null), [watching, last, me]);
   const won = watching ? watching.winnerId === me : false;
+  const sijue = info?.sijue;
+  const myRow = sijue?.rows.find((r) => r.id === me);
+  const taken = new Set(sijue?.rows.map((r) => r.key).filter(Boolean));
+  const canPick = Boolean(myRow && !myRow.key && sijue && sijue.now >= myRow.start);
+  // 稱號以伺服器為準：派到（自己揀或者自動派）就記低本週稱號
+  useEffect(() => {
+    if (info && myRow?.key) onSijue(myRow.key, info.season, false);
+  }, [info, myRow?.key, onSijue]);
 
   return (
     <section className="ink-panel ink-huashan-panel ink-tab-pane" aria-label="華山論劍">
@@ -114,6 +137,8 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
               <li>人數不足時輪空直接晉級，輪空不得玉石。</li>
               <li>用人物頁的對戰配搭出戰；報名後換了配搭，可再按「更新出戰配搭」。</li>
               <li>八強、四絕、決賽勝出各得 {HUASHAN_ROUND_JADE.join('／')} 玉石，開榜後連同名次獎勵一併領取。</li>
+              <li>四絕戰敗者再打季軍戰，定第三、第四名（季軍戰不設玉石）。</li>
+              <li>甲組頭四名登「華山四絕」，按名次輪流擇定「東邪、西毒、南帝、北丐」，不可相同；每人限 {SIJUE_TURN_MS / 7200000} 個時辰，逾時按名次派定。稱號只保留一屆。</li>
             </ul>
           </div>
         </InkPersonSheet>
@@ -138,6 +163,54 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
         </>
       )}
 
+      {sijue && (
+        <div className="ink-hs-sijue">
+          <h4 className="ink-sect-sub">華山四絕 · {huashanSeasonLabel(sijue.season)}</h4>
+          <ol className="ink-hs-sijue-rows">
+            {sijue.rows.map((r) => (
+              <li key={r.id} data-you={r.id === me || undefined}>
+                <span className="ink-hs-sijue-place">第 {r.placement} 名</span>
+                <span className="ink-hs-sijue-name">
+                  {r.name}{r.id === me ? '（你）' : ''}
+                  {!r.key && sijue.now >= r.start && <small>尚餘 {shichenLeft(r.end - sijue.now)} 個時辰</small>}
+                </span>
+                <span className="ink-hs-sijue-title" data-pending={!r.key || undefined}>
+                  {r.key ? SIJUE_LABEL[r.key] : sijue.now >= r.start ? '擇號中' : '待擇'}
+                </span>
+              </li>
+            ))}
+          </ol>
+          {canPick && (
+            <>
+              <p className="ink-note">輪到你擇定稱號，擇定後本屆不可更改。</p>
+              <div className="ink-hs-sijue-pick">
+                {SIJUE_KEYS.map((k) => (
+                  <button key={k} type="button" className="ink-btn ink-btn--quiet" disabled={busy || taken.has(k)} onClick={() => setPicking(k)}>
+                    {SIJUE_LABEL[k]}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {picking && (
+        <InkPersonSheet title="華山四絕" onClose={() => setPicking(null)} className="ink-hs-rules-sheet">
+          <div className="ink-hs-rules">
+            <p className="ink-hs-sijue-confirm">自號「{SIJUE_LABEL[picking]}」？</p>
+            <p className="ink-note">本屆不可更改，到下屆開榜為止。</p>
+            <div className="ink-hs-actions">
+              <button type="button" className="ink-btn ink-btn--primary" disabled={busy} onClick={() => {
+                const key = picking;
+                setPicking(null);
+                void load('sijuePick', { key }).then((ok) => { if (ok) onSijue(key, info?.season ?? season, true); });
+              }}>確定自號</button>
+            </div>
+          </div>
+        </InkPersonSheet>
+      )}
+
       {last && (
         <div className="ink-hs-last">
           <h4 className="ink-sect-sub">上屆戰果 · {huashanSeasonLabel(last.season)}</h4>
@@ -151,7 +224,7 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
               <div className="ink-hs-actions">
               {myMatches.map((m) => (
                 <button key={m.id} type="button" className="ink-btn ink-btn--quiet" onClick={() => setWatching(m)}>
-                  觀看{ROUND_LABEL[m.round]}·對{last.group.contestants[m.aId === me ? m.bId : m.aId]?.name}
+                  觀看{matchLabel(m)}·對{last.group.contestants[m.aId === me ? m.bId : m.aId]?.name}
                 </button>
               ))}
               <button type="button" className="ink-btn ink-btn--primary" disabled={claimed}
