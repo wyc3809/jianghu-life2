@@ -19,7 +19,7 @@ type Props = {
   onClaim: (season: string, placement: number, wins: (1 | 2 | 3)[]) => void;
 };
 
-const ROUND_LABEL: Record<1 | 2 | 3, string> = { 1: '八強', 2: '四強', 3: '決賽' };
+const ROUND_LABEL: Record<1 | 2 | 3, string> = { 1: '八強', 2: '四絕', 3: '決賽' };
 
 type Last = NonNullable<OnlineHuashanView['last']>;
 
@@ -98,7 +98,7 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
         <button type="button" className="ink-hs-rules-open" onClick={() => setRulesOpen(true)}>規則 ›</button>
       </div>
       <ol className="ink-hs-rounds" aria-label="賽程與獎勵">
-        {['八強', '四強', '決賽'].map((name, i) => (
+        {['八強', '四絕', '決賽'].map((name, i) => (
           <li key={name} data-current={i === 0 || undefined}>
             <strong>{name}</strong>
             <span><InkIcon name="jade" size={18} />{HUASHAN_ROUND_JADE[i]}</span>
@@ -113,7 +113,7 @@ export function InkHuashanPanel({ state, onClaim }: Props) {
               <li>本週報名，下一週開榜；按戰力分組，每組最多八人。</li>
               <li>人數不足時輪空直接晉級，輪空不得玉石。</li>
               <li>用人物頁的對戰配搭出戰；報名後換了配搭，可再按「更新出戰配搭」。</li>
-              <li>八強、四強、決賽勝出各得 {HUASHAN_ROUND_JADE.join('／')} 玉石，開榜後連同名次獎勵一併領取。</li>
+              <li>八強、四絕、決賽勝出各得 {HUASHAN_ROUND_JADE.join('／')} 玉石，開榜後連同名次獎勵一併領取。</li>
             </ul>
           </div>
         </InkPersonSheet>

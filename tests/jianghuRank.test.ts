@@ -103,7 +103,7 @@ describe('jianghu rank: huashan placement drives large swings', () => {
     const gain = (s: typeof champion) => JIANGHU_RANK_START - jianghuRank(s);
     expect(gain(champion)).toBeGreaterThan(gain(runnerUp));
     expect(gain(runnerUp)).toBeGreaterThan(gain(top4));
-    // 未入四強：唔算贏得注目大比，排名反倒略跌
+    // 未入四絕：唔算贏得注目大比，排名反倒略跌
     expect(jianghuRank(eliminated)).toBeGreaterThan(JIANGHU_RANK_START - 1);
   });
 

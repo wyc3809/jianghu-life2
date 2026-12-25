@@ -33,7 +33,7 @@ export const HUASHAN_BRACKET_SIZE = 8;
 
 const ROUND_LABEL: Record<1 | 2 | 3, string> = {
   1: '八強戰',
-  2: '四強戰',
+  2: '四絕戰',
   3: '決賽',
 };
 
@@ -347,7 +347,7 @@ export function applyHuashanRewards(state: LifeGameState, placement: number): st
     c.flags.title_huashan_champion = bracketSeasonFlag(state);
     lines.push('獲得稱號「華山論劍冠軍」。');
   } else if (placement <= 4) {
-    lines.push('晉身四強，江湖傳聞又起。');
+    lines.push('位列華山四絕，江湖傳聞又起。');
   }
   recordHuashanPlacement(state, placement);
   lines.push(...syncAchievements(state));
@@ -543,7 +543,7 @@ export type BracketTreeRound = {
   }[];
 };
 
-/** 供 UI 繪製八強→四強→決賽括號 */
+/** 供 UI 繪製八強→四絕→決賽括號 */
 export function buildBracketTree(bracket: HuashanBracketState): BracketTreeRound[] {
   const nameOf = (id: string) => {
     if (!id) return '待定';
