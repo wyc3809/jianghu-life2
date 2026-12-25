@@ -636,3 +636,12 @@ body .ink-weapon-stars i.is-new { display:inline-block; animation:ink-star-stamp
 body .ink-equipment-power-delta { margin-left:10px; font:700 18px/1 var(--game-ui-font); font-variant-numeric:tabular-nums; vertical-align:middle; }
 body .ink-equipment-power-delta[data-direction='up'] { color:#ffe9a8; }
 body .ink-equipment-power-delta[data-direction='down'] { color:#fff8ec; opacity:.85; }
+
+/* 音樂鳴謝：蓋喺設定卡上面嘅一層，唔推版面、唔用網頁連結 */
+body .ink-settings-card { position:relative; }
+body .ink-settings-credits-sheet { position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; padding:inherit; background:var(--ui-fiber) center/384px repeat,var(--ui-reading-paper); }
+body .ink-settings-credits-sheet ul { list-style:none; margin:8px 0; padding:0; overflow-y:auto; min-height:0; flex:1; }
+body .ink-settings-credits-sheet li { display:flex; flex-direction:column; gap:2px; padding:8px 4px; border-bottom:1px solid rgba(70,52,34,.18); }
+body .ink-settings-credits-sheet li strong { font-size:15px; color:var(--ui-ink); }
+body .ink-settings-credits-sheet li span { font-size:12px; color:var(--ui-reading-muted); }
+body .ink-settings-credits-sheet > p { font-size:12px; color:var(--ui-reading-muted); margin:4px 0 0; }

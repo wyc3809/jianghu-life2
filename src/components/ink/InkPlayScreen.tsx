@@ -142,6 +142,13 @@ export function InkPlayScreen({ state }: Props) {
   const prepareNewbieEquipment = useLifeStore((s) => s.prepareNewbieEquipment);
   const sealText = useLifeStore((s) => s.sealText);
   const flashLines = useLifeStore((s) => s.flashLines);
+  // 短提示浮喺畫面上，幾秒後自己收（撳一下亦可收）
+  useEffect(() => {
+    if (!flashLines.length) return;
+    const shown = flashLines;
+    const t = window.setTimeout(() => { if (useLifeStore.getState().flashLines === shown) useLifeStore.setState({ flashLines: [] }); }, 5000);
+    return () => window.clearTimeout(t);
+  }, [flashLines]);
   const clearSeal = useLifeStore((s) => s.clearSeal);
   const tickCultivation = useLifeStore((s) => s.tickCultivation);
   const attemptBreakthrough = useLifeStore((s) => s.attemptBreakthrough);
@@ -382,8 +389,7 @@ export function InkPlayScreen({ state }: Props) {
   const moneyShown = useRollingNumber(moneyNow, { delayRef: moneyDelay });
 
   const paidJade = useAncestryStore(s => s.meta.jade?.paidTest ?? 0);
-  const freeJadeText = freeJade.toLocaleString('zh-Hant');
-  const paidJadeText = paidJade.toLocaleString('zh-Hant');
+  const jadeText = (freeJade + paidJade).toLocaleString('zh-Hant');
   const setEncounterOpen = useAncestryStore((s) => s.setEncounterOpen);
   const claimEncounter = useAncestryStore((s) => s.claimEncounter);
   /** 主頁捷徑直接開指定內容頁，唔再捲向舊長頁區塊。 */
@@ -718,16 +724,13 @@ export function InkPlayScreen({ state }: Props) {
             <button
               type="button"
               className="ink-jade-chip"
-              aria-label={`免費玉石 ${freeJadeText}，付費玉石 ${paidJadeText}，去秘笈閣`}
+              aria-label={`玉石 ${jadeText}，去秘笈閣`}
               onClick={openGachaTab}
             >
               <InkIcon name="jade" size={26} className="ink-wallet-icon" />
-              <span className="ink-jade-balances">
-                <span className="ink-wallet-name">免費玉石</span>
-                <span className="ink-wallet-value">{freeJadeText}</span>
-                <span className="ink-wallet-name">付費玉石</span>
-                <span className="ink-wallet-value">{paidJadeText}</span>
-              </span>
+              {/* 2026-12-24 停派測試額度：免費同舊額度合併做一個數 */}
+              <span className="ink-wallet-name">玉石</span>
+              <span className="ink-wallet-value">{jadeText}</span>
             </button>
           </div>
         </div>
@@ -859,12 +862,14 @@ export function InkPlayScreen({ state }: Props) {
           </InkNewbieGuide>}
           {dailyTasks && <InkAccountTasks state={state} onClose={() => setDailyTasks(false)}/>}
 
-          {flashLines.length > 0 && state.phase === 'playing' && !hasResult && (
-            <section className="ink-flash" aria-live="polite">
+          {/* 短提示用 portal 掛喺 body：唔喺翻頁層入面佔位，唔推郁演武台同入口 */}
+          {flashLines.length > 0 && state.phase === 'playing' && !hasResult && createPortal(
+            <section className="ink-flash" aria-live="polite" role="status" onClick={() => useLifeStore.setState({ flashLines: [] })}>
               {flashLines.map((line) => (
                 <p key={line}>{line}</p>
               ))}
-            </section>
+            </section>,
+            document.body,
           )}
           </div>
         </div>
