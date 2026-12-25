@@ -334,3 +334,9 @@ html body .ink-boss-ledger.ink-boss-seals { display:grid; grid-template-columns:
 html body .ink-boss-seals div { padding:10px 4px; border:1px solid rgba(70,52,34,.18) !important; background:var(--ui-fiber) center/384px repeat, #fbf6ea; display:flex; flex-direction:column-reverse; align-items:center; gap:2px; }
 html body .ink-boss-seals dd { font:700 20px var(--ui-title); color:#a33a32; margin:0; }
 html body .ink-boss-seals dt { font-size:12px; color:var(--ui-reading-muted, #7a6a55); }
+
+/* 修煉子頁（門派、雅藝）頁頭：菱形返回＋置中毛筆大標題＋朱紅筆劃，唔用左邊直線（2026-12-25） */
+html body .ink-subpage-head { display:flex; flex-direction:column; align-items:stretch; margin:0 0 6px; }
+html body .ink-subpage-head .ink-jianghu-back { align-self:flex-start; font-size:16px; margin:0; }
+html body .ink-subpage-head h3 { margin:0 !important; padding:0 0 10px !important; border:0 !important; text-align:center; font:700 28px var(--ui-title) !important; background:var(--ui-underline) center bottom/120px 8px no-repeat !important; }
+html body .ink-subpage-head h3::before, html body .ink-subpage-head h3::after { display:none !important; }

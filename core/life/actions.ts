@@ -22,7 +22,7 @@ import { startCombat } from './combat';
 import { getSkillDef } from '@data/skills/catalog';
 import { gainSectContribution, sectTrialBlockReason, startSectTrial, teachSectArtForStanding } from './sectStanding';
 import { SECT_CONTRIB, SECT_DONATE_SILVER_BASE } from '@data/redesign/sectParams';
-import { defaultNature, meetsNatureGate, natureGateHint } from './nature';
+import { defaultNature, meetsNatureGate } from './nature';
 import { ensureMasterBond } from './bonds';
 import { rollRandomFragment } from './manualFragments';
 import { designateHeir, listChildNames, seekChild } from './family';
@@ -214,10 +214,8 @@ export function applyPracticeOutcome(
       }
       const sectDef = getSectContent(target);
       if (sectDef?.natureGate && !meetsNatureGate(c, sectDef.natureGate)) {
-        const hint = natureGateHint(sectDef.natureGate);
-        logs.push(
-          `${state.sects[target].name}看你心性不合門規，婉拒收錄。${hint ? `（${hint}）` : ''}`,
-        );
+        // 2026-12-25 玩家定：唔寫心性要求，留懸念
+        logs.push(`${state.sects[target].name}看你心性不合門規，婉拒收錄。`);
         break;
       }
       if (target === 'sect_taohua' && !meetsTaohuaCultureGate(state)) {
@@ -650,7 +648,7 @@ export function practiceBlockReason(state: LifeGameState, actionId: PracticeActi
     const id=opts?.sectId;if(!id||!state.sects[id])return '你尚未選定要拜的門派。';
     if(c.martial<12&&overallWeak(c))return `${state.sects[id].name}看你根基尚淺，暫未收錄。`;
     const gate=getSectContent(id)?.natureGate;
-    if(gate&&!meetsNatureGate({...c,nature:{...defaultNature(),...c.nature}},gate))return `${state.sects[id].name}看你心性不合門規，婉拒收錄。（${natureGateHint(gate)}）`;
+    if(gate&&!meetsNatureGate({...c,nature:{...defaultNature(),...c.nature}},gate))return `${state.sects[id].name}看你心性不合門規，婉拒收錄。`; // 2026-12-25 玩家定：唔寫心性要求，留懸念
     if(id==='sect_taohua'&&!meetsTaohuaCultureGate(state))return `琴棋書畫尚未通透，需熟練度總和達 ${TAOHUA_CULTURE_THRESHOLD}。`;
     if(id==='sect_wugen'&&!c.flags.wugenInvited)return '你尋不著無根門的門徑，未逢奇緣者無法叩門。';
   }
