@@ -67,7 +67,7 @@ export function applyCombatOutcomeRank(
 }
 
 /**
- * 華山論劍名次：冠軍／亞軍／四強大幅躍升；未入四強反倒略為跌落
+ * 華山論劍名次：冠軍／亞軍／四絕大幅躍升；未入四絕反倒略為跌落
  * （論劍係江湖矚目大比試，名次唔夠好都算一種「輸」）。
  */
 export function applyHuashanPlacementRank(state: LifeGameState, placement: number): string[] {

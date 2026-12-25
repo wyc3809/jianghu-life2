@@ -16,7 +16,7 @@ import { createRng } from '../random';
 import { pushNews } from './news';
 
 export const HUASHAN_GROUP_SIZE = 8;
-const ROUND_NAME: Record<1 | 2 | 3, string> = { 1: '八強戰', 2: '四強戰', 3: '決賽' };
+const ROUND_NAME: Record<1 | 2 | 3, string> = { 1: '八強戰', 2: '四絕戰', 3: '決賽' };
 const GROUP_NAMES = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
 /** 籤位：先填每場嘅 a 方，四人以上就唔會有空對空 */
 const SLOT_ORDER = [0, 2, 4, 6, 1, 3, 5, 7];
