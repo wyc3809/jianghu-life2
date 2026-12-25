@@ -3,7 +3,6 @@ import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
 import { getSkillDef } from '@data/skills/catalog';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { PRACTICE_ACTIONS, SECT_INNER_ACTIONS, ART_DEFS, practiceBlockReason, sectDonateCost, type PracticeAction, type PracticeActionId } from '@core/life/actions';
-import { describeSectProgress } from '@core/life/sectStanding';
 import { artProficiency, ART_MASTERY_THRESHOLD } from '@core/life/arts';
 import type { InkAiAssetId } from '../../ui/inkAiCatalog';
 import { inkArtUrl } from '../../ui/inkAssets';
@@ -11,6 +10,7 @@ import { motifBadgeIconUrl } from '../../ui/inkIcons';
 import { InkBadge } from './InkBadge';
 import { InkBrushBar } from './InkBrush';
 import { InkSectPicker } from './InkSectPicker';
+import { InkSectStatus } from './InkSectStatus';
 
 export type PracticeView = 'main' | 'sect' | 'arts';
 
@@ -79,13 +79,8 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
     <InkSectPicker state={state} busy={busy} onPractice={onPractice} onAffiliationChange={onAffiliationChange} />
   ) : (
     <>
-      <p className="ink-note">今日門務餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect} 次</p>
-      <p className="ink-note">門務、比武、捐獻可累積門派貢獻；貢獻與境界足夠，即可挑戰晉升考核，得勝後晉升並獲本派武學卷。</p>
-      <ul className="ink-skill-list ink-sect-progress">
-        {describeSectProgress(state).map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
+      <InkSectStatus state={state} />
+      <h4 className="ink-sect-sub">門務<small>今日餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect}</small></h4>
       <div className="ink-practice-grid">
         {SECT_INNER_ACTIONS.map((act) => (
           <button
