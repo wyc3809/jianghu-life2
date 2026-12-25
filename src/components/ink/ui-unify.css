@@ -434,3 +434,64 @@ html body .ink-hs-sijue-confirm {
   text-align: center;
   margin: 8px 0;
 }
+
+/* 抽卡三個彈窗（EA0.145.1）：武學兩格、小冊行、六派大圖示卡 */
+html body .ink-codex-catalog-head { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; }
+html body .ink-codex-catalog-head strong { display: block; font: 700 17px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; }
+html body .ink-codex-catalog-head small { display: block; font-size: 12px; color: #6b5a48; }
+html body .ink-codex-catalog-sub { margin: 10px 0 6px; font: 700 17px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; }
+html body .ink-codex-art-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html body .ink-codex-art-tile {
+  position: relative; min-height: 82px; padding: 10px 40px 9px 10px; box-sizing: border-box;
+  background: var(--ui-card) center/100% 100% no-repeat; border: 0;
+}
+html body .ink-codex-art-tile > strong { display: block; font: 700 17px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #2b2119; line-height: 1.25; }
+html body .ink-codex-art-tile[data-premium] > strong { color: #8a5a12; }
+html body .ink-codex-art-tile > small { display: block; margin-top: 4px; font-size: 12px; color: #6b5a48; }
+html body .ink-codex-art-tile > small.is-got { color: #3d6b57; }
+html body .ink-codex-art-bar { display: block; height: 6px; margin-top: 4px; background: linear-gradient(90deg, #a33a32 var(--own), #e7dcc6 var(--own)); }
+html body .ink-codex-art-tile .ink-skill-schools { display: block; margin-top: 4px; }
+html body .ink-codex-kind-seal {
+  position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; display: grid; place-items: center;
+  border: 2px solid #a33a32; color: #a33a32; background: #fffaf0; transform: rotate(-6deg);
+  font: 700 15px 'Jianghu Wuxia Titles', var(--game-ui-font);
+}
+html body .ink-codex-art-tile[data-kind='internal'] .ink-codex-kind-seal { border-color: #3d6b57; color: #3d6b57; }
+html body .ink-codex-art-tile[data-kind='qinggong'] .ink-codex-kind-seal { border-color: #3e5b7a; color: #3e5b7a; }
+
+html body .ink-codex-sheet-foot { font-size: 12px; color: #6b5a48; margin: 6px 0; }
+html body .ink-codex-pack-rows { display: grid; gap: 8px; }
+html body .ink-codex-pack-rows > button {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left;
+  padding: 10px; min-height: 72px; border: 1px solid rgba(70, 52, 34, .18); border-radius: 0;
+  background: var(--ui-fiber); color: #2b2119; font-size: 14px;
+}
+html body .ink-codex-pack-rows > button[aria-pressed='true'] { background: var(--ui-selected) center/100% 100% no-repeat, var(--ui-fiber); }
+html body .ink-codex-pack-rows strong { display: block; font-size: 14px; }
+html body .ink-codex-pack-rows small { display: block; margin-top: 3px; font-size: 12px; color: #6b5a48; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .ink-codex-pack-seal {
+  width: 50px; height: 50px; display: grid; place-items: center; text-align: center; box-sizing: border-box;
+  border: 3px solid #a33a32; color: #a33a32; background: #fff6ec; font: 700 15px/1.1 'Jianghu Wuxia Titles', var(--game-ui-font);
+}
+html body .ink-codex-pack-go { padding: 8px 12px; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; background: var(--ui-brush) center/100% 100% no-repeat; }
+html body .ink-codex-current-text { font: 700 14px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; }
+
+html body .ink-codex-school-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html body .ink-codex-school-grid > button {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 10px;
+  border: 0; border-radius: 0; background: var(--ui-card) center/100% 100% no-repeat; color: #2b2119;
+}
+html body .ink-codex-school-grid > button[aria-pressed='true'] { background: var(--ui-selected) center/100% 100% no-repeat, var(--ui-card) center/100% 100% no-repeat; }
+html body .ink-codex-school-grid strong { font: 700 19px 'Jianghu Wuxia Titles', var(--game-ui-font); }
+html body .ink-codex-school-grid > button[aria-pressed='true'] strong { color: #a33a32; }
+html body .ink-codex-school-grid small { font-size: 12px; color: #6b5a48; }
+html body .ink-codex-current {
+  position: absolute; top: 6px; right: 8px; padding: 1px 4px; color: #fff; background: #a33a32; transform: rotate(-4deg);
+  font: 700 12px 'Jianghu Wuxia Titles', var(--game-ui-font);
+}
+html body .ink-codex-pack-rows > button[aria-pressed='true'] { padding-right: 16px; }
+@media (max-width: 359px) {
+  html body .ink-codex-art-tile { padding-right: 34px; }
+  html body .ink-codex-art-tile > strong { font-size: 16px; }
+  html body .ink-codex-kind-seal { width: 22px; height: 22px; font-size: 13px; right: 6px; }
+}

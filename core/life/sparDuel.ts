@@ -1,7 +1,7 @@
 import { weaponCombat } from './weaponStats';
 import { lifestealHeal } from './lifesteal';
 import { COMBO_POWER } from '@data/redesign/weaponParams';
-import { QD_GUARDS } from '@data/foes/qiandengSpar';
+import { QD_GUARDS, SNOW_APE, SNOW_APE_READY, SNOW_APE_STAGE } from '@data/foes/qiandengSpar';
 import { SparRounds } from './sparRounds';
 import { sumInternalPassives, sumEvasionBonus, type CombatMoveDef } from '@data/skills/catalog';
 import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
@@ -277,7 +277,16 @@ const SPAR_ATTACK_TEMPO: Record<FoeLook, number> = {
   daoke: 1, shadow: 1.15, nvcike: 1.28, gouke: .91, toutuo: .79, tiemian: .87, chifa: .76,
 };
 
-const firstChapter: SparScene[] = QD_GUARDS.map(([name, look], index) => {
+/** 第五關雪猿（圖到前唔開；ready 可注入方便測試） */
+export function qdSnowApeScene(scene: SparScene, ready = SNOW_APE_READY): SparScene {
+  if (!ready) return scene;
+  const boss: FoeEntry = { ...scene.region.boss, id: SNOW_APE.id, name: SNOW_APE.name, title: SNOW_APE.title, look: SNOW_APE.look, blurb: SNOW_APE.blurb };
+  // 巨拳蓄力：首領特性改蓄力重擊（同參考圖「一拳不夠」）
+  const region = { ...scene.region, boss, place: SNOW_APE.place, trait: 'charge' as const };
+  return { ...scene, bg: SNOW_APE.bg, place: SNOW_APE.place, region, theme: { ...scene.theme, boss: [lookIdx(boss), boss.name] } };
+}
+
+const firstChapterRaw: SparScene[] = QD_GUARDS.map(([name, look], index) => {
   const stage = index + 1;
   const scene = SPAR_SCENES[Math.floor(index / SPAR_SCENE_SPAN)]!;
   const base = scene.region.boss;
@@ -294,6 +303,8 @@ const firstChapter: SparScene[] = QD_GUARDS.map(([name, look], index) => {
   return { ...scene, place, region, theme:{ ...scene.theme, name:theme, boss:[lookIdx(boss),boss.name],
     minions:minions.map(f=>[lookIdx(f),f.name] as const), elites:elites.map(f=>[lookIdx(f),f.name] as const) } };
 });
+
+const firstChapter: SparScene[] = firstChapterRaw.map((scene, i) => (i + 1 === SNOW_APE_STAGE ? qdSnowApeScene(scene) : scene));
 
 export function sparSceneFor(stage: number): SparScene {
   const s = Math.max(1, Math.floor(stage));

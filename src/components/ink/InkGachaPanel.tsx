@@ -11,7 +11,8 @@ import {
   GACHA_WISH_PITY,
   PAGES_PER_EXCHANGE,
 } from '@data/redesign/testParams';
-import { volumeLabel } from '@data/skills/volumes';
+import { VOLUME_COUNT, hasVolumes, volumeLabel } from '@data/skills/volumes';
+import { collectionVolumes } from '@core/life/volumes';
 import { gachaBaseOdds } from '@core/life/gachaOdds';
 import { equippedMartialArts } from '@core/life/martialLoadout';
 import { activeSchoolGachaPool, schoolGachaPools } from '@core/life/schoolGachaPools';
@@ -23,7 +24,7 @@ import { playInkTap } from '../../audio/inkAudio';
 import type { HighlightConfig } from '../../fx/highlight';
 import { InkIcon } from './InkIcon';
 import { gachaHighlight } from '../../fx/highlight/fromGame';
-import { InkSchoolTabs, InkSkillSchools } from './InkSchoolTabs';
+import { SCHOOL_ICONS, InkSkillSchools } from './InkSchoolTabs';
 import { GachaSheet, InkGachaReveal } from './InkGachaReveal';
 import { InkGachaCollection } from './InkGachaCollection';
 import './gachaCodex.css';
@@ -65,6 +66,26 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
   const resultPool = lastPullSource ? schoolGachaPools(lastPullSource.banner).find(p => p.id === lastPullSource.poolId) : undefined;
   const canPay = (n: number) => spendableJade(meta, banner) >= GACHA_COST_PER_PULL * n;
   const manuals = meta.manuals ?? {};
+  /** 收藏狀態：外功按卷數，其他按有冇 */
+  const ownLine = (id: string) => {
+    if (!manuals[id]) return { got: false, text: '未得', pct: 0 };
+    if (!hasVolumes(id)) return { got: true, text: '已得', pct: 0 };
+    const n = collectionVolumes(meta, id).length;
+    return { got: true, text: `已得 ${n}／${VOLUME_COUNT}卷`, pct: n / VOLUME_COUNT * 100 };
+  };
+  const ownedCount = (ids: readonly string[]) => ids.filter(id => manuals[id]).length;
+  const schoolArts = (id: typeof pool.school) => [...new Set(schoolGachaPools(banner, id).flatMap(p => p.arts))];
+  const kindSeal = (id: string) => { const k = getSkillDef(id)!.kind; return k === 'external' ? '外' : k === 'internal' ? '內' : '輕'; };
+  const artTile = (id: string) => {
+    const def = getSkillDef(id)!, own = ownLine(id), cross = primarySchoolOfSkill(def) !== pool.school;
+    return <li key={id} className="ink-codex-art-tile" data-premium={def.premium ? '1' : undefined} data-kind={def.kind}>
+      <span className="ink-codex-kind-seal" aria-label={skillKindLabel(def.kind)}>{kindSeal(id)}</span>
+      <strong>{skillLabel(id)}</strong>
+      <small className={own.got ? 'is-got' : undefined}>{own.text}{def.premium ? ' · 珍本' : ''}</small>
+      {own.pct > 0 && <i className="ink-codex-art-bar" style={{ '--own': `${own.pct}%` } as CSSProperties} aria-hidden />}
+      {cross && <InkSkillSchools id={id} />}
+    </li>;
+  };
   const equippedArts = equippedMartialArts(state.character);
   const canEquip = state.phase === 'playing' && state.character.alive && !combatBusy;
 
@@ -155,10 +176,30 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
           </div>
           <p>更換流派／小冊保留保底；心願不在新冊時須重新選擇。武學可跨派裝備。</p>
         </>}
-        {sheet === 'school' && <><InkSchoolTabs value={pool.school} label="抽卡流派" onChange={id => { if (id !== 'all') { selectPool(banner,schoolGachaPools(banner,id)[0]!.id); setSheet(null); } }} /><p>流派限定本冊抽取範圍，裝備可自由跨派配搭。</p></>}
-        {sheet === 'pack' && <><p>{school.name} · 更換小冊保留保底；不在新冊的心願須重新選擇。</p><div className="ink-codex-pack-options">{schoolPacks.map(pack => <button type="button" key={pack.id} aria-pressed={pack.id === pool.id} onClick={() => { selectPool(banner, pack.id); setSheet(null); }}><strong>第{pack.part}冊</strong><small>{pack.arts.length}門武學</small><span>{pack.id === pool.id ? '目前小冊' : '選擇此冊'}</span></button>)}</div></>}
-        {sheet === 'catalog' && <><p>{school.name} · 第{pool.part}冊 · {pool.arts.length}門</p><p>{school.blurb}</p>
-          <ul className="ink-codex-catalog">{pool.arts.map(id => <li key={id} data-premium={getSkillDef(id)?.premium ? '1' : undefined}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)} · {getSkillDef(id)?.premium ? '珍本' : '江湖'}{primarySchoolOfSkill(getSkillDef(id)) !== pool.school ? ' · 兼修配套' : ''}</small><InkSkillSchools id={id} /></li>)}</ul>
+        {sheet === 'school' && <><div className="ink-codex-school-grid" role="group" aria-label="抽卡流派">{SCHOOLS.map(sc => {
+          const arts = schoolArts(sc.id), on = sc.id === pool.school;
+          return <button type="button" key={sc.id} aria-pressed={on} aria-label={`選${sc.name}流派`} onClick={() => { selectPool(banner, schoolGachaPools(banner, sc.id)[0]!.id); setSheet(null); }}>
+            {on && <span className="ink-codex-current">目前</span>}
+            <InkIcon name={SCHOOL_ICONS[sc.id]} size={52} label="" /><strong>{sc.name}</strong><small>{sc.focus}</small><small className="ink-codex-own">已得 {ownedCount(arts)}／{arts.length}</small>
+          </button>;
+        })}</div><p className="ink-codex-sheet-foot">只決定抽卡範圍；裝備可以跨派配搭。</p></>}
+        {sheet === 'pack' && <><p className="ink-codex-sheet-foot">{school.name} · 換冊保留保底；心願不在新冊要重選。</p><div className="ink-codex-pack-rows">{[...schoolPacks].sort((a, b) => a.part - b.part).map(pack => {
+          const on = pack.id === pool.id;
+          return <button type="button" key={pack.id} aria-pressed={on} aria-label={`第${pack.part}冊`} onClick={() => { selectPool(banner, pack.id); setSheet(null); }}>
+            <span className="ink-codex-pack-seal">第{pack.part}<br />冊</span>
+            <span><strong>{pack.arts.length}門武學</strong><small>已得 {ownedCount(pack.arts)} · {pack.arts.slice(0, 4).map(skillLabel).join('、')}{pack.arts.length > 4 ? '……' : ''}</small></span>
+            {on ? <span className="ink-codex-current-text">目前</span> : <span className="ink-codex-pack-go">換此冊</span>}
+          </button>;
+        })}</div></>}
+        {sheet === 'catalog' && <>
+          <div className="ink-codex-catalog-head"><InkIcon name={SCHOOL_ICONS[pool.school]} size={40} label="" /><span><strong>{school.name} · 第{pool.part}冊</strong><small>{school.blurb} · {pool.arts.length}門 · 已得 {ownedCount(pool.arts)}門</small></span></div>
+          {(() => {
+            const ext = pool.arts.filter(id => getSkillDef(id)?.kind === 'external'), rest = pool.arts.filter(id => getSkillDef(id)?.kind !== 'external');
+            return <>
+              {ext.length > 0 && <><h4 className="ink-codex-catalog-sub">外功</h4><ul className="ink-codex-art-grid">{ext.map(artTile)}</ul></>}
+              {rest.length > 0 && <><h4 className="ink-codex-catalog-sub">內功・輕功</h4><ul className="ink-codex-art-grid">{rest.map(artTile)}</ul></>}
+            </>;
+          })()}
         </>}
         {sheet === 'wish' && <><p>選擇本冊心願；現有保底進度保留。</p><div className="ink-codex-wish-options">{wishPool(banner,meta).map(id => <button key={id} type="button" data-premium={getSkillDef(id)?.premium ? '1' : undefined} aria-pressed={b.wish === id} onClick={() => { setWish(banner,id); setSheet(null); }}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)}</small></button>)}</div></>}
         {sheet === 'results' && <>

@@ -53,3 +53,24 @@ export const QD_AFTER_BATTLE: Record<number, string> = {
   30: '一塊殘牌落在雨裡。翻過來，只剩一個「雁」字。',
   40: '韓七收刀。「這一招，倒像是他教的。」',
 };
+
+/**
+ * 後山雪猿（2026-12-25 玩家要求：教學頭十關可以打雪猿）：第五關小頭目改成竹林巨猿。
+ * 圖由 Codex 生成（production/prompts/後山雪猿-prompt.md）；未到圖前保持舊「武館大師兄」，
+ * 到圖後：把剪影尺寸加入 data/foes/sprites.json（key qd_snow_ape），再將下面改 true。
+ */
+export const SNOW_APE_READY = false;
+export const SNOW_APE_STAGE = 5;
+export const SNOW_APE = {
+  id: 'qd_snow_ape',
+  name: '後山雪猿',
+  title: '竹林雪猿',
+  look: 'toutuo' as FoeLook,
+  blurb: '鎮後竹林的巨猿，白毛赤瞳，一拳能折斷碗口粗的竹子。',
+  bg: 'bamboo',
+  place: '千燈後山',
+  afterBattle: '雪猿退回竹林深處，青石上留下一個碗大的拳印。',
+} as const;
+
+// 第五關打完雪猿嘅一句（到圖先開）
+if (SNOW_APE_READY) QD_AFTER_BATTLE[SNOW_APE_STAGE] = SNOW_APE.afterBattle;
