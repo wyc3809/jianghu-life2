@@ -65,7 +65,7 @@ export function forgetWorldHint(): void {
 
 /** 共用非同步江湖：每次由SDK取得最新JWT，唔發送房間／帳戶選擇。 */
 export async function publicOnlineRequest(path: string, data: unknown, keepalive: boolean): Promise<Response> {
-  if(path==='login'||path==='challenge') {
+  if(path==='login'||path==='challenge'||path==='huashanJoin') {
     const [{useLifeStore},{saveProfileForOnline}]=await Promise.all([import('../store/lifeStore'),import('./sync')]);
     const state=useLifeStore.getState().state;
     if(!state || !await saveProfileForOnline(state))throw new Error('對戰配搭尚未保存，請待連線恢復後再試。');
@@ -81,4 +81,24 @@ export async function publicOnlineRequest(path: string, data: unknown, keepalive
   if (response.ok && path === 'login') rememberWorldHint();
   if (response.ok && (path === 'world' || path === 'heartbeat')) void publishOnlineTitles();
   return response;
+}
+
+/**
+ * 華山論劍全服週賽（core/online/huashanWeekly.ts）。
+ * 讀取時未入籍回傳 null；報名時未入籍就先用人物名入籍再報。
+ */
+export async function huashanRequest(action: 'huashan' | 'huashanJoin', name?: string): Promise<import('@core/online/huashanWeekly').OnlineHuashanView | null> {
+  if (!publicOnline) throw new Error('華山論劍暫未開放。');
+  const read = async (r: Response) => {
+    const body = await r.json().catch(() => ({})) as { error?: string };
+    if (!r.ok) throw new Error(body.error || '論劍名冊暫時未能打開，請稍後再試。');
+    return body as import('@core/online/huashanWeekly').OnlineHuashanView;
+  };
+  let res = await publicOnlineRequest(action, {}, false);
+  if (res.status === 404) {
+    if (action === 'huashan' || !name) return null;
+    await read(await publicOnlineRequest('login', { name }, false));
+    res = await publicOnlineRequest(action, {}, false);
+  }
+  return read(res);
 }

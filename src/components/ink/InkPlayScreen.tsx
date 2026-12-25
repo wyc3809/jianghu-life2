@@ -132,9 +132,7 @@ export function InkPlayScreen({ state }: Props) {
   const lastResult = useLifeStore((s) => s.lastResult);
   const debugOpen = useLifeStore((s) => s.debugOpen);
   const setTab = useLifeStore((s) => s.setTab);
-  const huashanStart = useLifeStore((s) => s.huashanStart);
-  const huashanFight = useLifeStore((s) => s.huashanFight);
-  const huashanClose = useLifeStore((s) => s.huashanClose);
+  const huashanClaim = useLifeStore((s) => s.huashanClaim);
   const foundSect = useLifeStore((s) => s.foundSect);
   const recruitDisciple = useLifeStore((s) => s.recruitDisciple);
   const teachDisciple = useLifeStore((s) => s.teachDisciple);
@@ -888,8 +886,7 @@ export function InkPlayScreen({ state }: Props) {
             {jianghuView === 'gacha' && <InkGachaPanel state={state} onEquipRequest={id => {
               setPersonPreset('normal');setRequestedArt(id); setTab('person'); setPersonView('skills');
             }} />}
-            {jianghuView === 'huashan' && <InkHuashanPanel state={state} onStart={huashanStart} onFight={huashanFight}
-              onCloseTournament={huashanClose} />}
+            {jianghuView === 'huashan' && <InkHuashanPanel state={state} onClaim={huashanClaim} />}
             {jianghuView === 'worldBoss' && <InkWorldBossPanel state={state} />}
             {jianghuView === 'sect' && <InkJianghuSectPanel state={state} busy={busy} onPractice={practice}
               onFound={foundSect} onRecruit={recruitDisciple} onTeach={teachDisciple}

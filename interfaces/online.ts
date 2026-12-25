@@ -41,7 +41,7 @@ export interface OnlinePlayer {
   banditRewards?: OnlineBanditReward[];
 }
 /** 江湖快報一條：seq 遞增，前端按高水位顯示未睇過嘅 */
-export interface OnlineNews { seq: number; at: number; text: string; kind: 'duel' | 'revenge' | 'bandit' | 'season'; who?: OnlineAccountId[] }
+export interface OnlineNews { seq: number; at: number; text: string; kind: 'duel' | 'revenge' | 'bandit' | 'season' | 'huashan'; who?: OnlineAccountId[] }
 export interface OnlineBanditReward { seq: number; room: string; name: string; rank: number; damage: number; silver: number; xpSec: number; wildXp?: number }
 /** 野外頻道山賊（core/online/bandit.ts） */
 export interface OnlineBandit {
@@ -90,6 +90,8 @@ export interface OnlineWorld {
   news?: OnlineNews[];
   newsSeq?: number;
   banditSeq?: number;
+  /** 華山論劍全服週賽（core/online/huashanWeekly.ts） */
+  huashan?: import('../core/online/huashanWeekly').OnlineHuashan;
 }
 export interface OnlinePeer {
   titles?: string[];

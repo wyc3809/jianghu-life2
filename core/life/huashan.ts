@@ -569,3 +569,34 @@ export function buildBracketTree(bracket: HuashanBracketState): BracketTreeRound
 }
 
 export { ROUND_LABEL };
+
+/**
+ * 全服真人週賽（core/online/huashanWeekly.ts）領獎：每屆只領一次。
+ * 名次獎勵同以前一樣；每場真正打贏（輪空唔計）各派該輪玉石。
+ */
+export function claimOnlineHuashan(
+  state: LifeGameState,
+  season: string,
+  placement: number,
+  wins: (1 | 2 | 3)[],
+): string[] {
+  const c = state.character;
+  if (c.flags.huashan_claimed === season) return ['本屆論劍獎勵已經領取。'];
+  if (placement <= 0) return ['本屆論劍人數不足，未有開賽。'];
+  c.flags.huashan_claimed = season;
+  c.flags.huashan_ever = true;
+  c.flags.huashan_last_season = season;
+  // 舊版單機籤表已停用
+  state.huashan = undefined;
+  const lines = [`【華山論劍】${huashanSeasonLabel(season)}，你的名次：第 ${placement} 名。`];
+  pushChronicle(state, [lines[0]!]);
+  lines.push(...applyHuashanRewards(state, placement));
+  let jade = 0;
+  for (const round of new Set(wins)) {
+    const n = HUASHAN_ROUND_JADE[round - 1] ?? 0;
+    queueAccountReward(state, `huashan:${season}:${round}`, n);
+    jade += n;
+  }
+  if (jade > 0) lines.push(`免費玉石＋${jade}`);
+  return lines;
+}

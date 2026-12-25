@@ -118,9 +118,8 @@ export interface LifeStore {
   setDebugOpen: (open: boolean) => void;
   importState: (state: LifeGameState) => void;
   clearSeal: () => void;
-  huashanStart: () => void;
-  huashanFight: () => void;
-  huashanClose: () => void;
+  /** 華山論劍全服週賽：領取上屆名次獎勵（每屆一次） */
+  huashanClaim: (season: string, placement: number, wins: (1 | 2 | 3)[]) => void;
   /** 免費換裝（不耗修煉次數） */
   equipOwned: (gearId: string, preset?: 'normal' | 'duel') => void;
   /** 全服總覽回報：記低預計排名段；全服討伐成功而自己有出手就記低，下週論功多一台 */

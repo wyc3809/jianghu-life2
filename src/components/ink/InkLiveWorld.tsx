@@ -225,7 +225,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const news=snapshot?.news??[];
  const events:Extract<ChatLine,{kind:'event'}>[]=[];
  if(tab==='here'||tab==='world'){
-  for(const n of news)events.push({kind:'event',key:'n'+n.seq,at:n.at,seal:{duel:'戰',revenge:'仇',bandit:'剿',season:'晉'}[n.kind],text:n.text});
+  for(const n of news)events.push({kind:'event',key:'n'+n.seq,at:n.at,seal:{duel:'戰',revenge:'仇',bandit:'剿',season:'晉',huashan:'劍'}[n.kind],text:n.text});
   for(const b of tab==='here'?fights:snapshot?.liveBattles??[])if(b.id!==activeFight?.id)events.push({kind:'event',key:b.id,at:b.startedAt,seal:'戰',text:b.names.join(' 對陣 ')+' · 觀戰',watch:b.id});
  }
  const rows=conversation(chat.messages,events);
