@@ -159,24 +159,22 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
 
       {view === 'sect' && (
         <>
-          <div className="ink-sect-head">
+          {/* 2026-12-25：同其他子頁一致，菱形返回掣＋置中大標題 */}
+          <header className="ink-subpage-head">
+            <button type="button" className="ink-jianghu-back" onClick={() => onView('main')}>返回修煉</button>
             <h3>{sect ? sect.name : '擇門拜師'}</h3>
-            <button type="button" className="ink-btn ink-btn--quiet" onClick={() => onView('main')}>
-              返回
-            </button>
-          </div>
+          </header>
           <InkSectMembership state={state} busy={busy} onPractice={onPractice} onAffiliationChange={() => onView('main')} />
         </>
       )}
 
       {view === 'arts' && (
         <>
-          <div className="ink-sect-head">
+          {/* 2026-12-25：同其他子頁一致，菱形返回掣＋置中大標題 */}
+          <header className="ink-subpage-head">
+            <button type="button" className="ink-jianghu-back" onClick={() => onView('main')}>返回修煉</button>
             <h3>修習雅藝</h3>
-            <button type="button" className="ink-btn ink-btn--quiet" onClick={() => onView('main')}>
-              返回
-            </button>
-          </div>
+          </header>
           <p className="ink-note">今日雅藝餘 {practiceRemaining(state, 'arts')}／{PRACTICE_DAILY_LIMITS.arts} 次</p>
           <div className="ink-practice-grid">
             {ART_DEFS.map((a) => (
