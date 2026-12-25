@@ -373,16 +373,64 @@ html body .ink-sect-arts li[data-state=locked] { opacity:.6; }
 html body .ink-sect-rules { margin:6px 0 0; padding-left:18px; font-size:14px; line-height:1.8; }
 
 /* 華山論劍真人週賽（EA0.144.0）：按鈕直排置中，唔會一行兩個參差 */
-html body .ink-huashan-panel .ink-hs-actions {
+html body .ink-hs-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 8px 0 4px;
 }
-html body .ink-huashan-panel .ink-hs-actions > .ink-btn {
+html body .ink-hs-actions > .ink-btn {
   width: 100%;
   margin: 0;
   min-height: 44px;
   font-size: 15px;
 }
 html body .ink-huashan-panel .ink-hs-last { margin-top: 14px; }
+
+/* 華山四絕（EA0.145.0）：名次、名字、稱號一行；揀號四個印格 */
+html body .ink-huashan-panel .ink-hs-sijue { margin-top: 14px; }
+html body .ink-huashan-panel .ink-hs-sijue-rows {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+html body .ink-huashan-panel .ink-hs-sijue-rows > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(70, 52, 34, .18);
+  background: var(--ui-fiber);
+  font-size: 14px;
+}
+html body .ink-huashan-panel .ink-hs-sijue-rows > li[data-you] { background: var(--ui-selected) center/100% 100% no-repeat, var(--ui-fiber); }
+html body .ink-huashan-panel .ink-hs-sijue-place { font-size: 12px; color: #6b5a48; }
+html body .ink-huashan-panel .ink-hs-sijue-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .ink-huashan-panel .ink-hs-sijue-name > small { display: block; font-size: 12px; color: #6b5a48; }
+html body .ink-huashan-panel .ink-hs-sijue-title[data-pending] { font-size: 14px; color: #6b5a48; }
+html body .ink-huashan-panel .ink-hs-sijue-title { font-family: 'Jianghu Wuxia Titles', var(--game-ui-font); font-size: 17px; font-weight: 700; color: #a33a32; }
+html body .ink-huashan-panel .ink-hs-sijue-pick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+html body .ink-huashan-panel .ink-hs-sijue-pick > .ink-btn {
+  margin: 0;
+  min-height: 52px;
+  padding: 0 2px;
+  white-space: nowrap;
+  font-family: 'Jianghu Wuxia Titles', var(--game-ui-font);
+  font-size: 18px;
+  font-weight: 700;
+}
+html body .ink-hs-sijue-confirm {
+  font-family: 'Jianghu Wuxia Titles', var(--game-ui-font);
+  font-size: 22px;
+  font-weight: 700;
+  color: #a33a32;
+  text-align: center;
+  margin: 8px 0;
+}

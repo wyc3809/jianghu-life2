@@ -1,4 +1,6 @@
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
+import { SIJUE_LABEL, type SijueKey } from '@data/redesign/sijueParams';
+import { sijueTitleId, TITLE_SLOT_LIMIT } from './titles';
 import { queueAccountReward } from './accountEconomy';
 import { appearanceOf } from '@interfaces/appearance';
 import { appearanceForIndex } from '@data/appearances';
@@ -111,16 +113,8 @@ const GHOST_TEMPLATES: {
   },
 ];
 
-/** 賽季鍵：以 UTC+8 的 ISO 週為準 */
-export function getHuashanSeasonKey(now = new Date()): string {
-  const utc8 = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-  const d = new Date(Date.UTC(utc8.getUTCFullYear(), utc8.getUTCMonth(), utc8.getUTCDate()));
-  const day = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
-}
+export { getHuashanSeasonKey } from './huashanSeason';
+import { getHuashanSeasonKey } from './huashanSeason';
 
 export function huashanSeasonLabel(seasonKey: string): string {
   return seasonKey.replace('-W', '年 第') + '週';
@@ -598,5 +592,25 @@ export function claimOnlineHuashan(
     jade += n;
   }
   if (jade > 0) lines.push(`免費玉石＋${jade}`);
+  return lines;
+}
+
+/**
+ * 華山四絕稱號落到本機：記低邊個字同屬於邊週（只保留一屆），並自動戴上。
+ * announce＝自己啱啱揀（出結果卡）；自動派或者同步就靜靜記低。
+ */
+export function applySijueTitle(state: LifeGameState, key: SijueKey, week: string, announce: boolean): string[] {
+  const c = state.character;
+  if (c.flags.sijue_key === key && c.flags.sijue_week === week && !announce) return [];
+  c.flags.sijue_key = key;
+  c.flags.sijue_week = week;
+  const id = sijueTitleId(key);
+  if (typeof c.flags.equipped_titles === 'string') {
+    const rest = c.flags.equipped_titles.split(',').filter((t) => t && !t.startsWith('title_sijue_'));
+    c.flags.equipped_titles = [id, ...rest].slice(0, TITLE_SLOT_LIMIT).join(',');
+  }
+  if (!announce) return [];
+  const lines = [`你登上華山四絕，自號「${SIJUE_LABEL[key]}」，江湖上開始有人這樣稱呼你。`];
+  pushChronicle(state, [lines[0]!]);
   return lines;
 }

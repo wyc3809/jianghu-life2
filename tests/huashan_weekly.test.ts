@@ -97,7 +97,11 @@ it('test_huashan_weekly_前端重播同伺服器結果一致', async () => {
   const v = (await f.call(3, 'huashan')) as OnlineHuashanView;
   const last = v.last!;
   const fought = last.group.matches.filter((m) => m.aId && m.bId);
-  expect(fought).toHaveLength(7);
+  // 八強 4＋四絕 2＋季軍戰 1＋決賽 1
+  expect(fought).toHaveLength(8);
+  const world = f.state().payload.world;
+  const top = Object.values(world.huashan!.last!.place).map((p) => p.placement).filter((p) => p <= 4).sort();
+  expect(top).toEqual([1, 2, 3, 4]);
   for (const m of fought) {
     // 前端以自己做「玩家」方重播，勝負要同伺服器一樣
     const meIsA = m.aId === ids[3];
@@ -128,4 +132,51 @@ it('test_huashan_weekly_領獎_每屆一次_玉石按真勝場', async () => {
   const again = claimOnlineHuashan(s, '2026-W52', 2, [2]);
   expect(again).toEqual(['本屆論劍獎勵已經領取。']);
   expect(claimOnlineHuashan(s, '2026-W53', 0, [])).toEqual(['本屆論劍人數不足，未有開賽。']);
+});
+
+it('test_huashan_sijue_甲組頭四名按名次輪流擇號_唔可以撞', async () => {
+  const { pickSijue, sijueRows } = await import('../core/online/huashanWeekly');
+  const { SIJUE_TURN_MS } = await import('../data/redesign/sijueParams');
+  const f = fixture();
+  for (let i = 0; i < 8; i += 1) await f.call(i, 'register', { name: NAMES[i] });
+  for (let i = 0; i < 8; i += 1) await f.call(i, 'huashanJoin');
+  f.advance(WEEK);
+  await f.call(0, 'huashan');
+  const world = f.state().payload.world;
+  const s = world.huashan!.sijue!;
+  expect(s.order).toHaveLength(4);
+  expect(s.order.map((id) => world.huashan!.last!.place[id]!.placement)).toEqual([1, 2, 3, 4]);
+  const now = s.openAt;
+  // 第二名未輪到
+  expect(() => pickSijue(world, s.order[1]!, 'west', now)).toThrow('未輪到你擇號');
+  // 非四絕唔可以揀
+  const outsider = ids.slice(0, 8).find((id) => !s.order.includes(id))!;
+  expect(() => pickSijue(world, outsider, 'east', now)).toThrow('甲組頭四名');
+  pickSijue(world, s.order[0]!, 'east', now + 1000);
+  expect(() => pickSijue(world, s.order[0]!, 'west', now + 2000)).toThrow('不可更改');
+  // 冠軍揀完即刻輪到第二名；唔可以撞
+  expect(() => pickSijue(world, s.order[1]!, 'east', now + 3000)).toThrow('已有人擇定');
+  pickSijue(world, s.order[1]!, 'north', now + 3000);
+  // 第三名過時，第四名可以揀
+  const third = sijueRows(s, world.huashan!.last!.place, now + 3000)[2]!;
+  pickSijue(world, s.order[3]!, 'south', third.end + 1);
+  // 全部輪完：第三名自動派剩低嗰個
+  const rows = sijueRows(s, world.huashan!.last!.place, now + 10 * SIJUE_TURN_MS);
+  expect(rows.map((r) => r.key)).toEqual(['east', 'north', 'west', 'south']);
+  expect(rows[2]!.auto).toBe(true);
+  expect(world.news?.some((n) => n.text.includes('自號「東邪」'))).toBe(true);
+});
+
+it('test_huashan_sijue_稱號只保留一屆_自動戴上', async () => {
+  const { applySijueTitle } = await import('../core/life/huashan');
+  const { equippedTitles, activeSijue } = await import('../core/life/titles');
+  const s = createNewLife({ seed: 11, name: '四絕', skipCoach: true });
+  s.character.flags.equipped_titles = '';
+  const week = getHuashanSeasonKey(new Date(START));
+  applySijueTitle(s, 'west', week, true);
+  expect(activeSijue(s.character, new Date(START))).toBe('west');
+  expect(activeSijue(s.character, new Date(START + WEEK))).toBeNull();
+  expect(s.character.flags.equipped_titles).toBe('title_sijue_west');
+  // 只喺本週有效：用現時時間計，START 嗰週已過咗就唔算
+  if (getHuashanSeasonKey() === week) expect(equippedTitles(s).map((t) => t.label)).toContain('西毒');
 });

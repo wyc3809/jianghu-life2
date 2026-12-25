@@ -120,6 +120,8 @@ export interface LifeStore {
   clearSeal: () => void;
   /** 華山論劍全服週賽：領取上屆名次獎勵（每屆一次） */
   huashanClaim: (season: string, placement: number, wins: (1 | 2 | 3)[]) => void;
+  /** 華山四絕：記低本週稱號（announce＝自己揀，出結果卡） */
+  huashanSijue: (key: import('@data/redesign/sijueParams').SijueKey, week: string, announce: boolean) => void;
   /** 免費換裝（不耗修煉次數） */
   equipOwned: (gearId: string, preset?: 'normal' | 'duel') => void;
   /** 全服總覽回報：記低預計排名段；全服討伐成功而自己有出手就記低，下週論功多一台 */
