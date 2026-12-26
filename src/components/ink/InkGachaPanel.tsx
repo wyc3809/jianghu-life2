@@ -50,7 +50,7 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
   const [banner, setBanner] = useState<BannerId>('jianghu');
   const [view, setView] = useState<'draw' | 'shelf'>('draw');
   const [fx, setFx] = useState<HighlightConfig | null>(null);
-  const [sheet, setSheet] = useState<'info' | 'catalog' | 'wish' | 'results' | 'school' | 'pack' | null>(null);
+  const [sheet, setSheet] = useState<'info' | 'catalog' | 'wish' | 'results' | 'school' | null>(null);
   const surfaceRef=useRef<HTMLElement>(null);
   useLayoutEffect(()=>inkSurfaceIn(surfaceRef.current),[view,banner]);
   const pullGate = useRef(false);
@@ -62,7 +62,6 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
   const odds = gachaBaseOdds(meta, banner);
   const percent = (rate: number) => `${Number((rate * 100).toFixed(3))}%`;
   const school = SCHOOLS.find(school => school.id === pool.school)!;
-  const schoolPacks = schoolGachaPools(banner, pool.school);
   const resultPool = lastPullSource ? schoolGachaPools(lastPullSource.banner).find(p => p.id === lastPullSource.poolId) : undefined;
   const canPay = (n: number) => spendableJade(meta, banner) >= GACHA_COST_PER_PULL * n;
   const manuals = meta.manuals ?? {};
@@ -135,13 +134,12 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
         </div>
         <div className="ink-codex-volume">
           <button className="ink-codex-school-picker" type="button" aria-label="選擇抽卡流派" onClick={() => setSheet('school')}><span>{school.name}</span><span aria-hidden="true">⌄</span></button>
-          {schoolPacks.length > 1 ? <button className="ink-codex-pack-picker" type="button" aria-label="選擇流派小冊" onClick={() => setSheet('pack')}>第{pool.part}冊 ⌄</button> : <span>第{pool.part}冊</span>}
-          <button type="button" onClick={() => setSheet('catalog')}>本冊 {pool.arts.length} 門 ›</button>
+          <button type="button" onClick={() => setSheet('catalog')}>本派 {pool.arts.length} 門 ›</button>
         </div>
         <div className="ink-codex-theatre">
           <div className="ink-codex-poem" aria-hidden><span>外功分七卷</span><span>跨派可配搭</span></div>
           <InkJianghuComicScene kind="library" premium={banner === 'zhenben'} />
-          <span className="ink-codex-edition">{banner === 'zhenben' ? '珍本藏卷' : '江湖藏卷'}<small>第{pool.part}冊 · {pool.arts.length}門</small></span>
+          <span className="ink-codex-edition">{banner === 'zhenben' ? '珍本藏卷' : '江湖藏卷'}<small>{school.name} · {pool.arts.length}門</small></span>
           <span className="ink-codex-theatre-note">{school.focus}</span>
         </div>
         <button type="button" className={`ink-codex-wish${b.wish ? ' has-wish' : ''}`} onClick={() => setSheet('wish')} aria-label={`心願：${b.wish ? skillLabel(b.wish) : '未選擇'}`}>
@@ -161,20 +159,20 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
         {lastPull?.length ? <button type="button" className="ink-codex-last" onClick={() => setSheet('results')}>上次抽取 {lastPull.length} 份 · 查看結果 ›</button> : null}
       </div>}
       {view === 'shelf' && <InkGachaCollection state={state} onDraw={() => setView('draw')}/>}
-      {sheet && <GachaSheet title={sheet === 'info' ? '卡池詳情' : sheet === 'catalog' ? '本冊可得武學' : sheet === 'wish' ? '心願祈福' : sheet === 'school' ? '六派藏卷' : sheet === 'pack' ? '選擇流派小冊' : '上次入藏'} onClose={() => setSheet(null)}>
+      {sheet && <GachaSheet title={sheet === 'info' ? '卡池詳情' : sheet === 'catalog' ? '本派可得武學' : sheet === 'wish' ? '心願祈福' : sheet === 'school' ? '六派藏卷' : '上次入藏'} onClose={() => setSheet(null)}>
         {sheet === 'info' && <>
           {BANNER_IDS.map(id => <p key={id}><b>{BANNERS[id].name}</b>：{BANNERS[id].blurb}</p>)}
           <p>每抽 {GACHA_COST_PER_PULL} 玉石；設定心願後 {GACHA_WISH_PITY} 抽內必出心願。外功分七卷，抽中外功時出一卷。</p>
           <p>非保底抽取：{GACHA_ART_RATE*100}%武學、{(1-GACHA_ART_RATE)*100}%書頁；每份書頁＋{GACHA_PAGES_PER_PULL}頁，抽中後直接入帳。抽到書頁同樣推進心願保底，第{GACHA_WISH_PITY}抽必出已設定的心願。</p>
           <p>書頁即秘笈碎片，累積{PAGES_PER_EXCHANGE}頁可到秘笈收藏兌換一般江湖武學，不能兌換珍本。十連按十抽依次結算；未觸及心願保底時，不保證獲得武學。</p>
-          <div className="ink-codex-odds" aria-label="本冊實際機率">
-            <p><b>目前選擇：{BANNERS[banner].name} · 第{pool.part}冊</b></p>
+          <div className="ink-codex-odds" aria-label="本派實際機率">
+            <p><b>目前選擇：{BANNERS[banner].name} · {school.name}</b></p>
             <p>未觸發保底時，每抽武學 {percent(odds.art)}、書頁 {percent(odds.pages)}。</p>
             {banner === 'zhenben' && <p>其中珍本武學為每抽 {percent(odds.premium)}；此數值已計入目前心願設定。</p>}
             <p>{b.wish ? `心願「${skillLabel(b.wish)}」為每抽 ${percent(odds.wish)}。` : '尚未設定心願，不會觸發心願保底。'}</p>
             <p>心願保底保證指定武學，不保證新卷；外功每次隨機獲得一卷。十連沒有額外折扣或獨立保證。</p>
           </div>
-          <p>更換流派／小冊保留保底；心願不在新冊時須重新選擇。武學可跨派裝備。</p>
+          <p>更換流派保留保底；心願不在新流派時須重新選擇。武學可跨派裝備。</p>
         </>}
         {sheet === 'school' && <><div className="ink-codex-school-grid" role="group" aria-label="抽卡流派">{SCHOOLS.map(sc => {
           const arts = schoolArts(sc.id), on = sc.id === pool.school;
@@ -183,16 +181,8 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
             <InkIcon name={SCHOOL_ICONS[sc.id]} size={52} label="" /><strong>{sc.name}</strong><small>{sc.focus}</small><small className="ink-codex-own">已得 {ownedCount(arts)}／{arts.length}</small>
           </button>;
         })}</div><p className="ink-codex-sheet-foot">只決定抽卡範圍；裝備可以跨派配搭。</p></>}
-        {sheet === 'pack' && <><p className="ink-codex-sheet-foot">{school.name} · 換冊保留保底；心願不在新冊要重選。</p><div className="ink-codex-pack-rows">{[...schoolPacks].sort((a, b) => a.part - b.part).map(pack => {
-          const on = pack.id === pool.id;
-          return <button type="button" key={pack.id} aria-pressed={on} aria-label={`第${pack.part}冊`} onClick={() => { selectPool(banner, pack.id); setSheet(null); }}>
-            <span className="ink-codex-pack-seal">第{pack.part}<br />冊</span>
-            <span><strong>{pack.arts.length}門武學</strong><small>已得 {ownedCount(pack.arts)} · {pack.arts.slice(0, 4).map(skillLabel).join('、')}{pack.arts.length > 4 ? '……' : ''}</small></span>
-            {on ? <span className="ink-codex-current-text">目前</span> : <span className="ink-codex-pack-go">換此冊</span>}
-          </button>;
-        })}</div></>}
         {sheet === 'catalog' && <>
-          <div className="ink-codex-catalog-head"><InkIcon name={SCHOOL_ICONS[pool.school]} size={40} label="" /><span><strong>{school.name} · 第{pool.part}冊</strong><small>{school.blurb} · {pool.arts.length}門 · 已得 {ownedCount(pool.arts)}門</small></span></div>
+          <div className="ink-codex-catalog-head"><InkIcon name={SCHOOL_ICONS[pool.school]} size={40} label="" /><span><strong>{school.name}</strong><small>{school.blurb} · {pool.arts.length}門 · 已得 {ownedCount(pool.arts)}門</small></span></div>
           {(() => {
             const ext = pool.arts.filter(id => getSkillDef(id)?.kind === 'external'), rest = pool.arts.filter(id => getSkillDef(id)?.kind !== 'external');
             return <>
@@ -201,9 +191,9 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
             </>;
           })()}
         </>}
-        {sheet === 'wish' && <><p>選擇本冊心願；現有保底進度保留。</p><div className="ink-codex-wish-options">{wishPool(banner,meta).map(id => <button key={id} type="button" data-premium={getSkillDef(id)?.premium ? '1' : undefined} aria-pressed={b.wish === id} onClick={() => { setWish(banner,id); setSheet(null); }}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)}</small></button>)}</div></>}
+        {sheet === 'wish' && <><p>選擇本派心願；現有保底進度保留。</p><div className="ink-codex-wish-options">{wishPool(banner,meta).map(id => <button key={id} type="button" data-premium={getSkillDef(id)?.premium ? '1' : undefined} aria-pressed={b.wish === id} onClick={() => { setWish(banner,id); setSheet(null); }}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)}</small></button>)}</div></>}
         {sheet === 'results' && <>
-          <p aria-label="抽取結果來源">上次抽取：{resultPool ? `${SCHOOLS.find(s => s.id === resultPool.school)?.name} · ${BANNERS[resultPool.banner].name} 第${resultPool.part}冊` : '秘笈入藏'}{resultPool && resultPool.id !== pool.id ? '（目前已切換小冊）' : ''}</p>
+          <p aria-label="抽取結果來源">上次抽取：{resultPool ? `${SCHOOLS.find(s => s.id === resultPool.school)?.name} · ${BANNERS[resultPool.banner].name}` : '秘笈入藏'}{resultPool && resultPool.id !== pool.id ? '（目前已切換流派）' : ''}</p>
           <ul className="ink-pull-results" aria-label="抽卡結果">{lastPull?.map((r,i) => r.kind === 'pages'
             ? <li key={`pages-${i}`} className="ink-pull-card" data-reward-kind="pages"><strong className="ink-pull-name">書頁 ×{r.pages}</strong><span>秘笈碎片 · 已入帳{r.pages}頁</span><p>到秘笈收藏累積{PAGES_PER_EXCHANGE}頁可兌換一般江湖武學。</p></li>
             : <li key={`${r.id}-${i}`} className={`ink-pull-card${r.isPremium ? ' is-premium' : ''}${r.isWish ? ' is-wish' : ''}`} data-reward-kind="art">

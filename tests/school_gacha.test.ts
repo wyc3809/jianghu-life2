@@ -5,7 +5,7 @@ import { activeSchoolGachaPool, schoolGachaPools, SCHOOL_GACHA_POOLS, schoolPool
 import { MARTIAL_SCHOOL_GROUPS } from '../data/redesign/martialSchools';
 import { primarySchoolOfSkill, schoolsOfSkill, SCHOOLS } from '../data/redesign/schools';
 import { SKILL_DEFS, getSkillDef, canonicalSkillId } from '../data/skills/catalog';
-import { GACHA_COST_PER_PULL, GACHA_WISH_PITY, SCHOOL_GACHA_POOL_MIN, SCHOOL_GACHA_POOL_MAX } from '../data/redesign/testParams';
+import { GACHA_COST_PER_PULL, GACHA_WISH_PITY, SCHOOL_GACHA_POOL_MIN } from '../data/redesign/testParams';
 import MARTIAL_RAW from '../content/martial/catalog.json';
 
 describe('六流派小卡池與舊收藏相容', () => {
@@ -41,11 +41,15 @@ describe('六流派小卡池與舊收藏相容', () => {
     expect(primarySchoolOfSkill(SKILL_DEFS.sl_luohan_fist)).toBe('jingang');
     expect(primarySchoolOfSkill(SKILL_DEFS.td_open_blade)).toBe('pojia');
   });
-  it('test_school_all_arts_remain_reachable_and_each_pack_is_small_same_school', () => {
+  it('test_school_all_arts_remain_reachable_and_one_pool_per_school', () => {
     const free = new Set<string>(), premium = new Set<string>();
+    // 2026-12-26：唔再分冊，每個卡池每派只得一個池
+    for (const banner of ['jianghu', 'zhenben'] as const) {
+      const schools = SCHOOL_GACHA_POOLS.filter(p => p.banner === banner).map(p => p.school);
+      expect(new Set(schools).size).toBe(schools.length);
+    }
     for (const pool of SCHOOL_GACHA_POOLS) {
       expect(pool.arts.length).toBeGreaterThanOrEqual(SCHOOL_GACHA_POOL_MIN);
-      expect(pool.arts.length).toBeLessThanOrEqual(SCHOOL_GACHA_POOL_MAX);
       expect(new Set(pool.arts).size).toBe(pool.arts.length);
       for (const id of pool.arts) expect(schoolsOfSkill(getSkillDef(id))).toContain(pool.school);
       for (const id of pool.free) { expect(getSkillDef(id)?.premium).not.toBe(true); free.add(id); }
@@ -111,5 +115,15 @@ describe('六流派小卡池與舊收藏相容', () => {
       expect(wishPool(banner, m)).toEqual(banner === 'zhenben' ? pool.premium : pool.free);
       expect(schoolPoolForArt(banner, wishPool(banner, m)[0]!)?.arts).toContain(wishPool(banner, m)[0]);
     }
+  });
+});
+
+describe('合池（2026-12-26）', () => {
+  it('test_school_pool_舊存檔揀第二冊_對返同派池', async () => {
+    const { activeSchoolGachaPool } = await import('../core/life/schoolGachaPools');
+    const meta = { gacha: { selection: { jianghu: 'jianghu-pojia-2' }, banners: { jianghu: {} } } } as never;
+    const pool = activeSchoolGachaPool(meta, 'jianghu');
+    expect(pool.school).toBe('pojia');
+    expect(pool.id).toBe('jianghu-pojia-1');
   });
 });
