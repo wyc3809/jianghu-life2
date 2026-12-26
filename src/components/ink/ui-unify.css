@@ -612,3 +612,39 @@ html body .ink-practice-title .ink-practice-quota p {
   text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px rgba(255, 250, 240, .95);
 }
 html body .ink-practice-title .ink-practice-quota strong { font: 800 18px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; }
+
+/* 唔准淺色底框（玩家規則 2026-12-26，EA0.148.2）：以下各處拿走淺色底色塊，同底色一致；
+   放喺圖上嘅字改用宣紙光暈。 */
+html body .ink-codex-theatre:has(.ink-jianghu-comic) :is(.ink-codex-edition, .ink-codex-theatre-note),
+html body .ink-forge-prep-table,
+html body .scroll-skip :is(span, button) {
+  background: none !important;
+  box-shadow: none !important;
+  text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px rgba(255, 250, 240, .95);
+}
+/* 打造結果數值行：拿走淺底同彩色左邊條，只留細分隔線 */
+html body .ink-forge-lines li {
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(70, 52, 34, .18) !important;
+}
+/* 排行榜行：拿走淺底；自己嗰行用筆刷框，唔用漸變底同左邊條 */
+html body .ink-board-list .ink-board-row,
+html body .ink-world-boss-top li { background: none !important; }
+html body .ink-board-list .ink-board-row.is-me {
+  background: var(--ui-selected) center/100% 100% no-repeat !important;
+  box-shadow: none !important;
+}
+/* 同遊：位置印、名冊人數、快捷語 */
+html body .live-location i, html body .live-sys i, html body .live-roster i { background: none !important; }
+html body .live-roster b { background: none !important; padding: 0 2px; }
+html body .ink-live .live-chips button {
+  background: none !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(70, 52, 34, .28) !important;
+  text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0;
+}
+html body .ink-codex-theatre:has(.ink-jianghu-comic) :is(.ink-codex-edition, .ink-codex-theatre-note) {
+  color: #241b14 !important; font-weight: 700;
+  text-shadow: 0 0 2px #fffaf0, 0 0 4px #fffaf0, 0 0 8px #fffaf0, 0 0 14px #fffaf0, 0 0 22px rgba(255, 250, 240, .95);
+}
