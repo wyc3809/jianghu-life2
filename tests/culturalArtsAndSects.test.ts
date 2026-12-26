@@ -182,3 +182,22 @@ describe('點擊手感飄字', () => {
     expect(mergeDeltaLines(['武學＋2', '武學＋1', '銀兩-40', '氣血上限+12', '古琴熟練 3'])).toEqual({ gains: ['武學＋3', '氣血上限＋12', '古琴熟練 3'], costs: ['－40兩'] });
   });
 });
+
+describe('雅藝里程碑（2026-12-26）', () => {
+  it('test_arts_milestone_到100俾屬性同名望_10000封頂', async () => {
+    const { applyStudyArt, ART_PROFICIENCY_MAX, nextArtMilestone } = await import('../core/life/arts');
+    initRng(5);
+    const s = createNewLife(5);
+    s.character.flags.art_guqin = 99;
+    const mei = s.character.attributes.meiLi, rep = s.character.reputation;
+    const logs = applyStudyArt(s, 'guqin');
+    expect(logs).toContain('魅力＋1');
+    expect(s.character.attributes.meiLi).toBe(mei + 1);
+    expect(s.character.reputation).toBe(rep + 5);
+    expect(nextArtMilestone(100)).toEqual({ from: 100, at: 300 });
+    s.character.flags.art_guqin = ART_PROFICIENCY_MAX;
+    applyStudyArt(s, 'guqin');
+    expect(s.character.flags.art_guqin).toBe(ART_PROFICIENCY_MAX);
+    expect(nextArtMilestone(ART_PROFICIENCY_MAX)).toBeNull();
+  });
+});

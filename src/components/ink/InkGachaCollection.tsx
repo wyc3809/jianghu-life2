@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
 import { VOLUME_COUNT, hasVolumes, volumeLabel } from '@data/skills/volumes';
-import { MANUAL_MAX_STARS, PAGES_PER_DUPLICATE, PAGES_PER_EXCHANGE, TEST_SILVER_SINKS } from '@data/redesign/testParams';
+import { PAGES_PER_DUPLICATE, PAGES_PER_EXCHANGE, TEST_SILVER_SINKS } from '@data/redesign/testParams';
 import { SCHOOLS, primarySchoolOfSkill, type SchoolId } from '@data/redesign/schools';
 import { FREE_POOL, manualUpgradeCost, manualUpgradeSilver, pageIronLeft, silverPagesLeft } from '@core/life/gacha';
 import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
@@ -65,14 +65,14 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
     <div className="ink-codex-collection-list">
       {visible.length ? <ul className="ink-art-list ink-codex-library-list">{visible.map(([id, entry]) =>
         <InkArtRow key={id} id={id} meta={meta} onClick={() => { setDetail(id); setSheet('detail'); }}
-          extra={<span className="ink-art-shelf"><ArtOwnStatus id={id} meta={meta} /><small>{entry.stars}／{MANUAL_MAX_STARS}階{state.character.skills.includes(id) ? ' · 已學' : ''}</small></span>} />
+          extra={<span className="ink-art-shelf"><ArtOwnStatus id={id} meta={meta} /><small>{entry.stars}階{state.character.skills.includes(id) ? ' · 已學' : ''}</small></span>} />
       )}</ul> : <div className="ink-codex-empty"><InkIcon name="scroll" size={48}/><h4>{shelf.length ? '此流派尚無藏本' : '尚無秘笈藏本'}</h4><p>抽取所得與書頁兌換的秘笈，均在此保留。</p><button type="button" className="ink-btn" onClick={shelf.length ? () => setSchool('all') : onDraw}>{shelf.length ? '查看全部藏本' : '返回抽取'}</button></div>}
     </div>
     {sheet === 'filter' && <GachaSheet title="收藏流派" onClose={() => setSheet(null)}><InkSchoolTabs value={school} allowAll label="收藏流派分類" onChange={id => { setSchool(id); setSheet(null); }}/></GachaSheet>}
     {sheet === 'rules' && <GachaSheet title="入藏說明" onClose={() => setSheet(null)}>
       <h4>卷次與收藏</h4><p>外功分七卷，一卷為一招。已獲秘笈保留在收藏中；收藏卷次與目前已學卷次分開顯示。</p>
       <h4>書頁與重複</h4><p>重複秘笈自動轉為 {PAGES_PER_DUPLICATE} 書頁。書頁為通用兌換材料，與人物頁指定武學的殘譜分開計算。舊存檔保留的重複本，可在藏本詳情轉頁。</p>
-      <h4>藏本升階</h4><p>依次消耗{MANUAL_STAR_PAGE_COSTS.join('／')}書頁，第四、五階另需{MANUAL_STAR_SILVER_COSTS.filter(n => n > 0).map(n => n.toLocaleString('zh-Hant')).join('／')}兩銀；每階效果增加10%，最多 {MANUAL_MAX_STARS} 階。</p>
+      <h4>藏本升階</h4><p>依次消耗{MANUAL_STAR_PAGE_COSTS.join('／')}書頁，第四、五階另需{MANUAL_STAR_SILVER_COSTS.filter(n => n > 0).map(n => n.toLocaleString('zh-Hant')).join('／')}兩銀；每階效果增加10%。</p>
     </GachaSheet>}
     {sheet === 'detail' && book && <GachaSheet title={skillLabel(detail)} onClose={() => setSheet(null)} footer={<div className="ink-codex-manual-actions">
       {!state.character.skills.includes(detail) && <button type="button" className="ink-btn ink-btn--primary" onClick={() => learn(detail)}>學習</button>}

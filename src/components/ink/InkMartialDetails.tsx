@@ -3,7 +3,6 @@ import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import type { LifeCharacter } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { skillKindLabel } from '@data/skills/catalog';
-import { MANUAL_MAX_STARS } from '@data/redesign/testParams';
 import { martialArtView } from '../../ui/martialView';
 import { InkBrushBar } from './InkBrush';
 
@@ -37,6 +36,6 @@ export function InkMartialDetails({ character, collection, id }: { character: Li
     {view.progress !== null && <div role="progressbar" aria-label={`${view.def.name}熟練進度`} aria-valuenow={view.progress} aria-valuemin={0} aria-valuemax={100}>
       <InkBrushBar pct={view.progress} tone="cinnabar" /><span>{view.progress}%</span>
     </div>}
-    <p>藏本升階 {view.stars}／{MANUAL_MAX_STARS} · 收藏與養成共用</p>
+    <p>藏本 {view.stars} 階 · 收藏與養成共用</p>
   </article>;
 }

@@ -41,14 +41,11 @@ export function InkOfflineGainModal({ gain, onClose }: Props) {
             <span className="ink-offline-modal-reserve-num">＋{gain.reserveXp.toLocaleString('zh-Hant')}</span>
           </p>
         )}
-        {gain.timeCapped && (
-          <p className="ink-offline-modal-note">離線收益最多累積48小時，超出部分不計。</p>
-        )}
         {gain.tierCapped && (
           <p className="ink-offline-modal-note ink-offline-modal-note--cap">
             {gain.reserveCapped
               ? '修為與儲備均已滿。突破後，儲備修為將轉入新境界。'
-              : '修為已達上限，多出部分存入儲備，突破後轉入新境界。'}
+              : '多出的修為暫存，突破後轉入新境界。'}
           </p>
         )}
         <p className="ink-offline-modal-note">今日可到「日常」自選三件差事。</p>

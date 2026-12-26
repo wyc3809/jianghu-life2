@@ -22,7 +22,6 @@ import {
   type WeaponKind,
 } from '@data/equipment/catalog';
 import {
-  FORGE_BAG_LIMIT,
   FORGE_HEAT,
   FORGE_RARITIES,
   FORGE_RARITY_NAME,
@@ -52,7 +51,7 @@ type View = 'pick' | 'strike' | 'done' | 'bag';
 const BLOCK_TEXT: Record<ForgeFailReason, string> = {
   no_table: '尚無此等鍛造台。',
   no_money: '銀兩不足。',
-  bag_full: `行囊已滿（${FORGE_BAG_LIMIT} 件），請先熔煉。`,
+  bag_full: '行囊已滿，請先熔煉。',
   not_playing: '此刻不宜開爐。',
   bad_request: '請重新選擇。',
 };
@@ -167,7 +166,7 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
               </div>
             </section>
             <p className="ink-forge-hint">
-              {table ? `${FORGE_RARITY_NAME[table]}鍛造台敲 ${FORGE_STRIKES[table]} 下起，升品之後順延；每件最多升兩品。` : '奇遇、境界大突破、演武首領同擊敗強敵，都有機會得到鍛造台。'}
+              {table ? `${FORGE_RARITY_NAME[table]}鍛造台敲 ${FORGE_STRIKES[table]} 下起，升品之後順延。` : '奇遇、境界大突破、演武首領同擊敗強敵，都有機會得到鍛造台。'}
             </p>
           </div>
           <div className="ink-forge-pick-foot">
@@ -175,7 +174,7 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
             {(notice || (table && blocked)) && <p className="ink-forge-notice" role="status">{notice || BLOCK_TEXT[blocked!]}</p>}
             <div className="ink-forge-actions">
               <button type="button" className="ink-forge-bag-link" onClick={() => setView('bag')}>
-                行囊（{c.forgedGear?.length ?? 0}／{FORGE_BAG_LIMIT}）
+                行囊（{c.forgedGear?.length ?? 0}）
               </button>
               <button type="button" className="ink-forge-go" disabled={Boolean(blocked)} onClick={start}>開爐鍛造</button>
             </div>
@@ -371,7 +370,7 @@ function ForgeBag({ state, onBack }: { state: LifeGameState; onBack: () => void 
   const [notice, setNotice] = useState('');
   return (
     <div className="ink-forge-bag">
-      <p className="ink-forge-hint">打造所得 {items.length}／{FORGE_BAG_LIMIT} 件。熔煉退回所付銀兩四成；已裝備者須先卸下。</p>
+      <p className="ink-forge-hint">打造所得 {items.length} 件。熔煉退回所付銀兩四成；已裝備者須先卸下。</p>
       {notice && <p className="ink-forge-notice" role="status">{notice}</p>}
       <ul>
         {items.map((d) => {

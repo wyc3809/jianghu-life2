@@ -572,12 +572,22 @@ html body .ink-art-vols > span[data-on] { background: #a33a32; border-color: #a3
 .ink-juice-layer { position: fixed; inset: 0; z-index: 1200; pointer-events: none; overflow: hidden; }
 .ink-juice-sprite { position: absolute; pointer-events: none; will-change: transform, opacity; }
 .ink-juice-float {
-  position: absolute; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none;
-  font: 800 18px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #2b2119;
-  text-shadow: 0 1px 0 #fffaf0, 0 0 6px #fffaf0, 0 0 10px #fffaf0;
+  /* 唔用底框：毛筆字＋宣紙光暈；translate 由 anime 控制，置中用 margin */
+  position: absolute; white-space: nowrap; pointer-events: none; transform-origin: center bottom;
+  translate: -50% 0; display: flex; align-items: baseline; gap: 2px; will-change: transform, opacity, filter;
+  font: 700 15px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #3a2c20; opacity: 0;
+  text-shadow: 0 0 2px #fffaf0, 0 0 5px #fffaf0, 0 0 9px rgba(255, 250, 240, .95);
 }
+.ink-juice-float .ink-juice-name { font-size: 14px; color: #4a3a2c; }
+.ink-juice-float .ink-juice-num { font: 800 24px/1 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; letter-spacing: .01em; }
 .ink-juice-float.is-cost { font: 600 13px var(--game-ui-font); color: #6b5a48; }
-.ink-juice-float.is-big { font-size: 26px; color: #a33a32; }
+.ink-juice-float.is-big .ink-juice-name { font-size: 17px; color: #a33a32; }
+.ink-juice-float.is-big .ink-juice-num { font-size: 34px; color: #a33a32; }
+.ink-juice-float.is-big::after {
+  /* 頓悟：字底一筆朱紅筆劃（點陣圖，唔係框） */
+  content: ''; position: absolute; left: -6px; right: -6px; bottom: -6px; height: 9px;
+  background: var(--ui-underline) center/100% 100% no-repeat; opacity: .85;
+}
 .ink-juice-stamp {
   position: absolute; left: 50%; top: 38%; width: 120px; height: 120px; margin: -60px 0 0 -60px; box-sizing: border-box;
   border: 6px solid #a33a32; color: #a33a32; background: rgba(255, 250, 240, .9); text-align: center;

@@ -9192,23 +9192,29 @@ button.ink-enc-strip {
 }
 
 .ink-hud-rating-gain {
+  /* 2026-12-26 玩家定：絕對唔要底框；只用毛筆字＋宣紙光暈 */
   display: block;
-  padding: 1px 5px;
-  color: var(--ui-red);
-  background: var(--ui-reading-paper);
-  font-size: .8rem;
-  font-weight: 700;
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--ui-red, #a33a32);
+  font: 800 clamp(17px, 4.6vw, 21px) / 1.1 'Jianghu Wuxia Titles', var(--game-ui-font);
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  letter-spacing: .02em;
   white-space: nowrap;
-  animation: ink-rating-gain 1.6s ease-out both;
+  text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 10px rgba(255, 250, 240, .9);
+  transform-origin: right center;
+  animation: ink-rating-gain 1.7s cubic-bezier(.2, .8, .2, 1) both;
 }
 
+/* 墨化入場：由大而朦，一下收實；停一停再向上淡出 */
 @keyframes ink-rating-gain {
-  0% { opacity: 0; transform: translateY(5px) scale(.9); }
-  14% { opacity: 1; transform: translateY(0) scale(1.12); }
-  28%, 75% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-5px) scale(1); }
+  0% { opacity: 0; transform: translateY(6px) scale(1.6) rotate(-4deg); filter: blur(5px); }
+  12% { opacity: 1; transform: translateY(0) scale(.94) rotate(-2deg); filter: blur(0); }
+  20% { transform: translateY(0) scale(1.06) rotate(-2deg); }
+  28%, 72% { opacity: 1; transform: translateY(0) scale(1) rotate(-2deg); }
+  100% { opacity: 0; transform: translateY(-14px) scale(1) rotate(-2deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10795,3 +10801,6 @@ body :is(.scroll-shell, dialog, .ink-modal) * {
   scrollbar-width: none;
 }
 body :is(.scroll-shell, dialog, .ink-modal) *::-webkit-scrollbar { display: none; }
+.ink-hud-rating:has(.ink-hud-rating-gain) .ink-hud-rating-value { animation: ink-rating-thump .5s ease-out; }
+@keyframes ink-rating-thump { 0% { transform: scale(1); } 30% { transform: scale(1.08); color: #c0392b; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ink-hud-rating:has(.ink-hud-rating-gain) .ink-hud-rating-value { animation: none; } }

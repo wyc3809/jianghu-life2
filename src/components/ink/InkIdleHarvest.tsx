@@ -50,9 +50,9 @@ export function InkIdleHarvest({ state, onHarvest, busy }: {
         <div><dt><InkIcon name="swords" size={24} />演武每關</dt><dd><span>銀兩＋{reward.silver}</span><span>修為＋{sparStageClearXp(state, sparSavedStage(state)).toLocaleString('zh-Hant')}</span></dd></div>
       </dl>
       <div className="ink-idle-pending"><span>待收成銀兩{pending >= cap && <em>已滿</em>}</span>
-        <strong>{pending.toLocaleString('zh-Hant')}<small>／{cap.toLocaleString('zh-Hant')}</small></strong>
+        <strong>{pending.toLocaleString('zh-Hant')}</strong>
       </div>
-      <p className="ink-idle-note">銀兩按下收成先入袋，最多累積48小時。</p>
+      <p className="ink-idle-note">銀兩按下收成先入袋。</p>
       <button type="button" className="ink-idle-collect" disabled={busy || pending < 1}
         onClick={onHarvest} aria-label={`收成銀兩 ${pending}`}>{pending > 0 ? '收成入袋' : '暫無銀兩可收成'}</button>
     </dialog>, document.body)}

@@ -49,7 +49,7 @@ import { listChildNames } from '@core/life/family';
 import { achievementProgress, listAchievementStatus } from '@core/life/achievements';
 import { allTitles } from '@core/life/titles';
 import { calculateProgress } from '@core/life/progression';
-import { MANUAL_MAX_STARS, MANUAL_STAR_BONUS, TEST_BREAKTHROUGH_FAIL_XP_LOSS } from '@data/redesign/testParams';
+import { MANUAL_STAR_BONUS, TEST_BREAKTHROUGH_FAIL_XP_LOSS } from '@data/redesign/testParams';
 import { SPAR_TIER_SCALE, sparHeroBreakdown, sparSavedStage } from '@core/life/sparDuel';
 import { InkStatsPanel } from './InkStatsPanel';
 import { InkInjuryCard } from './InkInjuryCard';
@@ -432,7 +432,7 @@ export function InkPersonPanel({
                       </p>
                     ) : null}
                     <InkMartialVolumes character={c} collection={collection} id={id}/>
-                    <p className="ink-note">藏本升階 {manuals?.[id]?.stars ?? 0}／{MANUAL_MAX_STARS}{(manuals?.[id]?.stars ?? 0) > 0 ? ` · 效果＋${Math.round((manuals?.[id]?.stars ?? 0) * MANUAL_STAR_BONUS * 100)}%` : ''}</p>
+                    <p className="ink-note">藏本 {manuals?.[id]?.stars ?? 0} 階{(manuals?.[id]?.stars ?? 0) > 0 ? ` · 效果＋${Math.round((manuals?.[id]?.stars ?? 0) * MANUAL_STAR_BONUS * 100)}%` : ''}</p>
                     <p className="ink-skill-fx">原始效果：{formatSkillEffects(id) || '尚無詳載'}</p>
                     <div className="ink-skill-school-row">
                       <span className="ink-main-slot-tags">
@@ -730,14 +730,14 @@ export function InkPersonPanel({
           <ul className="ink-delta-board" aria-label="暴擊吸血減傷拆解">
             <li className="ink-delta-row ink-delta-row--flat">
               <span className="ink-delta-row-text">
-                暴擊率：基礎 {pctText(spar.crit.base)} ＋ 膽識 {pctText(spar.crit.fromDanShi)} ＋ 悟性 {pctText(spar.crit.fromWuXing)}（上限 {pctText(spar.crit.cap)}）
+                暴擊率：基礎 {pctText(spar.crit.base)} ＋ 膽識 {pctText(spar.crit.fromDanShi)} ＋ 悟性 {pctText(spar.crit.fromWuXing)}
               </span>
             </li>
             <li className={`ink-delta-row ${spar.stats.lifesteal > 0 ? 'ink-delta-row--up' : 'ink-delta-row--flat'}`}>
               <span className="ink-delta-row-text">
                 吸血：
                 {spar.stats.lifesteal > 0
-                  ? `武學 ${pctText(spar.lifesteal.fromSkills)}${spar.lifesteal.skillNames.length ? `（${spar.lifesteal.skillNames.join('、')}）` : ''} ＋ 裝備 ${pctText(spar.lifesteal.fromGear)}（上限 ${pctText(spar.lifesteal.cap)}）`
+                  ? `武學 ${pctText(spar.lifesteal.fromSkills)}${spar.lifesteal.skillNames.length ? `（${spar.lifesteal.skillNames.join('、')}）` : ''} ＋ 裝備 ${pctText(spar.lifesteal.fromGear)}`
                   : '未裝備吸血武學或吸血詞條，不會產生吸血效果'}
               </span>
             </li>
@@ -746,12 +746,12 @@ export function InkPersonPanel({
                 擊倒回血：
                 {spar.stats.killHeal > 0
                   ? `每擊倒一名敵人回復 ${pctText(spar.stats.killHeal)}（${spar.heal.skillNames.join('、')}）；過關一律回滿`
-                  : '未裝備回血武學，關內不會回復氣血；過關時回復至上限'}
+                  : '未裝備回血武學，關內不會回復氣血；過關時回滿氣血'}
               </span>
             </li>
             <li className="ink-delta-row ink-delta-row--flat">
               <span className="ink-delta-row-text">
-                減傷：裝備防禦 {numText(spar.gearDefense)} × 1.2% ＝ {pctText(spar.guard.fromArmor)}（上限 {pctText(spar.guard.cap)}）
+                減傷：裝備防禦 {numText(spar.gearDefense)} × 1.2% ＝ {pctText(spar.guard.fromArmor)}
               </span>
             </li>
           </ul>

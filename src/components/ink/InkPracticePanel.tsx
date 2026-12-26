@@ -1,10 +1,10 @@
-import { PRACTICE_DAILY_LIMITS, isPaidPractice, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
+import { isPaidPractice, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
 import { usePracticeJuice } from './usePracticeJuice';
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
 import { getSkillDef } from '@data/skills/catalog';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { PRACTICE_ACTIONS, SECT_INNER_ACTIONS, ART_DEFS, practiceBlockReason, sectDonateCost, type PracticeAction, type PracticeActionId } from '@core/life/actions';
-import { artProficiency, ART_MASTERY_THRESHOLD } from '@core/life/arts';
+import { artProficiency, ART_MASTERY_THRESHOLD, nextArtMilestone } from '@core/life/arts';
 import type { InkAiAssetId } from '../../ui/inkAiCatalog';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { motifBadgeIconUrl } from '../../ui/inkIcons';
@@ -93,7 +93,7 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
   ) : (
     <>
       <InkSectStatus state={state} />
-      <h4 className="ink-sect-sub">門務<small>今日餘 {practiceRemaining(state, 'sect')}／{PRACTICE_DAILY_LIMITS.sect}</small></h4>
+      <h4 className="ink-sect-sub">門務<small>今日餘 {practiceRemaining(state, 'sect')} 次</small></h4>
       <div className="ink-practice-grid">
         {SECT_INNER_ACTIONS.map((act) => (
           <button
@@ -196,8 +196,12 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
                 <span className="ink-art-study-copy"><strong>{a.name}</strong><span>{a.hint}</span></span>
                 {/* 2026-12-25：熟練度改筆刷進度條，滿咗寫已悟 */}
                 <span className="ink-art-study-proficiency">
-                  <InkBrushBar pct={(Math.min(artProficiency(state, a.id), ART_MASTERY_THRESHOLD) / ART_MASTERY_THRESHOLD) * 100} tone={artProficiency(state, a.id) >= ART_MASTERY_THRESHOLD ? 'cinnabar' : 'ink'} />
-                  <small>{artProficiency(state, a.id) >= ART_MASTERY_THRESHOLD ? '已悟' : `${artProficiency(state, a.id)}／${ART_MASTERY_THRESHOLD}`}</small>
+                  {/* 2026-12-26：唔寫上限；進度條只計到下一個里程碑 */}
+                  {(() => { const n = artProficiency(state, a.id), next = nextArtMilestone(n);
+                    return <>
+                      <InkBrushBar pct={next ? ((n - next.from) / (next.at - next.from)) * 100 : 100} tone={n >= ART_MASTERY_THRESHOLD ? 'cinnabar' : 'ink'} />
+                      <small>熟練 {n.toLocaleString('zh-Hant')}{n >= ART_MASTERY_THRESHOLD ? ' · 已悟' : ''}</small>
+                    </>; })()}
                 </span>
               </button>
             ))}
