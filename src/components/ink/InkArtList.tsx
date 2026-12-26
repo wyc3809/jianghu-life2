@@ -6,10 +6,10 @@ import { collectionVolumes } from '@core/life/volumes';
 import { artGrade } from '@data/redesign/grades';
 import { InkGrade, gradeTextClass } from './InkGrade';
 
-/** 武學類別小印字 */
+/** 武學類別印字：全寫外功／內功／輕功（玩家定，2026-12-26） */
 export function kindSeal(id: string): string {
-  const k = getSkillDef(id)?.kind;
-  return k === 'external' ? '外' : k === 'internal' ? '內' : '輕';
+  const def = getSkillDef(id);
+  return def ? skillKindLabel(def.kind) : '武學';
 }
 
 /** 收藏狀態：外功七粒菱形＋n/7；其他「已得／未得」 */
