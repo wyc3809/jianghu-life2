@@ -47,7 +47,7 @@ export function inkSurfaceIn(target: HTMLElement | null, kind: 'page' | 'sheet' 
 
 export type InkPressResponse = { release: () => void; cancel: () => void };
 const pressResponses = new WeakMap<HTMLElement, InkPressResponse>();
-const PRESS_VARS = ['--ink-key-scale','--ink-key-y','--ink-key-light','--ink-key-sat','position'] as const;
+const PRESS_VARS = ['--ink-key-scale','--ink-key-sx','--ink-key-sy','--ink-key-y','--ink-key-light','--ink-key-sat','position'] as const;
 type PressOptions = {scale:number; dot:boolean; point?:{x:number;y:number}; dark?:boolean};
 export function inkDotUrl(){ return inkArtUrl('art/ui/ink-dot.webp'); }
 
@@ -101,8 +101,11 @@ export function inkControlPress(target: HTMLElement, onSettled: () => void = () 
     const frames = (first:number|string,peak:number|string,end:number|string) =>
       [{to:first,duration:25},{to:peak,duration:110},{to:end,duration:105}];
     animation = animate(target, {
+      // 2026-12-26 點擊手感加強：放手時壓扁→拉長→回正（squash & stretch），主要掣彈多啲
       ...(scale===1 ? {} : {
-        '--ink-key-scale': frames(scale,1.03,1),
+        '--ink-key-scale': frames(scale,scale<=.9?1.05:1.03,1),
+        '--ink-key-sx': frames(1.04,.97,1),
+        '--ink-key-sy': frames(.94,1.04,1),
         '--ink-key-y': frames('2px','-1px','0px'),
       }),
       '--ink-key-light': frames(.88,1,1),
@@ -114,7 +117,7 @@ export function inkControlPress(target: HTMLElement, onSettled: () => void = () 
   for (const name of PRESS_VARS.slice(0,-1)) target.style.setProperty(name,name==='--ink-key-y'?'0px':'1');
   pressResponses.set(target,response);
   animation = animate(target, {
-    ...(scale===1 ? {} : {'--ink-key-scale':scale,'--ink-key-y':'2px'}),
+    ...(scale===1 ? {} : {'--ink-key-scale':scale,'--ink-key-sx':1.04,'--ink-key-sy':.94,'--ink-key-y':'2px'}),
     '--ink-key-light':.88,'--ink-key-sat':1.1,
     duration:80,ease:'outQuad',
   });

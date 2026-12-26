@@ -27,7 +27,7 @@ import { ensureMasterBond } from './bonds';
 import { rollRandomFragment } from './manualFragments';
 import { designateHeir, listChildNames, seekChild } from './family';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
-import { practiceQuotaFor, practiceQuotaBlock, spendPractice } from './practiceQuota';
+import { isPaidPractice, practiceQuotaFor, practiceQuotaBlock, spendPractice } from './practiceQuota';
 import { ART_DEFS, applyStudyArt, meetsTaohuaCultureGate, TAOHUA_CULTURE_THRESHOLD } from './arts';
 
 export type PracticeActionId =
@@ -658,7 +658,7 @@ export function practiceBlockReason(state: LifeGameState, actionId: PracticeActi
 function performPracticeActionInner(
   state: LifeGameState,
   actionId: PracticeActionId,
-  opts: { sectId?: string; artId?: string } | undefined,
+  opts: { sectId?: string; artId?: string; insight?: boolean } | undefined,
   now: number,
 ): string[] {
   const blocked=practiceBlockReason(state,actionId,opts,now);
@@ -668,6 +668,8 @@ function performPracticeActionInner(
   const progress = () => { const c=state.character;return JSON.stringify([c.actionPoints,c.martial,c.qi,c.maxQi,c.maxHealth,c.attributes,c.skills,c.skillProgress,c.skillRanks]); };
   const before=progress();
   const logs = applyPracticeOutcome(state, actionId, { ...opts, focusEquipped: true });
+  // 頓悟（連練第十下）：付費修煉今次收穫雙倍，只收一次錢
+  if (opts?.insight && isPaidPractice(quota) && state.character.alive) logs.push(...applyPracticeOutcome(state, actionId, { ...opts, focusEquipped: true }));
   if (DAILY_TRAINING_ACTIONS.includes(actionId) && before!==progress()) state.character.flags.practice_actions = Number(state.character.flags.practice_actions ?? 0)+1;
   if (quota) logs.push(spendPractice(state, quota, now));
   pushChronicle(state, logs);
@@ -685,7 +687,7 @@ function overallWeak(c: LifeGameState['character']): boolean {
 export function performPracticeAction(
   state: LifeGameState,
   actionId: PracticeActionId,
-  opts?: { sectId?: string; artId?: string },
+  opts?: { sectId?: string; artId?: string; insight?: boolean },
   now = Date.now(),
 ): string[] {
   const before = state.character.martial;

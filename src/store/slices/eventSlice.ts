@@ -23,7 +23,7 @@ import { pushChronicle } from '@core/life/chronicle';
 import { resolveArcVisitLater } from '@core/life/arcs';
 import { EVENT_ACTION_POINT_COST, hasEnoughActionPoints, spendActionPoints } from '@core/life/actionPoints';
 import { deferLanternStory } from '@core/life/lanternStory';
-import { practiceQuotaFor } from '@core/life/practiceQuota';
+import { isPaidPractice, practiceQuotaFor } from '@core/life/practiceQuota';
 import { track } from '../../telemetry/events';
 import type { LifeStore } from '../lifeStore';
 
@@ -39,7 +39,7 @@ const EXTRA_PRACTICE_LABELS: Partial<Record<PracticeActionId, string>> = {
   forge_fine: '精工鑄器',
 };
 
-function practiceResultLabel(actionId: PracticeActionId, artId?: string): string {
+export function practiceResultLabel(actionId: PracticeActionId, artId?: string): string {
   if (actionId === 'study_art') {
     const art = artId ? getArtDef(artId) : undefined;
     return art ? `修習${art.name}` : '修習雅藝';
@@ -148,10 +148,11 @@ export function createEventSlice(
       });
     },
 
-    practice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string }) => {
+    practice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string; insight?: boolean }) => {
       const { state } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive) return;
       let logs: string[] = [];
+      const hurtBefore = (state.character.injuries?.length ?? 0) + state.character.conditions.length;
       const next = produce(state, (draft) => {
         logs = performPracticeAction(draft, actionId, opts);
         if (practiceQuotaFor(actionId) === 'training' && logs.length > 1) draft.character.flags.coach_practiced = true;
@@ -163,6 +164,19 @@ export function createEventSlice(
       if (next !== state) void save(next);
       const startedCombat = Boolean(next.pendingCombat);
       const parted = partitionStoryAndDeltas(logs);
+      // 2026-12-26：付費修煉連撳只飄字；受傷、升階、學新武學等大事先彈卡
+      const hurt = (next.character.injuries?.length ?? 0) + next.character.conditions.length > hurtBefore;
+      const big = next.phase === 'summary' || startedCombat || hurt || hasRankUpContent(logs) || hasLearnSkillContent(logs);
+      if (next !== state && isPaidPractice(practiceQuotaFor(actionId)) && !big) {
+        // 雅藝熟練度行（「古琴熟練度：3」）都飄，只取最後一行
+        const skill = logs.filter((l) => /熟練度：\d+$/.test(l)).slice(-1).map((l) => l.replace('熟練度：', '熟練 '));
+        set({ state: next, practiceBurst: { seq: (get().practiceBurst?.seq ?? 0) + 1, actionId, lines: [...skill, ...parted.deltas], insight: Boolean(opts?.insight) } });
+        return;
+      }
+      if (next === state && isPaidPractice(practiceQuotaFor(actionId))) {
+        set({ flashLines: logs.slice(0, 1) });
+        return;
+      }
       set({
         state: next,
         sealText:

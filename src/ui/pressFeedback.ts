@@ -108,7 +108,8 @@ export function installPressFeedback(): () => void {
   const onKeyUp = (e: KeyboardEvent) => { if (pointerId===null && current && (e.key === 'Enter' || e.key === ' ')) release(); };
   const onClick = (e: MouseEvent) => {
     const target = findPressable(e.target);
-    if (target) playInkTap(plan(target).tone);
+    // 修煉連撳自己出古琴音（usePracticeJuice），唔再疊木魚聲
+    if (target && !target.matches('[data-ink-juice]')) playInkTap(plan(target).tone);
   };
   const cancelAll = clear;
   const removed = typeof MutationObserver==='undefined'?null:new MutationObserver(()=>{

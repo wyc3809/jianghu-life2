@@ -66,6 +66,8 @@ export interface LifeStore {
   bootstrapped: boolean;
   sealText: string | null;
   flashLines: string[];
+  /** 付費修煉連撳：飄字資料（唔彈結果卡）；seq 遞增 */
+  practiceBurst: { seq: number; actionId: PracticeActionId; lines: string[]; insight: boolean } | null;
   lastResult: LastResult | null;
   creating: boolean;
   scheduleChapter: () => void;
@@ -93,7 +95,7 @@ export interface LifeStore {
   recordSectWarSeat: (seat: import('@core/life/sectWarHonor').SectWarSeat) => void;
   /** 特效時刻播完：移出佇列（見 core/life/moments.ts） */
   ackMoment: (moment: LifeMoment) => void;
-  practice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string }) => void;
+  practice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string; insight?: boolean }) => void;
   combatMove: (moveId: string) => void;
   /** 自動戰鬥：計好成場（未套用），畀介面逐招演出 */
   combatAuto: () => void;
@@ -194,6 +196,7 @@ export const useLifeStore = create<LifeStore>()(
     flashLines: [],
     combatReplay: null,
     lastResult: null,
+    practiceBurst: null,
     creating: false,
     offlineGain: null,
     succession: null,

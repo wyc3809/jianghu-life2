@@ -25,8 +25,10 @@ function nextScene(state: ReturnType<typeof life>, choiceId: string, id: string)
   applyChoice(state, event, choiceId);
 }
 
-it('test_practice_quota_daily_reset_survives_month_and_save', () => {
+it('test_practice_paid_count_daily_reset_survives_month_and_save', async () => {
+  const { practiceUsedToday, practiceSilverCost } = await import('../core/life/practiceQuota');
   const state = life();
+  state.character.money = 100_000;
   state.practiceActionsLeft = 0; // 舊檔已用完遊戲月份額度
   const now = reset - 1;
   for (const action of ['train_martial', 'train_internal', 'temper_body'] as const) {
@@ -35,13 +37,13 @@ it('test_practice_quota_daily_reset_survives_month_and_save', () => {
   startMonth(state);
   const reloaded = migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(state))));
   reloaded.pending = null;
-  expect(practiceRemaining(reloaded, 'training', now)).toBe(0);
-  expect(performPracticeAction(reloaded, 'train_martial', undefined, now)[0]).toContain('今日習武次數已盡');
-  expect(performPracticeAction(reloaded, 'study_art', { artId: 'weiqi' }, now).length).toBeGreaterThan(1);
-  expect(practiceRemaining(reloaded, 'arts', now)).toBe(2);
-  expect(practiceRemaining(reloaded, 'training', reset)).toBe(3);
-  performPracticeAction(reloaded, 'temper_body', undefined, reset);
-  expect(practiceRemaining(reloaded, 'training', reset - 1)).toBe(2);
+  // 2026-12-26：改收銀兩唔限次數，今日撳過嘅次數同價錢跟存檔
+  expect(practiceUsedToday(reloaded, 'training', now)).toBe(3);
+  expect(performPracticeAction(reloaded, 'train_martial', undefined, now).length).toBeGreaterThan(1);
+  expect(practiceUsedToday(reloaded, 'training', reset)).toBe(0);
+  expect(practiceSilverCost(reloaded, 'training', reset)).toBeLessThan(practiceSilverCost(reloaded, 'training', now));
+  // 門務照舊限次數
+  expect(practiceRemaining(reloaded, 'sect', now)).toBe(3);
 });
 
 it('test_lantern_story_can_defer_and_reopen_after_save', () => {
@@ -78,9 +80,9 @@ it('test_monthly_lantern_seven_days_support_idle_and_active_paths', () => {
       accrueIdleSilver(state, 86_400);
     }
     const now = reset + day * DAY;
+    active.character.money += 10_000;
     for (let i = 0; i < 3; i++) performPracticeAction(active, 'train_qinggong', undefined, now);
-    expect(practiceRemaining(active, 'training', now)).toBe(0);
-    expect(practiceRemaining(passive, 'training', now)).toBe(3);
+    expect(practiceRemaining(active, 'training', now)).toBe(Infinity);
   }
 
   expect(active.character.flags.footwork_practice_actions).toBe(21);
