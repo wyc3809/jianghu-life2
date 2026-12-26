@@ -6,13 +6,14 @@ import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import { getEventById, fullCatalog } from '../core/life/eventEngine';
 import { meetsRequirements } from '../core/life/requirements';
-import { createEventSlice } from '../src/store/slices/eventSlice';
+import { createEventSlice, practiceResultLabel } from '../src/store/slices/eventSlice';
 import type { LifeStore } from '../src/store/lifeStore';
 
 function practiceStore() {
   let store = { state: createNewLife(10) } as LifeStore;
+  store.state!.character.money = 100_000;
   const actions = createEventSlice((patch) => { store = { ...store, ...patch }; }, () => store, () => {});
-  return { practice: actions.practice, result: () => store.lastResult };
+  return { practice: actions.practice, result: () => store.lastResult, burst: () => store.practiceBurst, flash: () => store.flashLines };
 }
 
 describe('雅藝系統：琴棋書畫佛道邪學', () => {
@@ -22,16 +23,20 @@ describe('雅藝系統：琴棋書畫佛道邪學', () => {
   });
 
   it.each(ART_DEFS)('shows the Chinese practice result label for $name', ({ id, name }) => {
+    expect(practiceResultLabel('study_art', id)).toBe(`修習${name}`);
+    // 2026-12-26：雅藝改收銀兩連撳，結果飄字唔彈卡
     const store = practiceStore();
     store.practice('study_art', { artId: id });
-    expect(store.result()?.choiceText).toBe(`修習${name}`);
+    expect(store.result()).toBeFalsy();
+    expect(store.burst()?.lines.some((l) => /^銀兩[-－]\d+$/.test(l))).toBe(true);
+    expect(store.burst()?.lines.some((l) => /熟練 \d+$/.test(l))).toBe(true);
   });
 
   it('uses Chinese labels for an unrecognised art and other actions that leaked raw ids', () => {
     const store = practiceStore();
     store.practice('study_art', { artId: 'old_art' });
-    expect(store.result()?.choiceText).toBe('修習雅藝');
-    expect(store.result()?.feedback).toBe('你尚未選定要修習的雅藝。');
+    expect(practiceResultLabel('study_art', 'old_art')).toBe('修習雅藝');
+    expect(store.flash()).toEqual(['你尚未選定要修習的雅藝。']);
     store.practice('sect_donate');
     expect(store.result()?.choiceText).toBe('捐獻山門');
     store.practice('heal_full');
@@ -168,5 +173,12 @@ describe('無根門：需奇遇方可入門，入門即斷塵緣', () => {
     expect(joined).toBe(true);
     expect(state.character.flags.wugenSevered).toBe(true);
     expect(state.character.flags.isEunuch).toBeUndefined();
+  });
+});
+
+describe('點擊手感飄字', () => {
+  it('test_juice_merge_合併同名數值_銀兩分開', async () => {
+    const { mergeDeltaLines } = await import('../src/ui/practiceJuice');
+    expect(mergeDeltaLines(['武學＋2', '武學＋1', '銀兩-40', '氣血上限+12', '古琴熟練 3'])).toEqual({ gains: ['武學＋3', '氣血上限＋12', '古琴熟練 3'], costs: ['－40兩'] });
   });
 });

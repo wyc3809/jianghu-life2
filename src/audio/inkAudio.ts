@@ -319,6 +319,19 @@ function pluck(freq: number, when: number, gain = 0.03) {
   synth({ freq, dur: 0.5, type: 'triangle', gain, harmonics: [2, 3], harmonicGain: 0.18, adsr: { attack: 0.003, decay: 0.25, sustain: 0.15, release: 0.6 }, when });
 }
 
+/** 修煉連撳（2026-12-26）：短古琴撥弦，按五聲音階隨連練逐粒升；第一下同木魚點一齊 */
+const PRACTICE_SCALE = [294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
+export function playInkPracticeNote(combo: number) {
+  haptic('light');
+  const audioCtx = getAC();
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const step = Math.max(0, combo - 1) % PRACTICE_SCALE.length;
+  synth({ freq: 185, dur: .018, gain: .022, adsr: { attack: .001, decay: .022, sustain: .05, release: .04 }, when: t });
+  synth({ freq: PRACTICE_SCALE[step]!, dur: 0.16, type: 'triangle', gain: 0.022, harmonics: [2, 3], harmonicGain: 0.16,
+    adsr: { attack: 0.002, decay: 0.09, sustain: 0.12, release: 0.22 }, when: t + .004 });
+}
+
 /** 學新武學／升階／稱號：五聲音階上行撥弦（宮商角徵羽） */
 export function playInkAscend(kind: 'learn' | 'rank' | 'title' | 'cure' = 'learn') {
   haptic(kind === 'title' ? 'medium' : 'ritual');

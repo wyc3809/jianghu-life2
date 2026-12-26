@@ -567,3 +567,30 @@ html body .ink-art-vols > span[data-on] { background: #a33a32; border-color: #a3
   html body .ink-art-row:has(.ink-art-action) .ink-art-right { display: none; }
   html body .ink-art-row:has(.ink-art-action) > button:first-child { grid-template-columns: 40px minmax(0, 1fr) 0 0; }
 }
+
+/* 點擊手感 C（EA0.147.0）：濺墨、飄字、頓悟印；固定圖層唔推版面 */
+.ink-juice-layer { position: fixed; inset: 0; z-index: 1200; pointer-events: none; overflow: hidden; }
+.ink-juice-sprite { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.ink-juice-float {
+  position: absolute; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none;
+  font: 800 18px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #2b2119;
+  text-shadow: 0 1px 0 #fffaf0, 0 0 6px #fffaf0, 0 0 10px #fffaf0;
+}
+.ink-juice-float.is-cost { font: 600 13px var(--game-ui-font); color: #6b5a48; }
+.ink-juice-float.is-big { font-size: 26px; color: #a33a32; }
+.ink-juice-stamp {
+  position: absolute; left: 50%; top: 38%; width: 120px; height: 120px; margin: -60px 0 0 -60px; box-sizing: border-box;
+  border: 6px solid #a33a32; color: #a33a32; background: rgba(255, 250, 240, .9); text-align: center;
+  font: 900 54px/108px 'Jianghu Wuxia Titles', var(--game-ui-font); opacity: 0;
+}
+html body .ink-practice { position: relative; }
+html body .ink-practice-combo {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: 34%; z-index: 1100; pointer-events: none; text-align: right;
+  font: 800 28px/1 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; text-shadow: 0 0 6px #fffaf0, 0 0 12px #fffaf0;
+  animation: ink-combo-pop .18s ease-out;
+}
+html body .ink-practice-combo small { display: block; font: 600 12px var(--game-ui-font); color: #6b5a48; }
+@keyframes ink-combo-pop { from { transform: scale(1.45); } to { transform: scale(1); } }
+html body .ink-practice-cost { margin-left: auto; padding-left: 8px; white-space: nowrap; font-size: 12px; color: #6b5a48; }
+html body .ink-practice-cost b { font-size: 15px; color: #a33a32; margin-right: 1px; }
+@media (prefers-reduced-motion: reduce) { html body .ink-practice-combo { animation: none; } }

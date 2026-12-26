@@ -3295,7 +3295,7 @@ body .is-pressed:not(.ink-map-destination) {
   transition:none!important;
 }
 body .ink-key-response {
-  scale:var(--ink-key-scale,1)!important;
+  scale:calc(var(--ink-key-scale,1) * var(--ink-key-sx,1)) calc(var(--ink-key-scale,1) * var(--ink-key-sy,1))!important;
   translate:0 var(--ink-key-y,0px)!important;
   filter:brightness(var(--ink-key-light,1)) saturate(var(--ink-key-sat,1))!important;
   transition:none!important;

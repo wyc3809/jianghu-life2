@@ -184,13 +184,16 @@ describe('life event engine', () => {
     const { performPracticeAction } = await import('../core/life/actions');
     initRng(3);
     const state = createNewLife(3);
+    state.character.money = 10_000;
     const beforeHp = state.character.maxHealth;
     const beforeQi = state.character.maxQi;
     performPracticeAction(state, 'temper_body');
     performPracticeAction(state, 'train_internal');
     expect(state.character.maxHealth).toBeGreaterThan(beforeHp);
     expect(state.character.maxQi).toBeGreaterThan(beforeQi);
-    expect(practiceRemaining(state, 'training')).toBe(1);
+    // 2026-12-26：習武改收銀兩、唔限次數
+    expect(practiceRemaining(state, 'training')).toBe(Infinity);
+    expect(state.character.money).toBeLessThan(10_000);
   });
 
   it('martial arts use ranks and may advance without XP numbers', async () => {
@@ -242,17 +245,23 @@ describe('life event engine', () => {
     expect(state.character.skillRanks[sid]).toBe(1);
   });
 
-  it('limits practice to three actions per real day', async () => {
+  it('test_practice_silver_每撳收錢_當日越撳越貴_錢唔夠就停', async () => {
     const { performPracticeAction } = await import('../core/life/actions');
+    const { practiceSilverCost } = await import('../core/life/practiceQuota');
     initRng(2);
     const state = createNewLife(2);
-    expect(practiceRemaining(state, 'training')).toBe(3);
-    performPracticeAction(state, 'train_martial');
-    performPracticeAction(state, 'train_martial');
-    performPracticeAction(state, 'train_martial');
-    expect(practiceRemaining(state, 'training')).toBe(0);
-    const blocked = performPracticeAction(state, 'train_martial');
-    expect(blocked[0]).toMatch(/今日習武/);
+    const now = Date.UTC(2026, 11, 26, 4);
+    state.character.money = 100;
+    const c1 = practiceSilverCost(state, 'training', now);
+    performPracticeAction(state, 'train_martial', undefined, now);
+    expect(state.character.money).toBe(100 - c1);
+    const c2 = practiceSilverCost(state, 'training', now);
+    expect(c2).toBeGreaterThan(c1);
+    for (let i = 0; i < 8; i += 1) performPracticeAction(state, 'train_martial', undefined, now);
+    const blocked = performPracticeAction(state, 'train_martial', undefined, now);
+    expect(blocked[0]).toMatch(/此項需銀/);
+    // 第二日回復原價
+    expect(practiceSilverCost(state, 'training', now + 24 * 3600_000)).toBe(c1);
   });
 
   it('sect submenu can attempt joining a chosen sect', async () => {

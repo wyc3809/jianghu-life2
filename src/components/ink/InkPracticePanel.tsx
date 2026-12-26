@@ -1,4 +1,5 @@
-import { PRACTICE_DAILY_LIMITS, practiceRemaining } from '@core/life/practiceQuota';
+import { PRACTICE_DAILY_LIMITS, isPaidPractice, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
+import { usePracticeJuice } from './usePracticeJuice';
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
 import { getSkillDef } from '@data/skills/catalog';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -37,6 +38,12 @@ function actionHint(act: PracticeAction, state: LifeGameState): string {
   return skill ? `主練「${skill.name}」` : act.hint;
 }
 
+/** 付費修煉嘅今次價錢（2026-12-26） */
+function costOf(act: PracticeActionId, state: LifeGameState): number | null {
+  const q = practiceQuotaFor(act);
+  return q && isPaidPractice(q) ? practiceSilverCost(state, q) : null;
+}
+
 function RowIcon({ icon }: { icon?: InkAiAssetId }) {
   return <InkBadge src={motifBadgeIconUrl(icon)} size={42} />;
 }
@@ -46,23 +53,29 @@ type Props = {
   view: PracticeView;
   onView: (v: PracticeView) => void;
   busy: boolean;
-  onPractice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string }) => void;
+  onPractice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string; insight?: boolean }) => void;
 };
+
+type Juice = ReturnType<typeof usePracticeJuice>;
 
 const trainingActions = PRACTICE_ACTIONS.filter(({ id }) => id.startsWith('train_') || id === 'temper_body');
 const leisureActions = PRACTICE_ACTIONS.filter(action => !trainingActions.includes(action));
 
-function PracticeRows({ actions, state, busy, onPractice }: Pick<Props, 'state' | 'busy' | 'onPractice'> & { actions: PracticeAction[] }) {
+function PracticeRows({ actions, state, busy, onPractice, juice }: Pick<Props, 'state' | 'busy' | 'onPractice'> & { actions: PracticeAction[]; juice: Juice }) {
   return <div className="ink-practice-lines">
     {actions.map(act => {
       const hint = actionHint(act, state);
+      const cost = costOf(act.id, state);
       return (
         <button key={act.id} type="button" className="ink-practice-choice"
-          aria-label={`${act.label}：${hint}`}
+          aria-label={`${act.label}：${hint}${cost ? `，${cost}兩` : ''}`}
+          data-ink-juice={cost ? '' : undefined}
           disabled={busy || Boolean(practiceBlockReason(state, act.id))}
-          onClick={() => onPractice(act.id)}>
+          onPointerDown={cost ? juice.onPointerDown : undefined}
+          onClick={(e) => (cost ? juice.tap(act.id, e.currentTarget) : onPractice(act.id))}>
           <RowIcon icon={PRACTICE_ICON[act.id]} />
           <span className="ink-practice-btn-text"><strong>{act.label}</strong><span>{hint}</span></span>
+          {cost !== null && <span className="ink-practice-cost"><b>{cost.toLocaleString('zh-Hant')}</b>兩</span>}
         </button>
       );
     })}
@@ -116,24 +129,22 @@ export function InkSectMembership({ state, busy, onPractice, onAffiliationChange
 export function InkPracticePanel({ state, view, onView, busy, onPractice }: Props) {
   const c = state.character;
   const sect = c.sectId ? state.sects[c.sectId] : null;
-  const practiceLeft = practiceRemaining(state, 'training');
+  const juice = usePracticeJuice(onPractice);
 
   return (
-    <section key="practice" className="ink-panel ink-practice ink-tab-pane">
+    <section key="practice" ref={juice.cardRef} className="ink-panel ink-practice ink-tab-pane">
+      {juice.combo > 1 && <div className="ink-practice-combo" aria-live="polite" key={juice.combo}>×{juice.combo}<small>連練</small></div>}
       {view === 'main' && (
         <>
           <div className="ink-practice-title" style={{ backgroundImage: `url(${inkArtUrl('ai/banners/banner-courtyard.webp')})` }}>
             <h3>修煉</h3>
             <div className="ink-practice-quota">
-              <p>今日習武餘 <strong>{practiceLeft}／{PRACTICE_DAILY_LIMITS.training}</strong> 次</p>
-              <div className="ink-practice-marks" aria-hidden="true">
-                {[0, 1, 2].map(index => <i key={index} className={index < practiceLeft ? 'is-full' : undefined} />)}
-              </div>
+              <p>銀兩 <strong>{c.money.toLocaleString('zh-Hant')}</strong> 兩</p>
             </div>
           </div>
           <section className="ink-practice-group ink-practice-group--training" aria-label="武學與體魄">
             <h4>武學與體魄</h4>
-            <PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} />
+            <PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} juice={juice} />
           </section>
           <div className="ink-practice-links">
             <button type="button" className="ink-practice-choice" aria-label="門派" disabled={busy} onClick={() => onView('sect')}>
@@ -146,8 +157,8 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             </button>
           </div>
           <section className="ink-practice-group" aria-label="閒暇">
-            <h4>閒暇 <small>今日餘 {practiceRemaining(state, 'leisure')}／{PRACTICE_DAILY_LIMITS.leisure}</small></h4>
-            <PracticeRows actions={leisureActions} state={state} busy={busy} onPractice={onPractice} />
+            <h4>閒暇</h4>
+            <PracticeRows actions={leisureActions} state={state} busy={busy} onPractice={onPractice} juice={juice} />
           </section>
         </>
       )}
@@ -170,17 +181,17 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             <button type="button" className="ink-jianghu-back" onClick={() => onView('main')}>返回修煉</button>
             <h3>修習雅藝</h3>
           </header>
-          <p className="ink-note">今日雅藝餘 {practiceRemaining(state, 'arts')}／{PRACTICE_DAILY_LIMITS.arts} 次</p>
+          <p className="ink-note">每次 {practiceSilverCost(state, 'arts').toLocaleString('zh-Hant')} 兩 · 銀兩 {c.money.toLocaleString('zh-Hant')} 兩</p>
           <div className="ink-practice-grid">
             {ART_DEFS.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 className="ink-practice-btn ink-art-study"
+                data-ink-juice=""
                 disabled={busy || Boolean(practiceBlockReason(state, 'study_art', { artId: a.id }))}
-                onClick={() => {
-                  onPractice('study_art', { artId: a.id });
-                }}
+                onPointerDown={juice.onPointerDown}
+                onClick={(e) => juice.tap('study_art', e.currentTarget, { artId: a.id })}
               >
                 <span className="ink-art-study-copy"><strong>{a.name}</strong><span>{a.hint}</span></span>
                 {/* 2026-12-25：熟練度改筆刷進度條，滿咗寫已悟 */}
