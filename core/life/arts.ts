@@ -28,6 +28,36 @@ export const ART_MASTERY_THRESHOLD = 30;
 export const TAOHUA_CULTURE_ARTS: ArtId[] = ['guqin', 'weiqi', 'poetry', 'painting'];
 export const TAOHUA_CULTURE_THRESHOLD = 60;
 
+/** 2026-12-26 玩家定：熟練度最高 10,000（介面唔寫上限），沿途里程碑有獎勵 */
+export const ART_PROFICIENCY_MAX = 10_000;
+
+type ArtAttr = 'genGu' | 'wuXing' | 'fuYuan' | 'meiLi' | 'danShi';
+const ATTR_NAME: Record<ArtAttr, string> = { genGu: '根骨', wuXing: '悟性', fuYuan: '福緣', meiLi: '魅力', danShi: '膽識' };
+/** 每門雅藝養邊項屬性 */
+export const ART_ATTR: Record<ArtId, ArtAttr> = {
+  guqin: 'meiLi', weiqi: 'wuXing', poetry: 'wuXing', painting: 'meiLi', buddhism: 'genGu', daoism: 'fuYuan', darkArts: 'danShi',
+};
+/** 里程碑：熟練度 → 屬性＋N、名望＋N（30 另有悟武功，見 applyStudyArt） */
+export const ART_MILESTONES: readonly { at: number; attr: number; rep: number }[] = [
+  { at: 30, attr: 1, rep: 0 },
+  { at: 100, attr: 1, rep: 5 },
+  { at: 300, attr: 2, rep: 10 },
+  { at: 600, attr: 2, rep: 15 },
+  { at: 1000, attr: 3, rep: 25 },
+  { at: 2000, attr: 3, rep: 40 },
+  { at: 3500, attr: 4, rep: 60 },
+  { at: 5000, attr: 5, rep: 80 },
+  { at: 7500, attr: 6, rep: 120 },
+  { at: 10_000, attr: 10, rep: 200 },
+];
+
+/** 下一個里程碑（冇就 null）；俾介面畫進度條 */
+export function nextArtMilestone(count: number): { from: number; at: number } | null {
+  const i = ART_MILESTONES.findIndex((m) => m.at > count);
+  if (i < 0) return null;
+  return { from: i === 0 ? 0 : ART_MILESTONES[i - 1]!.at, at: ART_MILESTONES[i]!.at };
+}
+
 export const ART_DEFS: ArtDef[] = [
   {
     id: 'guqin',
@@ -144,9 +174,20 @@ export function applyStudyArt(state: LifeGameState, artId: string): string[] {
   if (!def) return ['你尚未選定要修習的雅藝。'];
   const c = state.character;
   const rng = getRng();
-  const count = artProficiency(state, artId) + 1;
+  const before = artProficiency(state, artId);
+  if (before >= ART_PROFICIENCY_MAX) return [`你的${def.name}已臻化境。`];
+  const count = before + 1;
   c.flags[def.flagKey] = count;
   const logs: string[] = [rng.pick(def.studyLines), `${def.name}熟練度：${count}`];
+  const milestone = ART_MILESTONES.find((m) => m.at === count);
+  if (milestone) {
+    const attr = ART_ATTR[def.id];
+    c.attributes[attr] = (c.attributes[attr] ?? 0) + milestone.attr;
+    if (milestone.rep) c.reputation += milestone.rep;
+    if (count > ART_MASTERY_THRESHOLD) logs.push(`${def.name}造詣又進一境。`);
+    logs.push(`${ATTR_NAME[attr]}＋${milestone.attr}`);
+    if (milestone.rep) logs.push(`名望＋${milestone.rep}`);
+  }
   if (count >= ART_MASTERY_THRESHOLD && !c.skills.includes(def.masterySkillId)) {
     const learned = applyLearnMartialArt(state, def.masterySkillId);
     logs.push(def.masteryFlavor);

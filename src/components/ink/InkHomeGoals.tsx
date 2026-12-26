@@ -131,7 +131,6 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
           <span className="ink-harvest-label">收成</span>
           <span className="ink-harvest-num">
             {pending.toLocaleString('zh-Hant')}
-            <small>／{cap.toLocaleString('zh-Hant')}</small>
           </span>
         </button>
       </div>}

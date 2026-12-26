@@ -55,20 +55,41 @@ export function juiceSplash(x: number, y: number, big = false): void {
 
 export type JuiceTone = 'gain' | 'cost' | 'big';
 
-/** 飄字：由指尖彈起再向上淡出；cost＝細灰字（扣銀兩） */
+/**
+ * 飄字（2026-12-26 改版）：毛筆字分「名」同「＋數」，墨化入場（由大而朦一下收實）、輕微歪、
+ * 沿弧線向上飄走。唔用任何底框；只靠宣紙光暈令字喺圖上都睇得清。
+ */
 export function juiceFloat(text: string, x: number, y: number, tone: JuiceTone = 'gain', delay = 0): void {
   if (typeof document === 'undefined') return;
   const el = document.createElement('div');
   el.className = `ink-juice-float is-${tone}`;
-  el.textContent = text;
+  const m = /^(.*?)([＋－+\-]\d[\d,]*)(.*)$/.exec(text);
+  if (m && tone !== 'cost') {
+    const name = document.createElement('span');
+    name.className = 'ink-juice-name';
+    name.textContent = m[1]!;
+    const num = document.createElement('b');
+    num.className = 'ink-juice-num';
+    num.textContent = m[2]! + m[3]!;
+    el.append(name, num);
+  } else {
+    el.textContent = text;
+  }
   Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
   fxLayer().appendChild(el);
   if (motionReduced()) { window.setTimeout(() => el.remove(), 700); return; }
-  const drift = (Math.random() - 0.5) * 36;
+  const drift = (Math.random() - 0.5) * 40;
+  const tilt = (Math.random() - 0.5) * 8;
+  const rise = tone === 'big' ? 96 : tone === 'cost' ? 40 : 70;
+  const life = tone === 'big' ? 1250 : tone === 'cost' ? 760 : 980;
   animate(el, {
-    translateY: [0, -14, tone === 'big' ? -86 : -62], translateX: [0, drift * 0.3, drift],
-    scale: [0.6, tone === 'big' ? 1.25 : 1.1, 1], opacity: [0, 1, 0],
-    duration: tone === 'big' ? 1100 : 820, delay, ease: 'outCubic', onComplete: () => el.remove(),
+    opacity: [{ to: 1, duration: life * 0.12 }, { to: 1, duration: life * 0.5 }, { to: 0, duration: life * 0.38 }],
+    scale: [{ from: tone === 'cost' ? 0.9 : 1.7, to: 0.92, duration: life * 0.14, ease: 'outQuad' }, { to: 1.06, duration: life * 0.08 }, { to: 1, duration: life * 0.1 }],
+    filter: [{ from: 'blur(5px)', to: 'blur(0px)', duration: life * 0.14 }],
+    rotate: [{ from: tilt * 1.6, to: tilt, duration: life * 0.2 }],
+    translateY: [{ to: -10, duration: life * 0.2, ease: 'outQuad' }, { to: -rise, duration: life * 0.8, ease: 'inQuad' }],
+    translateX: [{ to: drift * 0.2, duration: life * 0.2 }, { to: drift, duration: life * 0.8, ease: 'outSine' }],
+    delay, onComplete: () => el.remove(),
   });
 }
 

@@ -133,7 +133,7 @@ export function InkHuashanPanel({ state, onClaim, onSijue }: Props) {
           <div className="ink-hs-rules">
             <ul>
               <li>每週一屆，對手全是報名的江湖中人，沒有幻影名手。</li>
-              <li>本週報名，下一週開榜；按戰力分組，每組最多八人。</li>
+              <li>本週報名，下一週開榜；按戰力分組。</li>
               <li>人數不足時輪空直接晉級，輪空不得玉石。</li>
               <li>用人物頁的對戰配搭出戰；報名後換了配搭，可再按「更新出戰配搭」。</li>
               <li>八強、四絕、決賽勝出各得 {HUASHAN_ROUND_JADE.join('／')} 玉石，開榜後連同名次獎勵一併領取。</li>

@@ -187,7 +187,7 @@ function applyPackOutcome(
       if (path.includes('internal') || path.includes('qi')) {
         raiseBaseMaxQi(c, Math.max(1, Math.ceil(Math.abs(amount) / 2)));
         c.qi = clamp(c.qi + Math.abs(amount), 0, c.maxQi);
-        return { log: `內力有進（上限 ${c.maxQi}）`, delta: `內息＋${Math.abs(amount)}` };
+        return { log: '內力有進', delta: `內息＋${Math.abs(amount)}` };
       }
       // 未知路徑：只做溫和回饋，不暴露英文 path
       c.martial += 1;

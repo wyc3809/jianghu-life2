@@ -241,13 +241,13 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const prefix=quote?quotePrefix(quote):'';
  function mention(who:string){
   const value=draft.replace(/@$/,'')+'@'+who+' ';
-  if(value.length+prefix.length<=300)setDraft(value);else setNotice('字數已達上限。');
+  if(value.length+prefix.length<=300)setDraft(value);else setNotice('字數太多。');
   focusInput();
  }
  function send(text:string,typed=false){
   if(!text.trim()||!writable||!connected)return;
   const body=prefix+text,generation=epoch.current;
-  if(body.length>300){setNotice('連同引文最多三百字。');return;}
+  if(body.length>300){setNotice('連同引文字數太多。');return;}
   void run(async()=>{
    if(group)await organizationRequest('send',{...group,body});else await liveCommand('send',{body,...channel});
    if(generation!==epoch.current)return;
@@ -354,17 +354,17 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <button className="online-frame" onClick={()=>void run(async()=>{await refresh();shuffle(x=>x+1);setSheet(null);})}>刷新名冊</button>
    </div>}
    {sheet==='red'&&<div className="live-room-scroll">
-    <p>{me?.live?.red?'收紅後停止接受野外挑戰，保留氣運及未領所得。':'雙方開紅才可交手。離線後影子留守，最多累積八小時收益。'}</p>
+    <p>{me?.live?.red?'收紅後停止接受野外挑戰，保留氣運及未領所得。':'雙方開紅才可交手。離線後影子留守，照樣累積收益。'}</p>
     <p>野外所得 ×{WILD.normal}，開紅 ×{WILD.red}，再按氣運加成。戰敗扣未領銀兩、修為與免費玉石各一成，勝方取一半。同一對手每日只可掠奪一次，戰敗保護兩小時。</p>
     {myRoom.wild?<button className="online-frame is-hot" disabled={pending||!!me?.busy} onClick={()=>void run(async()=>{await liveCommand('red',{enabled:!me?.live?.red});setSheet(null);})}>{me?.live?.red?'確認收紅':'確認開紅'}</button>:<button className="online-frame is-hot" onClick={()=>{setSheet(null);setRooms(true);}}>先前往野外</button>}
    </div>}
    {sheet==='income'&&<div className="live-room-scroll">
     <h3>氣運 ×{luckAt(elapsed)}　{myRoom.wild?'所得 ×'+(me?.live?.red?WILD.red:WILD.normal):'安全區 · 暫停累積'}</h3>
-    <p>{nextLuck?'再留野外 '+Math.ceil(nextLuck[0]-elapsed/60000)+' 分鐘，新增收益享氣運 ×'+nextLuck[1]:'氣運已滿'}。離線最多八小時。</p>
+    <p>{nextLuck?'再留野外 '+Math.ceil(nextLuck[0]-elapsed/60000)+' 分鐘，新增收益享氣運 ×'+nextLuck[1]:'氣運已滿'}。</p>
     <p>銀兩 {wild?.silver??0}　修為 {wild?.xp??0}　免費玉石 {wild?.jade??0}</p>
     <p>寶物 · 免費玉石每累積 {WILD.minutesPerJade} 分鐘基礎收益得一枚，開紅與氣運可加快累積。</p>
     {wild&&wild.offline>=WILD.hoursOffline*3600000&&<p>離線收益已滿，重返野外後繼續累積。</p>}
-    <p>行囊 {Math.min(WILD.bagHours,Math.floor(elapsed/3600000))}／{WILD.bagHours} 時{bagFull?' · 已滿，領取後先再累積':''}　今日掛機玉石上限 {WILD.jadeDailyCap}。</p>
+    <p>行囊 {Math.min(WILD.bagHours,Math.floor(elapsed/3600000))} 時{bagFull?' · 已滿，領取後先再累積':''}</p>
     <p>開紅戰敗損失未領收益一成，入袋財物、裝備及付費玉石不受影響。擊敗境界低你兩重或以上的人，搶不到財物，並記「恃強凌弱」一日。</p>
     {!!protection&&<p>戰敗保護 {countdown}</p>}
     <button className="online-frame is-hot" disabled={pending||!!me?.busy||!wild||!(wild.silver||wild.xp||wild.jade)} onClick={()=>setSheet('claim')}>領取所得</button>

@@ -100,7 +100,7 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
       </div>
     </header>
     <ul className="ink-weapon-lines is-meta" ref={lines}>
-      <li><span>［淬鍊］</span><span className="ink-weapon-stars" aria-label={`${v.stars} 星，上限 ${v.maxStars} 星`}>
+      <li><span>［淬鍊］</span><span className="ink-weapon-stars" aria-label={`${v.stars} 星`}>
         {Array.from({ length: v.maxStars }, (_, i) => <i key={i} className={`${i < stars ? 'is-on' : ''}${i === newStar ? ' is-new' : ''}`}>★</i>)}
       </span></li>
       {v.signature && <li><span>宜用</span><span>{v.signature.label}{v.signature.active ? '' : '（未配）'}</span></li>}
