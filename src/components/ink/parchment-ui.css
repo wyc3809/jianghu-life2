@@ -454,7 +454,7 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; 
   background-position: center 55%;
 }
 .ink-practice-title h3,
-.ink-practice-quota { background: #fff8e9ed; padding: 4px 8px; }
+.ink-practice-quota { background: none; padding: 0; }
 .ink-practice-quota > small { display: block; color: #675345; font-size: 11px; }
 .ink-practice-marks { display: flex; gap: 7px; justify-content: flex-end; margin: 4px 2px 2px; }
 .ink-practice-marks > i { width: 7px; height: 7px; border: 1px solid #9c7866; transform: rotate(45deg); }
