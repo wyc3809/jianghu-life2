@@ -451,13 +451,14 @@ export const GEAR_CATALOG: GearDef[] = [
   { id: 'thousandworks-box', name: '千機暴雨匣', slot: 'weapon', rarity: 'epic', weaponKind: 'hidden', attack: 24, martialBonus: 10, combat: { hitBonus: 0.06, bleedChance: 0.1 }, special: { kind: 'burst', name: '暴雨千機', description: '機括一響暗器如雨，偶有追加一輪攢射', chance: 0.26, power: 0.5 }, description: '匣藏千機，開時如暴雨傾盆。' },
 ];
 
+/** 2026-12-26 四級品階（data/redesign/grades.ts）：凡良→銀、稀有→金、史詩→玉、神話神器→鑽；數值不變 */
 export const rarityLabel: Record<GearRarity, string> = {
-  common: '凡品',
-  fine: '良品',
-  rare: '珍品',
-  epic: '絕品',
-  mythic: '曠品',
-  divine: '神兵',
+  common: '銀品',
+  fine: '銀品',
+  rare: '金品',
+  epic: '玉品',
+  mythic: '鑽品',
+  divine: '鑽品',
 };
 
 /** 稀有度色階：白＜綠＜藍＜紫＜橙＜紅；對應 CSS class（見 src/styles.css） */

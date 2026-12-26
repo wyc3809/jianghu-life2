@@ -11,6 +11,8 @@ import { inkArtUrl } from '../../ui/inkAssets';
 import { SEASON_TIERS } from '@data/redesign/seasonParams';
 import './appearance.css';
 import { loadManhuaFigure, drawManhuaFigure } from '../../appearance/manhua/figures';
+import { InkGrade } from './InkGrade';
+import { costumeGrade } from '@data/redesign/grades';
 import { SECT_UNIFORM_GROUPS,uniformsForSect,FREE_FASHIONS,costumeLabel } from '@data/wardrobe';
 import { canWearCostume,type CostumeIdentity } from '@interfaces/costumes';
 
@@ -99,9 +101,9 @@ export function InkAppearancePicker({ appearance,onConfirm,onClose,busy=false,se
           {SECT_UNIFORM_GROUPS.map(sect=><button type="button" key={sect.id} aria-pressed={uniformSect===sect.id} onClick={()=>{setUniformSect(sect.id);setDraft(current=>({...current,costume:uniformsForSect(sect.id)[0].id}));setError('');}}>{sect.name}</button>)}
         </div>
         <p className="ink-appearance-group-label">{SECT_UNIFORM_GROUPS.find(s=>s.id===uniformSect)?.name} · {uniformSect===sectId?'按職位開放':sectId?'其他門派，只供預覽':'入派後按職位開放'}</p>
-        {uniformsForSect(uniformSect).map(item=><button type="button" key={item.id} aria-label={`預覽${item.name}`} aria-pressed={draft.costume===item.id} onClick={()=>setDraft({...draft,costume:item.id})}><AppearanceCanvas appearance={{...draft,costume:item.id}}/><span>{item.rankName}</span>{!canWearCostume(identity,item.id)&&<small>{uniformSect===sectId?`需${item.rankName}`:'只供預覽'}</small>}</button>)}
+        {uniformsForSect(uniformSect).map(item=><button type="button" key={item.id} aria-label={`預覽${item.name}`} aria-pressed={draft.costume===item.id} onClick={()=>setDraft({...draft,costume:item.id})}><AppearanceCanvas appearance={{...draft,costume:item.id}}/><span>{item.rankName} <InkGrade grade={costumeGrade(item.id)} /></span>{!canWearCostume(identity,item.id)&&<small>{uniformSect===sectId?`需${item.rankName}`:'只供預覽'}</small>}</button>)}
       </>}
-      {tab==='fashion'&&FREE_FASHIONS.map(item=><button type="button" key={item.id} aria-label={item.name} aria-pressed={draft.costume===item.id} onClick={()=>setDraft({...draft,costume:item.id,fashion:item.id})}><AppearanceCanvas appearance={{...draft,costume:item.id}}/><span>{item.name}</span><small>免費時裝</small></button>)}
+      {tab==='fashion'&&FREE_FASHIONS.map(item=><button type="button" key={item.id} aria-label={item.name} aria-pressed={draft.costume===item.id} onClick={()=>setDraft({...draft,costume:item.id,fashion:item.id})}><AppearanceCanvas appearance={{...draft,costume:item.id}}/><span>{item.name} <InkGrade grade={costumeGrade(item.id)} /></span><small>免費時裝</small></button>)}
     </div>
     <p className="ink-appearance-note">{!allowed?`${name}：尚未達到入派或職位要求。`:tab==='uniform'?'可穿本門已達職位的制服。':tab==='fashion'?'時裝免費，隨時更換。':''}</p>
     {error&&<p role="alert">{error}</p>}

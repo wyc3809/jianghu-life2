@@ -1,3 +1,5 @@
+import { InkGrade } from './InkGrade';
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import type { LifeCharacter } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { skillKindLabel } from '@data/skills/catalog';
@@ -24,7 +26,7 @@ export function InkMartialDetails({ character, collection, id }: { character: Li
   if (!view) return null;
   return <article className="ink-martial-details" data-art-detail={id}>
     <h3>{view.def.name}</h3>
-    <p>{view.premium ? '珍本' : '江湖'} · {skillKindLabel(view.def.kind)} · {view.rank}</p>
+    <p><InkGrade grade={artGrade(view.id)} /> {GRADE_LABEL[artGrade(view.id)]}品 · {skillKindLabel(view.def.kind)} · {view.rank}</p>
     {view.def.kind === 'external' && <p className="ink-martial-cost">整套起手耗內 <strong>{view.cost}</strong> · 卷數增加不加耗內</p>}
     {view.volumes.length > 0 && <>
       <InkMartialVolumes character={character} collection={collection} id={id}/>

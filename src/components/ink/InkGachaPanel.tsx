@@ -25,6 +25,9 @@ import type { HighlightConfig } from '../../fx/highlight';
 import { InkIcon } from './InkIcon';
 import { gachaHighlight } from '../../fx/highlight/fromGame';
 import { SCHOOL_ICONS, InkSkillSchools } from './InkSchoolTabs';
+import { InkArtRow } from './InkArtList';
+import { InkGrade, gradeTextClass } from './InkGrade';
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { GachaSheet, InkGachaReveal } from './InkGachaReveal';
 import { InkGachaCollection } from './InkGachaCollection';
 import './gachaCodex.css';
@@ -50,7 +53,11 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
   const [banner, setBanner] = useState<BannerId>('jianghu');
   const [view, setView] = useState<'draw' | 'shelf'>('draw');
   const [fx, setFx] = useState<HighlightConfig | null>(null);
-  const [sheet, setSheet] = useState<'info' | 'catalog' | 'wish' | 'results' | 'school' | null>(null);
+  const [sheet, setSheet] = useState<'info' | 'catalog' | 'wish' | 'results' | 'school' | 'art' | null>(null);
+  const [artId, setArtId] = useState('');
+  const [kindTab, setKindTab] = useState<'all' | 'external' | 'internal' | 'qinggong'>('all');
+  const [back, setBack] = useState<'catalog' | 'wish' | null>(null);
+  const openArt = (id: string, from: 'catalog' | 'wish') => { setArtId(id); setBack(from); setSheet('art'); };
   const surfaceRef=useRef<HTMLElement>(null);
   useLayoutEffect(()=>inkSurfaceIn(surfaceRef.current),[view,banner]);
   const pullGate = useRef(false);
@@ -65,26 +72,9 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
   const resultPool = lastPullSource ? schoolGachaPools(lastPullSource.banner).find(p => p.id === lastPullSource.poolId) : undefined;
   const canPay = (n: number) => spendableJade(meta, banner) >= GACHA_COST_PER_PULL * n;
   const manuals = meta.manuals ?? {};
-  /** 收藏狀態：外功按卷數，其他按有冇 */
-  const ownLine = (id: string) => {
-    if (!manuals[id]) return { got: false, text: '未得', pct: 0 };
-    if (!hasVolumes(id)) return { got: true, text: '已得', pct: 0 };
-    const n = collectionVolumes(meta, id).length;
-    return { got: true, text: `已得 ${n}／${VOLUME_COUNT}卷`, pct: n / VOLUME_COUNT * 100 };
-  };
   const ownedCount = (ids: readonly string[]) => ids.filter(id => manuals[id]).length;
   const schoolArts = (id: typeof pool.school) => [...new Set(schoolGachaPools(banner, id).flatMap(p => p.arts))];
-  const kindSeal = (id: string) => { const k = getSkillDef(id)!.kind; return k === 'external' ? '外' : k === 'internal' ? '內' : '輕'; };
-  const artTile = (id: string) => {
-    const def = getSkillDef(id)!, own = ownLine(id), cross = primarySchoolOfSkill(def) !== pool.school;
-    return <li key={id} className="ink-codex-art-tile" data-premium={def.premium ? '1' : undefined} data-kind={def.kind}>
-      <span className="ink-codex-kind-seal" aria-label={skillKindLabel(def.kind)}>{kindSeal(id)}</span>
-      <strong>{skillLabel(id)}</strong>
-      <small className={own.got ? 'is-got' : undefined}>{own.text}{def.premium ? ' · 珍本' : ''}</small>
-      {own.pct > 0 && <i className="ink-codex-art-bar" style={{ '--own': `${own.pct}%` } as CSSProperties} aria-hidden />}
-      {cross && <InkSkillSchools id={id} />}
-    </li>;
-  };
+  const wishIds = wishPool(banner, meta);
   const equippedArts = equippedMartialArts(state.character);
   const canEquip = state.phase === 'playing' && state.character.alive && !combatBusy;
 
@@ -159,7 +149,7 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
         {lastPull?.length ? <button type="button" className="ink-codex-last" onClick={() => setSheet('results')}>上次抽取 {lastPull.length} 份 · 查看結果 ›</button> : null}
       </div>}
       {view === 'shelf' && <InkGachaCollection state={state} onDraw={() => setView('draw')}/>}
-      {sheet && <GachaSheet title={sheet === 'info' ? '卡池詳情' : sheet === 'catalog' ? '本派可得武學' : sheet === 'wish' ? '心願祈福' : sheet === 'school' ? '六派藏卷' : '上次入藏'} onClose={() => setSheet(null)}>
+      {sheet && <GachaSheet title={sheet === 'info' ? '卡池詳情' : sheet === 'catalog' ? '本派可得武學' : sheet === 'wish' ? '心願祈福' : sheet === 'school' ? '六派藏卷' : sheet === 'art' ? '武學詳情' : '上次入藏'} onClose={() => setSheet(sheet === 'art' && back ? back : null)}>
         {sheet === 'info' && <>
           {BANNER_IDS.map(id => <p key={id}><b>{BANNERS[id].name}</b>：{BANNERS[id].blurb}</p>)}
           <p>每抽 {GACHA_COST_PER_PULL} 玉石；設定心願後 {GACHA_WISH_PITY} 抽內必出心願。外功分七卷，抽中外功時出一卷。</p>
@@ -182,22 +172,44 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
           </button>;
         })}</div><p className="ink-codex-sheet-foot">只決定抽卡範圍；裝備可以跨派配搭。</p></>}
         {sheet === 'catalog' && <>
-          <div className="ink-codex-catalog-head"><InkIcon name={SCHOOL_ICONS[pool.school]} size={40} label="" /><span><strong>{school.name}</strong><small>{school.blurb} · {pool.arts.length}門 · 已得 {ownedCount(pool.arts)}門</small></span></div>
+          <p className="ink-codex-sheet-foot ink-art-meta">{school.name} · {pool.arts.length}門 · 已得 {ownedCount(pool.arts)}</p>
+          <div className="ink-art-tabs" role="tablist" aria-label="武學類別">{([['all', '全部'], ['external', '外功'], ['internal', '內功'], ['qinggong', '輕功']] as const).map(([k, label]) =>
+            <button key={k} type="button" role="tab" aria-selected={kindTab === k} onClick={() => setKindTab(k)}>{label}</button>)}</div>
           {(() => {
-            const ext = pool.arts.filter(id => getSkillDef(id)?.kind === 'external'), rest = pool.arts.filter(id => getSkillDef(id)?.kind !== 'external');
-            return <>
-              {ext.length > 0 && <><h4 className="ink-codex-catalog-sub">外功</h4><ul className="ink-codex-art-grid">{ext.map(artTile)}</ul></>}
-              {rest.length > 0 && <><h4 className="ink-codex-catalog-sub">內功・輕功</h4><ul className="ink-codex-art-grid">{rest.map(artTile)}</ul></>}
-            </>;
+            const of = (kind: string) => pool.arts.filter(id => getSkillDef(id)?.kind === kind);
+            const groups: [string, string[]][] = kindTab === 'all'
+              ? [['外功', of('external')], ['內功・輕功', [...of('internal'), ...of('qinggong')]]]
+              : [[kindTab === 'external' ? '外功' : kindTab === 'internal' ? '內功' : '輕功', of(kindTab)]];
+            return groups.filter(([, ids]) => ids.length).map(([label, ids]) => <section key={label}>
+              <h4 className="ink-codex-catalog-sub">{label} <small>{ids.length}門</small></h4>
+              <ul className="ink-art-list">{ids.map(id => <InkArtRow key={id} id={id} meta={meta} onClick={() => openArt(id, 'catalog')} />)}</ul>
+            </section>);
           })()}
+          {kindTab !== 'all' && !pool.arts.some(id => getSkillDef(id)?.kind === kindTab) && <p className="ink-codex-sheet-foot">本派沒有此類武學。</p>}
         </>}
-        {sheet === 'wish' && <><p>選擇本派心願；現有保底進度保留。</p><div className="ink-codex-wish-options">{wishPool(banner,meta).map(id => <button key={id} type="button" data-premium={getSkillDef(id)?.premium ? '1' : undefined} aria-pressed={b.wish === id} onClick={() => { setWish(banner,id); setSheet(null); }}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)}</small></button>)}</div></>}
+        {sheet === 'art' && artId && (() => {
+          const def = getSkillDef(artId)!, grade = artGrade(artId), vols = hasVolumes(artId) ? collectionVolumes(meta, artId) : [];
+          const flow = SCHOOLS.find(sc => sc.id === primarySchoolOfSkill(def));
+          return <div className="ink-art-detail">
+            <h3 className={gradeTextClass(grade)}>{skillLabel(artId)} <InkGrade grade={grade} /></h3>
+            <p className="ink-art-detail-sub">{skillKindLabel(def.kind)} · {flow?.name ?? '江湖'} · {GRADE_LABEL[grade]}品{manuals[artId] ? ' · 已入藏' : ''}</p>
+            {def.flavor && <p>{def.flavor}</p>}
+            {hasVolumes(artId) && <><h4 className="ink-codex-catalog-sub">七卷 <small>已得 {vols.length}</small></h4>
+              <div className="ink-art-vols">{Array.from({ length: VOLUME_COUNT }, (_, i) => <span key={i} data-on={vols.includes(i + 1) || undefined}>{['一', '二', '三', '四', '五', '六', '七'][i]}</span>)}</div></>}
+            <div className="ink-hs-actions">
+              {wishIds.includes(artId) && <button type="button" className="ink-btn ink-btn--primary" disabled={b.wish === artId} onClick={() => { setWish(banner, artId); setSheet(back); }}>{b.wish === artId ? '已設心願' : '設為心願'}</button>}
+              {manuals[artId] && <button type="button" className="ink-btn" disabled={!canEquip} onClick={() => { setSheet(null); onEquipRequest(artId); playInkTap(); }}>前往人物頁裝備</button>}
+            </div>
+          </div>;
+        })()}
+        {sheet === 'wish' && <><p className="ink-codex-sheet-foot ink-art-meta">{GACHA_WISH_PITY} 抽內必出心願 · 保底進度保留</p><ul className="ink-art-list">{wishIds.map(id => <InkArtRow key={id} id={id} meta={meta} selected={b.wish === id} onClick={() => openArt(id, 'wish')}
+          action={<button type="button" className={`ink-art-action${b.wish === id ? ' is-on' : ''}`} disabled={b.wish === id} onClick={() => { setWish(banner, id); setSheet(null); }}>{b.wish === id ? '已設心願' : '設為心願'}</button>} />)}</ul></>}
         {sheet === 'results' && <>
           <p aria-label="抽取結果來源">上次抽取：{resultPool ? `${SCHOOLS.find(s => s.id === resultPool.school)?.name} · ${BANNERS[resultPool.banner].name}` : '秘笈入藏'}{resultPool && resultPool.id !== pool.id ? '（目前已切換流派）' : ''}</p>
           <ul className="ink-pull-results" aria-label="抽卡結果">{lastPull?.map((r,i) => r.kind === 'pages'
             ? <li key={`pages-${i}`} className="ink-pull-card" data-reward-kind="pages"><strong className="ink-pull-name">書頁 ×{r.pages}</strong><span>秘笈碎片 · 已入帳{r.pages}頁</span><p>到秘笈收藏累積{PAGES_PER_EXCHANGE}頁可兌換一般江湖武學。</p></li>
             : <li key={`${r.id}-${i}`} className={`ink-pull-card${r.isPremium ? ' is-premium' : ''}${r.isWish ? ' is-wish' : ''}`} data-reward-kind="art">
-              <strong className="ink-pull-name">{r.vol ? volumeLabel(r.id,r.vol) : skillLabel(r.id)}</strong><InkSkillSchools id={r.id} /><span>{skillKindLabel(getSkillDef(r.id)!.kind)} · {r.isPremium ? '珍本' : '江湖'} · {r.isNew ? '新得' : '重複'}{r.isWish ? ' · 心願' : ''}</span>{equipControl(r.id)}
+              <strong className="ink-pull-name">{r.vol ? volumeLabel(r.id,r.vol) : skillLabel(r.id)}</strong><InkSkillSchools id={r.id} /><span>{skillKindLabel(getSkillDef(r.id)!.kind)} · {GRADE_LABEL[artGrade(r.id)]}品 · {r.isNew ? '新得' : '重複'}{r.isWish ? ' · 心願' : ''}</span>{equipControl(r.id)}
             </li>)}</ul>
         </>}
       </GachaSheet>}

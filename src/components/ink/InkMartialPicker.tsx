@@ -1,3 +1,5 @@
+import { InkGrade, gradeTextClass } from './InkGrade';
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
@@ -35,7 +37,7 @@ export function InkMartialPicker({ state, collection, slot, preset, busy, initia
     <h4>{candidate?'選中武學':'目前武學'}</h4>
     <button type="button" disabled={!view} aria-label={candidate?'查看選中武學詳情':'查看目前武學詳情'} onClick={()=>{setDetailId(view!.id);body.current?.scrollTo({top:0});}}>
       {view&&<img src={codexCoverUrl(view.premium)} alt="" width="32" height="48"/>}
-      <span><strong>{view?.def.name??(candidate?'尚未選擇':'空置')}</strong><small>{view?(kind==='external'?`${view.learned?view.usable:view.collected}卷 · 整套耗內${view.cost}`:view.rank):'—'}</small></span>
+      <span><strong className={view?gradeTextClass(artGrade(view.id)):undefined}>{view?.def.name??(candidate?'尚未選擇':'空置')}{view&&<> <InkGrade grade={artGrade(view.id)}/></>}</strong><small>{view?(kind==='external'?`${view.learned?view.usable:view.collected}卷 · 整套耗內${view.cost}`:view.rank):'—'}</small></span>
     </button>
   </div>;
   return <InkPersonSheet title={title} onClose={onClose} className="ink-martial-sheet">
@@ -44,9 +46,9 @@ export function InkMartialPicker({ state, collection, slot, preset, busy, initia
     <div className="ink-martial-picker-body" ref={body} role="region" aria-label="候選武學">
       {detailId?<><button type="button" className="ink-martial-detail-back" onClick={()=>setDetailId(null)}>返回武學列表</button><InkMartialDetails character={c} collection={collection} id={detailId}/></>:
       <div className="ink-martial-candidates">{candidates.map(view=><button key={view.id} type="button" data-art-id={view.id} data-premium={view.premium?'1':'0'} aria-pressed={selectedId===view.id} disabled={busy}
-        aria-label={`預覽${view.def.name}，${view.premium?'珍本':'江湖'}${view.blocked?'，已裝備於其他欄位':''}`} onClick={()=>{setSelectedId(view.id);setError('');}}>
+        aria-label={`預覽${view.def.name}，${GRADE_LABEL[artGrade(view.id)]}品${view.blocked?'，已裝備於其他欄位':''}`} onClick={()=>{setSelectedId(view.id);setError('');}}>
         <img src={codexCoverUrl(view.premium)} alt="" width="40" height="60"/>
-        <strong>{view.def.name}</strong><span>{view.premium?'珍本':'江湖'} · {view.rank}</span>
+        <strong className={gradeTextClass(artGrade(view.id))}>{view.def.name} <InkGrade grade={artGrade(view.id)}/></strong><span>{GRADE_LABEL[artGrade(view.id)]}品 · {view.rank}</span>
         <small>{kind==='external'?`${view.learned?view.usable:view.collected}／7卷 · 耗內${view.cost}`:'獨立欄位'}</small>
         {view.occupied>=0&&<em>{view.occupied===slot?'目前已裝備':`已配外功${view.occupied+1}`}</em>}
       </button>)}{!candidates.length&&<p className="ink-martial-empty">尚無符合條件的武學，可前往秘笈閣取得。</p>}</div>}

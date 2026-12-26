@@ -1,3 +1,5 @@
+import { InkGrade } from './InkGrade';
+import { titleGrade } from '@data/redesign/grades';
 import { useState } from 'react';
 import { equippedTitles, titleCollection, titleTierColorClass, TITLE_SLOT_LIMIT, type TitleBonus } from '@core/life/titles';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -35,7 +37,7 @@ export function InkTitleCollection({ state, busy }: { state: LifeGameState; busy
           const title = collection.find(item => item.id === equipped[slot]);
           return <li key={slot}>
             <span>{slot === 0 ? '主稱號' : `稱號 ${slot + 1}`}</span>
-            <strong className={title && titleTierColorClass(title.tier)}>{title?.label ?? '未裝備'}</strong>
+            <strong className={title && titleTierColorClass(title.tier)}>{title?.label ?? '未裝備'}{title && <> <InkGrade grade={titleGrade(title.tier)} /></>}</strong>
             {title && <button type="button" disabled={busy} onClick={() => setTitles(equipped.filter(id => id !== title.id))} aria-label={`卸下${title.label}`}>卸下</button>}
           </li>;
         })}
@@ -51,7 +53,7 @@ export function InkTitleCollection({ state, busy }: { state: LifeGameState; busy
           const bonus = bonusText(title.bonus);
           return <li key={title.id}>
             <div>
-              <strong className={titleTierColorClass(title.tier)}>{title.label}</strong>
+              <strong className={titleTierColorClass(title.tier)}>{title.label} <InkGrade grade={titleGrade(title.tier)} /></strong>
               <p>{title.requirement}</p>
               {bonus && <small>{bonus}</small>}
             </div>
