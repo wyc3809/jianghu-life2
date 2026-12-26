@@ -604,3 +604,11 @@ html body .ink-practice-combo small { display: block; font: 600 12px var(--game-
 html body .ink-practice-cost { margin-left: auto; padding-left: 8px; white-space: nowrap; font-size: 12px; color: #6b5a48; }
 html body .ink-practice-cost b { font-size: 15px; color: #a33a32; margin-right: 1px; }
 @media (prefers-reduced-motion: reduce) { html body .ink-practice-combo { animation: none; } }
+
+/* 修煉橫額銀兩（EA0.148.1）：玩家定唔要底框；字用宣紙光暈喺圖上都睇得清 */
+html body .ink-practice-title .ink-practice-quota { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .ink-practice-title .ink-practice-quota p {
+  margin: 0; font-size: 14px; color: #3a2c20;
+  text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 12px rgba(255, 250, 240, .95);
+}
+html body .ink-practice-title .ink-practice-quota strong { font: 800 18px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; }
