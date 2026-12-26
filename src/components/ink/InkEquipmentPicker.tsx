@@ -2,10 +2,11 @@ import { gearShine } from '../../ui/gearShine';
 import { hpScale } from '@core/life/hpView';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { getGearDef, rarityLabel, type GearDef, type GearRarity, type GearSlot } from '@data/equipment/catalog';
+import { GRADES, GRADE_LABEL, type Grade } from '@data/redesign/grades';
+import { getGearDef, rarityLabel, type GearDef, type GearSlot } from '@data/equipment/catalog';
 import { displayGearName, listGearAffixes, formatAffixDisplay } from '@data/equipment/affixes';
 import { previewEquipDelta } from '@core/life/equipment';
-import { EQUIPMENT_LABEL, EQUIPMENT_RARITIES, equipmentArtUrl, equipmentCandidates, equipmentPiecePower, equipmentStatRows, type EquipmentSort } from '../../ui/personEquipment';
+import { EQUIPMENT_LABEL, equipmentArtUrl, equipmentCandidates, equipmentPiecePower, equipmentStatRows, type EquipmentSort } from '../../ui/personEquipment';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { inkPopIn } from '../../ui/inkMotion';
 import { InkPersonSheet } from './InkPersonSheet';
@@ -22,7 +23,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const c = state.character, currentId = c.equipment?.[slot];
   const guiding = useOnceCoach(state, preset === 'normal' && slot === 'weapon' && newbieGuide(state)?.step === 'equip' ? 'equip_picker' : null);
   const [selectedId, setSelectedId] = useState<string | null>(currentId ?? null);
-  const [rarity, setRarity] = useState<GearRarity | 'all'>('all');
+  const [rarity, setRarity] = useState<Grade | 'all'>('all');
   const [sort, setSort] = useState<EquipmentSort>('power');
   const [chooser, setChooser] = useState<'rarity' | 'sort' | null>(null);
   const [details, setDetails] = useState(false);
@@ -46,7 +47,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
     return () => { reveal?.revert(); };
   }, [selectedId, currentId]);
   const chooseFilter = (value: string) => {
-    if (chooser === 'rarity') setRarity(value as GearRarity | 'all'); else setSort(value as EquipmentSort);
+    if (chooser === 'rarity') setRarity(value as Grade | 'all'); else setSort(value as EquipmentSort);
     setChooser(null); setDetails(false); grid.current?.scrollTo({ top: 0 });
   };
   const compareColumn = (def: GearDef | null | undefined, candidate: boolean) => <div className="ink-equipment-column">
@@ -65,12 +66,12 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
     {guiding && <InkNewbieGuide title="先比較，再換上">{selectedId === NEWBIE_TRIAL.rewardGearId ? '下方顯示目前與選中兵器的差異。確認後點「換上」。' : '點選標示「試煉所得」的兵器，查看下方攻擊變化。'}</InkNewbieGuide>}
     <p className="ink-equipment-context ink-visually-hidden">{preset === 'normal' ? '普通配搭' : '對戰配搭'}，符合條件 {candidates.length} 件。點選下方裝備名稱可檢視完整屬性與詞綴。</p>
     <div className="ink-equipment-filters">
-      <button type="button" aria-expanded={chooser === 'rarity'} onClick={() => {setDetails(false);setChooser(chooser === 'rarity' ? null : 'rarity');}}>{rarity === 'all' ? '全部品質' : rarityLabel[rarity]}<img src={inkArtUrl('art/parchment-ui/icon-caret.webp')} alt="" width="12" height="8" /></button>
-      <button type="button" aria-expanded={chooser === 'sort'} onClick={() => {setDetails(false);setChooser(chooser === 'sort' ? null : 'sort');}}>{sort === 'power' ? '戰力優先' : sort === 'rarity' ? '品質優先' : '名稱排序'}<img src={inkArtUrl('art/parchment-ui/icon-caret.webp')} alt="" width="12" height="8" /></button>
+      <button type="button" aria-expanded={chooser === 'rarity'} onClick={() => {setDetails(false);setChooser(chooser === 'rarity' ? null : 'rarity');}}>{rarity === 'all' ? '全部品階' : `${GRADE_LABEL[rarity]}品`}<img src={inkArtUrl('art/parchment-ui/icon-caret.webp')} alt="" width="12" height="8" /></button>
+      <button type="button" aria-expanded={chooser === 'sort'} onClick={() => {setDetails(false);setChooser(chooser === 'sort' ? null : 'sort');}}>{sort === 'power' ? '戰力優先' : sort === 'rarity' ? '品階優先' : '名稱排序'}<img src={inkArtUrl('art/parchment-ui/icon-caret.webp')} alt="" width="12" height="8" /></button>
     </div>
     <div className="ink-equipment-bag" ref={grid} role="region" aria-label="候選裝備">
-      {chooser ? <div className="ink-equipment-options" aria-label={chooser === 'rarity' ? '品質篩選' : '裝備排序'}>
-        {(chooser === 'rarity' ? [{ id: 'all', label: '全部品質' }, ...EQUIPMENT_RARITIES.map(id => ({ id, label: rarityLabel[id] }))] : [{ id: 'power', label: '戰力優先' }, { id: 'rarity', label: '品質優先' }, { id: 'name', label: '名稱排序' }]).map(item => <button type="button" key={item.id} aria-pressed={(chooser === 'rarity' ? rarity : sort) === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</button>)}
+      {chooser ? <div className="ink-equipment-options" aria-label={chooser === 'rarity' ? '品階篩選' : '裝備排序'}>
+        {(chooser === 'rarity' ? [{ id: 'all', label: '全部品階' }, ...GRADES.map(id => ({ id, label: `${GRADE_LABEL[id]}品` }))] : [{ id: 'power', label: '戰力優先' }, { id: 'rarity', label: '品階優先' }, { id: 'name', label: '名稱排序' }]).map(item => <button type="button" key={item.id} aria-pressed={(chooser === 'rarity' ? rarity : sort) === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</button>)}
       </div> : details ? <div className="ink-equipment-affixes">
         <button type="button" onClick={() => setDetails(false)}>返回裝備列表</button>
         {((detailTarget==='current'?[current,selected]:[selected,current]).filter((def,index,all): def is GearDef => Boolean(def && all.findIndex(d=>d?.id===def.id)===index))).map(def => <article key={def.id}>

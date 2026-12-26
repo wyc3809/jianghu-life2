@@ -8,6 +8,7 @@ import { refinedAttack } from '@core/life/weaponStats';
 
 export const EQUIPMENT_SLOTS: readonly GearSlot[] = GEAR_SLOTS;
 export const EQUIPMENT_LABEL: Record<GearSlot, string> = Object.fromEntries(GEAR_SLOT_META.map((s) => [s.id, s.label])) as Record<GearSlot, string>;
+import { GRADES, gearGrade, type Grade } from '@data/redesign/grades';
 export const EQUIPMENT_RARITIES: GearRarity[] = ['common', 'fine', 'rare', 'epic', 'mythic', 'divine'];
 export type EquipmentSort = 'power' | 'rarity' | 'name';
 
@@ -31,10 +32,11 @@ export function equipmentResult(c: LifeCharacter, def: GearDef, savedLines?: rea
 export type EquipmentResult = ReturnType<typeof equipmentResult>;
 
 /** 只列真持有且類型相符的裝備；篩選與排序不回寫人物或存檔。 */
-export function equipmentCandidates(c: LifeCharacter, slot: GearSlot, rarity: GearRarity | 'all', sort: EquipmentSort): GearDef[] {
+/** filter：四級品階（銀金玉鑽）、舊稀有度或全部 */
+export function equipmentCandidates(c: LifeCharacter, slot: GearSlot, rarity: Grade | GearRarity | 'all', sort: EquipmentSort): GearDef[] {
   const snapshot: LifeCharacter = { ...c, gear: [...(c.gear ?? [])], equipment: { ...blankEquipment(), ...(c.equipment ?? {}) } };
   return [...new Set(c.gear ?? [])].map(getGearDef)
-    .filter((d): d is GearDef => Boolean(d && d.slot === slot && (rarity === 'all' || d.rarity === rarity)))
+    .filter((d): d is GearDef => Boolean(d && d.slot === slot && (rarity === 'all' || d.rarity === rarity || ((GRADES as readonly string[]).includes(rarity) && gearGrade(d.rarity) === rarity))))
     .sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name, 'zh-Hant') || a.id.localeCompare(b.id);
       if (sort === 'rarity') {

@@ -1,3 +1,5 @@
+import { InkGrade } from './InkGrade';
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { PERSON_MARTIAL_LIBRARY_OPEN } from '@data/redesign/launchFlags';
 import { hpBy } from '@core/life/hpView';
 import { InkTitleCollection } from './InkTitleCollection';
@@ -409,11 +411,11 @@ export function InkPersonPanel({
                 const advancePct = skillAdvancePercent(c, id);
                 const isMain = mainArtIds.includes(id);
                 return (
-                  <InkTapCard key={id} title={def?.name ?? id} leading={<img className="ink-martial-library-cover" src={codexCoverUrl(def?.premium === true)} alt="" width="36" height="54"/>} subtitle={`${skillKindLabel(kind)} · ${isMain ? '已裝備' : c.skills.includes(id) ? '已習得' : '收藏待習得'}`} detailClassName={`ink-skill-card ink-skill-card--${kind}`} closeOnAction>
+                  <InkTapCard key={id} title={def?.name ?? id} leading={<img className="ink-martial-library-cover" src={codexCoverUrl(def?.premium === true)} alt="" width="36" height="54"/>} subtitle={`${GRADE_LABEL[artGrade(id)]}品 · ${skillKindLabel(kind)} · ${isMain ? '已裝備' : c.skills.includes(id) ? '已習得' : '收藏待習得'}`} detailClassName={`ink-skill-card ink-skill-card--${kind}`} closeOnAction>
                     <div className="ink-skill-card-head">
                       <strong>{c.skills.includes(id) ? skillDisplay(c, id) : def?.name ?? id}</strong>
                       <span className="ink-skill-badge">{skillKindLabel(kind)}</span>
-                      <span className="ink-skill-badge">{def?.premium ? '珍本' : '江湖'}</span>
+                      <InkGrade grade={artGrade(id)} />
                       {isMain ? <span className="ink-main-badge">已裝備</span> : !c.skills.includes(id) ? <span className="ink-main-badge">收藏 · 待習得</span> : null}
                       {stance ? (
                         <span className={`ink-stance-seal ink-stance-seal--${stance}`}>

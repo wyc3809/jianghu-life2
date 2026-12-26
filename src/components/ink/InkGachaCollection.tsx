@@ -8,7 +8,7 @@ import { FREE_POOL, manualUpgradeCost, manualUpgradeSilver, pageIronLeft, silver
 import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
 import { collectionVolumes } from '@core/life/volumes';
 import { useAncestryStore } from '../../store/ancestryStore';
-import { codexCoverUrl } from '../../fx/highlight/codexAppearance';
+import { InkArtRow, ArtOwnStatus } from './InkArtList';
 import { InkIcon } from './InkIcon';
 import { InkSchoolTabs, InkSkillSchools } from './InkSchoolTabs';
 import { InkMartialDetails } from './InkMartialDetails';
@@ -63,14 +63,10 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
     </div>
     <div className="ink-codex-collection-heading"><strong>秘笈藏本 <b>{visible.length}</b></strong><button type="button" onClick={() => setSheet('filter')}>流派：{school === 'all' ? '全部' : SCHOOLS.find(s => s.id === school)?.name} ⌄</button></div>
     <div className="ink-codex-collection-list">
-      {visible.length ? <ul className="ink-codex-library-grid">{visible.map(([id, entry]) => {
-        const def = getSkillDef(id);
-        return <li key={id}><button type="button" data-manual-id={id} data-premium={def?.premium ? '1' : '0'} aria-label={`查看藏本${skillLabel(id)}`} onClick={() => { setDetail(id); setSheet('detail'); }}>
-          <img src={codexCoverUrl(Boolean(def?.premium))} alt="" width="48" height="72"/><strong>{skillLabel(id)}</strong>
-          <span>{def?.premium ? '珍本' : '江湖'} · {def ? skillKindLabel(def.kind) : '武學'}{hasVolumes(id) ? ` · ${collectionVolumes(meta, id).length}／7卷` : ''}</span>
-          <small>藏本 {entry.stars}／{MANUAL_MAX_STARS} 階{state.character.skills.includes(id) ? ' · 已學' : ' · 未學'}</small>
-        </button></li>;
-      })}</ul> : <div className="ink-codex-empty"><InkIcon name="scroll" size={48}/><h4>{shelf.length ? '此流派尚無藏本' : '尚無秘笈藏本'}</h4><p>抽取所得與書頁兌換的秘笈，均在此保留。</p><button type="button" className="ink-btn" onClick={shelf.length ? () => setSchool('all') : onDraw}>{shelf.length ? '查看全部藏本' : '返回抽取'}</button></div>}
+      {visible.length ? <ul className="ink-art-list ink-codex-library-list">{visible.map(([id, entry]) =>
+        <InkArtRow key={id} id={id} meta={meta} onClick={() => { setDetail(id); setSheet('detail'); }}
+          extra={<span className="ink-art-shelf"><ArtOwnStatus id={id} meta={meta} /><small>{entry.stars}／{MANUAL_MAX_STARS}階{state.character.skills.includes(id) ? ' · 已學' : ''}</small></span>} />
+      )}</ul> : <div className="ink-codex-empty"><InkIcon name="scroll" size={48}/><h4>{shelf.length ? '此流派尚無藏本' : '尚無秘笈藏本'}</h4><p>抽取所得與書頁兌換的秘笈，均在此保留。</p><button type="button" className="ink-btn" onClick={shelf.length ? () => setSchool('all') : onDraw}>{shelf.length ? '查看全部藏本' : '返回抽取'}</button></div>}
     </div>
     {sheet === 'filter' && <GachaSheet title="收藏流派" onClose={() => setSheet(null)}><InkSchoolTabs value={school} allowAll label="收藏流派分類" onChange={id => { setSchool(id); setSheet(null); }}/></GachaSheet>}
     {sheet === 'rules' && <GachaSheet title="入藏說明" onClose={() => setSheet(null)}>

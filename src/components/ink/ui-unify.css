@@ -495,3 +495,75 @@ html body .ink-codex-pack-rows > button[aria-pressed='true'] { padding-right: 16
   html body .ink-codex-art-tile > strong { font-size: 16px; }
   html body .ink-codex-kind-seal { width: 22px; height: 22px; font-size: 13px; right: 6px; }
 }
+
+/* 四級品階（EA0.146.0）：銀 < 金 < 玉 < 鑽；顏色字＋小印，唔用螢光 */
+html body { --grade-silver: #6f7780; --grade-gold: #a8781a; --grade-jade: #2f7d6b; --grade-diamond: #4b55a8; }
+html body .ink-grade-text--silver, html body .ink-rarity-common, html body .ink-rarity-fine, html body .ink-title-tier-1, html body .ink-title-tier-2 { color: var(--grade-silver); }
+html body .ink-grade-text--gold, html body .ink-rarity-rare, html body .ink-title-tier-3 { color: var(--grade-gold); }
+html body .ink-grade-text--jade, html body .ink-rarity-epic, html body .ink-title-tier-4 { color: var(--grade-jade); }
+html body .ink-grade-text--diamond, html body .ink-rarity-mythic, html body .ink-rarity-divine, html body .ink-title-tier-5 { color: var(--grade-diamond); }
+html body .ink-grade {
+  display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; box-sizing: border-box;
+  border: 2px solid currentColor; background: #fffaf0; transform: rotate(-6deg);
+  font: 700 12px/1 'Jianghu Wuxia Titles', var(--game-ui-font); vertical-align: middle;
+}
+html body .ink-grade--silver { color: var(--grade-silver); }
+html body .ink-grade--gold { color: var(--grade-gold); }
+html body .ink-grade--jade { color: var(--grade-jade); }
+html body .ink-grade--diamond { color: var(--grade-diamond); }
+
+/* 手遊式武學清單（EA0.146.0，唔用圖）：類別印｜名＋品階印｜收藏狀態｜› */
+html body .ink-art-meta { text-align: center; }
+html body .ink-art-tabs { display: flex; gap: 4px; margin: 4px 0 6px; }
+html body .ink-art-tabs > button {
+  flex: 1; min-height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #4a3a2c; font-size: 14px;
+}
+html body .ink-art-tabs > button[aria-selected='true'] { background: var(--ui-brush) center/100% 100% no-repeat; color: #fff; font-weight: 700; }
+html body .ink-codex-catalog-sub small { font: 12px var(--game-ui-font); color: #6b5a48; margin-left: 4px; }
+html body .ink-art-list { list-style: none; margin: 0; padding: 0; }
+html body .ink-art-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid rgba(70, 52, 34, .16); }
+html body .ink-art-row[data-selected] { background: var(--ui-selected) center/100% 100% no-repeat; }
+html body .ink-art-row > button:first-child {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 12px; gap: 8px; align-items: center;
+  min-height: 48px; padding: 0 6px; border: 0; border-radius: 0; background: transparent; color: #2b2119; text-align: left; font-size: 14px;
+}
+html body .ink-art-kind {
+  width: 20px; height: 20px; display: grid; place-items: center; box-sizing: border-box; transform: rotate(-6deg);
+  border: 2px solid #a33a32; color: #a33a32; background: #fffaf0; font: 700 12px/1 'Jianghu Wuxia Titles', var(--game-ui-font);
+}
+html body .ink-art-kind--internal { border-color: #3d6b57; color: #3d6b57; }
+html body .ink-art-kind--qinggong { border-color: #3e5b7a; color: #3e5b7a; }
+html body .ink-art-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+html body .ink-art-name > b { font: 700 16px 'Jianghu Wuxia Titles', var(--game-ui-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .ink-art-row:not([data-owned]) .ink-art-name > b { opacity: .62; }
+html body .ink-art-own { font-size: 12px; white-space: nowrap; }
+html body .ink-art-own.is-none { color: #8a7a68; }
+html body .ink-art-own.is-got { color: #3d6b57; }
+html body .ink-art-own em { font-style: normal; margin-left: 4px; }
+html body .ink-art-dots i {
+  display: inline-block; width: 6px; height: 6px; margin: 0 1px; box-sizing: border-box;
+  border: 1px solid #a33a32; transform: rotate(45deg);
+}
+html body .ink-art-dots i[data-on] { background: #a33a32; }
+html body .ink-art-go { color: #a33a32; font-size: 16px; }
+html body .ink-art-action {
+  margin-right: 4px; padding: 6px 10px; border: 0; border-radius: 0; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap;
+  background: var(--ui-brush) center/100% 100% no-repeat;
+}
+html body .ink-art-action.is-on { background: transparent; color: #a33a32; }
+html body .ink-art-shelf { display: grid; justify-items: end; gap: 2px; }
+html body .ink-art-shelf small { font-size: 12px; color: #6b5a48; }
+html body .ink-art-detail h3 { margin: 4px 0 2px; text-align: center; font: 700 24px 'Jianghu Wuxia Titles', var(--game-ui-font); display: flex; justify-content: center; align-items: center; gap: 8px; }
+html body .ink-art-detail-sub { text-align: center; font-size: 12px; color: #6b5a48; margin: 0 0 8px; }
+html body .ink-art-detail > p:not(.ink-art-detail-sub) { font-size: 14px; line-height: 1.6; }
+html body .ink-art-vols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 4px 0 8px; }
+html body .ink-art-vols > span { text-align: center; padding: 6px 0; font-size: 14px; border: 1px solid rgba(70, 52, 34, .25); background: var(--ui-fiber); }
+html body .ink-art-vols > span[data-on] { background: #a33a32; border-color: #a33a32; color: #fff; }
+@media (max-width: 359px) {
+  html body .ink-art-name > b { font-size: 15px; }
+  html body .ink-art-dots i { width: 5px; height: 5px; }
+}
+@media (max-width: 359px) {
+  html body .ink-art-row:has(.ink-art-action) .ink-art-right { display: none; }
+  html body .ink-art-row:has(.ink-art-action) > button:first-child { grid-template-columns: 24px minmax(0, 1fr) 0 0; }
+}
