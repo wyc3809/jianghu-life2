@@ -661,3 +661,6 @@ html body .ink-hud-wallet .ink-wallet-value { text-align: start; line-height: 1.
 html body .ink-hud-wallet .ink-wallet-value { font-family: var(--ink-pen) !important; font-weight: 700; }
 /* 藏卷名改橫排：直排時標題字型會疊字 */
 html body .ink-codex-theatre .ink-codex-edition { writing-mode: horizontal-tb; letter-spacing: .06em; top: 8px; right: 8px; white-space: nowrap; }
+/* 名下稱號唔准斷字：擺唔落就成個稱號一齊落行（玩家指出 2026-12-27） */
+html body .ink-hud .ink-name-title { white-space: nowrap; overflow-wrap: normal; }
+html body .scroll-shell--home .ink-hud .ink-name-title { display: block; margin-left: 0; }
