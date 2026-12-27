@@ -4,6 +4,7 @@
  * 旗標：ym_page、ym_choices、ym_ending、ym_duel_won、ym_next_month、ym_next_stage。
  * 謎底：二十年前下令閉關、誣霍長風通敵者，係監軍杜衡（今雁門判官）。
  */
+import { bestSparStage } from './rebirth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import type { CurrentGoal } from './goals';
 import { startCombat } from './combat';
@@ -206,7 +207,7 @@ export function scheduleYanmen(state: LifeGameState) {
 
 /** 第十二幕〈鐵面〉：演武台過咗第一百關，同段無咎交手 */
 export function startYanmenDuel(state: LifeGameState): string[] {
-  if (Number(state.character.flags.spar_stage ?? 1) <= YM_DUEL_STAGE || yanmenProgress(state).action !== 'duel'
+  if (bestSparStage(state.character) <= YM_DUEL_STAGE || yanmenProgress(state).action !== 'duel'
     || state.pendingCombat || state.phase !== 'playing' || !state.character.alive) return [];
   return startCombat(state, { source: 'event', title: '鐵面', foeName: '段無咎', foePower: 'boss', rewardOnWin: {}, rewardOnLose: {}, eventId: YM_DUEL_EVENT });
 }
@@ -229,7 +230,7 @@ export function yanmenGoal(state: LifeGameState): CurrentGoal | null {
   const label = YM_ACT_LABELS[page] ?? '';
   const title = chapterTwo[page]?.title ?? '';
   const stage = Number(state.character.flags.spar_stage ?? 1);
-  if (action === 'duel' && stage <= YM_DUEL_STAGE) {
+  if (action === 'duel' && bestSparStage(state.character) <= YM_DUEL_STAGE) {
     return { id: 'ym_trial_gate', kicker, title: '鐵面 · 演武台第一百關', detail: '闖過分劍臺，才接得住段無咎的長刀。', progress: { cur: stage - 1, max: YM_DUEL_STAGE } };
   }
   if (action === 'duel') return { id: 'ym_duel', kicker, title: '第十二幕：接下段無咎的長刀', detail: '追刀校尉段無咎攔在分劍臺上。輸了也可以再來。', action: 'duel', actionLabel: '應戰' };

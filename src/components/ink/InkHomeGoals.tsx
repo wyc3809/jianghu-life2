@@ -1,3 +1,4 @@
+import { InkRebirth } from './InkRebirth';
 import { chapterDue } from '@core/life/qiandeng';
 import { yanmenDue } from '@core/life/yanmen';
 import { useEffect, useState } from 'react';
@@ -12,7 +13,7 @@ import { useLifeStore } from '../../store/lifeStore';
 import { InkNewbieGuide } from './InkNewbieGuide';
 import { useOnceCoach } from '../../ui/useOnceCoach';
 import { effectiveCultivationRate } from '@core/life/cultivation';
-import { formatSparNumber, sparSavedStage, sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
+import { formatSparNumber, sparSavedStage, sparStageClearXp, sparStageRewardFor } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
 import { InkIcon } from './InkIcon';
 import { InkModal } from './InkModal';
@@ -35,15 +36,16 @@ type Props = {
 export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
   const [story, setStory] = useState(false);
   const schedule = useLifeStore(s => s.scheduleChapter);
+  const [rebirthOpen, setRebirthOpen] = useState(false);
   const [tasksOpen,setTasksOpen]=useState(false);
   // 任務詳情一律用彈窗，唔可以喺任務欄內展開推郁演武台（.claude/rules/no-layout-shift.md）
   const [detailOpen, setDetailOpen] = useState(false);
-  const act = (a: GoalAction) => { setDetailOpen(false); if (a === 'story') { schedule(); setStory(true); } else onAction(a); };
+  const act = (a: GoalAction) => { setDetailOpen(false); if (a === 'story') { schedule(); setStory(true); } else if (a === 'rebirth') setRebirthOpen(true); else onAction(a); };
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
   const guide = newbieGuide(state);
   const showGuide = useOnceCoach(state, section === 'task' && !story && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
-  const due = section === 'task' && !busy && !story && !tasksOpen && !detailOpen && !guideBlocked && !showGuide && (chapterDue(state) || yanmenDue(state));
+  const due = section === 'task' && !busy && !story && !tasksOpen && !rebirthOpen && !detailOpen && !guideBlocked && !showGuide && (chapterDue(state) || yanmenDue(state));
   useEffect(() => {
     if (!due) return;
     const timer = window.setInterval(() => {
@@ -56,7 +58,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
   const dismiss = useLifeStore(s => s.dismissCoach);
   const rate = effectiveCultivationRate(state);
   const stage = sparSavedStage(state);
-  const reward = sparStageReward(stage);
+  const reward = sparStageRewardFor(state, stage);
   const pending = Math.floor(idleSilverPending(state));
   const cap = idleSilverCap(state);
   const pct = goal.progress ? Math.min(100, (goal.progress.cur / Math.max(1, goal.progress.max)) * 100) : 0;
@@ -103,6 +105,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
         </div>
       </InkModal>, document.body)}
       {story && <InkChapter state={state} close={() => setStory(false)} onAction={onAction} />}
+      {rebirthOpen && <InkRebirth state={state} onClose={() => setRebirthOpen(false)} />}
       {tasksOpen && <InkAccountTasks state={state} onClose={()=>setTasksOpen(false)} />}
       {section !== 'task' && <div className="ink-idle-row">
         <dl className="ink-idle">

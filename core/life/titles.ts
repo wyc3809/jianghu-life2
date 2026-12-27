@@ -1,3 +1,4 @@
+import { bestSparStage } from './rebirth';
 import { YM_ENDING_TITLE, type YanmenEnding } from '@data/redesign/yanmenEndings';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { pushMoment } from './moments';
@@ -44,7 +45,7 @@ interface TitleDef {
   test: (s: LifeGameState) => boolean;
 }
 
-const clearedStage = (s: LifeGameState) => Number(s.character.flags.spar_stage ?? 1) - 1;
+const clearedStage = (s: LifeGameState) => bestSparStage(s.character) - 1;
 const graduates = (s: LifeGameState) => s.foundedSect?.disciples.filter(d => d.status === 'graduated').length ?? 0;
 function knownSkills(s: LifeGameState, minimumRank = 0) {
   const ids = s.character.skills.filter(id => (s.character.skillRanks[id] ?? 0) >= minimumRank).map(canonicalSkillId);

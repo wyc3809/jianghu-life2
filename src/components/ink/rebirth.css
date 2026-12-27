@@ -1,0 +1,14 @@
+/* 轉世彈窗：宣紙細框行，唔用淺色底框 */
+.ink-rebirth-list { margin: 0 0 12px; }
+.ink-rebirth-list > div { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(70, 52, 34, .18); }
+.ink-rebirth-list dt { font: 700 17px 'Jianghu Wuxia Titles', var(--game-ui-font); color: #a33a32; }
+.ink-rebirth-list dd { margin: 0; font-size: 14px; line-height: 1.55; }
+.ink-rebirth-talents { list-style: none; margin: 0; padding: 0; }
+.ink-rebirth-talents li { display: grid; grid-template-columns: minmax(0, 1fr) 3.5em 44px 44px; align-items: center; gap: 6px; min-height: 48px; border-bottom: 1px solid rgba(70, 52, 34, .18); }
+.ink-rebirth-talents strong { font-size: 16px; }
+.ink-rebirth-talents span { color: #a33a32; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ink-rebirth-talents button { width: 44px; height: 44px; border: 1px solid rgba(70, 52, 34, .35); background: transparent; color: #2b2119; font-size: 18px; }
+.ink-rebirth-talents button:disabled { border-style: dashed; color: #9a8c7a; }
+.ink-rebirth-foot { width: 100%; text-align: center; }
+.ink-rebirth-foot p { margin: 0 0 6px; font-size: 14px; min-height: 1.4em; }
+.ink-rebirth-foot button { width: 100%; }

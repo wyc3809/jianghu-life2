@@ -1,3 +1,7 @@
+import { pushChronicle } from '@core/life/chronicle';
+import { syncForgedRegistry } from '@core/life/forge';
+import { rebirth, rebirthCount } from '@core/life/rebirth';
+import { recomputeCapBonuses } from '@core/life/equipment';
 import { advanceStory, chapterOne, scheduleChapter } from '@core/life/qiandeng';
 import { advanceYanmen, scheduleYanmen } from '@core/life/yanmen';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
@@ -45,7 +49,7 @@ import {
 import { takeRecoveryPill } from '@core/life/recoveryPill';
 import { hasEnoughActionPoints, tickActionPoints } from '@core/life/actionPoints';
 import { track } from '../../telemetry/events';
-import { sparStageClearXp, sparStageReward, type SparProgress } from '@core/life/sparDuel';
+import { sparStageClearXp, sparStageRewardFor, type SparProgress } from '@core/life/sparDuel';
 import { canRetire, retireLife, RETIRE_CAUSE } from '@core/life/retire';
 import { addCultivationXp } from '@core/life/cultivation';
 import type { LifeStore } from '../lifeStore';
@@ -93,6 +97,7 @@ export function createProgressionSlice(
   | 'sparSetStage'
   | 'sparSyncHealth'
   | 'attemptBreakthrough'
+  | 'rebirth'
   | 'clearBreakthroughResult'
   | 'clearOfflineGain'
   | 'clearSuccession'
@@ -435,7 +440,7 @@ export function createProgressionSlice(
     sparStageClear: (clearedStage: number) => {
       const { state } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive) return { silver: 0, xp: 0 };
-      const reward = sparStageReward(clearedStage);
+      const reward = sparStageRewardFor(state, clearedStage);
       let xp = 0;
       const next = produce(state, (draft) => {
         const c = draft.character;
@@ -494,6 +499,30 @@ export function createProgressionSlice(
       });
       save(next, false);
       set({ state: next });
+    },
+
+    rebirth: (plan) => {
+      const { state } = get();
+      if (!state) return false;
+      // 先將上一世玉石、成就入帳，再重置
+      useAncestryStore.getState().checkMilestones();
+      const cur = get().state!;
+      let ok = false;
+      const next = produce(cur, (draft) => {
+        ok = rebirth(draft, plan);
+        if (!ok) return;
+        syncForgedRegistry(draft);
+        recomputeCapBonuses(draft.character);
+        draft.character.health = draft.character.maxHealth;
+        draft.character.qi = draft.character.maxQi;
+        pushChronicle(draft, [`前塵如夢，你帶着一身武學，踏入第 ${rebirthCount(draft.character) + 1} 世。`]);
+      });
+      if (!ok) return false;
+      save(next, true);
+      set({ state: next, flashLines: [], lastResult: null, breakthroughResult: null, sealText: '生' });
+      useAncestryStore.getState().checkMilestones();
+      queueCloudSync(get().state!);
+      return true;
     },
 
     attemptBreakthrough: () => {

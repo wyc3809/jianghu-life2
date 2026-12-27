@@ -5,7 +5,7 @@
  *
  * 三種玩家（每日上線分鐘、每日幾節）：輕度 20／1、一般 60／3、重度 180／4。
  * 假設：
- *   - 上線期間演武台一直自動打；同一關同一種子結果固定，輸咗就要等變強先再過（即撞牆）。
+ *   - 上線期間演武台一直自動打；輸咗呢節就停手，下一節再試（每次亂數不同，同真遊戲一致）。
  *   - 事件：上線時間約四成用嚟處理事件，每件約 35 秒，受疲勞度（每 6 秒回 1，事件扣 5）限制。
  *   - 演武每次出招約 1.6 秒、敵人還擊約 1 秒、換敵約 2 秒（估算，唔係逐幀量度）。
  *   - 日常揀演武、行走江湖、收取所得三項；每日修煉 3 次苦練外功；收成每節一次。
@@ -24,10 +24,12 @@ import { tickCultivation, canAttemptBreakthrough, attemptCultivationBreakthrough
 import { tickActionPoints } from '../../core/life/actionPoints';
 import { performPracticeAction } from '../../core/life/actions';
 import { accrueIdleSilver, harvestIdleSilver } from '../../core/life/idleHarvest';
-import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageReward } from '../../core/life/sparDuel';
-import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, mergeForgeTables, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
+import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageRewardFor } from '../../core/life/sparDuel';
+import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, syncForgedRegistry, mergeForgeTables, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
 import { challengeWorldBoss, claimWorldBossReward, simulateWorldBossFight, worldBossWeek } from '../../core/life/worldBoss';
-import { equipGear, combatPowerScore } from '../../core/life/equipment';
+import { awardSparBossIron, refineWeapon } from '../../core/life/weaponRefine';
+import { canRebirth, rebirth } from '../../core/life/rebirth';
+import { recomputeCapBonuses, equipGear, combatPowerScore } from '../../core/life/equipment';
 import { GEAR_SLOTS, getGearDef, type GearSlot } from '../../data/equipment/catalog';
 import { FORGE_RARITIES, type ForgeHeat } from '../../data/redesign/forgeParams';
 import { settleSparTraining } from '../../core/life/sparTraining';
@@ -73,8 +75,10 @@ function settle(meta: AncestryMeta, s: LifeGameState) { settleLifeIntoAccount(me
  * 2026-12-24 平衡檢視：用時改用真實動作長度（同 sparCampaignTiming 一致），舊版每招估 1.6 秒，
  * 令模擬快過真實玩家三至五倍（瑜 58 日 168 關、秋波 59 日 46 關）。
  */
+/** 真遊戲每次重打亂數都唔同；舊版同一關永遠同一結果，會誇大卡關 */
+let attempt = 0;
 function sparFight(s: LifeGameState, stage: number) {
-  const duel = new SparDuel(sparHeroStats(s), stage, sparRand(s.seed, stage));
+  const duel = new SparDuel(sparHeroStats(s), stage, sparRand((s.seed + Math.imul(attempt++, 7919)) >>> 0, stage));
   const rounds = duel.rounds;
   let sec = 1, kills = 0, champion = false;
   const next = () => { kills++; sec += SPAR_CLIPS['enemy-death']!.dur + .9; return duel.advance().stageCleared; };
@@ -227,6 +231,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
   const stats = { pulls: 0, events: 0, wins: 0, sparSec: 0, wallDays: 0, seen: new Set<string>(), lastFightSec: 0, forges: 0, forgeSilver: 0, mpJade: 0, seasonJade: 0, seasonTables: 0 };
   const mp = { season: { key: 'S0', points: 0, best: 0 }, jadeEarnedTotal: 0 } as unknown as OnlinePlayer;
   const rows: unknown[] = [];
+  const lives: number[] = [];
   const onlineSec = prof.minutes * 60 / prof.sessions;
   const gapSec = (86400 - prof.minutes * 60) / prof.sessions;
   settle(meta, s);
@@ -276,6 +281,8 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       studyPages(meta, s);
       forgeAll(s, stats);
       mergeTables(s);
+      // REFINE=1：有淬鐵就淬鍊手上兵器（預設唔計，保持同舊報告可比）
+      if (process.env.REFINE === '1') for (let g = 0; g < 30 && s.character.equipment.weapon && refineWeapon(s, s.character.equipment.weapon).ok; g++);
       forgeAll(s, stats);
       if (sess === 0) for (let i = 0; i < 3; i++) performPracticeAction(s, 'train_martial');
       // 事件：上線時間四成，受疲勞限制
@@ -297,11 +304,12 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
         for (let k = 0; k < r.kills; k++) settleSparTraining(s, used);
         if (!r.won) { hitWall = true; break; }
         const c = s.character;
-        c.money += sparStageReward(stage).silver;
+        c.money += sparStageRewardFor(s, stage).silver;
         addCultivationXp(s, sparStageClearXp(s, stage));
         if (stage % 10 === 0 && Number(c.flags.spar_jade_stage ?? 0) < stage) { c.flags.spar_jade_stage = stage; addJadePending(s, JADE_PER_SPAR_SCENE); }
         c.flags.spar_stage = stage + 1;
         awardSparStageForgeTable(s, stage);
+        awardSparBossIron(s, stage);
       }
       tickCultivation(s, onlineSec);
       while (canAttemptBreakthrough(s)) { attemptCultivationBreakthrough(s); markLevel(); }
@@ -311,6 +319,13 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       settle(meta, s);
     }
     spendJadeAndPages(meta, s, stats);
+    // REBIRTH=1：打完 260 關即轉世，天賦平均分
+    if (process.env.REBIRTH === '1' && canRebirth(s)) {
+      const born = lives.at(-1) ?? 0;
+      rebirth(s, { genGu: 1, wuXing: 1, fuYuan: 1, meiLi: 1, danShi: 1 });
+      syncForgedRegistry(s); recomputeCapBonuses(s.character); settle(meta, s); learnAndEquip(meta, s);
+      lives.push(day); console.error(prof.id, `第 ${lives.length} 世用咗 ${day - born} 日`);
+    }
     if (hitWall) stats.wallDays++;
     if (process.env.DUMP_PATH && (process.env.DUMP_DAY ?? '').split(',').includes(String(day))) (await import('node:fs')).writeFileSync(`${process.env.DUMP_PATH}-${prof.id}-${day}.json`, JSON.stringify(s));
     const c = s.character, ext = martialSlots(c).filter(Boolean) as string[];
