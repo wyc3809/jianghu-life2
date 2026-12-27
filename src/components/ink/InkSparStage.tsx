@@ -782,7 +782,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         }}>
         {waitingBoss.id === "hanqi" ? "接下試刀" : "挑戰首領"}
       </button>}
-      {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-still={reduceMotion || undefined}>
+      {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-ape={snap?.foe?.id === "qd_snow_ape" || undefined} data-still={reduceMotion || undefined}>
         <p className="ink-spar-caption">{snap && (snap.stage > SPAR_SCENE_SPAN || snap.stage === SNOW_APE_STAGE) ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
         {snap && <div className="ink-spar-info-right">
           <div className="ink-spar-hud">

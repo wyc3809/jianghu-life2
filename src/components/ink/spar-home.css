@@ -206,3 +206,15 @@ body .ink-spar-stage .ink-spar-challenge {
   .ink-spar-stage .ink-spar-info .ink-spar-caption { font-size: 18px; }
   .ink-spar-info .ink-spar-hud > .ink-spar-hud-stage { padding-inline: 6px; }
 }
+@media (max-height: 700px) {
+  .ink-spar-stage .ink-spar-info[data-ape] { gap: 2px 5px; }
+  .ink-spar-info[data-ape] .ink-spar-info-right { display: contents; }
+  .ink-spar-info[data-ape] .ink-spar-hud { justify-self:end; }
+  .ink-spar-info[data-ape] .ink-spar-enemy-info {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:6px;
+  }
+  .ink-spar-info[data-ape] .ink-spar-bar.ink-spar-bar--foe { width:100%; }
+}
