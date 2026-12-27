@@ -674,7 +674,7 @@ html body :is(.ink-art-trait-list, .ink-art-counter) > li {
   display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 8px; align-items: baseline;
   margin: 0; padding: 7px 0; border: 0; border-bottom: 1px solid rgba(70, 52, 34, .18); background: none; font-size: 14px; line-height: 1.5;
 }
-html body .ink-art-counter > li { grid-template-columns: 2em minmax(0, 1fr); }
+html body .ink-art-counter > li { grid-template-columns: 2em 32px minmax(0, 1fr); align-items: center; }
 html body .ink-art-trait-list b { color: var(--ui-ink); }
 html body .ink-art-trait-list > li[data-ultimate] b { color: #a33a32; }
 html body .ink-art-trait-list em { font-style: normal; font-weight: 700; color: #a33a32; margin-inline-end: 6px; }
@@ -683,10 +683,23 @@ html body .ink-art-counter b.is-lose { color: #4a5a55; }
 html body .ink-art-counter small { display: block; font-size: 12px; color: var(--ink-mid); }
 html body .ink-art-weapon { margin: 8px 0 0; font-size: 14px; }
 html body .ink-art-gist { display: block; flex-basis: 100%; font-size: 12px; line-height: 1.35; font-weight: 400; color: var(--ink-mid); }
-html body .ink-codex-school-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html body .ink-spar-enemy-name .ink-spar-enemy-school { margin-inline-start: 5px; color: #6a4a1c; }
 /* 清單：名同品階印一行，用途／特色放第二行，唔好逼到名都睇唔到 */
 html body .ink-art-name { display: grid; grid-template-columns: minmax(0, max-content) auto 1fr; column-gap: 6px; row-gap: 2px; padding: 5px 0; }
 html body .ink-art-name > .ink-art-gist { grid-column: 1 / -1; }
-html body .ink-codex-school-grid strong { font-size: 16px; white-space: nowrap; }
-@media (max-width: 370px) { html body .ink-codex-school-grid strong { font-size: 14px; letter-spacing: 0; } }
+
+/* 三派徽章、橫幅（2026-12-27）：左邊留白放徽章同字，右邊係畫 */
+html body .ink-school-emblem { display: block; flex: none; object-fit: contain; }
+html body .ink-codex-school-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+html body .ink-codex-school-grid > button {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-content: center; justify-items: start;
+  min-height: 112px; padding: 10px 40% 10px 12px; text-align: left; text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0;
+  background: no-repeat right center/cover; outline: 1px solid rgba(70,52,34,.18); outline-offset: -1px;
+}
+html body .ink-codex-school-grid > button[aria-pressed='true'] { background: no-repeat right center/cover; outline: 2px solid #a33a32; outline-offset: -2px; }
+html body .ink-codex-school-grid .ink-school-emblem { grid-row: 1 / span 3; align-self: center; }
+html body .ink-codex-school-grid strong { font-size: 18px; white-space: nowrap; }
+html body .ink-codex-school-grid small { white-space: nowrap; color: #4a3c2e; }
+html body .ink-codex-page .ink-codex-volume > .ink-codex-school-picker { justify-content: flex-start; gap: 8px; }
+html body .ink-codex-sheet .ink-school-tabs.has-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body .ink-codex-sheet .ink-school-tabs strong { white-space: nowrap; font-size: 17px; }
