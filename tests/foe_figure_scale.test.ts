@@ -17,7 +17,7 @@ function setup() {
 const enemy=(def=ENEMY_POOL[0]!,scaleMul=1)=>({def,scaleMul,boss:scaleMul>1,tier:'minion',state:'hold',bob:0,hitT:9,lungeT:null,x:260,accent:null,rig:{offsetAt:()=>0}});
 
 describe('敵我同一人物身高',()=>{
-  it('test_foe_scale_25款原圖留白不同_真正繪圖仍同主角身高及接地',()=>{
+  it('test_foe_scale_26款原圖留白不同_真正繪圖仍同主角身高及接地',()=>{
     const a=setup(),draw=vi.spyOn(strips,'drawWarpedSprite').mockImplementation(()=>{});
     try {
       for(const def of ENEMY_POOL){
@@ -28,7 +28,7 @@ describe('敵我同一人物身高',()=>{
         expect(m.bodyHeight*def.part.h/m.sourceHeight*sprite.k).toBeCloseTo(390*.23*.65*204/218,8);
         expect((sprite.dy+m.footY*def.part.h/m.sourceHeight)*sprite.k).toBeCloseTo(0,8);
       }
-      expect(ENEMY_POOL).toHaveLength(25);
+      expect(ENEMY_POOL).toHaveLength(26);
     }finally{draw.mockRestore();}
   });
   it('test_foe_scale_短演武台轉全屏_身高固定但原有企位倍率保留',()=>{

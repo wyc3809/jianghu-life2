@@ -4,10 +4,12 @@
  */
 import { isLearnSkillDeltaLine, LEARN_SKILL_MARKER } from '@core/life/playerText';
 import type { ResultLine } from '../components/ink/InkBattleBookends';
+import { inkArtUrl } from './inkAssets';
 import { parseDelta } from './resultFormat';
 import { deltaIconKey, inkIconUrl } from './inkIcons';
 
 function iconFor(label: string): string | undefined {
+  if (label === '淬鐵') return inkArtUrl('icons/quench-iron-48.webp');
   const key = deltaIconKey(label);
   return key ? inkIconUrl(key, 24) : undefined;
 }
