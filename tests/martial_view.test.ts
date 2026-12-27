@@ -27,9 +27,9 @@ describe('武學配搭唯讀資料', () => {
   it('test_martial_view_舊卷紀錄_沿用核心相容規則', () => {
     const c=createNewLife({seed:42}).character,meta=emptyAncestry();
     c.skills=['art_river_fist'];delete c.volumes;
-    meta.manuals={art_silk_hand:{stars:0,copies:0}};
+    meta.manuals={art_thunder_blade:{stars:0,copies:0}};
     expect(martialArtView(c,meta,'art_river_fist')!.usable).toBe(1);
-    const stored=martialArtView(c,meta,'art_silk_hand')!;
+    const stored=martialArtView(c,meta,'art_thunder_blade')!;
     expect(stored.learned).toBe(false);expect(stored.usable).toBe(0);expect(stored.collected).toBe(7);
   });
   it('test_martial_view_只列真持有同類_標示別格已裝備而不寫回', () => {
@@ -37,10 +37,10 @@ describe('武學配搭唯讀資料', () => {
     const internal=Object.values(SKILL_DEFS).find(d=>d.kind==='internal')!.id;
     const qinggong=Object.values(SKILL_DEFS).find(d=>d.kind==='qinggong')!.id;
     c.skills=['art_river_fist',internal,qinggong];c.equippedArts=['art_river_fist',null,null,null,null];c.supportArts={internal,qinggong};
-    meta.manuals={art_silk_hand:{stars:0,copies:0,vols:[7]}};
+    meta.manuals={art_thunder_blade:{stars:0,copies:0,vols:[7]}};
     const before=structuredClone({c,meta});
     const external=martialCandidates(c,meta,1);
-    expect(external.map(v=>v.id).sort()).toEqual(['art_river_fist','art_silk_hand']);
+    expect(external.map(v=>v.id).sort()).toEqual(['art_river_fist','art_thunder_blade']);
     expect(external.find(v=>v.id==='art_river_fist')!.blocked).toBe(true);
     expect(martialCandidates(c,meta,INTERNAL_ART_SLOT).map(v=>v.id)).toEqual([internal]);
     expect(martialCandidates(c,meta,QINGGONG_ART_SLOT).map(v=>v.id)).toEqual([qinggong]);

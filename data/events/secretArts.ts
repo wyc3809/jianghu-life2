@@ -17,7 +17,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'art_stone_palm', name: '裂石殘掌' },
+              { type: 'learnSkill', skillId: 'art_river_fist', name: '長河拳' },
               { type: 'martial', amount: 12 },
               { type: 'maxQi', amount: 20 },
               { type: 'narrate', text: '你借火光對着岩壁練掌。第三式把掌根往下一沉，原本硌痛的手腕便轉得過去了。' },
@@ -58,7 +58,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'qg_broken_bridge', name: '斷橋步' },
+              { type: 'learnSkill', skillId: 'qg_wall_cat', name: '壁虎遊牆' },
               { type: 'martial', amount: 10 },
               { type: 'maxHealth', amount: 15 },
               { type: 'narrate', text: '他叫你腳掌斜着落，別正踩橋脊。你來回走了兩趟，第三趟過去，衣袖連欄杆都沒碰到。' },
@@ -100,7 +100,7 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'grantGear', gearId: 'divine-xuan-sword' },
-              { type: 'learnSkill', skillId: 'art_tomb_sword', name: '無銘劍意' },
+              { type: 'learnSkill', skillId: 'art_rain_sword', name: '聽雨劍意' },
               { type: 'martial', amount: 15 },
               { type: 'narrate', text: '你從槽裡拔劍，照着近處的三道刻痕起手。試到最後一劍，刃尖正落在原來的痕上。' },
             ],
@@ -141,7 +141,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'art_lake_breath', name: '寒湖吐納' },
+              { type: 'learnSkill', skillId: 'art_void_breath', name: '空冥吐納' },
               { type: 'maxQi', amount: 35 },
               { type: 'qi', amount: 40 },
               { type: 'narrate', text: '你坐在岸上，等水面鼓起便吸氣。跟了幾次，腹底的寒氣能循着同一條路回來。' },
@@ -183,7 +183,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'art_silk_hand', name: '柔絲手' },
+              { type: 'learnSkill', skillId: 'art_river_fist', name: '長河拳' },
               { type: 'martial', amount: 8 },
               { type: 'narrate', text: '你在燈下展開帛書，用茶碗壓住卷角。照最後一圖托起碗底，才明白手指如何卸力。' },
             ],
@@ -223,7 +223,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'art_nine_shadow', name: '九影迷踪步' },
+              { type: 'learnSkill', skillId: 'art_cold_palm', name: '寒霜掌' },
               { type: 'martial', amount: 11 },
               { type: 'narrate', text: '你把影子每回落腳的位置記下，等人走了才出去試。前半套果然能連得上。' },
             ],
@@ -474,7 +474,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'qg_lotus_steps', name: '踏蓮步' },
+              { type: 'learnSkill', skillId: 'qg_snow_track', name: '踏雪無痕' },
               { type: 'martial', amount: 5 },
               {
                 type: 'narrate',

@@ -33,7 +33,7 @@ export function simulateOnlineBattle(a: LifeCharacter, b: LifeCharacter, seed: n
       if (actor.hp <= 0 || other.hp <= 0) break;
       const action = resolveMartialTurn(actor, other, states[i]!.character, round, rng);
       for (const hit of action.hits) hits.push({ side: i === 0 ? 'player' : 'foe', moveName: hit.moveName,
-        skillId: hit.skillId, vol: hit.vol, damage: hit.damage,
+        skillId: hit.skillId, vol: hit.vol, damage: hit.damage, ...(hit.school ? { school: hit.school } : {}),
         playerHp: first.hp, foeHp: second.hp,
       });
       // 每招落點保留自己及對手當時氣血，唔把整回合最終值重複填入。

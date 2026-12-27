@@ -11,18 +11,19 @@
  * 全部係改 AncestryMeta（帳戶層、跨世）嘅純函數；抽卡用自己嘅種子 RNG，唔郁人生模擬 RNG。
  */
 import type { AncestryMeta } from '@interfaces/ancestry';
-import { getSkillDef, SKILL_DEFS } from '@data/skills/catalog';
+import { getSkillDef } from '@data/skills/catalog';
 import { VOLUME_COUNT, hasVolumes } from '@data/skills/volumes';
 import { addCollectionVolume } from './volumes';
 import { economyDay } from './accountEconomy';
 import { createRng } from '@core/random';
 import { activeSchoolGachaPool, schoolGachaPools, schoolPoolForArt } from './schoolGachaPools';
+import { ART_ROSTER, type RosterGrade } from '@data/redesign/artRoster';
 import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
 import {
   GACHA_COST_PER_PULL,
   GACHA_ART_RATE,
   GACHA_PAGES_PER_PULL,
-  GACHA_PREMIUM_RATE,
+  GACHA_RARE_RATE,
   GACHA_WISH_PITY,
   GACHA_WISH_RATE,
   PAGES_PER_DUPLICATE,
@@ -35,19 +36,17 @@ import {
 export type BannerId = 'jianghu' | 'zhenben';
 
 export const BANNERS: Record<BannerId, { name: string; blurb: string; paidOnly: boolean; paidFirst?: boolean }> = {
-  jianghu: { name: '江湖秘笈', blurb: '江湖武學／書頁', paidOnly: false },
-  zhenben: { name: '珍本奇功', blurb: '可出19門珍本奇功／書頁', paidOnly: false, paidFirst: true },
+  jianghu: { name: '江湖秘笈', blurb: '銀、金武學／書頁', paidOnly: false },
+  zhenben: { name: '珍本奇功', blurb: '玉、鑽武學／書頁', paidOnly: false, paidFirst: true },
 };
 
-/** 免費池：所有唔係珍本嘅武學（約 80%） */
-export const FREE_POOL: string[] = Object.values(SKILL_DEFS)
-  .filter((d) => !d.premium)
-  .map((d) => d.id);
-/** 珍本奇功（約 20%）：只限付費抽卡或在線奇遇 */
-export const PREMIUM_POOL: string[] = Object.values(SKILL_DEFS)
-  .filter((d) => d.premium)
-  .map((d) => d.id);
+const ofGrades = (...grades: RosterGrade[]) => Object.keys(ART_ROSTER).filter((id) => grades.includes(ART_ROSTER[id]!.grade));
+/** 江湖秘笈：銀、金（書頁兌換亦只限呢批） */
+export const FREE_POOL: string[] = ofGrades('silver', 'gold');
+/** 珍本奇功：玉、鑽 */
+export const PREMIUM_POOL: string[] = ofGrades('jade', 'diamond');
 
+/** 鑽品（卷軸演出用珍本款） */
 export function isPremiumArt(id: string): boolean {
   return Boolean(getSkillDef(id)?.premium);
 }
@@ -55,8 +54,7 @@ export function isPremiumArt(id: string): boolean {
 /** 傳入帳戶時只列本冊心願；冇帳戶嘅舊呼叫保留全池合法性查詢。 */
 export function wishPool(banner: BannerId, meta?: AncestryMeta): string[] {
   if (meta) {
-    const pool = activeSchoolGachaPool(meta, banner);
-    return banner === 'zhenben' ? pool.premium : pool.free;
+    return activeSchoolGachaPool(meta, banner).arts;
   }
   return banner === 'zhenben' ? PREMIUM_POOL : FREE_POOL;
 }
@@ -94,7 +92,7 @@ export function selectSchoolGachaPool(meta: AncestryMeta, banner: BannerId, pool
   m.gacha.selection ??= {};
   m.gacha.selection[banner] = pool.id;
   const b = bannerState(meta, banner);
-  if (b.wish && !(banner === 'zhenben' ? pool.premium : pool.free).includes(b.wish)) delete b.wish;
+  if (b.wish && !pool.arts.includes(b.wish)) delete b.wish;
   return true;
 }
 
@@ -178,10 +176,10 @@ export function pull(meta: AncestryMeta, banner: BannerId, n: number): PullResul
     }
     if (wish && (guaranteedWish || rng.chance(GACHA_WISH_RATE))) {
       id = wish;
-    } else if (banner === 'zhenben' && rng.chance(GACHA_PREMIUM_RATE)) {
-      id = rng.pick(pool.premium);
+    } else if (rng.chance(GACHA_RARE_RATE[banner])) {
+      id = rng.pick(pool.rare);
     } else {
-      id = rng.pick(pool.free);
+      id = rng.pick(pool.common);
     }
     const isWish = Boolean(wish) && id === wish;
     // 提前抽中心願：保底歸零；未中：累積

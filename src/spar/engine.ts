@@ -1,3 +1,4 @@
+import type { ArtProc } from '@core/life/sparDuel';
 import { giantHeight, paintGiant, type GiantBoss } from './giantBoss';
 import { EnemyFrameBank, fitSprite, pickEnemyFrame } from './enemyFrames';
 import { drawAllies } from './allies';
@@ -298,6 +299,12 @@ function evalPose(bone: string, idleT: number, deltaClip: SparClip | null, delta
 }
 
 interface Particle { x: number; y: number; vx: number; vy: number; r: number; age: number; dur: number; rgb?: string }
+/** 武學特色觸發嘅單字同墨色（水墨色系） */
+const ART_PROC_MARK: Record<ArtProc, { glyph: string; rgb: string }> = {
+  opener: { glyph: '先', rgb: '63,95,138' }, execute: { glyph: '乘', rgb: '163,58,50' }, bleedBonus: { glyph: '血', rgb: '122,31,26' },
+  counter: { glyph: '反', rgb: '74,90,85' }, chase: { glyph: '追', rgb: '63,95,138' }, detonate: { glyph: '爆', rgb: '142,44,40' },
+};
+
 type FloaterKind = 'xp' | 'dmg' | 'crit' | 'heal' | 'hurt' | 'trait';
 interface Floater { x: number; y: number; text: string; gain: number; age: number; dur: number; kind?: FloaterKind; rgb?: string }
 interface CoinFx { x: number; y: number; vx: number; vy: number; rot: number; vr: number; age: number; dur: number; groundY: number }
@@ -328,6 +335,8 @@ interface EnemyInst {
   tier: FoeTierLite; // 小兵／精英（金邊）／首領（朱砂邊）
   traitRgb: string | null; // 特性色（光環、觸發字）；小兵冇
   accent: string | null; // 衣帶點綴色
+  edgeShown?: 'win' | 'lose'; // 剋／忌已彈過
+  procShown?: Set<ArtProc>; // 每個對手每種特色只彈一次（追擊、引爆、反擊每次都彈）
   enragedShown: boolean; // 狂怒字已彈過（只彈一次）
   hitT: number; // 受擊後退計時（大＝冇受擊）
   marks?: InkMark[];
@@ -395,6 +404,10 @@ export interface SparCombatHooks {
   /** 主角劍鋒到肉 */
   heroStrike(beatCount?: number): {
     dmg: number; crit: boolean; heal: number; killed: boolean; fx?: CombatTraitFx[]; reflect?: number; venom?: number; heroBleed?: boolean; foeCue?: CombatFoeCue;
+    /** 三派相剋：剋中／被剋 */
+    school?: 'win' | 'lose';
+    /** 武學特色觸發（先聲、乘勝、見血、反擊、追擊、引爆） */
+    procs?: readonly ArtProc[];
     /** 只用於把已結算嘅戰報傷害逐拍顯示。 */
     onBeat?: (damage: number, last: boolean) => void;
   };
@@ -1246,6 +1259,31 @@ export class SparStage {
     }
   }
 
+  /** 武學特色觸發：對手身側彈一個字，令特色睇得見 */
+  private showArtProcs(procs: readonly ArtProc[] | undefined, e: EnemyInst) {
+    if (!procs?.length) return;
+    const g = this.geom();
+    let row = 0;
+    for (const p of procs) {
+      const repeat = p === 'chase' || p === 'detonate' || p === 'counter';
+      if (!repeat && e.procShown?.has(p)) continue;
+      (e.procShown ??= new Set()).add(p);
+      const { glyph, rgb } = ART_PROC_MARK[p];
+      this.floaters.push({ x: e.x + 44, y: g.groundY - this.enemyVisualHeight(e) * (0.72 - row * 0.24), text: glyph, gain: 0, age: 0, dur: 1.05, kind: 'trait', rgb });
+      row += 1;
+      if (!this.quiet && (p === 'detonate' || p === 'chase')) this.hitStop = Math.max(this.hitStop, 0.06);
+    }
+  }
+
+  /** 三派相剋：對手頭頂彈「剋」或「忌」 */
+  private showSchoolEdge(edge: 'win' | 'lose' | undefined, e: EnemyInst) {
+    // 同一個對手、同一種剋制只彈一次，免得七卷連招洗版
+    if (!edge || e.edgeShown === edge) return;
+    e.edgeShown = edge;
+    const g = this.geom();
+    this.floaters.push({ x: e.x + 40, y: g.groundY - this.enemyVisualHeight(e) * 1.42, text: edge === 'win' ? '剋' : '忌', gain: 0, age: 0, dur: 1.2, kind: 'trait', rgb: edge === 'win' ? '163,58,50' : '74,90,85' });
+  }
+
   /**
    * 敵人特性觸發演出（第 20 項）：特性色圓印＋單字、特性色墨點；
    * 卸（鐵布衫）／噬（噬血）／蓄（蓄力）／連（分影）／怒（狂怒）喺敵人頭頂，震（反震）喺主角身上。
@@ -1417,6 +1455,8 @@ export class SparStage {
       const r = this.combat.heroStrike(shares.length);
       this.artResult = r;
       this.artDamage = splitDamage(r.dmg, shares);
+      this.showSchoolEdge(r.school, target);
+        this.showArtProcs(r.procs, target);
       this.identityImpact(this.martialId, r.dmg, r.crit, r.killed);
       if (r.dmg > 0) for (const pending of this.pendingContactFx) this.artFx.spawn(pending.fx, this.artAnchors(), this.quiet);
       this.pendingContactFx = [];
@@ -1638,6 +1678,8 @@ export class SparStage {
       if (target && target.state !== 'dead') {
         const r = this.combat.heroStrike();
         this.poseResult = r;
+        this.showSchoolEdge(r.school, target);
+        this.showArtProcs(r.procs, target);
         this.identityImpact(this.martialId, r.dmg, r.crit, r.killed);
         const guard = r.fx?.some(f => f.kind === 'guard') ?? false;
         this.applyBossHitCue(target, r);
@@ -2777,6 +2819,11 @@ export class SparStage {
       ctx.font = `800 ${Math.round(r * 1.25)}px ${this.uiFontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      // 墨印形狀唔規則，字邊加同色描邊先睇得清
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(3, r * 0.3);
+      ctx.strokeStyle = `rgb(${f.rgb ?? CINNABAR})`;
+      ctx.strokeText(f.text, f.x, y + r * 0.06);
       ctx.fillStyle = '#fbf7ee';
       ctx.fillText(f.text, f.x, y + r * 0.06);
       ctx.restore();

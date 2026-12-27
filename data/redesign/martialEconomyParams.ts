@@ -23,9 +23,7 @@ export const SAME_RANK_MATCH_WEIGHT = 4;
 /** 演武完整特效的護體基準，供破防／削防實際參與；候選配平值。 */
 export const SPAR_FOE_DEFENSE = { minion: 4, elite: 12, boss: 20 } as const;
 /** 少數頂級內功回內用百分比；其餘沿用各門固定回內數值。候選配平值。 */
-export const INTERNAL_PERCENT_REGEN: Readonly<Record<string, number>> = {
-  pr_void_breath: 0.04,
-};
+export const INTERNAL_PERCENT_REGEN: Readonly<Record<string, number>> = {};
 /** 舊帳戶已領成就／家族里程碑可證明的最低境界，首次遷移不補發。 */
 export const LEGACY_TIER_RECEIPTS: Readonly<Record<string, number>> = {
   ach_tier_small_cycle: 3, ach_tier_rendu: 6, ach_tier_xiantian: 9,

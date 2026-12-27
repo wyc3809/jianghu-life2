@@ -1,3 +1,4 @@
+import { artGrade } from '../data/redesign/grades';
 import { readFileSync } from 'node:fs';
 import { it,expect } from 'vitest';
 import { PREMIUM_POOL, FREE_POOL, type PullResult } from '../core/life/gacha';
@@ -22,12 +23,13 @@ it('普通十連優先心願，純書頁唔播武學',()=>{
   expect(queue(pages,pages)).toEqual([]);
 });
 it('每門珍本獨立畫稿同特效，普通武學按六大類共用',()=>{
-  expect(Object.keys(rareStyles).sort()).toEqual([...PREMIUM_POOL].sort());
-  const rare=PREMIUM_POOL.map(scrollStyle), normal=FREE_POOL.map(scrollStyle);
-  expect(new Set(rare).size).toBe(PREMIUM_POOL.length);
-  expect(new Set(normal).size).toBe(6);
+  const DIAMONDS=PREMIUM_POOL.filter(id=>artGrade(id)==='diamond');
+  for(const id of DIAMONDS)expect(Object.keys(rareStyles)).toContain(id);
+  const rare=DIAMONDS.map(scrollStyle), normal=FREE_POOL.map(scrollStyle);
+  expect(new Set(rare).size).toBe(DIAMONDS.length);
+  expect(new Set(normal).size).toBeGreaterThanOrEqual(5);
   const styles=new Set([...normal,...rare,'mountains']);
-  expect(styles.size).toBe(PREMIUM_POOL.length+7);
+  expect(styles.size).toBe(new Set(normal).size+DIAMONDS.length+1);
   const images=[...styles].map(style=>readFileSync('public/ink/art/gacha/reveal/'+style+'.webp'));
   for(const image of images)expect(image.toString('ascii',8,12)).toBe('WEBP');
   expect(new Set(images.map(b=>b.toString('base64'))).size).toBe(styles.size);

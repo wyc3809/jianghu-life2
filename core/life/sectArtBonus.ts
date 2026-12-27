@@ -3,7 +3,8 @@
  * 只讀角色資料，所有戰鬥（演武台、事件交手、逐回合、門派會武）共用。
  */
 import type { LifeCharacter } from '@interfaces/lifeEngine';
-import { getSkillDef } from '@data/skills/catalog';
+import { listSectArts } from '@data/content/packs';
+import { canonicalSkillId, getSkillDef } from '@data/skills/catalog';
 import {
   SECT_ART_BONUS_BASE, SECT_ART_BONUS_PER_RANK, SECT_SECRET_MIN_MULT, SECT_SECRET_TARGET_POWER,
 } from '@data/redesign/sectParams';
@@ -13,7 +14,7 @@ export const secretFlag = (skillId: string) => `sect_secret_${skillId}`;
 
 /** 呢門武學係咪本人所屬門派嘅 */
 export function isOwnSectArt(c: LifeCharacter, skillId: string): boolean {
-  return Boolean(c.sectId) && getSkillDef(skillId)?.sectId === c.sectId;
+  return Boolean(c.sectId) && listSectArts(c.sectId!).some((a) => a.skillId === canonicalSkillId(skillId));
 }
 
 /** 秘傳倍數（未成秘傳＝1） */

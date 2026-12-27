@@ -7,11 +7,11 @@ export function createOnlineFixture(now: number): OnlineWorld {
   const make = (id: OnlineAccountId): OnlinePlayer => {
     const state = createNewLife({ seed: 42, name: id === 'river' ? '沈雲舟' : '謝清霜', skipCoach: true });
     const c = state.character;
-    c.skills = ['art_river_fist', 'art_rain_sword', 'art_stone_palm', 'art_iron_body', 'qg_broken_bridge'];
+    c.skills = ['art_river_fist', 'art_rain_sword', 'art_thunder_blade', 'sl_iron_shirt', 'qg_wall_cat'];
     c.equippedArts = ['art_river_fist', 'art_rain_sword', null, null, null];
-    c.supportArts = { internal: 'art_iron_body', qinggong: 'qg_broken_bridge' };
-    c.mainArts = { external: 'art_river_fist', internal: 'art_iron_body', qinggong: 'qg_broken_bridge' };
-    c.volumes = { art_river_fist: [1, 6], art_rain_sword: [1, 2], art_stone_palm: [1, 3] };
+    c.supportArts = { internal: 'sl_iron_shirt', qinggong: 'qg_wall_cat' };
+    c.mainArts = { external: 'art_river_fist', internal: 'sl_iron_shirt', qinggong: 'qg_wall_cat' };
+    c.volumes = { art_river_fist: [1, 6], art_rain_sword: [1, 2], art_thunder_blade: [1, 3] };
     c.skillRanks = Object.fromEntries(c.skills.map(skill => [skill, id === 'river' ? 5 : 2]));
     c.martial = id === 'river' ? 180 : 20;
     c.maxHealth = id === 'river' ? 520 : 300; c.health = c.maxHealth;

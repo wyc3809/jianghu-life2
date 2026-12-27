@@ -434,26 +434,17 @@ export function applyPracticeOutcome(
       c.actionPoints = clamp(c.actionPoints - 5, 0, 100);
       if (rng.chance(0.22)) {
         const arts = [
-          { id: 'art_nine_shadow', name: '九影迷踪步' },
-          { id: 'art_cold_palm', name: '寒霜掌' },
-          { id: 'art_iron_body', name: '鐵布衫' },
-          { id: 'art_moon_sword', name: '弄月劍法' },
-          { id: 'art_void_breath', name: '空冥吐納' },
-          { id: 'art_wind_chase', name: '追風腿' },
-          { id: 'art_tiger_breath', name: '虎嘯內勁' },
-          { id: 'art_spring_well', name: '涌泉訣' },
-          { id: 'qg_snow_track', name: '踏雪無痕' },
-          { id: 'qg_swallow_turn', name: '燕子三轉' },
-          { id: 'qg_feiyan', name: '飛燕功' },
-          { id: 'qg_reed_drift', name: '蘆花身法' },
-          { id: 'qg_lotus_steps', name: '踏蓮步' },
+          { id: 'art_river_fist', name: '長河拳' },
+          { id: 'art_thunder_blade', name: '驚雷刀' },
           { id: 'art_spear_cloud', name: '穿雲槍' },
-          { id: 'art_staff_iron', name: '鐵杖訣' },
-          { id: 'art_whip_silk', name: '柔絲鞭法' },
+          { id: 'qg_swallow_turn', name: '燕子三轉' },
+          { id: 'sl_luohan_fist', name: '羅漢拳' },
+          { id: 'art_cold_palm', name: '寒霜掌' },
+          { id: 'qg_wall_cat', name: '壁虎遊牆' },
+          { id: 'art_rain_sword', name: '聽雨劍意' },
           { id: 'art_bow_star', name: '逐星箭意' },
-          { id: 'art_sand_palm', name: '流沙掌' },
-          { id: 'art_mirror_breath', name: '澄心鏡息' },
-          { id: 'art_heavy_halberd', name: '開山戟意' },
+          { id: 'art_void_breath', name: '空冥吐納' },
+          { id: 'qg_snow_track', name: '踏雪無痕' },
         ];
         const art = rng.pick(arts);
         const masterNames = ['白眉叟', '青衫客', '赤練娘', '啞僕高人', '雲遊道人'];
@@ -500,9 +491,9 @@ export function applyPracticeOutcome(
         ]),
       );
       logs.push(`氣血－${cost}（今生共飲 ${count} 回）`);
-      if (count >= 20 && !c.skills.includes('art_drunken_fist')) {
-        const learned = applyLearnMartialArt(state, 'art_drunken_fist');
-        logs.push('醉裡拳腳自成章法，你悟出一路「醉八仙拳」！');
+      if (count >= 20 && !c.skills.includes('sl_luohan_fist')) {
+        const learned = applyLearnMartialArt(state, 'sl_luohan_fist');
+        logs.push('醉裡拳腳自成章法，你悟出一路「羅漢拳」！');
         logs.push(learned.story);
         if (learned.delta) logs.push(learned.delta);
         logs.push(...learned.achievements);

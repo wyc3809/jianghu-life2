@@ -4,13 +4,13 @@
  *
  * 對應規則：
  * - 裝備：凡品、良品→銀；稀有→金；史詩→玉；神話、神器→鑽。
- * - 武學（按來源）：江湖殘篇、門派記名／外門→銀；內門→金；真傳以上→玉；珍本奇功→鑽。
+ * - 武學：逐門寫喺 data/redesign/artRoster.ts（三派三十六門）。
  * - 稱號（一至五星）：一、二星→銀；三星→金；四星→玉；五星→鑽。
  * - 時裝：免費時裝、記名／外門服→銀；內門、真傳服→金；執事、護法、長老服→玉；掌門服、華山四絕→鑽。
  */
 import type { GearRarity } from '@data/equipment/catalog';
-import { getSkillDef } from '@data/skills/catalog';
-import { SECT_CONTENT } from '@data/content/packs';
+import { canonicalSkillId } from '@data/skills/catalog';
+import { ART_ROSTER } from './artRoster';
 
 export const GRADES = ['silver', 'gold', 'jade', 'diamond'] as const;
 export type Grade = (typeof GRADES)[number];
@@ -33,17 +33,8 @@ export function gearGrade(rarity: GearRarity): Grade {
   return GEAR_GRADE[rarity];
 }
 
-/** 門派武學：武學 → 最低傳授地位 */
-const SECT_ART_STANDING: ReadonlyMap<string, number> = new Map(
-  SECT_CONTENT.flatMap((sect) => sect.arts.map((a) => [a.skillId, a.standing] as const)),
-);
-
 export function artGrade(id: string): Grade {
-  if (getSkillDef(id)?.premium) return 'diamond';
-  const standing = SECT_ART_STANDING.get(id);
-  if (standing === undefined || standing <= 1) return 'silver';
-  if (standing === 2) return 'gold';
-  return 'jade';
+  return ART_ROSTER[canonicalSkillId(id)]?.grade ?? 'silver';
 }
 
 export function titleGrade(tier: number): Grade {

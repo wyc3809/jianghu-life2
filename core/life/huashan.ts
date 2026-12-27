@@ -59,7 +59,7 @@ const GHOST_TEMPLATES: {
   },
   {
     name: '峨眉俗家弟子',
-    skills: ['基礎吐納', 'art_stone_palm'],
+    skills: ['基礎吐納', 'art_river_fist'],
     ranks: [0, 1],
     martialDelta: -2,
     gear: ['iron-blade', 'plain-robe'],
@@ -68,7 +68,7 @@ const GHOST_TEMPLATES: {
   },
   {
     name: '青城劍客',
-    skills: ['基礎吐納', 'art_tomb_sword'],
+    skills: ['基礎吐納', 'art_rain_sword'],
     ranks: [1, 0],
     martialDelta: 0,
     gear: ['inkrain-sword', 'pine-armor'],
@@ -77,7 +77,7 @@ const GHOST_TEMPLATES: {
   },
   {
     name: '神拳門好手',
-    skills: ['基礎吐納', 'art_river_fist', 'art_stone_palm'],
+    skills: ['基礎吐納', 'art_river_fist', 'art_thunder_blade'],
     ranks: [1, 1, 0],
     martialDelta: 3,
     gear: ['hundredfold-blade', 'pine-armor'],
@@ -86,7 +86,7 @@ const GHOST_TEMPLATES: {
   },
   {
     name: '崆峒俗家',
-    skills: ['基礎吐納', 'art_bridge_step'],
+    skills: ['基礎吐納', 'art_bow_star'],
     ranks: [1, 1],
     martialDelta: 5,
     gear: ['iron-blade', 'pine-armor'],
@@ -95,7 +95,7 @@ const GHOST_TEMPLATES: {
   },
   {
     name: '江南快刀',
-    skills: ['基礎吐納', 'art_stone_palm'],
+    skills: ['基礎吐納', 'art_river_fist'],
     ranks: [1, 2],
     martialDelta: 8,
     gear: ['hundredfold-blade', 'pine-armor'],
@@ -104,7 +104,7 @@ const GHOST_TEMPLATES: {
   },
   {
     name: '華山棄徒',
-    skills: ['基礎吐納', 'art_tomb_sword'],
+    skills: ['基礎吐納', 'art_rain_sword'],
     ranks: [2, 1],
     martialDelta: 11,
     gear: ['inkrain-sword', 'pine-armor'],

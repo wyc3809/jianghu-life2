@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { artGrade, costumeGrade, gearGrade, titleGrade, GRADES } from '../data/redesign/grades';
+import { artGrade, costumeGrade, gearGrade, titleGrade, gradeRank, GRADES } from '../data/redesign/grades';
 import { SECT_CONTENT } from '../data/content/packs';
-import { PREMIUM_POOL, FREE_POOL } from '../core/life/gacha';
+import { PREMIUM_POOL } from '../core/life/gacha';
 import { rarityLabel } from '../data/equipment/catalog';
 
 describe('四級品階 銀<金<玉<鑽', () => {
@@ -11,12 +11,13 @@ describe('四級品階 銀<金<玉<鑽', () => {
     expect(rarityLabel.rare).toBe('金品');
   });
   it('test_grades_武學按來源', () => {
-    for (const id of PREMIUM_POOL) expect(artGrade(id)).toBe('diamond');
-    for (const sect of SECT_CONTENT) for (const a of sect.arts) {
-      const g = artGrade(a.skillId);
-      if (FREE_POOL.includes(a.skillId) && !PREMIUM_POOL.includes(a.skillId)) {
-        expect(g).toBe(a.standing <= 1 ? 'silver' : a.standing === 2 ? 'gold' : 'jade');
-      }
+    for (const id of PREMIUM_POOL) expect(['jade', 'diamond']).toContain(artGrade(id));
+    // 門派四門由淺入深：銀起手，掌門前教到玉
+    for (const sect of SECT_CONTENT) {
+      const ranks = sect.arts.map((a) => gradeRank(artGrade(a.skillId)));
+      expect(ranks[0], sect.id).toBe(0);
+      expect(ranks.at(-1), sect.id).toBe(2);
+      expect(new Set(sect.arts.map((a) => a.skillId)).size).toBe(4);
     }
     expect(artGrade('art_silk_hand')).toBe('silver');
   });

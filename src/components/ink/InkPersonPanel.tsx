@@ -18,6 +18,7 @@ import { InkMartialVolumes } from './InkMartialDetails';
 import { codexCoverUrl } from '../../fx/highlight/codexAppearance';
 import { equippedMartialArts, INTERNAL_ART_SLOT, QINGGONG_ART_SLOT } from '@core/life/martialLoadout';
 import { useAncestryStore } from '../../store/ancestryStore';
+import { InkArtTraits } from './InkArtTraits';
 import { SCHOOLS, schoolOfGear, primarySchoolOfSkill, type SchoolId } from '@data/redesign/schools';
 import { InkSkillSchools } from './InkSchoolTabs';
 import { InkPersonSchoolTabs as InkSchoolTabs } from './InkPersonSchoolTabs';
@@ -39,7 +40,7 @@ import { gearTotals, sumGearCombatBonuses, previewEquipDelta, combatPowerScore }
 import { MOVE_STANCE_LABEL, resolveMoveStance } from '@core/life/moveStance';
 import { skillDisplay } from '@core/life/flavor';
 import { rankName, skillAdvanceHint, skillAdvancePercent } from '@core/life/martialRanks';
-import { formatSkillEffects, getSkillDef, skillKindLabel } from '@data/skills/catalog';
+import { getSkillDef, skillKindLabel } from '@data/skills/catalog';
 import { playerEvasionPercent } from '@core/life/jianghuHints';
 import { listWeaponMasteries } from '@core/life/weaponMastery';
 import { careerLabel, getCareer } from '@core/life/careers';
@@ -433,7 +434,7 @@ export function InkPersonPanel({
                     ) : null}
                     <InkMartialVolumes character={c} collection={collection} id={id}/>
                     <p className="ink-note">藏本 {manuals?.[id]?.stars ?? 0} 階{(manuals?.[id]?.stars ?? 0) > 0 ? ` · 效果＋${Math.round((manuals?.[id]?.stars ?? 0) * MANUAL_STAR_BONUS * 100)}%` : ''}</p>
-                    <p className="ink-skill-fx">原始效果：{formatSkillEffects(id) || '尚無詳載'}</p>
+                    <InkArtTraits id={id} character={c} />
                     <div className="ink-skill-school-row">
                       <span className="ink-main-slot-tags">
                         <InkSkillSchools id={id} related />

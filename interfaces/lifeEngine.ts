@@ -409,6 +409,8 @@ export interface CombatReplayHit {
   /** 蛇盤當次實際疊層，5 代表毒發。 */
   venom?: number;
   heroBleed?: boolean;
+  /** 三派相剋：今招剋中／被剋 */
+  school?: 'win' | 'lose';
 }
 
 export interface CombatReplay {
@@ -429,6 +431,8 @@ export interface CombatReplay {
   foeTrait?: CombatTraitId;
   /** 敵人名號 */
   foeTitle?: string;
+  /** 對手流派（三派相剋） */
+  foeSchool?: 'xueren' | 'jingang' | 'qingling';
   /** 玩家主修外功（顯示七卷用） */
   artId?: string;
   /** 玩家已得嘅卷 */
@@ -590,6 +594,21 @@ export interface CombatGearSpecial {
   power?: number;
 }
 
+/** 內功／輕功嘅場上特色總和（core/life/artPassives.ts） */
+export interface ArtPassives {
+  attackPct?: number;
+  lifesteal?: number;
+  lowHpAttack?: number;
+  hpRegen?: number;
+  startWard?: number;
+  controlResist?: number;
+  rally?: number;
+  opener?: number;
+  dodgeQi?: number;
+  counter?: number;
+  phantom?: number;
+}
+
 export interface CombatFighterState {
   appearance?: CharacterAppearance;
   name: string;
@@ -628,6 +647,18 @@ export interface CombatFighterState {
   usedGearRevive?: boolean;
   /** 內功運轉模式 id（龜息／虎嘯／鶴翔／蛇盤），null／缺省＝未運轉 */
   internalMode?: string | null;
+  /** 本派（三派相剋：對手出招以呢個計剋制） */
+  school?: 'xueren' | 'jingang' | 'qingling';
+  /** 內功輕功場上特色 */
+  arts?: ArtPassives;
+  /** 護體氣勁：先替氣血擋傷 */
+  ward?: number;
+  /** 下一次出手傷害減幾成（卸勁） */
+  weakened?: number;
+  /** 仲可以必閃幾多擊 */
+  phantomLeft?: number;
+  /** 本場已翻身 */
+  rallied?: boolean;
   /** 蛇盤模式疊毒層數 */
   venomStacks?: number;
   /** 武學等值（等級壓制用；玩家＝角色武學，敵人＝按難度換算） */

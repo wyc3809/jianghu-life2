@@ -10,7 +10,8 @@ import {
   rankName,
   rollAdvanceNeed,
 } from './martialRanks';
-import { formatSkillLine, getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
+import { isRetiredArt } from '@data/redesign/artRoster';
+import { canonicalSkillId, formatSkillLine, getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
 import { learnSkillDeltaChip, LEARN_SKILL_MARKER, RANK_UP_MARKER } from './playerText';
 import { syncAchievements } from './achievements';
 import { gainJianghuPrestige } from './jianghuPrestige';
@@ -289,6 +290,8 @@ export function applyLearnMartialArt(
   displayName?: string,
 ): LearnSkillResult {
   const c = state.character;
+  // 收起嘅武學：改傳對應嘅保留武學，名亦跟住改
+  if (isRetiredArt(skillId)) { skillId = canonicalSkillId(skillId); displayName = undefined; }
   const rng = getRng();
   c.skillRanks = ensureSkillRanks(c.skillRanks);
   const isNew = !c.skills.includes(skillId);

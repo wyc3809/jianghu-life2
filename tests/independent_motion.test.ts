@@ -12,7 +12,7 @@ const clips=json('design/art/independent-animation/compiled-clips.json');
 const motions=json('design/art/independent-animation/rig/animations.json');
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 describe('全部武學的所選造型獨立動作',()=>{
- it('test_independent_motion_103門真目錄_有不同肢體軌跡而非換色粒子或改速',()=>{
+ it('test_independent_motion_三十六門真目錄_有不同肢體軌跡而非換色粒子或改速',()=>{
   const hashes=new Set<string>();
   for(const d of Object.values(SKILL_DEFS)){
    const c=clips[d.id];expect(c, d.id).toBeDefined();expect(c.kind).toBe(d.kind);
@@ -22,7 +22,7 @@ describe('全部武學的所選造型獨立動作',()=>{
    expect(c.contacts).toEqual(old?old.events.filter(x=>x.kind==='hit').map(x=>x.t):d.kind==='external'?[.36]:[]);
    for(const t of c.contacts)expect(c.sampleTimes).toContain(t);
   }
-  expect(hashes.size).toBe(103);
+  expect(hashes.size).toBe(36);
  });
  it('test_independent_motion_真武學身份及原時計_不將他門通用拳當命中',()=>{
   for(const d of Object.values(SKILL_DEFS)){

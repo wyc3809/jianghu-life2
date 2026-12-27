@@ -61,16 +61,16 @@ describe('雅藝系統：琴棋書畫佛道邪學', () => {
     for (let i = 0; i < ART_MASTERY_THRESHOLD - 1; i++) {
       applyPracticeOutcome(state, 'study_art', { artId: 'darkArts' });
     }
-    expect(state.character.skills).not.toContain('art_heretic_scripture');
+    expect(state.character.skills).not.toContain('art_thunder_blade');
 
     const logs = applyPracticeOutcome(state, 'study_art', { artId: 'darkArts' });
-    expect(state.character.skills).toContain('art_heretic_scripture');
-    expect(logs.some((l) => l.includes('天魔邪功'))).toBe(true);
+    expect(state.character.skills).toContain('art_thunder_blade');
+    expect(logs.some((l) => l.includes('驚雷刀'))).toBe(true);
 
     const countAfter = state.character.skills.length;
     applyPracticeOutcome(state, 'study_art', { artId: 'darkArts' });
     expect(state.character.skills.length).toBe(countAfter);
-    expect(state.character.skills.filter((id) => id === 'art_heretic_scripture')).toHaveLength(1);
+    expect(state.character.skills.filter((id) => id === 'art_thunder_blade')).toHaveLength(1);
   });
 
   it('unlocks the matching mastery title once threshold is reached', () => {

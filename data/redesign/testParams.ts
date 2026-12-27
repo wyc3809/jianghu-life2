@@ -85,8 +85,8 @@ export const GACHA_ART_RATE = 0.2;
 export const GACHA_PAGES_PER_PULL = 5;
 /** 命中武功後直接揀心願嘅條件機率（未到保底前）——測試參數 */
 export const GACHA_WISH_RATE = 0.025;
-/** 「珍本奇功」池：命中武功、未直接揀心願時出珍本嘅條件機率，其餘出免費池武學。 */
-export const GACHA_PREMIUM_RATE = 0.06;
+/** 抽中武學時（非心願）出高一級嘅機會：江湖＝金（餘下銀）、珍本＝鑽（餘下玉） */
+export const GACHA_RARE_RATE = { jianghu: 0.3, zhenben: 0.06 } as const;
 
 /** 重複秘笈：升階上限——玩家揀最多 3 次 */
 export const MANUAL_MAX_STARS = 5;
@@ -150,9 +150,6 @@ export const SPAR_OPENING_ATK_FACTORS = [0.5, 0.68, 0.84] as const;
 /** 綜合戰力顯示權重；首版測試參數，唔會反過來改戰鬥結果。 */
 export const COMBAT_RATING_WEIGHTS = { attack: 4, hpDivisor: 5, qiDivisor: 10, lifesteal: 2 } as const;
 
-/** 第28項A：小冊容量（試作可調）；尾冊補同派配套，唔令任何舊武學消失。 */
-export const SCHOOL_GACHA_POOL_MIN = 6;
-export const SCHOOL_GACHA_POOL_MAX = 8;
 
 /** 玩家確認：最多五門外功，流派自由配搭；內功及身法各一門獨立計算。 */
 export const MARTIAL_LOADOUT_LIMIT = 5;

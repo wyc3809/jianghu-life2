@@ -33,8 +33,8 @@ describe('第44項書頁及卷次',()=>{
   });
   it('test_exchange_內功整門及珍本拒絕_沿用兩池限制',()=>{
     const m=emptyAncestry();m.pages=600;
-    expect(exchangePages(m,'art_iron_body')).toBe(true);
-    expect(exchangePages(m,'art_iron_body')).toBe(false);
+    expect(exchangePages(m,'art_void_breath')).toBe(true);
+    expect(exchangePages(m,'art_void_breath')).toBe(false);
     expect(exchangePages(m,'pr_blood_lotus',1)).toBe(false);expect(m.pages).toBe(400);
   });
   it('test_volumes_新明確卷次不送卷一_舊無卷紀錄仍保留卷一',()=>{
@@ -74,27 +74,27 @@ describe('第44項書頁及卷次',()=>{
 });
 
 describe('整門連招與對戰配搭',()=>{
-  it('test_turn_一三七卷_固定起手41內且不額外普攻',()=>{
+  it('test_turn_一三七卷_固定起手38內且不額外普攻',()=>{
     const c=life().character;
-    for(const n of [1,3,7]){c.volumes={art_river_fist:Array.from({length:n},(_,i)=>i+1)};const p=martialTurnPlan(c,200,1,200);expect(p.cost).toBe(41);expect(p.moves).toHaveLength(n);expect(p.moves.every(m=>m.move.qiCost===0)).toBe(true);}
+    for(const n of [1,3,7]){c.volumes={art_river_fist:Array.from({length:n},(_,i)=>i+1)};const p=martialTurnPlan(c,200,1,200);expect(p.cost).toBe(38);expect(p.moves).toHaveLength(n);expect(p.moves.every(m=>m.move.qiCost===0)).toBe(true);}
   });
   it('test_turn_當前不足換下一門_全部不足只調息30%',()=>{
-    const s=life(),c=s.character;c.skills.push('art_silk_hand');c.equippedArts=['art_river_fist','art_silk_hand',null,null,null];
-    expect(martialTurnPlan(c,35,1,200).moves[0].skillId).toBe('art_silk_hand');
+    const s=life(),c=s.character;c.skills.push('sl_luohan_fist');c.equippedArts=['art_river_fist','sl_luohan_fist',null,null,null];
+    expect(martialTurnPlan(c,37,1,200).moves[0].skillId).toBe('sl_luohan_fist');
     const a=buildPlayerFighter(s),b=buildPlayerFighter(s);a.qi=0;a.maxQi=200;a.qiRegen=0;a.qiRegenPercent=0;
     const action=resolveMartialTurn(a,b,c,1,createRng(42));expect(action.hits.map(h=>h.moveName)).toEqual(['調息']);expect(a.qi).toBeCloseTo(62);expect(action.hits[0].damage).toBe(0);
   });
-  it('test_turn_每回合自然1%_內功固定及頂級百分比各自生效',()=>{
-    const s=life(),a=buildPlayerFighter(s);expect(internalQiRegen(s.character).flat).toBe(4);
-    s.character.skills.push('pr_void_breath');s.character.supportArts={internal:'pr_void_breath',qinggong:null};
-    expect(internalQiRegen(s.character)).toEqual({flat:0,percent:.04});expect(a.qi).toBe(a.maxQi);
+  it('test_turn_每回合自然1%_內功固定回內生效',()=>{
+    const s=life(),a=buildPlayerFighter(s);expect(internalQiRegen(s.character).flat).toBe(5);
+    s.character.skills.push('th_qimen_array');s.character.supportArts={internal:'th_qimen_array',qinggong:null};
+    expect(internalQiRegen(s.character)).toEqual({flat:8,percent:0});expect(a.qi).toBe(a.maxQi);
   });
   it('test_presets_獨立武學裝備及共享收藏_舊檔兩套保持原配搭',()=>{
-    const s=life(),before=normalPreset(s.character);s.character.skills.push('art_silk_hand');s.character.gear.push('iron-blade');
-    expect(setPresetMartialSlot(s,0,'art_silk_hand','duel')).toBe(true);expect(setDuelGear(s.character,'iron-blade')).toBe(true);
-    expect(normalPreset(s.character)).toEqual(before);expect(characterForPreset(s.character,'duel').equippedArts![0]).toBe('art_silk_hand');
+    const s=life(),before=normalPreset(s.character);s.character.skills.push('sl_luohan_fist');s.character.gear.push('iron-blade');
+    expect(setPresetMartialSlot(s,0,'sl_luohan_fist','duel')).toBe(true);expect(setDuelGear(s.character,'iron-blade')).toBe(true);
+    expect(normalPreset(s.character)).toEqual(before);expect(characterForPreset(s.character,'duel').equippedArts![0]).toBe('sl_luohan_fist');
     const snapshot=structuredClone(characterForPreset(s.character,'duel'));
-    setPresetMartialSlot(s,0,null,'duel');expect(snapshot.equippedArts![0]).toBe('art_silk_hand');expect(s.character.gear).toContain('iron-blade');
+    setPresetMartialSlot(s,0,null,'duel');expect(snapshot.equippedArts![0]).toBe('sl_luohan_fist');expect(s.character.gear).toContain('iron-blade');
   });
   it('test_control_首領抗性30%_每段獨立且最多停一回合',()=>{
     const s=life(),a=buildPlayerFighter(s),b=buildPlayerFighter(s),rng=createRng(1);const probabilities:number[]=[];
@@ -105,9 +105,9 @@ describe('整門連招與對戰配搭',()=>{
     resolveMartialTurn(b,a,s.character,1,rng);expect(b.stunProtected).toBe(false);
   });
   it('test_training_每敵每門只計一次且不推進事件RNG',()=>{
-    const s=life(),c=s.character;c.skills.push('qg_broken_bridge');c.supportArts={internal:'基礎吐納',qinggong:'qg_broken_bridge'};
+    const s=life(),c=s.character;c.skills.push('qg_wall_cat');c.supportArts={internal:'基礎吐納',qinggong:'qg_wall_cat'};
     initRng(912);const before=getRng().getState(),progress=c.skillProgress.art_river_fist;
-    settleSparTraining(s,['art_river_fist','art_river_fist']);expect(c.skillProgress.art_river_fist).toBe(progress+1);expect(c.skillProgress.qg_broken_bridge).toBe(1);expect(getRng().getState()).toBe(before);
+    settleSparTraining(s,['art_river_fist','art_river_fist']);expect(c.skillProgress.art_river_fist).toBe(progress+1);expect(c.skillProgress.qg_wall_cat).toBe(1);expect(getRng().getState()).toBe(before);
   });
 });
 
@@ -215,7 +215,7 @@ describe('新卷存檔與實際戰鬥特效回歸',()=>{
   });
   it('test_save_雙配搭與明確卷七往返_不上送卷一且上限不重疊',async()=>{
     const {lifeGameStateSchema}=await import('@interfaces/lifeEngine');const {migrateLifeState}=await import('@core/life/gameState');
-    const s=life();s.character.skills.push('art_iron_body');setPresetMartialSlot(s,5,'art_iron_body','duel');
+    const s=life();s.character.skills.push('sl_iron_shirt');setPresetMartialSlot(s,5,'sl_iron_shirt','duel');
     s.character.volumes={art_river_fist:[7]};const caps={hp:s.character.maxHealth,qi:s.character.maxQi};
     const restored=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
     const again=migrateLifeState(structuredClone(restored));expect(normalPreset(again.character)).toEqual(normalPreset(s.character));
@@ -234,7 +234,7 @@ it('test_caps_論劍與多人對戰快照_內功及裝備上限只加一次',asy
  const {snapshotContestantFromLife}=await import('@core/life/huashan');const {buildContestantFighter}=await import('@core/life/duelSim');
  const {GEAR_CATALOG}=await import('@data/equipment/catalog');
  const s=life(),c=s.character,gear=Object.values(GEAR_CATALOG).find(d=>(d.maxHpBonus??0)>0)!;
- c.skills.push('art_iron_body');c.gear.push(gear.id);setPresetMartialSlot(s,5,'art_iron_body','duel');setDuelGear(c,gear.id);
+ c.skills.push('sl_iron_shirt');c.gear.push(gear.id);setPresetMartialSlot(s,5,'sl_iron_shirt','duel');setDuelGear(c,gear.id);
  const expected=buildPlayerFighter({...s,character:characterForPreset(c,'duel')}),contest=buildContestantFighter(snapshotContestantFromLife(s));
  expect(contest.maxHp).toBe(expected.maxHp);expect(contest.maxQi).toBe(expected.maxQi);
 });

@@ -11,7 +11,49 @@ import {
 import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
 import { NATURAL_QI_REGEN_RATIO } from '@data/redesign/martialEconomyParams';
 
+import { schoolDamageMult, schoolEdge } from './schoolCounter';
+import { EXECUTE_HP_RATIO, RALLY_HP_RATIO, WARD_CAP_RATIO } from '@data/redesign/schoolCounterParams';
+
 export type CombatFighter = CombatFighterState;
+
+/** 出招方流派：招式自帶；敵人普通招用敵人本派；主角普通攻擊唔計流派 */
+export function strikeSchool(attacker: CombatFighter, move: CombatMoveDef) {
+  return move.school ?? (attacker.isPlayer ? undefined : attacker.school);
+}
+
+/** 每擊前結算嘅特色倍率：越戰越勇、乘勝、先聲、見血、震嶽、疊勢。演武台同所有交手共用。 */
+export function artStrikeMult(
+  move: Pick<CombatMoveDef, 'lowHpPower' | 'executePower' | 'openerPower' | 'bleedBonus' | 'wardPower' | 'ramp'>,
+  arts: CombatFighter['arts'],
+  s: { selfHp: number; foeHp: number; bleeding: boolean; warded: boolean; hitIndex: number },
+): number {
+  let bonus = ((move.lowHpPower ?? 0) + (arts?.lowHpAttack ?? 0)) * (1 - clamp(s.selfHp, 0, 1));
+  if (s.foeHp >= 1) bonus += (move.openerPower ?? 0) + (arts?.opener ?? 0);
+  if (s.foeHp <= EXECUTE_HP_RATIO) bonus += move.executePower ?? 0;
+  if (s.bleeding) bonus += move.bleedBonus ?? 0;
+  if (s.warded) bonus += move.wardPower ?? 0;
+  return (1 + bonus) * (1 + (move.ramp ?? 0) * s.hitIndex);
+}
+
+/** 加護體，封頂 WARD_CAP_RATIO（開場護體可以更高，唔會被扣返） */
+export function gainWard(ward: number, maxHp: number, ratio: number): number {
+  return Math.max(ward, Math.min(maxHp * WARD_CAP_RATIO, ward + maxHp * ratio));
+}
+
+/** 翻身：每場一次，跌穿三成即回復 */
+export function tryRally(f: CombatFighter): string[] {
+  if (f.rallied || !f.arts?.rally || f.hp <= 0 || f.hp / Math.max(1, f.maxHp) > RALLY_HP_RATIO) return [];
+  f.rallied = true;
+  const heal = Math.round(f.maxHp * f.arts.rally);
+  f.hp = clamp(f.hp + heal, 0, f.maxHp);
+  return [`${f.name}血氣翻湧，一口氣又提了上來，氣血回復 ${heal}。`];
+}
+
+/** 閃過一招：借勢回內、下一擊加重 */
+function onDodge(f: CombatFighter): void {
+  if (f.arts?.dodgeQi) f.qi = clamp(f.qi + f.maxQi * f.arts.dodgeQi, 0, f.maxQi);
+  if (f.arts?.counter) f.chargeBonus = Math.max(f.chargeBonus, f.arts.counter);
+}
 
 type FoeCueState = Pick<CombatFighter, 'stun' | 'defenseMod' | 'bleedTurns' | 'bleedDamage'>;
 export function foeCueState({ stun, defenseMod, bleedTurns, bleedDamage }: CombatFighter): FoeCueState {
@@ -52,6 +94,7 @@ export function tickStatus(f: CombatFighter): string[] {
 
 export function tickRegen(f: CombatFighter): void {
   f.qi = clamp(f.qi + turnQiRegen(f), 0, f.maxQi);
+  if (f.arts?.hpRegen && f.hp > 0) f.hp = clamp(f.hp + Math.round(f.maxHp * f.arts.hpRegen), 0, f.maxHp);
 }
 
 /** 保留小數累積，低內力上限亦不會因取整而失去自然回內。 */
@@ -97,7 +140,10 @@ export function resolveOneHit(
     0.12,
     0.95,
   );
-  if (!rng.chance(hitChance)) {
+  const phantom = (defender.phantomLeft ?? 0) > 0;
+  if (phantom) defender.phantomLeft! -= 1;
+  if (phantom || !rng.chance(hitChance)) {
+    onDodge(defender);
     const qing =
       defender.isPlayer && (defender.evasion ?? 0) >= 0.05 ? '，借輕功錯開半寸' : '';
     lines.push(
@@ -117,9 +163,18 @@ export function resolveOneHit(
   const levelBonus = Math.min(0.3, Math.floor(martialDiff / 10) * 0.03);
   // 亂數波動：傷害 × (0.9 ~ 1.1)，取代舊有嘅加減幾點浮動
   const jitter = 0.9 + rng.nextFloat() * 0.2;
-  const raw = attacker.attack * move.power * powerMult * (1 + levelBonus) * jitter;
+  const special = artStrikeMult(move, attacker.arts, {
+    selfHp: attacker.hp / Math.max(1, attacker.maxHp), foeHp: defender.hp / Math.max(1, defender.maxHp),
+    bleeding: defender.bleedTurns > 0, warded: (attacker.ward ?? 0) > 0, hitIndex,
+  }) * schoolDamageMult(strikeSchool(attacker, move), defender.school) * (1 - (attacker.weakened ?? 0));
+  const raw = attacker.attack * move.power * powerMult * (1 + levelBonus) * jitter * special;
   const mitigated = Math.max(3, Math.round(raw * (1 - defenseMitigation)));
-  defender.hp = clamp(defender.hp - mitigated, 0, defender.maxHp);
+  const absorbed = Math.min(defender.ward ?? 0, mitigated);
+  if (absorbed > 0) {
+    defender.ward = defender.ward! - absorbed;
+    lines.push(`${defender.name}護體氣勁擋下 ${Math.round(absorbed)}。`);
+  }
+  defender.hp = clamp(defender.hp - Math.round(mitigated - absorbed), 0, defender.maxHp);
   const hitLabel = mitigated >= 22 ? '重創' : '命中';
   lines.push(
     totalHits > 1
@@ -127,7 +182,7 @@ export function resolveOneHit(
       : `${attacker.name}一式「${move.name}」——${hitLabel}。${defender.name}氣血 −${mitigated}。`,
   );
 
-  const stealRate = (move.lifesteal ?? 0) + (attacker.gearLifesteal ?? 0);
+  const stealRate = (move.lifesteal ?? 0) + (attacker.gearLifesteal ?? 0) + (attacker.arts?.lifesteal ?? 0);
   if (stealRate > 0) {
     // 吸血按自己攻擊換算（2026-12-24），同演武台一致
     const steal = lifestealHeal(attacker.maxHp, stealRate, mitigated, attacker.attack);
@@ -141,6 +196,7 @@ export function resolveOneHit(
     lines.push(`${defender.name}硬功反震，${attacker.name}受到 ${back} 點反震。`);
   }
 
+  lines.push(...tryRally(defender));
   return lines;
 }
 
@@ -179,8 +235,8 @@ export function applyOnHitEffects(
   const lines: string[] = [];
   if (!anyHit) return lines;
 
-  if (move.healSelf && (move.power ?? 0) > 0) {
-    const heal = Math.round(move.healSelf * (0.9 + powerMult * 0.1));
+  if ((move.healSelf || move.healRatio) && (move.power ?? 0) > 0) {
+    const heal = Math.round(Math.max((move.healSelf ?? 0) * (0.9 + powerMult * 0.1), attacker.maxHp * (move.healRatio ?? 0)));
     attacker.hp = clamp(attacker.hp + heal, 0, attacker.maxHp);
     lines.push(`${attacker.name}順勢調息，氣血回復 ${heal}。`);
   }
@@ -188,6 +244,20 @@ export function applyOnHitEffects(
     const gain = Math.round(move.qiSelf * (0.9 + powerMult * 0.1));
     attacker.qi = clamp(attacker.qi + gain, 0, attacker.maxQi);
     lines.push(`${attacker.name}借勢回息，內力回復 ${gain}。`);
+  }
+  if (move.ward) {
+    attacker.ward = gainWard(attacker.ward ?? 0, attacker.maxHp, move.ward);
+  }
+  if (move.weaken) {
+    defender.weakened = Math.max(defender.weakened ?? 0, move.weaken);
+    lines.push(`${defender.name}勁力被卸，出手發軟。`);
+  }
+  // 引爆喺新傷口之前：先結算對手身上未流盡嘅血
+  if (move.detonate && defender.bleedTurns > 0 && defender.bleedDamage > 0 && defender.hp > 0) {
+    const burst = Math.max(1, Math.round(defender.bleedDamage * defender.bleedTurns * move.detonate));
+    defender.hp = clamp(defender.hp - burst, 0, defender.maxHp);
+    defender.bleedDamage = 0; defender.bleedTurns = 0;
+    lines.push(`血蓮綻開，${defender.name}舊傷盡裂，氣血 −${burst}。`);
   }
   if (move.applyBlind) {
     defender.blind = Math.max(defender.blind, move.applyBlind);
@@ -204,7 +274,7 @@ export function applyOnHitEffects(
     lines.push(`${defender.name}架勢散亂，防禦暫降。`);
   }
   if (move.bleedChance && rng.chance(move.bleedChance)) {
-    const dmg = Math.round((move.bleedDamage ?? 5) * powerMult);
+    const dmg = Math.round(Math.max((move.bleedDamage ?? 5) * powerMult, attacker.attack * (move.bleedRatio ?? 0)));
     const turns = move.bleedTurns ?? 2;
     defender.bleedDamage = Math.max(defender.bleedDamage, dmg);
     defender.bleedTurns = Math.max(defender.bleedTurns, turns);
@@ -262,14 +332,21 @@ export function resolveStrike(
   const hits = Math.max(1, move.multiHit ?? 1);
   const mult = powerMult * charge * stanceMult;
   let anyHit = false;
+  const edge = schoolEdge(strikeSchool(attacker, move), defender.school);
+  if (edge) lines.push(edge === 'win' ? `${attacker.name}路數正剋對手，勁力倍添。` : `${attacker.name}路數受制，勁力難展。`);
+  let chased = false;
   for (let i = 0; i < hits; i++) {
-    const before = defender.hp;
-    lines.push(...resolveOneHit(attacker, defender, move, rng, i, hits, mult, extraHit));
-    if (defender.hp < before) anyHit = true;
-    if (defender.hp < before && move.stunChance && applyControl(defender, move.stunChance, rng)) lines.push(`${defender.name}穴道受制，動作一滯。`);
+    const before = defender.hp + (defender.ward ?? 0);
+    lines.push(...resolveOneHit(attacker, defender, move, rng, Math.min(i, hits - 1), hits, mult, extraHit));
+    const landed = defender.hp + (defender.ward ?? 0) < before || Boolean(defender.rallied && defender.hp > before);
+    if (landed) anyHit = true;
+    if (landed && move.stunChance && applyControl(defender, move.stunChance, rng)) lines.push(`${defender.name}穴道受制，動作一滯。`);
     if (defender.hp <= 0 || attacker.hp <= 0) break;
+    // 追擊：最後一段之後再追一擊
+    if (i === hits - 1 && !chased && move.chase && rng.chance(move.chase)) { chased = true; i -= 1; lines.push(`${attacker.name}餘勢未盡，再追一擊！`); }
   }
   lines.push(...applyOnHitEffects(attacker, defender, move, rng, anyHit, mult, false));
   attacker.blind = Math.max(0, attacker.blind * 0.35);
+  if (attacker.weakened) attacker.weakened = attacker.weakened < .02 ? 0 : attacker.weakened * 0.35;
   return lines;
 }

@@ -2,6 +2,7 @@
  * 祖蔭傳承（design/gdd/ancestral-merit.md）：一世完結結算祖蔭點，
  * 花喺天賦加點同家傳武學；開新一世時套用。純函數、唔用 RNG。
  */
+import { convertAncestryArts } from './artRetire';
 import type { LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
 import { wuxiaAttributeKeys, wuxiaAttributeLabels } from '@interfaces/lifeEngine';
 import { ancestryMetaSchema, type AncestryMeta } from '@interfaces/ancestry';
@@ -39,11 +40,13 @@ export function parseAncestry(raw: unknown): AncestryMeta {
     const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
     const r = ancestryMetaSchema.safeParse(obj);
     if (!r.success) return emptyAncestry();
-    return {
+    const meta = {
       ...emptyAncestry(),
       ...r.data,
       talents: { ...emptyAncestry().talents, ...r.data.talents },
     } as AncestryMeta;
+    convertAncestryArts(meta);
+    return meta;
   } catch {
     return emptyAncestry();
   }

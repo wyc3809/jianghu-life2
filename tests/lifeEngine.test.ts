@@ -151,16 +151,15 @@ describe('life event engine', () => {
     const { combatMoveRole, formatCombatMoveCompact, BASIC_STRIKE, listExternalMovesForSkills } =
       await import('../data/skills/catalog');
     expect(combatMoveRole(BASIC_STRIKE)).toBe('普');
-    const stone = listExternalMovesForSkills(['art_stone_palm']).find((m) => m.id === 'mv_stone_palm')!;
+    const stone = listExternalMovesForSkills(['hs_split_peak']).find((m) => m.pierce)!;
     expect(combatMoveRole(stone)).toBe('破');
-    expect(formatCombatMoveCompact(stone)).toMatch(/破/);
+    expect(formatCombatMoveCompact(stone)).toMatch(/穿防/);
     const many = listExternalMovesForSkills([
       'art_river_fist',
-      'art_stone_palm',
+      'art_spear_cloud',
       'art_rain_sword',
-      'art_moon_sword',
+      'art_bow_star',
       'art_thunder_blade',
-      'art_shadow_needle',
     ]);
     expect(many.filter((m) => !m.id.startsWith('sys_') && m.id !== 'basic_strike').length).toBeGreaterThan(4);
   });
@@ -279,12 +278,12 @@ describe('life event engine', () => {
     const { learnMartialArt } = await import('../core/life/flavor');
     initRng(2);
     const state = createNewLife(2);
-    learnMartialArt(state, 'art_moon_sword', '弄月劍法');
-    state.character.equippedArts = ['art_moon_sword'];
+    learnMartialArt(state, 'art_rain_sword', '聽雨劍意');
+    state.character.equippedArts = ['art_rain_sword'];
     state.character.equipment.weapon = 'old-sword'; // sword
     startCombat(state, { source: 'spar', title: '試', foeName: '木人', foePower: 'weak' });
-    const logs = playerCombatTurn(state, 'mv_moon_sword');
-    expect(logs.some((l) => /兵刃相契|弄月/.test(l))).toBe(true);
+    const logs = playerCombatTurn(state, 'mv_rain_sword');
+    expect(logs.some((l) => /兵刃相契|聽雨/.test(l))).toBe(true);
   });
 
   it('qinggong passives increase combat evasion', async () => {
@@ -302,16 +301,16 @@ describe('life event engine', () => {
     const { LEARN_SKILL_MARKER, learnSkillDeltaChip } = await import('../core/life/playerText');
     initRng(88);
     const state = createNewLife(88);
-    const learned = applyLearnMartialArt(state, 'art_moon_sword', '弄月劍法');
+    const learned = applyLearnMartialArt(state, 'art_moon_sword', '弄月劍法') /* 收起嘅武學改傳聽雨劍意 */;
     expect(learned.isNew).toBe(true);
     expect(learned.story).toContain(LEARN_SKILL_MARKER);
-    expect(learned.story).toContain('弄月劍法');
+    expect(learned.story).toContain('聽雨劍意');
     expect(learned.story).toContain('外功');
-    expect(learned.delta).toBe(learnSkillDeltaChip('art_moon_sword', '弄月劍法'));
-    expect(state.character.skills).toContain('art_moon_sword');
+    expect(learned.delta).toBe(learnSkillDeltaChip('art_rain_sword', '聽雨劍意'));
+    expect(state.character.skills).toContain('art_rain_sword');
     expect(Array.isArray(learned.achievements)).toBe(true);
 
-    const again = applyLearnMartialArt(state, 'art_moon_sword', '弄月劍法');
+    const again = applyLearnMartialArt(state, 'art_moon_sword', '弄月劍法') /* 收起嘅武學改傳聽雨劍意 */;
     expect(again.isNew).toBe(false);
     expect(again.delta).toBeNull();
     expect(again.story).toContain('溫習');
@@ -367,7 +366,7 @@ describe('life event engine', () => {
       playerCombatTurn(state, 'basic_strike');
       if (state.pendingCombat && state.pendingCombat.turn > 40) break;
     }
-    expect(state.character.skills).toContain('art_shadow_needle');
+    expect(state.character.skills).toContain('art_bow_star');
     expect(state.character.gear).toContain('sleeve-darts');
   });
 
@@ -455,7 +454,7 @@ describe('life event engine', () => {
       foePower: 'weak',
       rewardOnWin: { martial: 1 },
     });
-    expect(state.pendingCombat!.player.qiRegen).toBe(4);
+    expect(state.pendingCombat!.player.qiRegen).toBe(5);
     state.pendingCombat!.foe.hp = 500;
     state.pendingCombat!.foe.maxHp = 500;
     const before = state.pendingCombat!.player.qi;
@@ -691,8 +690,8 @@ describe('life event engine', () => {
 
   it('sand and mirror bosses are wired with rewards', async () => {
     const { getBossFightConfig, BOSS_ENCOUNTER_EVENTS } = await import('../data/events/bossEncounters');
-    expect(getBossFightConfig('boss_sand_scorpion')?.rewardOnWin.skillId).toBe('art_sand_palm');
-    expect(getBossFightConfig('boss_mirror_lake')?.rewardOnWin.skillName).toBe('澄心鏡息');
+    expect(getBossFightConfig('boss_sand_scorpion')?.rewardOnWin.skillId).toBe('art_cold_palm');
+    expect(getBossFightConfig('boss_mirror_lake')?.rewardOnWin.skillName).toBe('空冥吐納');
     expect(BOSS_ENCOUNTER_EVENTS.some((e) => e.id === 'rumor_sand')).toBe(true);
     expect(BOSS_ENCOUNTER_EVENTS.some((e) => e.id === 'boss_mirror_lake')).toBe(true);
   });
@@ -716,11 +715,11 @@ describe('life event engine', () => {
     const { effectiveMoveCooldown, BASIC_STRIKE } = await import('../data/skills/catalog');
     const river = moves.find((m) => m.id === 'mv_river_fist')!;
     expect(effectiveMoveCooldown(BASIC_STRIKE)).toBe(0);
-    // 長河崩拳（威1.5＋破防8%）按份量分屬 CD2
-    expect(effectiveMoveCooldown(river)).toBe(2);
+    // 長河崩拳（威1.75＋穿防18%）按份量分屬 CD3
+    expect(effectiveMoveCooldown(river)).toBe(3);
     expect(state.pendingCombat!.player.attack).toBeGreaterThan(0);
     playerCombatTurn(state, 'mv_river_fist');
-    expect(getMoveCooldownRemaining(state.pendingCombat!, 'mv_river_fist')).toBe(2);
+    expect(getMoveCooldownRemaining(state.pendingCombat!, 'mv_river_fist')).toBe(3);
     playerCombatTurn(state, 'mv_river_fist');
     expect(state.pendingCombat!.log.some((l) => l.includes('尚在調息'))).toBe(true);
   });
