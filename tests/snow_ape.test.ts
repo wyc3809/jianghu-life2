@@ -3,10 +3,10 @@ import { qdSnowApeScene, sparSceneFor, sparStageFoes } from '../core/life/sparDu
 import { SNOW_APE, SNOW_APE_READY, SNOW_APE_STAGE } from '../data/foes/qiandengSpar';
 
 describe('後山雪猿（第五關）', () => {
-  it('test_snow_ape_未到圖_第五關保持武館大師兄', () => {
-    if (SNOW_APE_READY) return;
+  it('test_snow_ape_第五關使用後山雪猿', () => {
+    expect(SNOW_APE_READY).toBe(true);
     const foes = sparStageFoes(SNOW_APE_STAGE);
-    expect(foes.at(-1)!.name).toBe('武館大師兄');
+    expect(foes.at(-1)!.name).toBe(SNOW_APE.name);
   });
 
   it('test_snow_ape_開啟後_首領係雪猿_竹林_蓄力', () => {

@@ -148,5 +148,11 @@
     "bodyHeight": 724,
     "footY": 788,
     "downBodyHeight": 786.66667
+  },
+  "qd_snow_ape": {
+    "sourceHeight": 1300,
+    "bodyHeight": 1153,
+    "footY": 1300,
+    "downBodyHeight": 788
   }
 }

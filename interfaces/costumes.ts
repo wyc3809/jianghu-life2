@@ -1,3 +1,5 @@
+import { getHuashanSeasonKey } from '../core/life/huashanSeason';
+import { SIJUE_KEYS, SIJUE_COSTUME_READY } from '../data/redesign/sijueParams';
 import { z } from 'zod';
 
 export const UNIFORM_SECT_KEYS=['qingyun','tiandao','emei','shaolin','wudang','tangmen','mojiao','huashan','taohua','wugen'] as const;
@@ -5,7 +7,8 @@ export const UNIFORM_STANDINGS=[0,1,2,3,4,5,6,7] as const;
 export type UniformCostumeId=`uniform-${typeof UNIFORM_SECT_KEYS[number]}-${typeof UNIFORM_STANDINGS[number]}`;
 export const UNIFORM_COSTUME_IDS=UNIFORM_SECT_KEYS.flatMap(sect=>UNIFORM_STANDINGS.map(rank=>`uniform-${sect}-${rank}` as UniformCostumeId)) as [UniformCostumeId,...UniformCostumeId[]];
 export const FASHION_COSTUME_IDS=['fashion-night','fashion-feast','fashion-snow','fashion-gold'] as const;
-export const COSTUME_IDS=[...UNIFORM_COSTUME_IDS,...FASHION_COSTUME_IDS] as const;
+export const SIJUE_COSTUME_IDS=SIJUE_KEYS.map(key=>`sijue-${key}` as const);
+export const COSTUME_IDS=[...UNIFORM_COSTUME_IDS,...FASHION_COSTUME_IDS,...SIJUE_COSTUME_IDS] as const;
 export type CostumeId=typeof COSTUME_IDS[number];
 export type FashionId=typeof FASHION_COSTUME_IDS[number];
 export const costumeIdSchema=z.enum(COSTUME_IDS);
@@ -31,6 +34,8 @@ export function isFashionId(value:unknown):value is FashionId{return typeof valu
 export function canWearCostume(identity:CostumeIdentity,id:unknown,now:number=Date.now()):boolean{
   if(isFashionId(id))return true;
   if(!isCostumeId(id))return false;
+  if(id.startsWith('sijue-')) return SIJUE_COSTUME_READY && identity.flags?.sijue_key===id.slice(6)
+    && identity.flags.sijue_week===getHuashanSeasonKey(new Date(now));
   const [,sect,rank]=id.split('-');
   const standing=effectiveSectStanding(identity,now);
   return identity.sectId===`sect_${sect}`&&typeof standing==='number'&&Number.isInteger(standing)&&standing>=0&&standing<=7&&Number(rank)<=standing;

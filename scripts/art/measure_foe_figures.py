@@ -21,4 +21,4 @@ for path in sorted((ROOT/'public/ink/spar/sil').glob('enemy-*.webp')):
 (ROOT/'src/spar/foeFigureMetrics.json').write_text(json.dumps(metrics,ensure_ascii=False,indent=2)+'\n')
 folder=ROOT/'design/art/foe-figure-scale';folder.mkdir(exist_ok=True)
 (folder/'sources.json').write_text(json.dumps(sources,indent=2)+'\n')
-print('25款敵人既有原圖已量度：',len(metrics))
+print('敵人原圖已量度：',len(metrics))

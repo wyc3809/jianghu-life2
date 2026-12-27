@@ -10,7 +10,7 @@ import { gearShine } from '../../ui/gearShine';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { InkResultCard } from './InkEventBattle';
 
-const IRON_ICON = 'art/forge/blank-ingot.webp';
+const IRON_ICON = 'icons/quench-iron-48.webp';
 
 /** 數字由舊值（初開由零）滾到新值；hold 時停喺舊值，放手先滾；升咗就成行朱砂一閃 */
 function RollValue({ text, hold }: { text: string; hold: boolean }) {
@@ -48,7 +48,7 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
   const refine = useLifeStore((s) => s.refineWeapon);
   const dismantle = useLifeStore((s) => s.dismantleWeapon);
   const [confirm, setConfirm] = useState(false);
-  const [result, setResult] = useState<{ title: string; seal: string; deltas: string[]; story: string } | null>(null);
+  const [result, setResult] = useState<{ title: string; seal: string; deltas: string[]; story: string; fx?: string } | null>(null);
   const gate = useRef(false);
   const hold = !!result;
   const shownStars = useRef(v.stars), [newStar, setNewStar] = useState(-1);
@@ -76,7 +76,7 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
       : r.after! < r.before!
         ? `火候一偏，${v.name}的刃紋裂開一道，淬鍊退了一層。`
         : `火候未到，${v.name}紋絲未動，所費的材料已化作爐灰。`;
-    setResult({ title: r.success ? `淬鍊成功 · ${r.after} 星` : '淬鍊未成', seal: '淬', deltas, story });
+    setResult({ title: r.success ? `淬鍊成功 · ${r.after} 星` : '淬鍊未成', seal: '淬', deltas, story, fx: r.success ? 'spark' : 'ash' });
   });
   const doDismantle = () => run(() => {
     if (!confirm) { setConfirm(true); return; }
@@ -101,7 +101,7 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
     </header>
     <ul className="ink-weapon-lines is-meta" ref={lines}>
       <li><span>［淬鍊］</span><span className="ink-weapon-stars" aria-label={`${v.stars} 星`}>
-        {Array.from({ length: v.maxStars }, (_, i) => <i key={i} className={`${i < stars ? 'is-on' : ''}${i === newStar ? ' is-new' : ''}`}>★</i>)}
+        {Array.from({ length: v.maxStars }, (_, i) => <i key={i} className={`${i < stars ? 'is-on' : ''}${i === newStar ? ' is-new' : ''}`}><img width="15" height="15" alt="" src={inkArtUrl(i<stars?'art/seals/refine-star-on.webp':'art/seals/refine-star-off.webp')} /></i>)}
       </span></li>
       {v.signature && <li><span>宜用</span><span>{v.signature.label}{v.signature.active ? '' : '（未配）'}</span></li>}
       <li className="is-score"><span>兵器評分</span><RollValue text={v.score.toLocaleString('zh-Hant')} hold={hold} /></li>
@@ -129,6 +129,9 @@ export function InkWeaponDetail({ state, def, busy }: { state: LifeGameState; de
         {v.dismantle.blocked ?? (confirm ? `確定拆解，得淬鐵 ${v.dismantle.iron}` : `拆解 · 得淬鐵 ${v.dismantle.iron}`)}
       </button>
     </div>
-    {result && <InkResultCard title={result.title} seal={result.seal} deltas={result.deltas} story={result.story} onClose={() => setResult(null)} />}
+    {result && <InkResultCard title={result.title} seal={result.seal} deltas={result.deltas} story={<>{result.fx && <span className="refine-weapon">
+        <img width="72" height="72" alt="" src={equipmentArtUrl(def)}/>
+        {!motionReduced() && <img className="refine-flash" alt="" src={inkArtUrl('art/forge/refine-'+result.fx+'-sheet.webp')} onLoad={e=>e.currentTarget.classList.add('ready')}/>}
+      </span>}{result.story}</>} onClose={() => setResult(null)} />}
   </article>;
 }

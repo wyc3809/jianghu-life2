@@ -505,6 +505,8 @@ export class SparStage {
 
   private weaponDef: WeaponSpriteDef | null = null;
 
+  private grove: HTMLImageElement | null = null;
+  setSnowGrove(image: HTMLImageElement | null) { this.grove = image; if (image) this.render(); }
   private bgImg: HTMLImageElement | null = null;
   /** 背景底層畫布（2026-11-29 演武效能）：背景只喺有變時先重畫，唔再每幀整幅重畫 */
   private bgCanvas: HTMLCanvasElement | null = null;
@@ -753,6 +755,7 @@ export class SparStage {
     const def = pool[idx % pool.length]!;
     this.prepareCollapse(def);
     this.enemyFrames.request(def.part.src);
+    if (def.snowApe) x = this.cssW * .64;
     return {
       x,
       state,
@@ -1881,7 +1884,7 @@ export class SparStage {
     const r = (v: number, q: number) => Math.round(v / q);
     const sig = this.art
       ? [
-        'art', this.presentation, this.season, this.previousSeason, r(this.seasonFade, 0.02), this.quiet,
+        'art', this.grove?.src, this.presentation, this.season, this.previousSeason, r(this.seasonFade, 0.02), this.quiet,
         this.quiet ? 0 : r(Math.sin(this.bgT * .15) * this.cssW * .055, 0.5), this.battleBackdrop?.src ?? '',
       ]
       : [
@@ -1917,7 +1920,7 @@ export class SparStage {
       // 畫面比例獨立適配，地面錨點固定；唔對前景做呼吸縮放。
       const drawSeason = (season: SparSeason, alpha: number) => {
         ctx.save(); ctx.globalAlpha = alpha;
-        const image = this.presentation === 'battle' && this.battleBackdrop ? this.battleBackdrop : this.art!.seasons[season];
+        const image = this.presentation === 'battle' && this.battleBackdrop ? this.battleBackdrop : this.grove ?? this.art!.seasons[season];
         // 共用四季原畫，直幅同舊橫幅各有石台落腳線；裁景唔拉闊人物。
         const portrait = image.naturalHeight > image.naturalWidth;
         const rect = fitBattleBackdrop(this.cssW, this.cssH, image.naturalWidth, image.naturalHeight,
