@@ -490,7 +490,7 @@ export function runPlayerHuashanDuel(state: LifeGameState): string[] {
   }
 
   queueAccountReward(state, `huashan:${bracket.seasonKey}:${match.round}`, HUASHAN_ROUND_JADE[match.round-1]);
-  lines.push(`你勝過「${foe.name}」，晉級。免費玉石＋${HUASHAN_ROUND_JADE[match.round-1]}。`);
+  lines.push(`你勝過「${foe.name}」，晉級。玉石＋${HUASHAN_ROUND_JADE[match.round-1]}。`);
   pushChronicle(state, [`【華山論劍】${ROUND_LABEL[match.round]}告捷。`]);
 
   autoResolveGhosts(state, bracket);
@@ -591,7 +591,7 @@ export function claimOnlineHuashan(
     queueAccountReward(state, `huashan:${season}:${round}`, n);
     jade += n;
   }
-  if (jade > 0) lines.push(`免費玉石＋${jade}`);
+  if (jade > 0) lines.push(`玉石＋${jade}`);
   return lines;
 }
 

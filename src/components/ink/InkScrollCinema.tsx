@@ -110,8 +110,8 @@ export function InkScrollCinema({queue,config,onDone,renderAction}:Props) {
     onCancel={e=>{e.preventDefault();if(playing)complete();else onDone();}}>
     <div className="scroll-stage">
       {!playing && <header className="scroll-wallet">
-        <span>免費玉石 {config.balances.coin.value.toLocaleString()}</span>
-        <span>舊額度 {config.balances.gem.value.toLocaleString()}</span>
+        <span>玉石 {config.balances.coin.value.toLocaleString()}</span>
+        <span>翡翠 {config.balances.gem.value.toLocaleString()}</span>
         <button type="button" aria-pressed={muted} aria-label={muted?'開聲':'靜音'} onClick={()=>setMuted(toggleInkAudioMuted())}>{muted?'靜':'♪'}</button>
       </header>}
       {playing || !multi ? <ScrollPicture key={card.id} first={pos===0} card={card} playing={playing} onFinish={advance}/> :

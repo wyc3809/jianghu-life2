@@ -498,12 +498,12 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
         <div className={styles.balances}>
           <div ref={coinPillRef} className={styles.pill} title={config.balances.coin.label}>
             <img src={codex ? inkIconUrl('jade', 22) : iconDataUrl('coin', 22)} alt="" />
-            {codex && <small>免費</small>}
+            {codex && <small>玉石</small>}
             <span ref={coinValRef}>{config.balances.coin.value.toLocaleString()}</span>
           </div>
           <div ref={gemPillRef} className={styles.pill} title={config.balances.gem.label}>
             <img src={codex ? inkIconUrl('jade-paid', 22) : iconDataUrl('gem', 22)} alt="" />
-            {codex && <small>舊額度</small>}
+            {codex && <small>翡翠</small>}
             <span ref={gemValRef}>{config.balances.gem.value.toLocaleString()}</span>
           </div>
           <button

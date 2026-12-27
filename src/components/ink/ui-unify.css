@@ -648,3 +648,19 @@ html body .ink-codex-theatre:has(.ink-jianghu-comic) :is(.ink-codex-edition, .in
   color: #241b14 !important; font-weight: 700;
   text-shadow: 0 0 2px #fffaf0, 0 0 4px #fffaf0, 0 0 8px #fffaf0, 0 0 14px #fffaf0, 0 0 22px rgba(255, 250, 240, .95);
 }
+
+/* 主畫面錢袋三格：銀兩／玉石／翡翠（玩家定 2026-12-27）；名疊喺數上面，高度不變 */
+html body .ink-hud-wallet { grid-template-columns: 38fr 31fr 31fr; width: 100%; max-width: 372px; gap: 0 4px; }
+html body .ink-hud-wallet :is(.ink-money-chip, .ink-jade-chip) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto;
+  align-content: center; column-gap: 5px; row-gap: 1px; justify-self: stretch; min-width: 0;
+}
+html body .ink-hud-wallet .ink-wallet-icon { grid-row: 1 / 3; align-self: center; }
+html body .ink-hud-wallet .ink-wallet-name { text-align: start; font-size: 11px; line-height: 1.1; }
+html body .ink-hud-wallet .ink-wallet-value { text-align: start; line-height: 1.1; white-space: nowrap; overflow-wrap: normal; }
+html body .ink-hud-wallet .ink-wallet-value { font-family: var(--ink-pen) !important; font-weight: 700; }
+/* 藏卷名改橫排：直排時標題字型會疊字 */
+html body .ink-codex-theatre .ink-codex-edition { writing-mode: horizontal-tb; letter-spacing: .06em; top: 8px; right: 8px; white-space: nowrap; }
+/* 名下稱號唔准斷字：擺唔落就成個稱號一齊落行（玩家指出 2026-12-27） */
+html body .ink-hud .ink-name-title { white-space: nowrap; overflow-wrap: normal; }
+html body .scroll-shell--home .ink-hud .ink-name-title { display: block; margin-left: 0; }

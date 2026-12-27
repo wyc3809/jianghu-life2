@@ -32,7 +32,7 @@ export default function InkOnlineBattleFlow({ battle, me, reduceMotion, notice, 
     const season = battle.seasonDelta?.[me];
     if (season) lines.push({ label: '段位分', value: `${season > 0 ? '+' : ''}${season}`, tone: season > 0 ? 'gain' : 'loss' });
     const jade = battle.jadeAwards?.[me];
-    if (jade) lines.push({ label: '免費玉石', value: `+${jade}`, tone: 'gain' });
+    if (jade) lines.push({ label: '玉石', value: `+${jade}`, tone: 'gain' });
     return {
       won,
       heading: won ? '旗開得勝' : won === false ? '惜敗一招' : '不分勝負',

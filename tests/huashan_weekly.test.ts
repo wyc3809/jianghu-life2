@@ -126,7 +126,7 @@ it('test_huashan_weekly_領獎_每屆一次_玉石按真勝場', async () => {
   const money = s.character.money;
   const lines = claimOnlineHuashan(s, '2026-W52', 2, [2]);
   expect(lines.join('')).toContain('第 2 名');
-  expect(lines.join('')).toContain('免費玉石＋');
+  expect(lines.join('')).toContain('玉石＋');
   expect(s.character.money).toBeGreaterThan(money);
   expect(s.character.flags.huashan_claimed).toBe('2026-W52');
   const again = claimOnlineHuashan(s, '2026-W52', 2, [2]);

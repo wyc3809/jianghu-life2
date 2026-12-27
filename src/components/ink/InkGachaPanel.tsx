@@ -17,7 +17,7 @@ import { gachaBaseOdds } from '@core/life/gachaOdds';
 import { equippedMartialArts } from '@core/life/martialLoadout';
 import { activeSchoolGachaPool, schoolGachaPools } from '@core/life/schoolGachaPools';
 import { primarySchoolOfSkill, SCHOOLS } from '@data/redesign/schools';
-import { BANNERS, bannerState, spendableJade, wishPool, type BannerId } from '@core/life/gacha';
+import { BANNERS, bannerState, spendableJade, pullCostSplit, wishPool, type BannerId } from '@core/life/gacha';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { useLifeStore } from '../../store/lifeStore';
 import { playInkTap } from '../../audio/inkAudio';
@@ -112,9 +112,9 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
           <button type="button" onClick={() => setView(view === 'shelf' ? 'draw' : 'shelf')} aria-pressed={view === 'shelf'}>{view === 'shelf' ? '返回抽取' : <>秘笈收藏 <b>{Object.keys(manuals).length}</b></>}<small>書頁 {(meta.pages ?? 0).toLocaleString('zh-Hant')}頁</small></button>
         </div>
       </header>
-      <div className="ink-codex-wallet" aria-label="玉石餘額">
-        <span><InkIcon name="jade" size={18} />免費 <b>{jade.free.toLocaleString('zh-Hant')}</b></span>
-        {jade.paidTest > 0 && <span><InkIcon name="jade-paid" size={18} />舊額度 <b>{jade.paidTest.toLocaleString('zh-Hant')}</b></span>}
+      <div className="ink-codex-wallet" aria-label="玉石及翡翠餘額">
+        <span><InkIcon name="jade" size={18} />玉石 <b>{jade.free.toLocaleString('zh-Hant')}</b></span>
+        <span><InkIcon name="jade-paid" size={18} />翡翠 <b>{jade.paidTest.toLocaleString('zh-Hant')}</b></span>
       </div>
       {view === 'draw' && <div className="ink-codex-draw">
         <div className="ink-codex-banners" role="tablist" aria-label="卡池">
@@ -141,7 +141,7 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
         <p className="ink-codex-probability">一般抽取：武學 {GACHA_ART_RATE*100}% · 書頁 {(1-GACHA_ART_RATE)*100}%（{GACHA_PAGES_PER_PULL}頁）</p>
         <div className="ink-codex-pulls">
           {[1,10].map(n => <button key={n} type="button" aria-describedby="ink-codex-availability" disabled={!canPay(n) || !!fx || combatBusy} onClick={() => doPull(n)}>
-            <span>{n === 1 ? '抽一次' : '抽十次'}</span><small><InkIcon name={banner === 'zhenben' ? 'jade-paid' : 'jade'} size={18} />{GACHA_COST_PER_PULL*n} 玉石</small>
+            <span>{n === 1 ? '抽一次' : '抽十次'}</span><small>{(({ jade: j, feicui: f }) => <>{j > 0 && <><InkIcon name="jade" size={18} />{j} 玉石</>}{f > 0 && <><InkIcon name="jade-paid" size={18} />{f} 翡翠</>}</>)(pullCostSplit(meta, banner, n))}</small>
           </button>)}
         </div>
         <p id="ink-codex-availability" className="ink-codex-availability" role="status">{combatBusy ? '交手結束後可抽取' : !canPay(1) ? `單抽尚欠 ${(GACHA_COST_PER_PULL - spendableJade(meta, banner)).toLocaleString('zh-Hant')} 玉石` : !canPay(10) ? `十連尚欠 ${(GACHA_COST_PER_PULL * 10 - spendableJade(meta, banner)).toLocaleString('zh-Hant')} 玉石` : ''}</p>
@@ -152,7 +152,7 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
       {sheet && <GachaSheet title={sheet === 'info' ? '卡池詳情' : sheet === 'catalog' ? '本派可得武學' : sheet === 'wish' ? '心願祈福' : sheet === 'school' ? '六派藏卷' : sheet === 'art' ? '武學詳情' : '上次入藏'} onClose={() => setSheet(sheet === 'art' && back ? back : null)}>
         {sheet === 'info' && <>
           {BANNER_IDS.map(id => <p key={id}><b>{BANNERS[id].name}</b>：{BANNERS[id].blurb}</p>)}
-          <p>每抽 {GACHA_COST_PER_PULL} 玉石；設定心願後 {GACHA_WISH_PITY} 抽內必出心願。外功分七卷，抽中外功時出一卷。</p>
+          <p>每抽 {GACHA_COST_PER_PULL} 玉石，翡翠一枚抵玉石一枚；設定心願後 {GACHA_WISH_PITY} 抽內必出心願。外功分七卷，抽中外功時出一卷。</p>
           <p>非保底抽取：{GACHA_ART_RATE*100}%武學、{(1-GACHA_ART_RATE)*100}%書頁；每份書頁＋{GACHA_PAGES_PER_PULL}頁，抽中後直接入帳。抽到書頁同樣推進心願保底，第{GACHA_WISH_PITY}抽必出已設定的心願。</p>
           <p>書頁即秘笈碎片，累積{PAGES_PER_EXCHANGE}頁可到秘笈收藏兌換一般江湖武學，不能兌換珍本。十連按十抽依次結算；未觸及心願保底時，不保證獲得武學。</p>
           <div className="ink-codex-odds" aria-label="本派實際機率">
