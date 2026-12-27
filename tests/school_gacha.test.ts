@@ -5,16 +5,17 @@ import { activeSchoolGachaPool, schoolGachaPools, SCHOOL_GACHA_POOLS, schoolPool
 import { MARTIAL_SCHOOL_GROUPS } from '../data/redesign/martialSchools';
 import { primarySchoolOfSkill, schoolsOfSkill, SCHOOLS } from '../data/redesign/schools';
 import { SKILL_DEFS, getSkillDef, canonicalSkillId } from '../data/skills/catalog';
-import { GACHA_COST_PER_PULL, GACHA_WISH_PITY, SCHOOL_GACHA_POOL_MIN } from '../data/redesign/testParams';
+import { GACHA_COST_PER_PULL, GACHA_WISH_PITY } from '../data/redesign/testParams';
+import { artGrade } from '../data/redesign/grades';
 import MARTIAL_RAW from '../content/martial/catalog.json';
 
-describe('六流派小卡池與舊收藏相容', () => {
+describe('三派卡池與舊收藏相容', () => {
   it('test_school_legacy_names_resolve_to_the_same_primary_school', () => {
     const aliases = MARTIAL_RAW.skills.filter(raw => 'legacyAliasOf' in raw && raw.legacyAliasOf);
     expect(aliases.length).toBeGreaterThan(0);
     for (const alias of aliases) {
       const target = (alias as { legacyAliasOf: string }).legacyAliasOf;
-      expect(canonicalSkillId(alias.id)).toBe(target);
+      expect(canonicalSkillId(alias.id)).toBe(canonicalSkillId(target));
       expect(primarySchoolOfSkill(getSkillDef(alias.id))).toBe(primarySchoolOfSkill(getSkillDef(target)));
       expect(primarySchoolOfSkill(getSkillDef(alias.id))).toBeDefined();
     }
@@ -22,10 +23,10 @@ describe('六流派小卡池與舊收藏相容', () => {
   it('test_school_catalog_update_moves_existing_wish_to_matching_book_without_losing_pity', () => {
     const m = emptyAncestry();
     const old = schoolGachaPools('jianghu')[0]!;
-    const wish = FREE_POOL.find(id => !old.free.includes(id))!;
+    const wish = FREE_POOL.find(id => !old.arts.includes(id))!;
     m.gacha = { pulls: 39, selection: { jianghu: old.id }, banners: { jianghu: { wish, sinceWish: 39, total: 39 } } };
     const expected = primarySchoolOfSkill(getSkillDef(wish));
-    expect(activeSchoolGachaPool(m, 'jianghu').free).toContain(wish);
+    expect(activeSchoolGachaPool(m, 'jianghu').arts).toContain(wish);
     expect(activeSchoolGachaPool(m, 'jianghu').school).toBe(expected);
     addFreeJade(m, GACHA_COST_PER_PULL);
     expect(pull(m, 'jianghu', 1)![0]!.id).toBe(wish);
@@ -39,24 +40,25 @@ describe('六流派小卡池與舊收藏相容', () => {
     expect(new Set(ids)).toEqual(new Set(Object.keys(SKILL_DEFS)));
     for (const def of Object.values(SKILL_DEFS)) expect(schoolsOfSkill(def)).toContain(primarySchoolOfSkill(def));
     expect(primarySchoolOfSkill(SKILL_DEFS.sl_luohan_fist)).toBe('jingang');
-    expect(primarySchoolOfSkill(SKILL_DEFS.td_open_blade)).toBe('pojia');
+    // 收起嘅武學解成保留武學，流派跟住
+    expect(primarySchoolOfSkill(getSkillDef('td_open_blade'))).toBe('xueren');
   });
   it('test_school_all_arts_remain_reachable_and_one_pool_per_school', () => {
-    const free = new Set<string>(), premium = new Set<string>();
-    // 2026-12-26：唔再分冊，每個卡池每派只得一個池
     for (const banner of ['jianghu', 'zhenben'] as const) {
       const schools = SCHOOL_GACHA_POOLS.filter(p => p.banner === banner).map(p => p.school);
-      expect(new Set(schools).size).toBe(schools.length);
+      expect(new Set(schools).size).toBe(3);
     }
+    const drawable = { jianghu: new Set<string>(), zhenben: new Set<string>() };
     for (const pool of SCHOOL_GACHA_POOLS) {
-      expect(pool.arts.length).toBeGreaterThanOrEqual(SCHOOL_GACHA_POOL_MIN);
+      expect(pool.arts).toHaveLength(pool.banner === 'jianghu' ? 7 : 5);
       expect(new Set(pool.arts).size).toBe(pool.arts.length);
-      for (const id of pool.arts) expect(schoolsOfSkill(getSkillDef(id))).toContain(pool.school);
-      for (const id of pool.free) { expect(getSkillDef(id)?.premium).not.toBe(true); free.add(id); }
-      for (const id of pool.premium) { expect(pool.banner).toBe('zhenben'); expect(getSkillDef(id)?.premium).toBe(true); premium.add(id); }
+      for (const id of pool.arts) { expect(schoolsOfSkill(getSkillDef(id))).toContain(pool.school); drawable[pool.banner].add(id); }
+      // 江湖秘笈只出銀金，珍本奇功只出玉鑽
+      expect(new Set(pool.common.map(artGrade))).toEqual(new Set([pool.banner === 'jianghu' ? 'silver' : 'jade']));
+      expect(new Set(pool.rare.map(artGrade))).toEqual(new Set([pool.banner === 'jianghu' ? 'gold' : 'diamond']));
     }
-    expect(free).toEqual(new Set(FREE_POOL));
-    expect(premium).toEqual(new Set(PREMIUM_POOL));
+    expect(drawable.jianghu).toEqual(new Set(FREE_POOL));
+    expect(drawable.zhenben).toEqual(new Set(PREMIUM_POOL));
   });
   it('test_school_draws_stay_in_selected_pack_with_unchanged_cost_and_rng', () => {
     for (const pool of SCHOOL_GACHA_POOLS) {
@@ -73,11 +75,11 @@ describe('六流派小卡池與舊收藏相容', () => {
     setWish(m, 'jianghu', FREE_POOL[0]!); pull(m, 'jianghu', 2);
     const b = bannerState(m, 'jianghu'); b.sinceWish = GACHA_WISH_PITY - 1;
     const original = activeSchoolGachaPool(m, 'jianghu');
-    const next = schoolGachaPools('jianghu').find(p => !p.free.includes(b.wish!) && p.school !== original.school)!;
+    const next = schoolGachaPools('jianghu').find(p => !p.arts.includes(b.wish!) && p.school !== original.school)!;
     expect(selectSchoolGachaPool(m, 'jianghu', next.id)).toBe(true);
     expect(b.sinceWish).toBe(39); expect(b.wish).toBeUndefined();
-    setWish(m, 'jianghu', next.free[0]!); addFreeJade(m, GACHA_COST_PER_PULL);
-    expect(pull(m, 'jianghu', 1)![0]!.id).toBe(next.free[0]);
+    setWish(m, 'jianghu', next.common[0]!); addFreeJade(m, GACHA_COST_PER_PULL);
+    expect(pull(m, 'jianghu', 1)![0]!.id).toBe(next.common[0]);
     expect(b.sinceWish).toBe(0);
   });
   it('test_school_legacy_save_finds_old_wish_without_clearing_pity_or_manuals', () => {
@@ -87,7 +89,7 @@ describe('六流派小卡池與舊收藏相容', () => {
     m.jade = { free: 19, paidTest: GACHA_COST_PER_PULL };
     const old = JSON.stringify(m), restored = parseAncestry(old);
     const pool = activeSchoolGachaPool(restored, 'zhenben');
-    expect(pool.premium).toContain(PREMIUM_POOL.at(-1));
+    expect(pool.arts).toContain(PREMIUM_POOL.at(-1));
     expect(JSON.stringify(m)).toBe(old);
     expect(pull(restored, 'zhenben', 1)![0]!.id).toBe(PREMIUM_POOL.at(-1));
     expect(restored.manuals![FREE_POOL[1]!]).toEqual(m.manuals![FREE_POOL[1]!]);
@@ -112,18 +114,18 @@ describe('六流派小卡池與舊收藏相容', () => {
     for (const school of SCHOOLS) for (const banner of ['jianghu', 'zhenben'] as const) {
       const m = emptyAncestry(), pool = schoolGachaPools(banner, school.id)[0]!;
       selectSchoolGachaPool(m, banner, pool.id);
-      expect(wishPool(banner, m)).toEqual(banner === 'zhenben' ? pool.premium : pool.free);
+      expect(wishPool(banner, m)).toEqual(pool.arts);
       expect(schoolPoolForArt(banner, wishPool(banner, m)[0]!)?.arts).toContain(wishPool(banner, m)[0]);
     }
   });
 });
 
 describe('合池（2026-12-26）', () => {
-  it('test_school_pool_舊存檔揀第二冊_對返同派池', async () => {
+  it('test_school_pool_舊存檔揀第二冊_對返併入嗰派', async () => {
     const { activeSchoolGachaPool } = await import('../core/life/schoolGachaPools');
     const meta = { gacha: { selection: { jianghu: 'jianghu-pojia-2' }, banners: { jianghu: {} } } } as never;
     const pool = activeSchoolGachaPool(meta, 'jianghu');
-    expect(pool.school).toBe('pojia');
-    expect(pool.id).toBe('jianghu-pojia-1');
+    expect(pool.school).toBe('xueren');
+    expect(pool.id).toBe('jianghu-xueren-1');
   });
 });

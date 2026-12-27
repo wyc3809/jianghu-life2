@@ -32,23 +32,23 @@ describe('飲酒系統：把酒買醉', () => {
     expect(state.character.health).toBeGreaterThanOrEqual(1);
   });
 
-  it('learns 醉八仙拳 once the drink count reaches 20, and not before or twice', () => {
+  it('learns 羅漢拳 once the drink count reaches 20, and not before or twice', () => {
     initRng(3);
     const state = createNewLife(3);
     for (let i = 0; i < 19; i++) {
       applyPracticeOutcome(state, 'drink_wine');
     }
-    expect(state.character.skills).not.toContain('art_drunken_fist');
+    expect(state.character.skills).not.toContain('sl_luohan_fist');
 
     const logs = applyPracticeOutcome(state, 'drink_wine');
-    expect(state.character.skills).toContain('art_drunken_fist');
-    expect(logs.some((l) => l.includes('醉八仙拳'))).toBe(true);
+    expect(state.character.skills).toContain('sl_luohan_fist');
+    expect(logs.some((l) => l.includes('羅漢拳'))).toBe(true);
 
     const skillCountAfterLearning = state.character.skills.length;
     applyPracticeOutcome(state, 'drink_wine');
     // 學過就唔會再學一次（skills 唔會出現重複）
     expect(state.character.skills.length).toBe(skillCountAfterLearning);
-    expect(state.character.skills.filter((id) => id === 'art_drunken_fist')).toHaveLength(1);
+    expect(state.character.skills.filter((id) => id === 'sl_luohan_fist')).toHaveLength(1);
   });
 
   it('unlocks 微醺客/酒中客/醉八仙 titles at the respective drink-count thresholds', () => {

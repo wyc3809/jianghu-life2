@@ -5,6 +5,7 @@
  * 打完如果要處置敵人，照舊停喺 resolve 畀玩家揀（生死戰已於 2026-11-29 取消）。
  * 返回逐招紀錄，畀介面逐招扣血、出特效。
  */
+import { schoolEdge } from './schoolCounter';
 import type { CombatFoeCue, CombatReplay, CombatReplayHit, LifeGameState } from '@interfaces/lifeEngine';
 import { BASIC_STRIKE } from '@data/skills/catalog';
 import { martialTurnPlan } from './martialTurn';
@@ -55,6 +56,7 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
     foeTier: combat.foeTier,
     foeTrait: combat.foeTrait,
     foeTitle: combat.foeTitle,
+    foeSchool: combat.foe.school,
     ...artInfo(state),
     rounds: [],
     lines: [],
@@ -104,6 +106,7 @@ export function runAutoCombat(state: LifeGameState): AutoCombatResult | null {
         playerHp: Math.max(0, own.playerHp),
         foeHp: foeHpAfterPlayer,
         ...(onPlayer.length ? { traitFx: onPlayer } : {}),
+        ...(!own.skipped && schoolEdge(p.move.school, combat.foe.school) ? { school: schoolEdge(p.move.school, combat.foe.school) } : {}),
         ...(heroBleed ? { heroBleed } : {}),
         ...((combat.player.venomStacks ?? 0) !== venomBefore ? { venom: combat.player.venomStacks || 5 } : {}),
         ...(own.foeCue ? { foeCue: own.foeCue } : {}),

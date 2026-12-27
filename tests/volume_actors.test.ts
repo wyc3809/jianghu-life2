@@ -41,8 +41,8 @@ it('新圖集尺寸錯誤時只用同門原圖', async () => {
   }
   vi.stubGlobal('Image',BadSheet);
   try {
-    const assets = await loadMartialAssets(['art_moon_sword'], {silhouette:true});
-    expect(assets.get('art_moon_sword')?.volumeSheet).toBe(false);
-    expect(assets.get('art_moon_sword')?.atlas).toMatchObject({url:expect.stringMatching(/martial\/art_moon_sword.webp$/)});
+    const assets = await loadMartialAssets(['art_rain_sword'], {silhouette:true});
+    expect(assets.get('art_rain_sword')?.volumeSheet).toBe(false);
+    expect(assets.get('art_rain_sword')?.atlas).toMatchObject({url:expect.stringMatching(/martial\/art_rain_sword.webp$/)});
   } finally { vi.unstubAllGlobals(); }
 });

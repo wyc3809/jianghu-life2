@@ -1,3 +1,4 @@
+import { SCHOOL_SHORT } from '@core/life/schoolCounter';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { sparEncounter, QD_AFTER_BATTLE, SNOW_APE_STAGE, SNOW_APE_READY } from '@data/foes/qiandengSpar';
 import { arrivalArt } from '../../spar/bossArrival';
@@ -792,7 +793,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           </div>
           {snap.foe && <div className="ink-spar-enemy-info" aria-label="敵人資料">
             <span key={foeKey} className={`ink-spar-enemy-name${snap.foe.tier === 'elite' ? ' is-elite' : ''}`}>
-              {waitingBoss ? <small>首領</small> : snap.foe.boss && encounter === 'lieutenant' ? <small>副將</small> : snap.foe.tier === 'elite' && <small>精英</small>}{snap.foe.name}
+              {waitingBoss ? <small>首領</small> : snap.foe.boss && encounter === 'lieutenant' ? <small>副將</small> : snap.foe.tier === 'elite' && <small>精英</small>}{snap.foe.name}{snap.foe.school && <small className="ink-spar-enemy-school">{SCHOOL_SHORT[snap.foe.school]}</small>}
             </span>
             <div className="ink-spar-bar ink-spar-bar--foe" role="meter" aria-label={`${snap.foe.name}氣血`}
               aria-valuemin={0} aria-valuemax={snap.foe.maxHp} aria-valuenow={Math.max(0, snap.foeHp)}>

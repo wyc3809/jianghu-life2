@@ -26,6 +26,7 @@ import { ensureLifeTheme, scheduleLegacyScripts, themeHintLine } from './lifeVar
 import { syncAchievements } from './achievements';
 import { wuxiaAttributeLabels } from '@interfaces/lifeEngine';
 import type { NatureAttr } from '@interfaces/lifeEngine';
+import { convertCharacterArts } from './artRetire';
 import { migrateInjuries } from './injuries';
 import { applyAncestry } from './ancestry';
 import { CULTIVATION_TIERS, LEGACY_TIER_MAP } from './cultivation';
@@ -394,6 +395,7 @@ export function migrateLifeState(raw: LifeGameState): LifeGameState {
   migrateInjuries(c);
   if (!c.gear) c.gear = ['old-sword', 'plain-robe'];
   if (!c.equipment) c.equipment = { weapon: 'old-sword', armor: 'plain-robe', accessory: null };
+  if (c.skills) convertCharacterArts(c);
   const supportArts = supportMartialSlots(c);
   c.equippedArts = martialSlots(c);
   c.supportArts = supportArts;

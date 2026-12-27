@@ -80,11 +80,11 @@ describe('真正本機多人服務', { timeout: 30_000 }, () => {
     expect(f.service.world(f.a).me.character).toEqual(before);
   });
   it('test_online_只改已知配搭_保留五外功與獨立內功身法', () => {
-    const f = fixture(); f.service.loadout(f.a, { requestId: 'loadout-1', external: ['art_stone_palm'], internal: 'art_iron_body', qinggong: 'qg_broken_bridge' });
+    const f = fixture(); f.service.loadout(f.a, { requestId: 'loadout-1', external: ['art_thunder_blade'], internal: 'sl_iron_shirt', qinggong: 'qg_wall_cat' });
     const c = f.service.world(f.a).me.character;
-    expect(c.combatLoadout?.external).toEqual(['art_stone_palm', null, null, null, null]);
-    expect(c.combatLoadout?.internal).toBe('art_iron_body');
-    expect(c.combatLoadout?.qinggong).toBe('qg_broken_bridge');
+    expect(c.combatLoadout?.external).toEqual(['art_thunder_blade', null, null, null, null]);
+    expect(c.combatLoadout?.internal).toBe('sl_iron_shirt');
+    expect(c.combatLoadout?.qinggong).toBe('qg_wall_cat');
     expect(c.equippedArts).toEqual(['art_river_fist', 'art_rain_sword', null, null, null]);
   });
   it('test_online_重啟SQLite_離線完成戰鬥且收據及排名不重結算', () => {

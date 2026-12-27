@@ -1,3 +1,4 @@
+import { artGist } from './InkArtTraits';
 import { useState } from 'react';
 import { hpView } from '@core/life/hpView';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -28,7 +29,7 @@ export function InkMainArts({ state, selected, busy, onCancel, onChoose }: Props
     const compatible=!chosen||chosen.kind===kind;
     const choosing = chosen && compatible;
     const detail = def
-      ? kind === 'external' ? `${count}/7卷 · ${hpView(def.move?.qiCost ?? 0, c)}內` : rankName(c.skillRanks[id!] ?? 0)
+      ? kind === 'external' ? `${count}/7卷 · ${hpView(def.move?.qiCost ?? 0, c)}內` : `${artGist(id!)} · ${rankName(c.skillRanks[id!] ?? 0)}`
       : kind === 'external' ? '＋' : '點選裝入';
     return <li key={index} className={`ink-martial-slot${id?'':' is-empty'}`} data-martial-slot={index} data-kind={kind} data-premium={def?.premium?'1':'0'}>
       <button type="button" disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}`} onClick={()=>onChoose(index)}>

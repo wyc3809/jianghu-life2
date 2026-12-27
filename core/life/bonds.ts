@@ -249,8 +249,8 @@ export function applyBondSideEffects(state: LifeGameState, logs: string[]): stri
   if (c.flags.master_dual_done && !c.flags.master_dual_rewarded) {
     c.flags.master_dual_rewarded = true;
     raiseBaseMaxQi(c, 15);
-    if (!c.skills.includes('art_tiger_breath')) {
-      const learned = applyLearnMartialArt(state, 'art_tiger_breath', '虎嘯內勁');
+    if (!c.skills.includes('mj_devil_breath')) {
+      const learned = applyLearnMartialArt(state, 'mj_devil_breath', '魔息吐納');
       out.push(learned.story);
       if (learned.delta) out.push(learned.delta);
       out.push(...learned.achievements);

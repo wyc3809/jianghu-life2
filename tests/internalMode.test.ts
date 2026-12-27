@@ -100,34 +100,34 @@ describe('internalMode: resolveInternalModeOptions (角色實際習得嘅內功)
   });
 
   it('surfaces a learned defense-leaning internal art (鐵布衫) under the guixi effect profile, with its real name', () => {
-    const options = resolveInternalModeOptions(['基礎吐納', 'art_iron_body']);
+    const options = resolveInternalModeOptions(['基礎吐納', 'sl_iron_shirt']);
     expect(options).toHaveLength(1);
     expect(options[0]!.id).toBe('guixi');
-    expect(options[0]!.name).toBe('鐵布衫');
+    expect(options[0]!.name).toBe('鐵布衫功');
     // 效果數值沿用 guixi 範本，唔會因為改名而變
     expect(options[0]!.effects).toEqual(getInternalMode('guixi')!.effects);
   });
 
-  it('surfaces a learned attack-leaning internal art (虎嘯內勁) under the huxiao effect profile, with its real name', () => {
-    const options = resolveInternalModeOptions(['基礎吐納', 'art_tiger_breath']);
+  it('surfaces a learned attack-leaning internal art (魔息吐納) under the huxiao effect profile, with its real name', () => {
+    const options = resolveInternalModeOptions(['基礎吐納', 'mj_devil_breath']);
     expect(options).toHaveLength(1);
     expect(options[0]!.id).toBe('huxiao');
-    expect(options[0]!.name).toBe('虎嘯內勁');
+    expect(options[0]!.name).toBe('魔息吐納');
   });
 
   it('lists multiple options when the character learned arts spanning different archetypes', () => {
-    const options = resolveInternalModeOptions(['基礎吐納', 'art_iron_body', 'art_tiger_breath']);
+    const options = resolveInternalModeOptions(['基礎吐納', 'sl_iron_shirt', 'mj_devil_breath']);
     const ids = options.map((o) => o.id).sort();
     expect(ids).toEqual(['guixi', 'huxiao']);
-    expect(options.find((o) => o.id === 'guixi')?.name).toBe('鐵布衫');
-    expect(options.find((o) => o.id === 'huxiao')?.name).toBe('虎嘯內勁');
+    expect(options.find((o) => o.id === 'guixi')?.name).toBe('鐵布衫功');
+    expect(options.find((o) => o.id === 'huxiao')?.name).toBe('魔息吐納');
   });
 
   it('picks the strongest matching art when several learned skills map to the same archetype', () => {
-    // sl_iron_shirt（防14／血50／反12%）比 art_iron_body（防12／血40／反8%）更強，理應勝出
-    const options = resolveInternalModeOptions(['基礎吐納', 'art_iron_body', 'sl_iron_shirt']);
+    // 金剛不壞體比鐵布衫功更厚，理應勝出
+    const options = resolveInternalModeOptions(['基礎吐納', 'sl_iron_shirt', 'pr_diamond_body']);
     const guixiOpt = options.find((o) => o.id === 'guixi');
-    expect(guixiOpt?.name).toBe('鐵布衫功');
+    expect(guixiOpt?.name).toBe('金剛不壞體');
   });
 });
 
@@ -193,15 +193,15 @@ describe('internalMode: integrated into combat', () => {
   it('setCombatInternalMode switches mode without consuming a turn, and rejects unknown ids', () => {
     initRng(4);
     const state = createNewLife(4);
-    state.character.skills.push('art_tiger_breath');
-    state.character.supportArts = { internal: 'art_tiger_breath', qinggong: null };
+    state.character.skills.push('mj_devil_breath');
+    state.character.supportArts = { internal: 'mj_devil_breath', qinggong: null };
     startCombat(state, { source: 'event', title: '試', foeName: '木樁', foePower: 'weak' });
     const turnBefore = state.pendingCombat!.turn;
 
     const lines = setCombatInternalMode(state, 'huxiao');
     expect(state.pendingCombat!.player.internalMode).toBe('huxiao');
     expect(state.pendingCombat!.turn).toBe(turnBefore);
-    expect(lines.some((l) => l.includes('虎嘯'))).toBe(true);
+    expect(lines.some((l) => l.includes('魔息'))).toBe(true);
 
     const badLines = setCombatInternalMode(state, 'no_such_mode');
     expect(badLines[0]).toContain('未知');
@@ -219,22 +219,22 @@ describe('internalMode: integrated into combat', () => {
       expect.objectContaining({ id: BASIC_INTERNAL_MODE_ID, name: '基本內功' }),
     ]);
 
-    state.character.skills.push('art_iron_body');
-    state.character.supportArts = { internal: 'art_iron_body', qinggong: null };
+    state.character.skills.push('sl_iron_shirt');
+    state.character.supportArts = { internal: 'sl_iron_shirt', qinggong: null };
     const options = getPlayerInternalModeOptions(state);
-    expect(options).toEqual([expect.objectContaining({ id: 'guixi', name: '鐵布衫' })]);
+    expect(options).toEqual([expect.objectContaining({ id: 'guixi', name: '鐵布衫功' })]);
 
     startCombat(state, { source: 'event', title: '試', foeName: '木樁', foePower: 'weak' });
     const lines = setCombatInternalMode(state, 'guixi');
-    expect(lines.some((l) => l.includes('鐵布衫'))).toBe(true);
+    expect(lines.some((l) => l.includes('鐵布衫功'))).toBe(true);
     expect(state.pendingCombat!.player.internalMode).toBe('guixi');
   });
 
   it('playerCombatTurn deducts the qi upkeep while a mode stays active', () => {
     initRng(5);
     const state = createNewLife(5);
-    state.character.skills.push('art_tiger_breath');
-    state.character.supportArts = { internal: 'art_tiger_breath', qinggong: null };
+    state.character.skills.push('mj_devil_breath');
+    state.character.supportArts = { internal: 'mj_devil_breath', qinggong: null };
     state.character.martial = 200;
     state.character.maxHealth = 500;
     state.character.health = 500;

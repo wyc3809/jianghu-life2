@@ -6,6 +6,7 @@ import { PAGES_PER_DUPLICATE, PAGES_PER_EXCHANGE, TEST_SILVER_SINKS } from '@dat
 import { SCHOOLS, primarySchoolOfSkill, type SchoolId } from '@data/redesign/schools';
 import { FREE_POOL, manualUpgradeCost, manualUpgradeSilver, pageIronLeft, silverPagesLeft } from '@core/life/gacha';
 import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
+import { artGrade, gradeRank } from '@data/redesign/grades';
 import { collectionVolumes } from '@core/life/volumes';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { InkArtRow, ArtOwnStatus } from './InkArtList';
@@ -34,7 +35,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
   const submit = useRef(false);
   const manuals = meta.manuals ?? {};
   const pages = meta.pages ?? 0;
-  const shelf = Object.entries(manuals).sort(([a], [b]) => Number(Boolean(getSkillDef(b)?.premium)) - Number(Boolean(getSkillDef(a)?.premium)) || skillLabel(a).localeCompare(skillLabel(b), 'zh-Hant'));
+  const shelf = Object.entries(manuals).sort(([a], [b]) => gradeRank(artGrade(b)) - gradeRank(artGrade(a)) || skillLabel(a).localeCompare(skillLabel(b), 'zh-Hant'));
   const visible = shelf.filter(([id]) => school === 'all' || primarySchoolOfSkill(getSkillDef(id)) === school);
   const swapOptions = FREE_POOL.filter(id => hasVolumes(id) ? collectionVolumes(meta, id).length < VOLUME_COUNT : !manuals[id]);
   const missing = Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1).filter(v => !collectionVolumes(meta, swap).includes(v));
@@ -84,7 +85,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
       <p role="status">{receipt || (!swap ? '先選擇武學，再確認兌換。' : pages < PAGES_PER_EXCHANGE ? `尚欠 ${PAGES_PER_EXCHANGE - pages} 書頁` : `本次使用 ${PAGES_PER_EXCHANGE} 書頁`)}</p>
       <button type="button" className="ink-btn ink-btn--primary" disabled={!canExchange || Boolean(receipt)} onClick={confirmExchange}>確認兌換</button>
     </div>}>
-      {choosing ? <><button type="button" className="ink-btn" onClick={() => setChoosing(false)}>返回書頁兌換</button><p>只列尚未集齊的江湖武學，珍本不在兌換範圍。</p><div className="ink-codex-exchange-options">{swapOptions.map(id => <button type="button" key={id} data-exchange-art={id} aria-pressed={swap === id} onClick={() => { setSwap(id); setVolume(Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1).find(v => !collectionVolumes(meta, id).includes(v)) ?? 0); setChoosing(false); setReceipt(''); submit.current = false; }}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)}{hasVolumes(id) ? ` · 已得 ${collectionVolumes(meta, id).length}／7卷` : ' · 整門兌換'}</small></button>)}</div>{!swapOptions.length && <p>江湖武學已全數入藏。</p>}</> : <>
+      {choosing ? <><button type="button" className="ink-btn" onClick={() => setChoosing(false)}>返回書頁兌換</button><p>只列尚未集齊的銀、金武學。</p><div className="ink-codex-exchange-options">{swapOptions.map(id => <button type="button" key={id} data-exchange-art={id} aria-pressed={swap === id} onClick={() => { setSwap(id); setVolume(Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1).find(v => !collectionVolumes(meta, id).includes(v)) ?? 0); setChoosing(false); setReceipt(''); submit.current = false; }}><strong>{skillLabel(id)}</strong><small>{skillKindLabel(getSkillDef(id)!.kind)}{hasVolumes(id) ? ` · 已得 ${collectionVolumes(meta, id).length}／7卷` : ' · 整門兌換'}</small></button>)}</div>{!swapOptions.length && <p>銀、金武學已全數入藏。</p>}</> : <>
         <p className="ink-codex-resource">現有書頁 <strong>{pages.toLocaleString('zh-Hant')}</strong> · 每次 {PAGES_PER_EXCHANGE} 頁</p>
         <button type="button" className="ink-codex-exchange-choose" onClick={() => { setChoosing(true); setReceipt(''); }}>選擇兌換武學 <strong>{swap ? skillLabel(swap) : '尚未選擇'} ›</strong></button>
         {hasVolumes(swap) && <div className="ink-codex-exchange-volumes" role="group" aria-label="選擇兌換卷次">{Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1).map(v => <button type="button" key={v} disabled={!missing.includes(v)} aria-pressed={volume === v} onClick={() => setVolume(v)}>{volumeLabel(swap, v)}<small>{missing.includes(v) ? volume === v ? '已選擇' : '未得' : '已入藏'}</small></button>)}</div>}

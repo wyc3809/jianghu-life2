@@ -1,13 +1,45 @@
 {
   "ranks": [
-    { "standing": 0, "name": "記名弟子", "hint": "山門掛名，先學規矩與入門功夫" },
-    { "standing": 1, "name": "外門弟子", "hint": "正式入籍，習基礎功夫" },
-    { "standing": 2, "name": "內門弟子", "hint": "得長老另眼，習門中正宗" },
-    { "standing": 3, "name": "真傳弟子", "hint": "親授秘要，可窺高深" },
-    { "standing": 4, "name": "門中執事", "hint": "執掌庶務，調度門人" },
-    { "standing": 5, "name": "護法", "hint": "護持山門，出手代表本派" },
-    { "standing": 6, "name": "長老", "hint": "坐鎮一堂，傳道授業" },
-    { "standing": 7, "name": "掌門", "hint": "一派之主，號令門人" }
+    {
+      "standing": 0,
+      "name": "記名弟子",
+      "hint": "山門掛名，先學規矩與入門功夫"
+    },
+    {
+      "standing": 1,
+      "name": "外門弟子",
+      "hint": "正式入籍，習基礎功夫"
+    },
+    {
+      "standing": 2,
+      "name": "內門弟子",
+      "hint": "得長老另眼，習門中正宗"
+    },
+    {
+      "standing": 3,
+      "name": "真傳弟子",
+      "hint": "親授秘要，可窺高深"
+    },
+    {
+      "standing": 4,
+      "name": "門中執事",
+      "hint": "執掌庶務，調度門人"
+    },
+    {
+      "standing": 5,
+      "name": "護法",
+      "hint": "護持山門，出手代表本派"
+    },
+    {
+      "standing": 6,
+      "name": "長老",
+      "hint": "坐鎮一堂，傳道授業"
+    },
+    {
+      "standing": 7,
+      "name": "掌門",
+      "hint": "一派之主，號令門人"
+    }
   ],
   "sects": [
     {
@@ -15,12 +47,31 @@
       "name": "青雲劍派",
       "hint": "以劍入道，講求身法清正",
       "trait": "劍快身輕，專取破綻；高階招式帶穿透與連刺。",
-      "natureGate": { "min": { "xia": 16 }, "max": { "e": 42 } },
+      "natureGate": {
+        "min": {
+          "xia": 16
+        },
+        "max": {
+          "e": 42
+        }
+      },
       "arts": [
-        { "skillId": "qy_cloud_sword", "standing": 0 },
-        { "skillId": "qy_mist_step", "standing": 2 },
-        { "skillId": "qy_piercing_needle", "standing": 3 },
-        { "skillId": "qy_sky_intent", "standing": 5 }
+        {
+          "skillId": "art_rain_sword",
+          "standing": 0
+        },
+        {
+          "skillId": "tm_shadow_step",
+          "standing": 2
+        },
+        {
+          "skillId": "th_qimen_array",
+          "standing": 3
+        },
+        {
+          "skillId": "qy_sky_intent",
+          "standing": 5
+        }
       ]
     },
     {
@@ -28,12 +79,31 @@
       "name": "天刀門",
       "hint": "刀勢開闔，門風剛烈",
       "trait": "刀勢雄闊，重創與流血；越往上越講求一刀定生死。",
-      "natureGate": { "min": { "kuang": 14 }, "max": { "xia": 70 } },
+      "natureGate": {
+        "min": {
+          "kuang": 14
+        },
+        "max": {
+          "xia": 70
+        }
+      },
       "arts": [
-        { "skillId": "td_open_blade", "standing": 0 },
-        { "skillId": "td_wind_slash", "standing": 2 },
-        { "skillId": "td_thunder_combo", "standing": 3 },
-        { "skillId": "td_no_return", "standing": 5 }
+        {
+          "skillId": "art_thunder_blade",
+          "standing": 0
+        },
+        {
+          "skillId": "td_wind_slash",
+          "standing": 2
+        },
+        {
+          "skillId": "sl_iron_shirt",
+          "standing": 3
+        },
+        {
+          "skillId": "td_no_return",
+          "standing": 5
+        }
       ]
     },
     {
@@ -41,12 +111,32 @@
       "name": "峨嵋派",
       "hint": "柔中帶剛，內外兼修",
       "trait": "柔勁卸力、鎖脈回春；內門以後偏重牽制與回復。",
-      "natureGate": { "min": { "xia": 14 }, "max": { "e": 38, "xie": 48 } },
+      "natureGate": {
+        "min": {
+          "xia": 14
+        },
+        "max": {
+          "e": 38,
+          "xie": 48
+        }
+      },
       "arts": [
-        { "skillId": "em_soft_palm", "standing": 0 },
-        { "skillId": "em_silk_wrap", "standing": 2 },
-        { "skillId": "em_golden_palm", "standing": 3 },
-        { "skillId": "em_heart_breath", "standing": 5 }
+        {
+          "skillId": "art_cold_palm",
+          "standing": 0
+        },
+        {
+          "skillId": "em_silk_wrap",
+          "standing": 2
+        },
+        {
+          "skillId": "th_qimen_array",
+          "standing": 3
+        },
+        {
+          "skillId": "em_golden_palm",
+          "standing": 5
+        }
       ]
     },
     {
@@ -54,12 +144,32 @@
       "name": "少林派",
       "hint": "禪武一體，根基深厚",
       "trait": "拳棍沉穩，抗打與定身；高階偏硬功與內壯。",
-      "natureGate": { "min": { "xia": 18 }, "max": { "e": 35, "xie": 40 } },
+      "natureGate": {
+        "min": {
+          "xia": 18
+        },
+        "max": {
+          "e": 35,
+          "xie": 40
+        }
+      },
       "arts": [
-        { "skillId": "sl_luohan_fist", "standing": 0 },
-        { "skillId": "sl_weituo", "standing": 2 },
-        { "skillId": "sl_iron_shirt", "standing": 3 },
-        { "skillId": "sl_yijin", "standing": 5 }
+        {
+          "skillId": "sl_luohan_fist",
+          "standing": 0
+        },
+        {
+          "skillId": "sl_weituo",
+          "standing": 2
+        },
+        {
+          "skillId": "sl_iron_shirt",
+          "standing": 3
+        },
+        {
+          "skillId": "sl_yijin",
+          "standing": 5
+        }
       ]
     },
     {
@@ -67,12 +177,32 @@
       "name": "武當派",
       "hint": "以靜制動，氣機悠長",
       "trait": "以柔克剛、氣長劍圓；高階擅耗敵內息與連綿劍意。",
-      "natureGate": { "min": { "xia": 12 }, "max": { "kuang": 55, "e": 40 } },
+      "natureGate": {
+        "min": {
+          "xia": 12
+        },
+        "max": {
+          "kuang": 55,
+          "e": 40
+        }
+      },
       "arts": [
-        { "skillId": "wd_sword_form", "standing": 0 },
-        { "skillId": "wd_tai_push", "standing": 2 },
-        { "skillId": "wd_pure_yang", "standing": 3 },
-        { "skillId": "wd_wuji_sword", "standing": 5 }
+        {
+          "skillId": "art_rain_sword",
+          "standing": 0
+        },
+        {
+          "skillId": "wd_tai_push",
+          "standing": 2
+        },
+        {
+          "skillId": "th_qimen_array",
+          "standing": 3
+        },
+        {
+          "skillId": "wd_wuji_sword",
+          "standing": 5
+        }
       ]
     },
     {
@@ -80,12 +210,31 @@
       "name": "唐門",
       "hint": "暗器奇門，毒影無聲",
       "trait": "暗器與毒勁並用，擅流血、連發與破防；心性偏邪者易入門。",
-      "natureGate": { "min": { "xie": 16 }, "max": { "xia": 58 } },
+      "natureGate": {
+        "min": {
+          "xie": 16
+        },
+        "max": {
+          "xia": 58
+        }
+      },
       "arts": [
-        { "skillId": "tm_flying_needle", "standing": 0 },
-        { "skillId": "tm_shadow_step", "standing": 2 },
-        { "skillId": "tm_poison_dart", "standing": 3 },
-        { "skillId": "tm_thousand_mech", "standing": 5 }
+        {
+          "skillId": "art_bow_star",
+          "standing": 0
+        },
+        {
+          "skillId": "tm_shadow_step",
+          "standing": 2
+        },
+        {
+          "skillId": "wg_silent_step",
+          "standing": 3
+        },
+        {
+          "skillId": "tm_poison_dart",
+          "standing": 5
+        }
       ]
     },
     {
@@ -93,12 +242,31 @@
       "name": "魔教",
       "hint": "血火魔息，以力吞人",
       "trait": "攻勢兇厲，吸血耗脈；惡念深者易被接納，正氣太盛則拒。",
-      "natureGate": { "min": { "e": 14 }, "max": { "xia": 48 } },
+      "natureGate": {
+        "min": {
+          "e": 14
+        },
+        "max": {
+          "xia": 48
+        }
+      },
       "arts": [
-        { "skillId": "mj_blood_palm", "standing": 0 },
-        { "skillId": "mj_devil_breath", "standing": 2 },
-        { "skillId": "mj_soul_drain", "standing": 3 },
-        { "skillId": "mj_asura_slash", "standing": 5 }
+        {
+          "skillId": "art_river_fist",
+          "standing": 0
+        },
+        {
+          "skillId": "mj_devil_breath",
+          "standing": 2
+        },
+        {
+          "skillId": "tm_poison_dart",
+          "standing": 3
+        },
+        {
+          "skillId": "mj_asura_slash",
+          "standing": 5
+        }
       ]
     },
     {
@@ -106,12 +274,32 @@
       "name": "華山",
       "hint": "劍氣松風，以劍問道",
       "trait": "劍勢清剛，準頭與穿透並重；高階兼顧氣海與連刺，偏俠者易合門風。",
-      "natureGate": { "min": { "xia": 16 }, "max": { "e": 38, "xie": 45 } },
+      "natureGate": {
+        "min": {
+          "xia": 16
+        },
+        "max": {
+          "e": 38,
+          "xie": 45
+        }
+      },
       "arts": [
-        { "skillId": "hs_pine_sword", "standing": 0 },
-        { "skillId": "hs_cloud_step", "standing": 2 },
-        { "skillId": "hs_split_peak", "standing": 3 },
-        { "skillId": "hs_yue_breath", "standing": 5 }
+        {
+          "skillId": "art_rain_sword",
+          "standing": 0
+        },
+        {
+          "skillId": "hs_split_peak",
+          "standing": 2
+        },
+        {
+          "skillId": "sl_yijin",
+          "standing": 3
+        },
+        {
+          "skillId": "wd_wuji_sword",
+          "standing": 5
+        }
       ]
     },
     {
@@ -119,12 +307,31 @@
       "name": "桃花島",
       "hint": "奇門五行，琴棋書畫皆通者方可登島",
       "trait": "招式詭奇多變，暗器與奇門並用；高階兼通陣法，招招出人意表。",
-      "natureGate": { "min": { "xie": 10 }, "max": { "e": 45 } },
+      "natureGate": {
+        "min": {
+          "xie": 10
+        },
+        "max": {
+          "e": 45
+        }
+      },
       "arts": [
-        { "skillId": "th_finger_flick", "standing": 0 },
-        { "skillId": "th_flute_sword", "standing": 2 },
-        { "skillId": "th_falling_petals", "standing": 3 },
-        { "skillId": "th_qimen_array", "standing": 5 }
+        {
+          "skillId": "art_bow_star",
+          "standing": 0
+        },
+        {
+          "skillId": "th_flute_sword",
+          "standing": 2
+        },
+        {
+          "skillId": "tm_shadow_step",
+          "standing": 3
+        },
+        {
+          "skillId": "th_qimen_array",
+          "standing": 5
+        }
       ]
     },
     {
@@ -132,12 +339,31 @@
       "name": "無根門",
       "hint": "門風隱秘，非奇緣不得其徑；入門者需揮刀斷根",
       "trait": "陰柔詭道，暗發傷人，避重就輕；越往上越擅奪敵之力為己用。",
-      "natureGate": { "min": { "e": 20 }, "max": { "xia": 40 } },
+      "natureGate": {
+        "min": {
+          "e": 20
+        },
+        "max": {
+          "xia": 40
+        }
+      },
       "arts": [
-        { "skillId": "wg_embroidery_needle", "standing": 0 },
-        { "skillId": "wg_silent_step", "standing": 2 },
-        { "skillId": "wg_yin_soft_palm", "standing": 3 },
-        { "skillId": "wg_root_severed_creed", "standing": 5 }
+        {
+          "skillId": "art_cold_palm",
+          "standing": 0
+        },
+        {
+          "skillId": "wg_silent_step",
+          "standing": 2
+        },
+        {
+          "skillId": "em_silk_wrap",
+          "standing": 3
+        },
+        {
+          "skillId": "tm_poison_dart",
+          "standing": 5
+        }
       ]
     }
   ],

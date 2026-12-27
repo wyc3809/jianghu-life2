@@ -101,7 +101,7 @@ describe('武學令結果身份', () => {
     const before=structuredClone(state),name=getSkillDef('art_river_fist')!.name;
     const config=momentHighlight(state,{kind:'rank',name,rank:3,rankName:'神乎其技'})!;
     expect(config.targetGrade).toBe(5);
-    expect(config.rewards[0]!.identityLabel).toBe('江湖 · 神乎其技');
+    expect(config.rewards[0]!.identityLabel).toBe('銀品 · 神乎其技');
     expect(config.rewards[0]!.isPremium).not.toBe(true);
     expect(config.claimLabel).toBe('完成');expect(state).toEqual(before);
   });
@@ -111,7 +111,7 @@ describe('武學令結果身份', () => {
     const state=fresh();state.character.skills=[def.id];
     const config=momentHighlight(state,{kind:'learn',name:def.name})!;
     expect(config.targetGrade).toBe(1);expect(config.rewards[0]!.isPremium).toBe(true);
-    expect(config.rewards[0]!.identityLabel).toBe('珍本 · 新習得');
+    expect(config.rewards[0]!.identityLabel).toBe('鑽品 · 新習得');
     expect(config.rewards[0]!.name).toBe(def.name);
   });
 });

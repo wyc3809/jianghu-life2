@@ -4,6 +4,7 @@ import type { LifeCharacter } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { skillKindLabel } from '@data/skills/catalog';
 import { martialArtView } from '../../ui/martialView';
+import { InkArtTraits } from './InkArtTraits';
 import { InkBrushBar } from './InkBrush';
 
 /** 卷號不拆行，已學、已得及未得沿用真資料。 */
@@ -26,12 +27,13 @@ export function InkMartialDetails({ character, collection, id }: { character: Li
   return <article className="ink-martial-details" data-art-detail={id}>
     <h3>{view.def.name}</h3>
     <p><InkGrade grade={artGrade(view.id)} /> {GRADE_LABEL[artGrade(view.id)]}品 · {skillKindLabel(view.def.kind)} · {view.rank}</p>
+    {view.def.flavor && <p>{view.def.flavor}</p>}
     {view.def.kind === 'external' && <p className="ink-martial-cost">整套起手耗內 <strong>{view.cost}</strong> · 卷數增加不加耗內</p>}
+    <InkArtTraits id={id} character={character} />
     {view.volumes.length > 0 && <>
       <InkMartialVolumes character={character} collection={collection} id={id}/>
       <p className="ink-note">每回合輪替一門外功，該門已學卷次依序連出。演武台不耗內。</p>
     </>}
-    <h4>基礎效果</h4><p>{view.effects}</p>
     <h4>熟練階位</h4><p>{view.hint}</p>
     {view.progress !== null && <div role="progressbar" aria-label={`${view.def.name}熟練進度`} aria-valuenow={view.progress} aria-valuemin={0} aria-valuemax={100}>
       <InkBrushBar pct={view.progress} tone="cinnabar" /><span>{view.progress}%</span>

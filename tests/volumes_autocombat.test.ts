@@ -43,7 +43,7 @@ describe('外功七卷（data/skills/volumes.ts）', () => {
 
   it('test_every_external_art_has_seven_named_volumes_of_2_to_4_chars', () => {
     const arts = Object.values(SKILL_DEFS).filter((d) => hasVolumes(d.id));
-    expect(arts.length).toBeGreaterThan(60);
+    expect(arts).toHaveLength(22);
     for (const d of arts) {
       const names = artVolumeMoves(d.id).map((m) => m.name);
       expect((VOLUMES_JSON.volumes as Record<string, string[]>)[d.id], d.id).toHaveLength(VOLUME_COUNT);

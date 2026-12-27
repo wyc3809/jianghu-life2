@@ -22,15 +22,14 @@ import {
   PAGES_PER_DUPLICATE,
   PAGES_PER_EXCHANGE,
 } from '../data/redesign/testParams';
-import { getSkillDef } from '../data/skills/catalog';
+import { artGrade } from '../data/redesign/grades';
 
 describe('jade + gacha (agreed-design §3.1 §3.2)', () => {
-  it('test_premium_pool_is_19_new_arts_about_20_percent', () => {
-    expect(PREMIUM_POOL).toHaveLength(19);
-    const ratio = PREMIUM_POOL.length / (PREMIUM_POOL.length + FREE_POOL.length);
-    expect(ratio).toBeGreaterThan(0.15);
-    expect(ratio).toBeLessThan(0.25);
-    for (const id of PREMIUM_POOL) expect(getSkillDef(id)?.sectId).toBeUndefined();
+  it('test_pools_江湖銀金21門_珍本玉鑽15門', () => {
+    expect(FREE_POOL).toHaveLength(21);
+    expect(PREMIUM_POOL).toHaveLength(15);
+    for (const id of FREE_POOL) expect(['silver', 'gold']).toContain(artGrade(id));
+    for (const id of PREMIUM_POOL) expect(['jade', 'diamond']).toContain(artGrade(id));
   });
 
   it('test_free_jade_never_draws_premium_on_jianghu_and_zhenben_accepts_free_jade', () => {

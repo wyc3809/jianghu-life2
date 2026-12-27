@@ -1,4 +1,5 @@
 /** 交手、論劍及多人共用的整門連招、換門、調息及回內規則。 */
+import { schoolEdge, type SchoolEdge } from './schoolCounter';
 import { sectArtMult } from './sectArtBonus';
 import type { LifeCharacter, CombatFighterState } from '@interfaces/lifeEngine';
 import { BASIC_STRIKE, REST_QI_MOVE, getSkillDef, sumInternalPassives, type CombatMoveDef } from '@data/skills/catalog';
@@ -43,7 +44,7 @@ export function martialTurnPlan(c: LifeCharacter, qi: number, round: number, max
 /** 一次正常行動；快照已決定，演出／跳過不得再呼叫發獎。 */
 export function resolveMartialTurn(actor: CombatFighterState, target: CombatFighterState, c: LifeCharacter, round: number, rng: SeededRng) {
   const lines = tickStatus(actor);
-  const hits: { moveName: string; skillId?: string; vol?: number; damage: number; actorHp: number; targetHp: number }[] = [];
+  const hits: { moveName: string; skillId?: string; vol?: number; damage: number; actorHp: number; targetHp: number; school?: SchoolEdge }[] = [];
   tickRegen(actor);
   if (actor.hp <= 0) {
     lines.push(...tryGearRevive(actor));
@@ -59,6 +60,7 @@ export function resolveMartialTurn(actor: CombatFighterState, target: CombatFigh
   for (const item of plan.moves) {
     if (actor.hp <= 0 || target.hp <= 0) break;
     const before = target.hp;
+    const edge = schoolEdge(item.move.school, target.school);
     const def = item.skillId ? getSkillDef(item.skillId) : undefined;
     const weapon = c.equipment.weapon ? getGearDef(c.equipment.weapon) : undefined;
     const synergy = def?.weaponKind ? weaponSynergyForLoadout(weapon?.weaponKind, def.weaponKind, 0) : { power: 1, hit: 0 };
@@ -67,7 +69,7 @@ export function resolveMartialTurn(actor: CombatFighterState, target: CombatFigh
     if (actor.hp <= 0) lines.push(...tryGearRevive(actor));
     if (target.hp <= 0) lines.push(...tryGearRevive(target));
     hits.push({ moveName: item.move.name, skillId: item.skillId, vol: item.vol,
-      damage: Math.max(0, before - target.hp), actorHp: actor.hp, targetHp: target.hp });
+      damage: Math.max(0, before - target.hp), actorHp: actor.hp, targetHp: target.hp, ...(edge ? { school: edge } : {}) });
   }
   actor.stunProtected = false;
   return { lines, hits };

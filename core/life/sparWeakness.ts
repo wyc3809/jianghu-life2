@@ -19,7 +19,7 @@ function matches(opening: SparOpening, move: CombatMoveDef, artId: string | unde
     case 'blind': return (move.applyBlind ?? 0) > 0;
     case 'defenseBreak': return (move.defenseBreak ?? 0) > 0;
     case 'stun': return (move.stunChance ?? 0) > 0;
-    case 'drain': return (move.qiDrain ?? 0) > 0;
+    case 'drain': return (move.qiDrain ?? 0) > 0 || (move.weaken ?? 0) > 0;
   }
 }
 

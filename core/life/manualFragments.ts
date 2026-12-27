@@ -17,8 +17,8 @@ export const MANUAL_RECIPES: ManualRecipe[] = [
   {
     id: 'manual_nine_shadow',
     title: '九影殘譜',
-    skillId: 'art_nine_shadow',
-    skillName: '九影迷踪步',
+    skillId: 'art_cold_palm',
+    skillName: '寒霜掌',
     parts: ['上', '中', '下'],
   },
   {
@@ -31,8 +31,8 @@ export const MANUAL_RECIPES: ManualRecipe[] = [
   {
     id: 'manual_moon_sword',
     title: '弄月劍殘簡',
-    skillId: 'art_moon_sword',
-    skillName: '弄月劍法',
+    skillId: 'art_rain_sword',
+    skillName: '聽雨劍意',
     parts: ['上', '中', '下'],
   },
 ];

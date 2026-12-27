@@ -1,7 +1,8 @@
 import type { WeaponKind } from '@data/equipment/catalog';
 import { MARTIAL_CATALOG_RAW } from '@data/content/packs';
 import PREMIUM_CATALOG_RAW from '@content/martial/premium.json';
-import { INTERNAL_PERCENT_REGEN } from '@data/redesign/martialEconomyParams';
+import { ART_ROSTER, RETIRED_ARTS, isRetiredArt, type RosterSchool } from '@data/redesign/artRoster';
+import { artTraits, moveTraits, WEAPON_KIND_WORD } from './artTraits';
 import { rankName } from '@core/life/martialRanks';
 
 export type SkillKind = 'external' | 'internal' | 'qinggong';
@@ -39,6 +40,32 @@ export interface CombatMoveDef {
   defenseBreak?: number;
   /** 傷害吸血 0–1 */
   lifesteal?: number;
+  /** 流血每回合傷害＝自己攻擊 × 呢個數（同 bleedDamage 取高者），後期流血先有份量 */
+  bleedRatio?: number;
+  /** 回復自身氣血上限嘅比例（命中後） */
+  healRatio?: number;
+  /** 命中後結護體氣勁：氣血上限嘅比例，可疊到 WARD_CAP_RATIO */
+  ward?: number;
+  /** 護體未破時威力加成 */
+  wardPower?: number;
+  /** 卸勁：對手下一次出手傷害減幾成 */
+  weaken?: number;
+  /** 自身氣血越低威力越高（見底時加足呢個數） */
+  lowHpPower?: number;
+  /** 對手氣血三成以下時威力加成 */
+  executePower?: number;
+  /** 對手氣血全滿時威力加成 */
+  openerPower?: number;
+  /** 對手流血時威力加成 */
+  bleedBonus?: number;
+  /** 連擊每多一段威力加成 */
+  ramp?: number;
+  /** 引爆對手餘下流血（餘血總量 × 呢個數） */
+  detonate?: number;
+  /** 打完最後一段，有機率追加一擊 */
+  chase?: number;
+  /** 武學流派：三派相剋用（由名冊填，唔寫喺 JSON） */
+  school?: RosterSchool;
   description: string;
 }
 
@@ -53,6 +80,28 @@ export interface InternalPassive {
   reflect?: number;
   /** 閃避：降低被命中機率 0–1 */
   evasionBonus?: number;
+  /** 攻擊加幾成 */
+  attackPct?: number;
+  /** 所有招式吸血 */
+  lifesteal?: number;
+  /** 自身氣血越低出手越重 */
+  lowHpAttack?: number;
+  /** 每回合回復氣血上限比例 */
+  hpRegen?: number;
+  /** 開場護體（氣血上限比例） */
+  startWard?: number;
+  /** 被定身機會減幾成 */
+  controlResist?: number;
+  /** 每場一次：氣血首次跌到三成以下，回復氣血上限比例 */
+  rally?: number;
+  /** 對手氣血全滿時，出手加幾成 */
+  opener?: number;
+  /** 閃過一招回復內力上限比例 */
+  dodgeQi?: number;
+  /** 閃過一招後，下一擊加幾成 */
+  counter?: number;
+  /** 每場開頭必定閃開幾多擊 */
+  phantom?: number;
 }
 
 export interface SkillDef {
@@ -90,8 +139,13 @@ const LEGACY_SKILL_ALIASES: Record<string, { target: string; name?: string }> = 
 function buildCatalog(): Record<string, SkillDef> {
   const out: Record<string, SkillDef> = {};
   for (const raw of MARTIAL_CATALOG_RAW.skills as RawSkill[]) {
+    if (isRetiredArt(raw.id)) {
+      // 收起嘅武學：舊 id 直接解成保留武學（名亦用保留武學嘅名）
+      LEGACY_SKILL_ALIASES[raw.id] = { target: RETIRED_ARTS[raw.id]! };
+      continue;
+    }
     if (raw.legacyAliasOf) {
-      LEGACY_SKILL_ALIASES[raw.id] = { target: raw.legacyAliasOf, name: raw.name };
+      LEGACY_SKILL_ALIASES[raw.id] = isRetiredArt(raw.legacyAliasOf) ? { target: RETIRED_ARTS[raw.legacyAliasOf]! } : { target: raw.legacyAliasOf, name: raw.name };
       continue;
     }
     const def: SkillDef = {
@@ -103,20 +157,24 @@ function buildCatalog(): Record<string, SkillDef> {
       unlockStanding: raw.unlockStanding,
       encounterOnly: raw.encounterOnly,
       weaponKind: raw.weaponKind,
-      move: raw.move,
+      move: raw.move && { ...raw.move, school: ART_ROSTER[raw.id]?.school },
       passive: raw.passive,
     };
     out[raw.id] = def;
   }
   // 珍本奇功：免費途徑（門派、事件、免費玉石）攞唔到
   for (const raw of PREMIUM_CATALOG_RAW.skills as RawSkill[]) {
+    if (isRetiredArt(raw.id)) {
+      LEGACY_SKILL_ALIASES[raw.id] = { target: RETIRED_ARTS[raw.id]! };
+      continue;
+    }
     out[raw.id] = {
       id: raw.id,
       name: raw.name,
       kind: raw.kind,
       flavor: raw.flavor,
       weaponKind: raw.weaponKind,
-      move: raw.move,
+      move: raw.move && { ...raw.move, school: ART_ROSTER[raw.id]?.school },
       passive: raw.passive,
       premium: true,
     };
@@ -289,6 +347,7 @@ export function getSkillDef(id: string): SkillDef | undefined {
   const def = SKILL_DEFS[resolved];
   if (!def) return undefined;
   if (alias?.name) return { ...def, id, name: alias.name };
+  if (isRetiredArt(id)) return def;
   if (resolved !== id) return { ...def, id };
   return def;
 }
@@ -311,45 +370,18 @@ export function formatSkillEffects(id: string): string {
   if (!def) return '';
   const bits: string[] = [];
   if (def.flavor) bits.push(def.flavor);
-  if (def.move) {
-    const fx = formatCombatMoveEffectBits(def.move);
-    if (fx.length) bits.push(`特效：${fx.join('、')}`);
-    else if (def.move.description) bits.push(def.move.description);
-  } else if (def.passive) {
-    const p = def.passive;
-    const fx: string[] = [];
-    if (p.attack) fx.push(`攻+${p.attack}`);
-    if (p.defense) fx.push(`防+${p.defense}`);
-    if (p.maxHp) fx.push(`氣血上限+${p.maxHp}`);
-    if (p.maxQi) fx.push(`內力上限+${p.maxQi}`);
-    if (INTERNAL_PERCENT_REGEN[id]) fx.push(`每回合回內${INTERNAL_PERCENT_REGEN[id]*100}%`);
-    else if (p.qiRegen) fx.push(`每回合回內${p.qiRegen}`);
-    if (p.reflect) fx.push(`反震${Math.round(p.reflect * 100)}%`);
-    if (p.evasionBonus) fx.push(`閃避+${Math.round(p.evasionBonus * 100)}%`);
-    if (fx.length) bits.push(`被動：${fx.join('、')}`);
-  }
-  if (def.weaponKind) {
-    bits.push(`需兵器：${def.weaponKind === 'sword' ? '劍' : def.weaponKind === 'blade' ? '刀' : def.weaponKind === 'spear' ? '槍' : def.weaponKind === 'staff' ? '杖' : def.weaponKind === 'whip' ? '鞭' : def.weaponKind === 'bow' ? '弓' : '暗器'}（持之加威）`);
-  }
+  const traits = artTraits(def);
+  if (traits.length) bits.push(`特色：${traits.map((t) => t.name).join('、')}`);
+  if (def.weaponKind) bits.push(`配${WEAPON_KIND_WORD[def.weaponKind]}加威`);
   return bits.join(' — ');
 }
 
 /** 戰鬥招式特效短語（不含 flavor） */
 export function formatCombatMoveEffectBits(m: CombatMoveDef): string[] {
-  const fx: string[] = [];
-  if (m.pierce) fx.push(`破防${Math.round(m.pierce * 100)}%`);
-  if (m.multiHit && m.multiHit > 1) fx.push(`連擊×${m.multiHit}`);
-  if (m.qiDrain) fx.push(`耗敵息${m.qiDrain}`);
-  if (m.bleedChance) fx.push('流血');
-  if (m.stunChance) fx.push('定身');
-  if (m.lifesteal) fx.push(`吸血${Math.round(m.lifesteal * 100)}%`);
-  if (m.healSelf) fx.push(`回血${m.healSelf}`);
-  if (m.qiSelf) fx.push(`回內${m.qiSelf}`);
+  const fx = moveTraits(m).map((t) => t.name);
+  if (m.qiSelf) fx.push(`回內${Math.round(m.qiSelf)}`);
   const cd = effectiveMoveCooldown(m);
-  if (cd > 0) fx.push(`CD${cd}回合`);
-  if (m.applyBlind) fx.push('迷目');
-  if (m.defenseBreak) fx.push(`破防−${m.defenseBreak}`);
-  if (m.hitBonus) fx.push(`命中+${Math.round(m.hitBonus * 100)}%`);
+  if (cd > 0) fx.push(`冷卻${cd}回合`);
   return fx;
 }
 
@@ -429,6 +461,7 @@ export function listExternalMovesForSkills(skillIds: string[]): CombatMoveDef[] 
 
 /** 秘笈升階每階加成（同 data/redesign/testParams.ts MANUAL_STAR_BONUS 一致） */
 const STAR_SCALE = 0.1;
+
 
 export function sumInternalPassives(
   skillIds: string[],

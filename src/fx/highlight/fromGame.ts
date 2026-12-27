@@ -2,6 +2,7 @@
  * 遊戲狀態 → 高光時刻設定（純展示映射，唔改遊戲狀態）。
  * 寶箱＝新裝備（品階＝裝備稀有度）；令牌＝學武學／升階；突破數值供山水演出使用。
  */
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { isStagedRealm } from '@core/life/cultivation';
 import { REALM_STAGE_COUNT } from '@data/redesign/cultivationPacing';
 import { hpView } from '@core/life/hpView';
@@ -93,7 +94,7 @@ function tokenConfig(state: LifeGameState, m: Extract<LifeMoment, { kind: 'learn
         grade: g,
         isNew: m.kind === 'learn',
         isPremium: def?.premium,
-        identityLabel: [def ? def.premium ? '珍本' : '江湖' : null, m.kind === 'learn' ? '新習得' : m.rankName].filter(Boolean).join(' · '),
+        identityLabel: [def ? `${GRADE_LABEL[artGrade(def.id)]}品` : null, m.kind === 'learn' ? '新習得' : m.rankName].filter(Boolean).join(' · '),
         blurb:
           m.kind === 'learn'
             ? '已習得，可於武學頁調整配搭。'

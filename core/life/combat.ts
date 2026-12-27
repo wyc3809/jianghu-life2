@@ -73,6 +73,9 @@ import {
 import { gainWeaponMastery, weaponSynergyBoost } from './weaponMastery';
 import { applyCombatOutcomeRank } from './jianghuRank';
 import { gainPrestigeForCombatWin } from './jianghuPrestige';
+import { artPassives } from './artPassives';
+import { dominantSchool, foeSchool } from './schoolCounter';
+import { lookForFoeName } from '@data/foes/roster';
 import { checkCombo, pushComboHistory } from './comboSystem';
 import { enforceMartialCap, grantActiveCultivation, rewriteMartialGainText } from './cultivation';
 import { TEST_ACTIVE_CULTIVATION_SECONDS } from '@data/redesign/testParams';
@@ -110,8 +113,9 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
   const maxHp = c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0);
   // 流派協同（主修＋裝備；只用喺回合制交手，唔影響演武台）
   const sb = schoolBonusTotal(c);
+  const arts = artPassives(c);
   const schoolSpecials = sb.stunChance > 0
-    ? [{ kind: 'stun_proc' as const, name: SCHOOLS.find(school => school.id === 'zhidi')!.name, description: '流派：點穴封脈', chance: sb.stunChance }]
+    ? [{ kind: 'stun_proc' as const, name: SCHOOLS.find(school => school.id === 'jingang')!.name, description: '流派：定身', chance: sb.stunChance }]
     : [];
   return {
     name: c.name,
@@ -124,7 +128,7 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
     attack: Math.round(
       (12 + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0) + titleBonus.attack) *
         armAttackFactor(c) *
-        (1 + sb.attackPct),
+        (1 + sb.attackPct + (arts.attackPct ?? 0)),
     ),
     defense: Math.round(
       (6 + Math.floor(c.attributes.genGu / 12) + gear.defense + (passive.defense ?? 0) + titleBonus.defense) *
@@ -152,6 +156,11 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
     gearLifesteal: gearCombat.lifesteal + sb.lifesteal,
     gearBleedChance: gearCombat.bleedChance + sb.bleedChance,
     gearSpecials: [...gearSpecials, ...schoolSpecials],
+    school: dominantSchool(c),
+    arts,
+    controlResistance: arts.controlResist,
+    ward: maxHp * (arts.startWard ?? 0),
+    phantomLeft: arts.phantom ?? 0,
     martial: c.martial,
   };
 }
@@ -286,6 +295,7 @@ export function startCombat(
     combat.foeTrait = identity.trait;
     combat.foeTraitStrikes = 0;
   }
+  combat.foe.school = foeSchool(identity.entry?.look ?? lookForFoeName(opts.foeName), identity.trait);
   if (identity.entry) combat.foeTitle = identity.entry.title;
   combat.log = combatOpeningLines(combat, style);
   if (combat.foeTrait) {

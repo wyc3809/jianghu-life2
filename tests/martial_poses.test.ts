@@ -31,13 +31,14 @@ function engine(id: string, assets = false, miss = false) {
 describe('武學實體姿勢與核心隔離', () => {
   it('test_martial_poses_catalog_counts_and_all_identity_cards_match_real_ids', () => {
     const defs = Object.values(SKILL_DEFS);
-    expect(defs).toHaveLength(103);
-    expect(defs.filter(d => d.premium)).toHaveLength(19);
-    expect(Object.keys(directions).sort()).toEqual(defs.map(d => d.id).sort());
+    expect(defs).toHaveLength(36);
+    expect(defs.filter(d => d.premium)).toHaveLength(6);
+    // 收起武學嘅姿勢圖資料保留，保留嘅三十六門一定要有
+    for (const d of defs) expect(Object.keys(directions)).toContain(d.id);
     expect(MARTIAL_POSES).toHaveLength(103);
-    expect(MARTIAL_POSES.map(d => d.id).sort()).toEqual(defs.map(d => d.id).sort());
+    for (const d of defs) expect(MARTIAL_POSES.map(p => p.id)).toContain(d.id);
     for (const pose of MARTIAL_POSES) {
-      expect(pose.premium).toBe(Boolean(SKILL_DEFS[pose.id]?.premium));
+      if (SKILL_DEFS[pose.id]) expect(pose.premium).toBe(Boolean(SKILL_DEFS[pose.id]!.premium));
       for (const n of pose.sequence) expect(n).toBeGreaterThanOrEqual(0);
       expect(pose.sequence.every(n => n < (pose.sequence.length > 8 ? 16 : 8))).toBe(true);
     }
@@ -99,7 +100,7 @@ describe('武學實體姿勢與核心隔離', () => {
     }
   });
   it('test_martial_poses_all_rare_external_recoveries_draw_correct_variant_without_equipment_overlay', () => {
-    for (const def of MARTIAL_POSES.filter(d => d.critRecovery)) for (const killed of [false, true]) {
+    for (const def of MARTIAL_POSES.filter(d => d.critRecovery && SKILL_DEFS[d.id])) for (const killed of [false, true]) {
       const e = engine(def.id, true);
       const crit = { marker: '真暴擊收勢', width: 4096, height: 352 } as unknown as HTMLImageElement;
       const kill = { marker: '真擊倒收勢', width: 4096, height: 352 } as unknown as HTMLImageElement;
@@ -111,9 +112,9 @@ describe('武學實體姿勢與核心隔離', () => {
       expect(e.draws.some(d => d[0] === e.weapon)).toBe(false);
     }
   });
-  it('test_martial_poses_all_37_supports_follow_one_real_foe_event_without_extra_attack', () => {
+  it('test_martial_poses_all_supports_follow_one_real_foe_event_without_extra_attack', () => {
     const supports = Object.values(SKILL_DEFS).filter(d => d.kind !== 'external');
-    expect(supports).toHaveLength(37);
+    expect(supports).toHaveLength(14);
     for (const def of supports) {
       const e = engine('art_river_fist', true); e.stage.enterScene(); let calls = 0;
       e.stage.setQuiet(true); e.stage.setMartialAssets(new Map([[def.id, { atlas: e.atlas, guard: false }]]), [def.id]);
@@ -163,13 +164,13 @@ describe('武學實體姿勢與核心隔離', () => {
     const urls: string[] = [];
     class FakeImage {
       onload: (() => void) | null = null; onerror: ((e: Error) => void) | null = null;
-      set src(url: string) { urls.push(url); queueMicrotask(() => url.endsWith('art_stone_palm.webp') ? this.onerror?.(new Error('測試404')) : this.onload?.()); }
+      set src(url: string) { urls.push(url); queueMicrotask(() => url.endsWith('art_river_fist.webp') ? this.onerror?.(new Error('測試404')) : this.onload?.()); }
     }
     vi.stubGlobal('Image', FakeImage);
     try {
-      const assets = await loadMartialAssets(['art_stone_palm']);
-      expect(assets.get('art_stone_palm')?.guard).toBe(true);
-      expect(urls.some(url => url.endsWith('art_stone_palm-guard.webp'))).toBe(true);
+      const assets = await loadMartialAssets(['art_river_fist']);
+      expect(assets.get('art_river_fist')?.guard).toBe(true);
+      expect(urls.some(url => url.endsWith('art_river_fist-guard.webp'))).toBe(true);
       expect(urls.some(url => /sword|blade/.test(url))).toBe(false);
     } finally { vi.unstubAllGlobals(); }
   });

@@ -1,3 +1,4 @@
+import { artGrade } from '../data/redesign/grades';
 import { describe, expect, it } from 'vitest';
 import { emptyAncestry, parseAncestry } from '../core/life/ancestry';
 import { bannerState, FREE_POOL, PREMIUM_POOL, pull, setWish, type BannerId } from '../core/life/gacha';
@@ -47,7 +48,7 @@ describe('抽卡二成武功／八成書頁', () => {
     const pagesBefore = m.pages;
     const [result] = pull(m, banner, 1)!;
     expect(result.kind).toBe('art'); expect(result.id).toBe(id); expect(result.isWish).toBe(true);
-    expect(result.isPremium).toBe(banner === 'zhenben');
+    expect(result.isPremium).toBe(artGrade(id) === 'diamond');
     expect(bannerState(m, banner).sinceWish).toBe(0); expect(m.pages).toBe(pagesBefore);
   });
 

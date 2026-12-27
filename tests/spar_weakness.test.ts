@@ -50,8 +50,8 @@ describe('演武章末破綻', () => {
 
   it('test_spar_weakness_named_art_beats_a_related_art_and_normal_strike', () => {
     const hit = (id: string) => faceGuardian(70).heroStrike(1, move, id).dmg;
-    expect(hit('art_thunder_blade')).toBeGreaterThan(hit('art_hook_silk'));
-    expect(hit('art_hook_silk')).toBeGreaterThan(hit('art_river_fist'));
+    expect(hit('art_thunder_blade')).toBeGreaterThan(hit('td_wind_slash'));
+    expect(hit('td_wind_slash')).toBeGreaterThan(hit('art_river_fist'));
   });
 
   it('test_spar_weakness_heavy_hit_only_exploits_charging_window', () => {

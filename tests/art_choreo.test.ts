@@ -1,3 +1,4 @@
+import { isRetiredArt } from '../data/redesign/artRoster';
 import { describe, expect, it } from 'vitest';
 import { ChoreoRun, sampleTrack, splitDamage, type ArtChoreo, type ArtSpriteKey } from '../src/fx/art/choreo';
 import { ART_CHOREOS, choreoForArt } from '../src/fx/art/recipes';
@@ -62,7 +63,8 @@ describe('外功招式編排（第 25 項）', () => {
     for (const c of ART_CHOREOS) {
       const def = getSkillDef(c.artId);
       expect(def?.move, c.artId).toBeTruthy();
-      expect(choreoForArt(c.artId)).toBe(c);
+      // 收起嘅武學用保留武學嘅編排
+      if (!isRetiredArt(c.artId)) expect(choreoForArt(c.artId)).toBe(c);
     }
   });
 

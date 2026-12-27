@@ -4,6 +4,7 @@ import { getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
 import { VOLUME_COUNT, hasVolumes } from '@data/skills/volumes';
 import { collectionVolumes } from '@core/life/volumes';
 import { artGrade } from '@data/redesign/grades';
+import { artGist } from './InkArtTraits';
 import { InkGrade, gradeTextClass } from './InkGrade';
 
 /** 武學類別印字：全寫外功／內功／輕功（玩家定，2026-12-26） */
@@ -45,7 +46,7 @@ export function InkArtRow({ id, meta, onClick, action, selected, extra }: RowPro
   return <li className="ink-art-row" data-owned={owned || undefined} data-selected={selected || undefined}>
     <button type="button" onClick={onClick} aria-label={`${skillLabel(id)}，${def ? skillKindLabel(def.kind) : '武學'}`}>
       <span className={`ink-art-kind ink-art-kind--${def?.kind ?? 'external'}`} aria-hidden>{kindSeal(id)}</span>
-      <span className="ink-art-name"><b className={gradeTextClass(grade)}>{skillLabel(id)}</b><InkGrade grade={grade} /></span>
+      <span className="ink-art-name"><b className={gradeTextClass(grade)}>{skillLabel(id)}</b><InkGrade grade={grade} /><small className="ink-art-gist">{artGist(id)}</small></span>
       <span className="ink-art-right">{extra ?? <ArtOwnStatus id={id} meta={meta} />}</span>
       {action ? null : <span className="ink-art-go" aria-hidden>›</span>}
     </button>

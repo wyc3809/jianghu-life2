@@ -47,6 +47,13 @@ def build(source, license_text):
         for skill in json.loads((ROOT / path).read_text())['skills']:
             text += skill['name'] + skill.get('move', {}).get('name', '')
     text += ''.join(strings(json.loads((ROOT / 'content/martial/volumes.json').read_text())))
+    # 小標題、特色名、絕技名：標題字唔可以同系統字混排
+    for path in (ROOT / 'src/components/ink').glob('*.tsx'):
+        source_text = path.read_text()
+        text += ''.join(re.findall(r'[一-鿿]', ''.join(re.findall(r'<h[234][^>]*>(.*?)</h[234]>', source_text, re.S))))
+    for path in ['data/skills/artTraits.ts', 'data/redesign/artRoster.ts']:
+        text += ''.join(re.findall(r'[一-鿿]', ''.join(re.findall(r"'([^'\n]*)'", (ROOT / path).read_text()))))
+    text += '卡池詳情特色相剋基礎效果熟練階位'
     chars = ''.join(sorted(set(text) - set('\n\r\t')))
     missing = set(map(ord, chars)) - set(font.getBestCmap())
     assert not missing, f'標題缺字：{[chr(c) for c in missing]}'

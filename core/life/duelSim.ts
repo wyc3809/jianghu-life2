@@ -1,6 +1,8 @@
 import { createRng } from '@core/random';
 import { appearanceOf } from '@interfaces/appearance';
 import { sumInternalPassives, sumEvasionBonus } from '@data/skills/catalog';
+import { artPassives } from './artPassives';
+import { dominantSchool } from './schoolCounter';
 import { gearTotals, ensureGear, sumGearCombatBonuses, equippedDefs } from './equipment';
 import type { CombatFighterState, LifeCharacter, WuxiaAttribute, CombatReplay, CombatReplayHit, ContestantBuild } from '@interfaces/lifeEngine';
 import { normalizeVolumes } from '@data/skills/volumes';
@@ -67,6 +69,7 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
   const evasion = sumEvasionBonus(c.skills, c.skillRanks ?? {}, c.manualStars) + c.attributes.danShi / 500;
   const maxHp = c.maxHealth + (loadout.capsIncludeGear ? 0 : gear.maxHpBonus) + (passive.maxHp ?? 0);
   const maxQi = c.maxQi + (loadout.capsIncludeGear ? 0 : gear.maxQiBonus) + (passive.maxQi ?? 0);
+  const arts = artPassives(c, c.skills);
   return {
     name: loadout.name,
     appearance: appearanceOf(c),
@@ -74,12 +77,7 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
     maxHp,
     qi: maxQi,
     maxQi,
-    attack:
-      12 +
-      Math.floor(c.martial / 4) +
-      gear.attack +
-      gear.martialBonus +
-      (passive.attack ?? 0),
+    attack: Math.round((12 + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0)) * (1 + (arts.attackPct ?? 0))),
     defense: 6 + Math.floor(c.attributes.genGu / 12) + gear.defense + (passive.defense ?? 0),
     hitBonus: 0.05 + c.attributes.danShi / 400 + (passive.hitBonus ?? 0) + gearCombat.hitBonus,
     evasion: Math.min(0.45, evasion + gearCombat.evasion),
@@ -95,6 +93,11 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
     reflect: Math.min(0.35, (passive.reflect ?? 0) + gearCombat.reflect),
     chargeBonus: 0,
     martial: c.martial,
+    school: dominantSchool(c),
+    arts,
+    controlResistance: arts.controlResist,
+    ward: maxHp * (arts.startWard ?? 0),
+    phantomLeft: arts.phantom ?? 0,
     gearPierce: gearCombat.pierce,
     gearLifesteal: gearCombat.lifesteal,
     gearBleedChance: gearCombat.bleedChance,
@@ -113,7 +116,7 @@ export interface ContestDuelResult {
 /** 回傳真實逐招落點；調息、受控同樣留下可讀行動。 */
 function executeAutoTurn(actor: ContestFighter, target: ContestFighter, c: LifeCharacter, rng: ReturnType<typeof createRng>, side: 'player' | 'foe', _hp: () => {playerHp:number;foeHp:number}, round: number) {
   const action = resolveMartialTurn(actor,target,c,round,rng);
-  const hits: CombatReplayHit[] = action.hits.map(h => ({side,moveName:h.moveName,skillId:h.skillId,vol:h.vol,damage:h.damage,
+  const hits: CombatReplayHit[] = action.hits.map(h => ({side,moveName:h.moveName,skillId:h.skillId,vol:h.vol,damage:h.damage,...(h.school?{school:h.school}:{}),
     playerHp:side === 'player' ? h.actorHp : h.targetHp, foeHp:side === 'player' ? h.targetHp : h.actorHp}));
   return {lines:action.lines,hits};
 }

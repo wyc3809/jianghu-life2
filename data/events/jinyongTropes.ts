@@ -1103,7 +1103,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'learnSkill', skillId: 'jy_ash_manual', name: '灰中拳' },
+              { type: 'learnSkill', skillId: 'art_cold_palm', name: '寒霜掌' },
               { type: 'martial', amount: 10 },
               { type: 'health', amount: -20 },
               { type: 'condition', id: 'scar' },

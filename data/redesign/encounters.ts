@@ -71,7 +71,7 @@ export const ENCOUNTERS: EncounterTemplate[] = [
         days: 2,
       },
     ],
-    rewards: ['pr_blood_lotus', 'pr_crimson_moon', 'pr_blood_sea'],
+    rewards: ['pr_blood_lotus', 'pr_blood_sea'],
   },
   {
     id: 'enc_thunder_widow',
@@ -97,7 +97,7 @@ export const ENCOUNTERS: EncounterTemplate[] = [
         days: 1,
       },
     ],
-    rewards: ['pr_nine_chain', 'pr_wind_thread', 'pr_thunder_heart', 'pr_star_fall'],
+    rewards: ['pr_star_fall', 'pr_blood_sea'],
   },
   {
     id: 'enc_iron_mountain',
@@ -123,7 +123,7 @@ export const ENCOUNTERS: EncounterTemplate[] = [
         days: 2,
       },
     ],
-    rewards: ['pr_mountain_split', 'pr_heaven_spear', 'pr_diamond_body', 'pr_vajra_palm'],
+    rewards: ['pr_diamond_body', 'pr_vajra_palm'],
   },
   {
     id: 'enc_mist_child',
@@ -149,7 +149,7 @@ export const ENCOUNTERS: EncounterTemplate[] = [
         days: 1,
       },
     ],
-    rewards: ['pr_mist_blind', 'pr_soul_lock', 'pr_seal_meridian', 'pr_floating_blade'],
+    rewards: ['pr_vajra_palm', 'pr_star_fall'],
   },
   {
     id: 'enc_cloud_hermit',
@@ -175,6 +175,6 @@ export const ENCOUNTERS: EncounterTemplate[] = [
         days: 2,
       },
     ],
-    rewards: ['pr_cloud_step', 'pr_shadow_flash', 'pr_tide_step', 'pr_void_breath'],
+    rewards: ['pr_cloud_step', 'pr_diamond_body'],
   },
 ];

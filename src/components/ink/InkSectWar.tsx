@@ -242,7 +242,7 @@ export default function InkSectWar({
             rank: i + 1,
             name: m.name,
             appearance: m.appearance,
-            artId: "qy_cloud_sword",
+            artId: "art_rain_sword",
             x: s === 0 ? 56 + (9 - i) * 38 : 944 - (9 - i) * 38,
             y: 310,
             face: s === 0 ? 1 : -1,

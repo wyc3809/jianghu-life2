@@ -1,3 +1,8 @@
+import { artPassives } from './artPassives';
+import { dominantSchool, foeSchool, schoolDamageMult, schoolEdge, type SchoolEdge } from './schoolCounter';
+import type { SchoolId } from '@data/redesign/schools';
+import { EXECUTE_HP_RATIO, RALLY_HP_RATIO } from '@data/redesign/schoolCounterParams';
+import type { ArtPassives } from '@interfaces/lifeEngine';
 import { weaponCombat } from './weaponStats';
 import { lifestealHeal } from './lifesteal';
 import { COMBO_POWER } from '@data/redesign/weaponParams';
@@ -5,7 +10,7 @@ import { QD_GUARDS, SNOW_APE, SNOW_APE_READY, SNOW_APE_STAGE } from '@data/foes/
 import { SparRounds } from './sparRounds';
 import { sumInternalPassives, sumEvasionBonus, type CombatMoveDef } from '@data/skills/catalog';
 import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
-import { appliedFoeCue, foeCueState, applyOnHitEffects, applyControl, consumeStun, tickStatus } from './combatCore';
+import { appliedFoeCue, artStrikeMult, foeCueState, applyOnHitEffects, applyControl, consumeStun, tickStatus } from './combatCore';
 import { BOSS_CONTROL_RESISTANCE, SPAR_FOE_DEFENSE } from '@data/redesign/martialEconomyParams';
 import { equippedMartialArts } from './martialLoadout';
 import {
@@ -75,6 +80,10 @@ export interface SparHeroStats {
   weaponSpread?: number;
   /** 每擊多出半招嘅機率（輕兵器高） */
   comboChance?: number;
+  /** 本派（三派相剋） */
+  school?: SchoolId;
+  /** 內功輕功場上特色 */
+  arts?: ArtPassives;
 }
 
 /** 修為境界每升一境，演武數值 ×1.32（對應 15 境曲線，頂境約 ×48） */
@@ -142,7 +151,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
       fromSkills += mv.lifesteal!;
       stealSkills.push(mv.name);
     }
-    if ((mv.healSelf ?? 0) > 0) healSkills.push(mv.name);
+    if ((mv.healSelf ?? 0) > 0 || (mv.healRatio ?? 0) > 0) healSkills.push(mv.name);
   }
   const lifesteal = {
     fromSkills,
@@ -153,17 +162,20 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const heal = { skillNames: healSkills, onKill: healSkills.length ? SPAR_KILL_HEAL : 0 };
   const def = Math.max(0, gear.defense);
   const guard = { fromArmor: 1 - (1 - def / (def + GUARD_DEFENSE_K)) * (100 / (100 + (passive.defense ?? 0))), cap: GUARD_CAP };
+  const arts = artPassives(c);
   const stats: SparHeroStats = {
+    school: dominantSchool(c),
+    arts,
     maxHp: Math.max(1, Math.round(c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0))),
-    atk: Math.round((atk.base + atk.fromMartial + atk.fromWeapon) * scale),
+    atk: Math.round((atk.base + atk.fromMartial + atk.fromWeapon) * scale * (1 + (arts.attackPct ?? 0))),
     critRate: Math.min(CRIT_CAP, crit.base + crit.fromDanShi + crit.fromWuXing + crit.fromWeapon + crit.fromGear),
     critMul: 1.85 + weapon.critDamage,
-    lifesteal: Math.min(LIFESTEAL_CAP, lifesteal.fromSkills + lifesteal.fromGear),
+    lifesteal: Math.min(LIFESTEAL_CAP, lifesteal.fromSkills + lifesteal.fromGear + (arts.lifesteal ?? 0)),
     killHeal: heal.onKill,
     guard: Math.min(GUARD_CAP, guard.fromArmor),
     evasion: Math.min(.5, sumEvasionBonus(equippedMartialArts(c),c.skillRanks,c.manualStars) + gearFx.evasion),
     reflect: Math.min(.4, (passive.reflect ?? 0) + gearFx.reflect),
-    gearLifesteal: gearFx.lifesteal,
+    gearLifesteal: gearFx.lifesteal + (arts.lifesteal ?? 0),
     weaponAtk: Math.round(atk.fromWeapon * scale),
     weaponSpread: weapon.spread,
     comboChance: Math.min(SPAR_COMBO_CAP, weapon.combo + gearFx.combo),
@@ -196,6 +208,8 @@ export interface SparFoe {
   /** 點綴色 'r,g,b' */
   accent: string;
   weakness?: SparWeakness;
+  /** 流派（三派相剋） */
+  school?: SchoolId;
 }
 
 /**
@@ -341,6 +355,7 @@ export function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number
     tier: f.tier,
     trait: f.tier === 'minion' ? undefined : trait,
     accent: f.accent,
+    school: foeSchool(f.look, f.tier === 'minion' ? undefined : trait),
   };
 }
 
@@ -418,6 +433,9 @@ export function sparStageFoes(stage: number, legacyTrialWon = false): SparFoe[] 
   return foes;
 }
 
+/** 武學特色觸發：先聲、乘勝、見血、反擊、追擊、引爆 */
+export type ArtProc = 'opener' | 'execute' | 'bleedBonus' | 'counter' | 'chase' | 'detonate';
+
 export interface SparHeroHit {
   dmg: number;
   crit: boolean;
@@ -432,6 +450,10 @@ export interface SparHeroHit {
   reflect: number;
   /** 輕兵器連擊：今招多出咗半招 */
   combo?: boolean;
+  /** 三派相剋：剋中／被剋 */
+  school?: SchoolEdge;
+  /** 今招觸發嘅武學特色（畫面彈字用） */
+  procs?: ArtProc[];
 }
 
 export interface SparFoeHit {
@@ -497,12 +519,16 @@ export class SparDuel {
   private heroEffects = statusFighter();
   private foeEffects = statusFighter();
   private heroStatusRound = 0;
+  /** 護體、必閃、反擊、翻身：每關重置 */
+  private art = { ward: 0, phantom: 0, counter: 0, rallied: false };
+  private resetArt() { this.art = { ward: this.hero.maxHp * (this.hero.arts?.startWard ?? 0), phantom: this.hero.arts?.phantom ?? 0, counter: 0, rallied: false }; }
   private fxRng = createRng(0);
   readonly usedArtIds = new Set<string>();
 
   /** foes：自訂敵人隊列（世界首領用）；冇就按關數出 */
   constructor(hero: SparHeroStats, stage = 1, private rand: SparRand = sparRand(0, stage), foes?: SparFoe[], private legacyTrialWon = false) {
     this.hero = hero;
+    this.resetArt();
     this.fxRng.chance = p => this.rand() < p;
     this.fxRng.nextFloat = () => this.rand();
     this.stage = Math.max(1, Math.floor(stage));
@@ -595,13 +621,25 @@ export class SparDuel {
     if (this.heroStatusRound !== this.rounds.round) {
       this.heroEffects.hp=this.heroHp;this.heroEffects.maxHp=this.hero.maxHp;
       tickStatus(this.heroEffects); this.heroHp=Math.max(1,this.heroEffects.hp);this.heroStatusRound=this.rounds.round;
+      // 自癒：每回合回復氣血上限比例
+      if(this.hero.arts?.hpRegen)this.heroHp=Math.min(this.hero.maxHp,this.heroHp+Math.round(this.hero.maxHp*this.hero.arts.hpRegen));
     }
     const weakness = foe.weakness;
     let total=0,heal=0,reflect=0,crit=false;const fx:TraitFx[]=[];
-    let combo=false;
+    let combo=false,chased=false;
+    const procs:ArtProc[]=[];
+    if(move?.openerPower||this.hero.arts?.opener)if(this.foeHp>=foe.maxHp)procs.push('opener');
+    if(move?.executePower&&this.foeHp/foe.maxHp<=EXECUTE_HP_RATIO)procs.push('execute');
+    if(move?.bleedBonus&&this.foeEffects.bleedTurns>0)procs.push('bleedBonus');
+    if(this.art.counter>0)procs.push('counter');
+    const edge=schoolEdge(move?.school,foe.school),schoolMult=schoolDamageMult(move?.school,foe.school)*(1-(this.heroEffects.weakened??0));
+    this.heroEffects.weakened=0;
     const hits=Math.max(1,move?.multiHit??1);
-    for(let hit=0;hit<hits+(combo?1:0)&&this.foeHp>0;hit++) {
-      const extra=hit>=hits;
+    for(let hit=0;hit<hits+(chased?1:0)+(combo?1:0)&&this.foeHp>0;hit++) {
+      const extra=hit>=hits+(chased?1:0);
+      const special=artStrikeMult(move??{},this.hero.arts,{selfHp:this.heroHp/Math.max(1,this.hero.maxHp),foeHp:this.foeHp/Math.max(1,foe.maxHp),
+        bleeding:this.foeEffects.bleedTurns>0,warded:this.art.ward>0,hitIndex:Math.min(hit,hits-1)})*schoolMult*(1+this.art.counter);
+      this.art.counter=0;
       const critical=this.rand()<this.hero.critRate;crit ||= critical;
       const roll=this.rand(),spread=.9+roll*.2;
       // 兵器部分按種類浮動（同一擲，唔多耗隨機數）
@@ -612,7 +650,7 @@ export class SparDuel {
       const opening = this.counterReady ? 1.35 : move && weakness && sparWeaknessIsOpen(weakness, this.foeHp / foe.maxHp, this.foeCharging)
         ? sparWeaknessDamageMult(weakness, move, artId) : 1;
       this.counterReady = false;
-      const raw=Math.max(1,Math.round(atkHit*Math.max(0,power)*hitPower*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening));
+      const raw=Math.max(1,Math.round(atkHit*Math.max(0,power)*hitPower*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening*special));
       const t=traitOnFoeHit(this.traits,raw);
       // 反震以敵人自身攻擊為上限（2026-11-28 平衡檢視 B1）：主角攻擊跟境界放大、氣血冇，
       // 照受擊傷害反彈會令第 41 關起嘅反震首領變成打唔過嘅死局。
@@ -625,21 +663,27 @@ export class SparDuel {
       const back=Math.min(t.reflect,Math.max(0,this.heroHp-1));reflect+=back;this.heroHp-=back;
       this.foeEffects.hp=this.foeHp;this.foeEffects.maxHp=foe.maxHp;this.foeEffects.controlResistance=foe.boss?BOSS_CONTROL_RESISTANCE:0;
       if(move?.stunChance&&!extra)applyControl(this.foeEffects,move.stunChance,this.fxRng);
+      // 追擊：武學特色，收招後再追一擊
+      if(hit===hits-1&&!chased&&move?.chase&&this.foeHp>0&&this.rand()<move.chase){chased=true;procs.push('chase');}
       // 連擊：最後一下打完先擲，輕兵器多出半招
       if(hit===hits-1&&!combo&&(this.hero.comboChance??0)>0&&this.foeHp>0&&this.rand()<this.hero.comboChance!)combo=true;
     }
     if(move) {
-      this.heroEffects.hp=this.heroHp;this.heroEffects.maxHp=this.hero.maxHp;
+      this.heroEffects.hp=this.heroHp;this.heroEffects.maxHp=this.hero.maxHp;this.heroEffects.attack=this.hero.atk;this.heroEffects.ward=this.art.ward;
+      this.foeEffects.hp=this.foeHp;this.foeEffects.maxHp=foe.maxHp;
       this.heroEffects.gearBleedChance = weakness?.kind === 'bleed' ? this.hero.gearBleedChance : undefined;
       const before=this.heroEffects.hp;
       const scale=move.power>0?power/move.power:1;
       applyOnHitEffects(this.heroEffects,this.foeEffects,move,this.fxRng,total>0,scale,false);
+      this.art.ward=this.heroEffects.ward??0;
+      // 引爆餘血
+      if(this.foeEffects.hp<this.foeHp){procs.push('detonate');total+=this.foeHp-this.foeEffects.hp;this.foeHp=Math.max(0,this.foeEffects.hp);}
       heal+=Math.max(0,this.heroEffects.hp-before);this.heroHp=Math.max(1,Math.min(this.hero.maxHp,this.heroEffects.hp));
     }
     if(this.rounds.phase==='foe')this.heroEffects.stunProtected=false;
     const killed=this.foeHp<=0;
     const foeCue = !killed && total > 0 ? appliedFoeCue(before, this.foeEffects) : undefined;
-    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(combo?{combo}:{}),...(foeCue ? { foeCue } : {})};
+    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(combo?{combo}:{}),...(edge?{school:edge}:{}),...(procs.length?{procs}:{}),...(foeCue ? { foeCue } : {})};
   }
 
   /** 敵人一擊：主角減傷後扣血；蓄力／狂怒加倍、噬血回血、分影多打一擊 */
@@ -654,10 +698,12 @@ export class SparDuel {
     this.counterReady = foe.weakness?.kind === 'weapon' && !!foe.weakness.counter;
     const evade=(this.hero.evasion??0)+this.foeEffects.blind;
     this.foeEffects.blind*=.35;
-    if(evade>0 && this.rand()<Math.min(.85,evade))return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};
+    const phantom=this.art.phantom>0;if(phantom)this.art.phantom-=1;
+    if(phantom||(evade>0 && this.rand()<Math.min(.85,evade))){this.art.counter=Math.max(this.art.counter,this.hero.arts?.counter??0);return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};}
     const atk = traitAttackMult(this.traits, this.foeHp / Math.max(1, foe.maxHp));
     const spread = 0.85 + this.rand() * 0.3;
-    let dmg = Math.max(1, Math.round(foe.atk * atk.mult * spread * (1 - this.hero.guard)));
+    let dmg = Math.max(1, Math.round(foe.atk * atk.mult * spread * (1 - this.hero.guard) * schoolDamageMult(foe.school, this.hero.school) * (1 - (this.foeEffects.weakened ?? 0))));
+    this.foeEffects.weakened = 0;
     const fx = [...atk.fx];
     const after = traitOnFoeDealt(this.traits, dmg, this.rand);
     fx.push(...after.fx);
@@ -666,8 +712,15 @@ export class SparDuel {
       dmg += extra;
       fx.push({ kind: 'combo', value: extra });
     }
-    const heroDown = this.heroHp - dmg <= 0;
-    this.heroHp = Math.max(1, this.heroHp - dmg);
+    // 護體先擋，餘下先扣氣血
+    const absorbed = Math.round(Math.min(this.art.ward, dmg));
+    this.art.ward = Math.max(0, this.art.ward - absorbed);
+    const heroDown = this.heroHp - (dmg - absorbed) <= 0;
+    this.heroHp = Math.max(1, this.heroHp - (dmg - absorbed));
+    if (!heroDown && !this.art.rallied && this.hero.arts?.rally && this.heroHp / this.hero.maxHp <= RALLY_HP_RATIO) {
+      this.art.rallied = true;
+      this.heroHp = Math.min(this.hero.maxHp, this.heroHp + Math.round(this.hero.maxHp * this.hero.arts.rally));
+    }
     const reflected=Math.round(dmg*(this.hero.reflect??0));
     this.foeHp=Math.max(0,this.foeHp-reflected);
     const foeHeal = Math.min(after.heal, foe.maxHp - this.foeHp);
@@ -701,6 +754,7 @@ export class SparDuel {
       this.queue = sparStageFoes(this.stage, this.legacyTrialWon);
       this.idx = 0;
       this.heroHp = this.hero.maxHp;
+      this.resetArt();
     } else {
       this.idx += 1;
       this.heroHp = Math.min(this.hero.maxHp, this.heroHp + Math.round(this.hero.maxHp * this.hero.killHeal));
@@ -749,6 +803,7 @@ export class SparDuel {
     this.idx = 0;
     this.foeHp = this.queue[0]!.maxHp;
     this.heroHp = this.hero.maxHp;
+    this.resetArt();
     this.traits = this.traitsFor(this.queue[0]);
   }
 }

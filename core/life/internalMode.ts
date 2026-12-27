@@ -82,7 +82,7 @@ export function getInternalMode(id: string | null | undefined): InternalModeDef 
 /** 按內功被動嘅屬性傾向，歸類去邊套效果範本（guixi 防／huxiao 攻／hexian 靈／shepan 陰毒兜底） */
 function classifyInternalPassive(passive: InternalPassive): InternalModeDef['id'] {
   const defenseScore = (passive.defense ?? 0) * 2 + (passive.maxHp ?? 0) * 0.3 + (passive.reflect ?? 0) * 40;
-  const attackScore = (passive.attack ?? 0) * 3;
+  const attackScore = (passive.attack ?? 0) * 3 + (passive.attackPct ?? 0) * 500 + (passive.lowHpAttack ?? 0) * 40;
   const agileScore = (passive.evasionBonus ?? 0) * 200 + (passive.hitBonus ?? 0) * 80;
   const scores: [string, number][] = [
     ['guixi', defenseScore],
@@ -98,6 +98,7 @@ function classifyInternalPassive(passive: InternalPassive): InternalModeDef['id'
 function passiveMagnitude(p: InternalPassive): number {
   return (
     (p.attack ?? 0) +
+    (p.attackPct ?? 0) * 100 +
     (p.defense ?? 0) +
     (p.maxHp ?? 0) * 0.1 +
     (p.maxQi ?? 0) * 0.1 +
