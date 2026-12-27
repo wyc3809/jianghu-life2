@@ -2,6 +2,7 @@ import type { LifeCharacter } from '@interfaces/lifeEngine';
 import { getSkillDef, canonicalSkillId } from '@data/skills/catalog';
 import { artTraits, WEAPON_KIND_WORD } from '@data/skills/artTraits';
 import { ART_ROSTER } from '@data/redesign/artRoster';
+import { InkSchoolEmblem } from './InkSchoolEmblem';
 import { primarySchoolOfSkill, SCHOOLS, type SchoolId } from '@data/redesign/schools';
 import { SCHOOL_BEATS, SCHOOL_COUNTER_BONUS, SCHOOL_COUNTER_REASON } from '@data/redesign/schoolCounterParams';
 import { MOVE_STANCE_LABEL, resolveMoveStance, stanceBeats, type MoveStance } from '@core/life/moveStance';
@@ -21,8 +22,8 @@ export function artGist(id: string): string {
 export function InkSchoolCounter({ school }: { school: SchoolId }) {
   const win = SCHOOL_BEATS[school], lose = beatenBy(school), pct = Math.round(SCHOOL_COUNTER_BONUS * 100);
   return <ul className="ink-art-counter" aria-label="相生相剋">
-    <li><b className="is-win">剋</b><span>{nameOf(win)}<small>傷害多 {pct}%，{SCHOOL_COUNTER_REASON[school]}</small></span></li>
-    <li><b className="is-lose">忌</b><span>{nameOf(lose)}<small>傷害少 {pct}%，{SCHOOL_COUNTER_REASON[lose]}</small></span></li>
+    <li><b className="is-win">剋</b><InkSchoolEmblem school={win} size={32} /><span>{nameOf(win)}<small>傷害多 {pct}%，{SCHOOL_COUNTER_REASON[school]}</small></span></li>
+    <li><b className="is-lose">忌</b><InkSchoolEmblem school={lose} size={32} /><span>{nameOf(lose)}<small>傷害少 {pct}%，{SCHOOL_COUNTER_REASON[lose]}</small></span></li>
   </ul>;
 }
 
