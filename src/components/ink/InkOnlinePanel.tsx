@@ -149,7 +149,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
     {view === 'rules' ? <div className="online-rules">
       <p className="online-lead">各自隨時入江湖，離線亦會自動應戰。</p>
       <h3>排名與勝負</h3><p>排名較低者戰勝排名較高者，雙方交換名次；挑戰失敗則名次不變。切磋不會造成受傷或死亡。</p>
-      <h3>免費玉石</h3><p>主動每日首{ONLINE_DAILY_WIN_LIMIT}勝各{ONLINE_ATTACK_WIN_JADE}，防守每日首{ONLINE_DAILY_WIN_LIMIT}勝各{ONLINE_DEFEND_WIN_JADE}，名額分開。同一對手每日只計獎一次。季末另按段位派玉石。</p><h3>戰敗保護</h3><p>戰敗後保護 {ONLINE_TEST.protectionMs / 1000} 秒，主動挑戰會解除自身保護。</p>
+      <h3>玉石</h3><p>主動每日首{ONLINE_DAILY_WIN_LIMIT}勝各{ONLINE_ATTACK_WIN_JADE}，防守每日首{ONLINE_DAILY_WIN_LIMIT}勝各{ONLINE_DEFEND_WIN_JADE}，名額分開。同一對手每日只計獎一次。季末另按段位派玉石。</p><h3>戰敗保護</h3><p>戰敗後保護 {ONLINE_TEST.protectionMs / 1000} 秒，主動挑戰會解除自身保護。</p>
       <h3>修行所得</h3><p>在線每分鐘 {ONLINE_TEST.onlineSilverPerMinute}、離線每分鐘 {ONLINE_TEST.offlineSilverPerMinute} 江湖銀兩，返回同遊江湖後可領取。</p>
       <p className="online-note">以上數值日後可能調整。離開同遊頁面或斷線後，系統會在約8秒內判定離線。江湖角色與銀兩獨立保存。</p>
     </div> : !token && publicOnline ? <div className="online-login">
@@ -189,7 +189,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
         <p className="online-note">排名較低者獲勝可交換名次；離線俠客仍會應戰。</p>
         <InkOnlineTitles titles={snapshot.peers.find(peer => peer.id === me.id)?.titles} />
         {snapshot.peers.length <= 1 && <p className="online-empty">尚無其他俠客入籍。可先離線，稍後返回查看；角色仍會留在江湖。</p>}
-        <div className="online-frame online-result"><h3>系統隨機配對</h3><p>同段位優先，全江湖均可能遇到；配對後直接開戰。</p><p>主動獎勵勝場 {jadeWins.attackWins}／3 · 防守 {jadeWins.defendWins}／3</p><p>累計免費玉石 {(me.jadeEarnedTotal??0).toLocaleString('zh-Hant')}</p><button type="button" className="online-frame online-enter" disabled={pending||!!me.busy||!connected||snapshot.peers.length<=1} onClick={()=>void run(async()=>{await onlineCommand('challenge',token,{});await refresh();setNotice('已配對，正在結算交手。');})}>隨機挑戰</button></div>
+        <div className="online-frame online-result"><h3>系統隨機配對</h3><p>同段位優先，全江湖均可能遇到；配對後直接開戰。</p><p>主動獎勵勝場 {jadeWins.attackWins}／3 · 防守 {jadeWins.defendWins}／3</p><p>累計玉石 {(me.jadeEarnedTotal??0).toLocaleString('zh-Hant')}</p><button type="button" className="online-frame online-enter" disabled={pending||!!me.busy||!connected||snapshot.peers.length<=1} onClick={()=>void run(async()=>{await onlineCommand('challenge',token,{});await refresh();setNotice('已配對，正在結算交手。');})}>隨機挑戰</button></div>
         {snapshot.peers.filter(p => p.id !== me.id).map(peer => <div className="online-frame online-opponent" key={peer.id} data-peer-id={peer.id} data-peer-online={peer.online}>
           <AppearanceBadge character={peer} size={48}/><div className="online-opponent-copy"><small>{peer.online ? '在線' : '離線 · 自動應戰'}</small><h3>{peer.name}</h3><InkOnlineTitles titles={peer.titles} />
             <p>江湖第 <b data-peer-rank={peer.rank}>{peer.rank}</b> 名{peer.protectedUntil > now ? ` · 保護 ${timeLeft(peer.protectedUntil, now)} 秒` : peer.busy ? ' · 交戰中' : ''}</p></div>
@@ -207,7 +207,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
       {view === 'history' && <div className="online-history">
         {latest ? <section className="online-frame online-result" aria-label="最近戰果" data-battle-id={latest.id}><small>最近戰果 · 已結算</small>
           <h3>{latest.winner === null ? '平手，名次不變' : latest.winner === me.id ? '此戰得勝' : '此戰落敗'}</h3>
-          <p>第 {latest.before[me.id]} 名 → 第 {latest.after?.[me.id]} 名</p><p>本場免費玉石＋{latest.jadeAwards?.[me.id]??0}</p><p className="online-note">切磋僅影響名次，不會造成受傷或死亡。</p>
+          <p>第 {latest.before[me.id]} 名 → 第 {latest.after?.[me.id]} 名</p><p>本場玉石＋{latest.jadeAwards?.[me.id]??0}</p><p className="online-note">切磋僅影響名次，不會造成受傷或死亡。</p>
           <button className="online-frame" onClick={() => setReplay(latest)}>重播交手</button>
         </section> : <p className="online-empty">尚無交手紀錄。挑戰其他俠客後，可在此查看戰報。</p>}
         {snapshot.battles.filter(b => b.settledAt !== null).map(b => <button className="online-frame online-report-row" key={b.id} onClick={() => setReplay(b)}>

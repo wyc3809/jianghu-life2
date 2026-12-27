@@ -63,7 +63,7 @@ export function liveWatchResult(watch: LiveWatch, me: string | null | undefined,
   const season = watch.seasonDelta?.[me];
   if (season) lines.push({ label: '段位分', value: `${season > 0 ? '+' : ''}${season}`, tone: season > 0 ? 'gain' : 'loss' });
   const jade = watch.jadeAwards?.[me];
-  if (jade) lines.push({ label: '免費玉石', value: `+${jade}`, tone: 'gain' });
+  if (jade) lines.push({ label: '玉石', value: `+${jade}`, tone: 'gain' });
   const other = side === 'attacker' ? watch.defender : watch.attacker;
   const mine = watch.characters?.[me], theirs = other ? watch.characters?.[other] : undefined;
   // 舊伺服器守方睇攻方視角：剩血要睇對面嗰條

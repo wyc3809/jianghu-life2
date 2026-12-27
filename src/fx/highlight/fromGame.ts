@@ -129,7 +129,7 @@ export function breakthroughHighlight(state: LifeGameState, r: BreakthroughResul
     revealTitle: '境界突破',
     seal: '破',
     revealSub: `${r.oldTierName} → ${r.newTierName}`,
-    balances: {coin:{label:'銀兩',value:c.money},gem:{label:'免費玉石',value:Math.max(0,freeJade-jade)}},
+    balances: {coin:{label:'銀兩',value:c.money},gem:{label:'玉石',value:Math.max(0,freeJade-jade)}},
     rewards: [
       {
         id: 'tier',
@@ -147,12 +147,12 @@ export function breakthroughHighlight(state: LifeGameState, r: BreakthroughResul
               id: 'breakthrough-jade',
               icon: 'gem' as const,
               pattern: 'charm' as const,
-              name: '免費玉石',
+              name: '玉石',
               grade: 2 as Grade,
               amount: jade,
               flyTo: 'gem' as const,
               blurb: '首次達成此境界，獎勵已加入帳戶。',
-              stats: [{ label: '免費玉石', from: Math.max(0,freeJade-jade), to: freeJade }],
+              stats: [{ label: '玉石', from: Math.max(0,freeJade-jade), to: freeJade }],
             },
           ]
         : []),
@@ -188,7 +188,7 @@ export function gachaHighlight(
     revealSub: wish
       ? `${names(wish.id)} · 心願命中${pages ? ` · 書頁＋${pages}` : ''}`
       : arts.length ? `${arts.length} 份武功 · 新得 ${fresh} 份${pages ? ` · 書頁＋${pages}` : ''}` : `書頁＋${pages} · 已加入帳戶`,
-    balances: { coin: { label: '免費玉石', value: jade.free }, gem: { label: '付費玉石', value: jade.paidTest } },
+    balances: { coin: { label: '玉石', value: jade.free }, gem: { label: '翡翠', value: jade.paidTest } },
     rewards: results.map((r, i) => r.kind === 'pages' ? {
       id: `gacha-pages-${i}`, rewardKind: 'pages' as const,
       icon: 'scroll' as const, pattern: 'art' as const, name: '書頁', grade: 0 as Grade,

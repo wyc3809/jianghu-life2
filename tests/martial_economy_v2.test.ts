@@ -2,7 +2,7 @@ import { ONLINE_ATTACK_WIN_JADE, ONLINE_DEFEND_WIN_JADE } from '../data/redesign
 import { describe, expect, it } from 'vitest';
 import { createNewLife } from '@core/life/gameState';
 import { emptyAncestry, parseAncestry } from '@core/life/ancestry';
-import { exchangePages, exchangePagesForIron, pageIronLeft, upgradeManual, pull, setWish, bannerState } from '@core/life/gacha';
+import { exchangePages, exchangePagesForIron, pageIronLeft, upgradeManual, pull, pullCostSplit, setWish, bannerState } from '@core/life/gacha';
 import { collectionVolumes, ownedVolumes, addCollectionVolume } from '@core/life/volumes';
 import { normalPreset, characterForPreset, setPresetMartialSlot, setDuelGear } from '@core/life/loadoutPresets';
 import { martialTurnPlan, resolveMartialTurn, internalQiRegen } from '@core/life/martialTurn';
@@ -139,6 +139,14 @@ describe('帳戶一次獎勵及每日任務',()=>{
     const m=emptyAncestry(),s=life();settleAccountEconomy(m,s,now);s.character.flags.duel_loadout_saved=true;s.character.cultivation.tier=1;
     expect(claimGrowthGuide(m,s,'duel_set')).toBe(true);expect(claimGrowthGuide(m,s,'breakthrough')).toBe(true);expect(m.jade!.free).toBe(150);
     expect(claimGrowthGuide(m,s,'breakthrough')).toBe(false);expect(parseAncestry(JSON.stringify(m)).economy).toEqual(m.economy);
+  });
+  it('test_pull_cost_split_matches_actual_deduction',()=>{
+    for (const banner of ['jianghu','zhenben'] as const) for (const [free,paidTest] of [[600,0],[40,560],[0,600],[600,600]]) {
+      const meta = { ...structuredClone(emptyAncestry()), jade: { free: free!, paidTest: paidTest! } };
+      const split = pullCostSplit(meta, banner, 10);
+      pull(meta, banner, 10);
+      expect({ jade: free! - meta.jade.free, feicui: paidTest! - meta.jade.paidTest }).toEqual(split);
+    }
   });
   it('test_online_paid_grant_補發付費玉石_只入一次_唔影響免費玉石',()=>{
     const m=emptyAncestry(),s=life();settleAccountEconomy(m,s,now);

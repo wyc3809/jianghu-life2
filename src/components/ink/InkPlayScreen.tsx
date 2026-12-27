@@ -388,7 +388,8 @@ export function InkPlayScreen({ state }: Props) {
   const moneyShown = useRollingNumber(moneyNow, { delayRef: moneyDelay });
 
   const paidJade = useAncestryStore(s => s.meta.jade?.paidTest ?? 0);
-  const jadeText = (freeJade + paidJade).toLocaleString('zh-Hant');
+  const jadeText = freeJade.toLocaleString('zh-Hant');
+  const feicuiText = paidJade.toLocaleString('zh-Hant');
   const setEncounterOpen = useAncestryStore((s) => s.setEncounterOpen);
   const claimEncounter = useAncestryStore((s) => s.claimEncounter);
   /** 主頁捷徑直接開指定內容頁，唔再捲向舊長頁區塊。 */
@@ -645,7 +646,7 @@ export function InkPlayScreen({ state }: Props) {
       {milestoneToast.length > 0 && <InkAchievementToast key={milestoneToast.join('|')} names={milestoneToast} seal="里程碑" />}
 
       {jadeToast > 0 && milestoneToast.length === 0 && (
-        <InkAchievementToast key={`jade-${jadeToast}`} names={[`免費玉石＋${jadeToast}`]} seal="玉石" />
+        <InkAchievementToast key={`jade-${jadeToast}`} names={[`玉石＋${jadeToast}`]} seal="玉石" />
       )}
 
 
@@ -727,9 +728,19 @@ export function InkPlayScreen({ state }: Props) {
               onClick={openGachaTab}
             >
               <InkIcon name="jade" size={26} className="ink-wallet-icon" />
-              {/* 2026-12-24 停派測試額度：免費同舊額度合併做一個數 */}
               <span className="ink-wallet-name">玉石</span>
               <span className="ink-wallet-value">{jadeText}</span>
+            </button>
+            {/* 2026-12-27 玩家定：付費玉石改名翡翠，同玉石分開顯示 */}
+            <button
+              type="button"
+              className="ink-jade-chip ink-feicui-chip"
+              aria-label={`翡翠 ${feicuiText}，去秘笈閣`}
+              onClick={openGachaTab}
+            >
+              <InkIcon name="jade-paid" size={26} className="ink-wallet-icon" />
+              <span className="ink-wallet-name">翡翠</span>
+              <span className="ink-wallet-value">{feicuiText}</span>
             </button>
           </div>
         </div>

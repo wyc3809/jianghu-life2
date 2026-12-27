@@ -21,7 +21,7 @@ describe('統一戰鬥畫面', () => {
     const mine = liveWatchResult(w, 'a', null);
     expect(mine.won).toBe(true);
     expect(mine.stars).toBe(3);
-    expect(mine.lines).toEqual([{ label: '段位分', value: '+12', tone: 'gain' }, { label: '免費玉石', value: '+5', tone: 'gain' }]);
+    expect(mine.lines).toEqual([{ label: '段位分', value: '+12', tone: 'gain' }, { label: '玉石', value: '+5', tone: 'gain' }]);
     const loser = liveWatchResult(w, 'd', null);
     expect(loser.won).toBe(false);
     expect(loser.stars).toBe(0);

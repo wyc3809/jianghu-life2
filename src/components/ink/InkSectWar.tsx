@@ -450,7 +450,7 @@ export default function InkSectWar({
             )}
             {currentSeat > 0 && (
               <small>
-                本屆可穿{sectStandingName(sectWarSeatStanding(currentSeat))}服飾；本屆俸祿{sectWarSeatJade(currentSeat)}免費玉石已入帳。
+                本屆可穿{sectStandingName(sectWarSeatStanding(currentSeat))}服飾；本屆俸祿{sectWarSeatJade(currentSeat)}玉石已入帳。
               </small>
             )}
             <small>本屆鎖定十席；下屆依門內比武排名換屆。</small>

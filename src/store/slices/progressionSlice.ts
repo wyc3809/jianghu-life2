@@ -518,7 +518,7 @@ export function createProgressionSlice(
       if(result.success) {
         result.jadeGain = 0;
         for(let tier=highestBefore+1;tier<=highestAfter;tier++)result.jadeGain += BREAKTHROUGH_FIRST_JADE + (tier-1)*BREAKTHROUGH_JADE_STEP;
-        if(result.jadeGain)result.lines.push(`首次境界獎勵：免費玉石＋${result.jadeGain}。`);
+        if(result.jadeGain)result.lines.push(`首次境界獎勵：玉石＋${result.jadeGain}。`);
       }
       set({breakthroughResult:result});
     },

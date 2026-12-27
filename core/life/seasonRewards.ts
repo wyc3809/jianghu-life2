@@ -20,7 +20,7 @@ export function claimSeasonRewards(state: LifeGameState, rewards: readonly Seaso
     if (c.flags[flag]) continue;
     c.flags[flag] = true;
     const name = SEASON_TIERS[r.tier]?.name ?? '';
-    const parts = [`免費玉石 ${r.jade}`];
+    const parts = [`玉石 ${r.jade}`];
     if (r.table && RARITIES.has(r.table as GearRarity)) {
       const table = r.table as GearRarity;
       c.forgeTables ??= {};

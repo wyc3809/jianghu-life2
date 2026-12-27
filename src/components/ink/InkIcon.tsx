@@ -9,7 +9,7 @@ type Props = {
   className?: string;
 };
 const LABELS: Record<InkIconKey, string> = {
-  silver: '銀兩', jade: '玉石', 'jade-paid': '付費玉石', book: '秘笈', pouch: '奇遇',
+  silver: '銀兩', jade: '玉石', 'jade-paid': '翡翠', book: '秘笈', pouch: '奇遇',
   swords: '論劍', scroll: '武學', tablet: '祖祠', blood: '氣血', qi: '內力',
   tea: '疲勞', fan: '設定', house: '鎮居', hat: '人物', banner: '江湖', censer: '修煉',
 };

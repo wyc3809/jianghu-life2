@@ -129,6 +129,16 @@ export interface PagesPullResult {
 
 export type PullResult = ArtPullResult | PagesPullResult;
 
+/** 呢次抽取會點扣（江湖池先玉石、珍本池先翡翠）。只供顯示，扣法同 pull 一致。 */
+export function pullCostSplit(meta: AncestryMeta, banner: BannerId, n: number): { jade: number; feicui: number } {
+  const cost = GACHA_COST_PER_PULL * n;
+  const free = meta.jade?.free ?? 0, paid = meta.jade?.paidTest ?? 0;
+  if (BANNERS[banner].paidOnly) return { jade: 0, feicui: cost };
+  if (free + paid < cost) return { jade: cost, feicui: 0 };
+  const feicui = BANNERS[banner].paidFirst ? Math.min(paid, cost) : Math.max(0, cost - free);
+  return { jade: cost - feicui, feicui };
+}
+
 /** 抽 n 次；玉石唔夠就一次都唔抽，返回 null */
 export function pull(meta: AncestryMeta, banner: BannerId, n: number): PullResult[] | null {
   if (!Number.isSafeInteger(n) || n <= 0) return null;
