@@ -16,8 +16,8 @@ export const WORLD_BOSS_REPLAY_MOVES = 28;
 /** 首領強度：當作第幾關首領（按玩家境界）＝ 基數 ＋ 每境 × 境界 */
 export const WORLD_BOSS_STAGE_BASE = 10;
 export const WORLD_BOSS_STAGE_PER_TIER = 5;
-/** 首領氣血＝該關首領 × 呢個倍數（九十秒內通常打唔死） */
-export const WORLD_BOSS_HP_MUL = 12;
+/** 首領氣血＝該關首領 × 呢個倍數（九十秒內打唔死；2026-12-27 由 12 升 30，七卷連招後高境界一場就打空） */
+export const WORLD_BOSS_HP_MUL = 30;
 /** 首領攻擊＝該關首領 × 呢個倍數 */
 export const WORLD_BOSS_ATK_MUL = 0.9;
 

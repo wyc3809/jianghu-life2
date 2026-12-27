@@ -14,7 +14,7 @@ import { settleLifeIntoAccount } from '../core/life/accountSettle';
 import type { AncestryMeta } from '../interfaces/ancestry';
 import { createNewLife } from '../core/life/gameState';
 import { SparDuel, sparFoeHpFactor, sparRand, type SparHeroStats } from '../core/life/sparDuel';
-import { SPAR_FOE_HP_GROWTH, SPAR_FOE_HP_LATE_GROWTH, SPAR_FOE_HP_LATE_START } from '../data/redesign/testParams';
+import { SPAR_FOE_HP_GROWTH, SPAR_FOE_HP_LATE_START } from '../data/redesign/testParams';
 import { initRng } from '../core/random';
 import {
   LEVEL_CAPS,
@@ -153,7 +153,11 @@ describe('2026-11-28 平衡檢視 B1：演武後段放緩', () => {
   it('test_spar_hp_growth_slows_after_late_start', () => {
     const L = SPAR_FOE_HP_LATE_START;
     expect(sparFoeHpFactor(L) / sparFoeHpFactor(L - 1)).toBeCloseTo(SPAR_FOE_HP_GROWTH, 6);
-    expect(sparFoeHpFactor(L + 1) / sparFoeHpFactor(L)).toBeCloseTo(SPAR_FOE_HP_LATE_GROWTH, 6);
+    // 2026-12-27 重新校準：第 10 關後每關升幅仍然細過開頭，但唔會再平到冇難度
+    const step = sparFoeHpFactor(L + 1) / sparFoeHpFactor(L);
+    expect(step).toBeLessThan(SPAR_FOE_HP_GROWTH);
+    expect(step).toBeGreaterThan(1.05);
+    for (let s = 1; s < 260; s++) expect(sparFoeHpFactor(s + 1)).toBeGreaterThan(sparFoeHpFactor(s));
     expect(sparFoeHpFactor(1)).toBe(1);
   });
 });

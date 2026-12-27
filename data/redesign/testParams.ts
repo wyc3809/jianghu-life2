@@ -127,15 +127,16 @@ export const SPAR_FOE_HP_GROWTH = 1.21;
 export const SPAR_FOE_ATK_GROWTH = 1.045;
 /**
  * 後段放緩（2026-11-28 平衡檢視 B1，玩家揀「放緩後段成長」）：
- * 第 10 至 30 關之間按 SPAR_FOE_HP_LATE_GROWTH 成長，之後按 sparDuel 分段插值。
+ * 第 10 關之後按 sparDuel 嘅 SPAR_GROWTH_ANCHORS 分段插值。
  */
 export const SPAR_FOE_HP_LATE_START = 10;
-export const SPAR_FOE_HP_LATE_GROWTH = SPAR_FOE_HP_GROWTH ** .55;
 /** 第四關起逐關加強還擊，額外攻擊倍率最多 +24%。 */
 export const SPAR_FOE_ATK_PRESSURE = { perStage: 0.008, cap: 0.24 } as const;
 /** 首領血量、攻擊倍率（相對小兵）；第38項候選血量4.4，攻擊倍率2.2沿用。 */
 export const SPAR_BOSS_HP_MUL = 4.4;
 export const SPAR_BOSS_ATK_MUL = 2.2;
+/** 章末首領（每十關）同大關首領（每五十關、終關）再加強；第十關除外（入門） */
+export const SPAR_GATE = { hp: 1.5, atk: 1.3, milestoneHp: 1.8, milestoneAtk: 1.45 } as const;
 /** 有回血武學：每打低一個小兵／精英回幾多氣血（過關已經回滿，取代舊「過關回 35%」） */
 export const SPAR_KILL_HEAL = 0.12;
 /**

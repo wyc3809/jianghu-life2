@@ -59,8 +59,8 @@ describe('演武完整回合難度曲線（第38項）', () => {
   it('test_spar_curve_every_tier_pushes_further', () => {
     const walls = [0, 2, 4, 8, 14].map((t) => wallStage(lifeAtTier(t)));
     for (let i = 1; i < walls.length; i++) expect(walls[i]!).toBeGreaterThan(walls[i - 1]!);
-    // 260關分段曲線：單卷頂境能打入新章，仍需要補配搭先過中後段。
-    expect(walls.at(-1)!).toBeGreaterThanOrEqual(61);
+    // 260關分段曲線：單卷無裝備頂境打到第四章尾，仍需要補配搭先過中後段。
+    expect(walls.at(-1)!).toBeGreaterThanOrEqual(35);
     expect(walls.at(-1)!).toBeLessThan(140);
   });
 

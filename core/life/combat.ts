@@ -1,7 +1,7 @@
 import { internalQiRegen } from './martialTurn';
 import { rollForgeDrop } from './forge';
 import { appearanceOf } from '@interfaces/appearance';
-import { BOSS_CONTROL_RESISTANCE, MEDITATE_QI_RATIO, EVENT_FOE_HP_MULT, EVENT_FOE_CHAIN, EVENT_FOE_ATK_MULT, EVENT_FOE_BASELINE, EVENT_FOE_DIFFICULTY, EVENT_FOE_PLAYER_FLOOR, EVENT_FOE_FOLLOW_POWERS } from '@data/redesign/martialEconomyParams';
+import { BOSS_CONTROL_RESISTANCE, MEDITATE_QI_RATIO, EVENT_FOE_HP_MULT, EVENT_FOE_CHAIN, EVENT_FOE_ATK_MULT, EVENT_FOE_BASELINE, EVENT_FOE_DIFFICULTY, EVENT_FOE_PLAYER_FLOOR, EVENT_FOE_FIGHT, EVENT_FOE_HIT_PER_TIER, EVENT_FOE_SHARE_BY_TIER, EVENT_FOE_FOLLOW_POWERS } from '@data/redesign/martialEconomyParams';
 import { equippedMartialArts } from './martialLoadout';
 import {
   BASIC_STRIKE,
@@ -21,7 +21,7 @@ import {
   effectiveMoveCooldown,
 } from '@data/skills/catalog';
 import { hasVolumes, volumeMove, volumeOfMoveId } from '@data/skills/volumes';
-import { ownedVolumes } from './volumes';
+import { autoBattleRotation, ownedVolumes } from './volumes';
 import { addCondition } from './monthly';
 import { applyCombatInjuries } from './injuries';
 import { armAttackFactor, legEvasionPenalty } from './injuryMath';
@@ -251,6 +251,34 @@ export function eventFoeScaleFor(
   };
 }
 
+/** 玩家一回合預計傷害：輪替外功平均（卷數、熟練、升階、同門、連擊都計），未計暴擊同特色 */
+export function playerRoundDamage(state: LifeGameState, player: CombatFighter, foeDefense: number): number {
+  const c = state.character;
+  const rotation = autoBattleRotation(c);
+  const mitigation = 1 - foeDefense / (foeDefense + 100);
+  const hit = clamp(0.62 + player.hitBonus, 0.12, 0.95);
+  if (!rotation.length) return player.attack * mitigation * hit;
+  const total = rotation.reduce((sum, id) => {
+    const mult = rankPowerMult(c.skillRanks[id] ?? 0) * sectArtMult(c, id) * (1 + MANUAL_STAR_BONUS * (c.manualStars?.[id] ?? 0));
+    return sum + mult * ownedVolumes(c, id).reduce((n, vol) => { const m = volumeMove(id, vol)!; return n + m.power * (m.multiHit ?? 1); }, 0);
+  }, 0);
+  return player.attack * mitigation * hit * total / rotation.length;
+}
+
+/** 強敵／首領下限：氣血捱得住連招，攻擊足以構成威脅（EVENT_FOE_FIGHT） */
+export function toughenFoe(state: LifeGameState, player: CombatFighter, foe: CombatFighter, power: 'strong' | 'boss'): void {
+  const { rounds, share: baseShare } = EVENT_FOE_FIGHT[power];
+  const T = EVENT_FOE_SHARE_BY_TIER;
+  const share = baseShare * Math.min(T.cap, T.base + T.perTier * Math.max(0, state.character.cultivation?.tier ?? 0));
+  const hp = Math.round(playerRoundDamage(state, player, foe.defense) * rounds);
+  if (hp <= foe.maxHp) return;
+  foe.hitBonus += EVENT_FOE_HIT_PER_TIER[power] * Math.max(0, state.character.cultivation?.tier ?? 0);
+  foe.hp = foe.maxHp = hp;
+  // 敵人每回合：動作數 × 平均招式威力約 1.25 × 命中約七成 × 玩家防禦減傷
+  const perAttack = Math.max(1, foe.actionHits ?? 1) * 1.25 * 0.7 * (1 - player.defense / (player.defense + 100));
+  foe.attack = Math.max(foe.attack, Math.round(player.maxHp * share / rounds / perAttack));
+}
+
 export function startCombat(
   state: LifeGameState,
   opts: {
@@ -270,6 +298,7 @@ export function startCombat(
   const style = inferFoeAiStyle(opts.foeName, foePower);
   const player = buildPlayerFighter(state);
   const foe = buildFoe(opts.foeName, foePower, eventFoeScaleFor(state.character.cultivation.tier, foePower, { maxHp: player.maxHp, attack: player.attack, martial: state.character.martial }));
+  if (foePower === 'strong' || foePower === 'boss') toughenFoe(state, player, foe, foePower);
   if (foePower === 'boss') foe.controlResistance = BOSS_CONTROL_RESISTANCE;
   const combat: PendingCombat = {
     id: `cbt_${state.year}_${state.month}_${state.character.stats.combats}`,
