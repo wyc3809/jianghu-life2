@@ -645,3 +645,9 @@ body .ink-settings-credits-sheet li { display:flex; flex-direction:column; gap:2
 body .ink-settings-credits-sheet li strong { font-size:15px; color:var(--ui-ink); }
 body .ink-settings-credits-sheet li span { font-size:12px; color:var(--ui-reading-muted); }
 body .ink-settings-credits-sheet > p { font-size:12px; color:var(--ui-reading-muted); margin:4px 0 0; }
+.ink-weapon-stars img { vertical-align:middle; }
+.refine-weapon { display:block; position:relative; width:128px; height:88px; margin:0 auto; overflow:hidden; text-align:center; }
+.refine-weapon > img:first-child { margin-top:8px; }
+.refine-weapon .refine-flash { position:absolute; top:-20px; left:0; width:1024px; max-width:none; height:128px; visibility:hidden; pointer-events:none; }
+.refine-weapon .refine-flash.ready { animation:refine-impact .48s steps(8,end); }
+@keyframes refine-impact { from { visibility:visible; transform:translateX(0) } to { visibility:visible; transform:translateX(-100%) } }

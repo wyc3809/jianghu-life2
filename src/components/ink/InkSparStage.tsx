@@ -1,4 +1,5 @@
-import { sparEncounter, QD_AFTER_BATTLE } from '@data/foes/qiandengSpar';
+import { inkArtUrl } from '../../ui/inkAssets';
+import { sparEncounter, QD_AFTER_BATTLE, SNOW_APE_STAGE, SNOW_APE_READY } from '@data/foes/qiandengSpar';
 import { arrivalArt } from '../../spar/bossArrival';
 import { isGiantId } from '../../spar/giantBoss';
 import { seasonalBackdrop } from '../../spar/presentation';
@@ -313,7 +314,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
             // 重新載入時可能接住一個已死嘅敵人：先結算換人，先決定出邊個
             settleDeadFoe();
             const f = duel.foe;
-            const guardScale = !f?.boss || duel.stage > 40 || duel.stage % 10 === 0 ? undefined : sparEncounter(duel.stage) === 'lieutenant' ? 1.28 : 1;
+            const guardScale = f?.id === "qd_snow_ape" ? 1.10 : !f?.boss || duel.stage > 40 || duel.stage % 10 === 0 ? undefined : sparEncounter(duel.stage) === 'lieutenant' ? 1.28 : 1;
             return { guardScale, boss: f?.boss ?? false, look: f?.look, tier: f?.tier, trait: f?.trait, accent: f?.accent, attackTempo: f?.attackTempo };
           },
           heroMayAttack: () => { if(duel.rounds.phase!=='hero'||stage?.foeAttackActive)return false; if(duel.skipStunnedHero()){setCallout('穴道受制');sync();return false;}return true; },
@@ -564,6 +565,17 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   // 造型只換繪圖資料，不重設演武、敵陣、氣血或派獎。
   useEffect(()=>{stageRef.current?.setCharacterAppearance(appearanceOf(useLifeStore.getState().state?.character??{}));},[appearanceFingerprint,stageReady]);
 
+  const snowGrove = SNOW_APE_READY && snap?.stage === SNOW_APE_STAGE;
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stageReady || !stage || !snowGrove) return;
+    let active = true;
+    void loadSparImage(inkArtUrl("art/battle-preview/snow-grove.webp"))
+      .then(image => { if (active) stage.setSnowGrove(image); })
+      .catch(() => { /* 讀圖失敗時保留四季背景 */ });
+    return () => { active = false; stage.setSnowGrove(null); };
+  }, [snowGrove, stageReady]);
+
   // 換季只切美術，唔重建Canvas／敵陣。
   useEffect(() => { stageRef.current?.setSeason(season); }, [season]);
 
@@ -754,7 +766,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {!bossBattle && overlay}
       {snap?.foe?.boss && encounter === 'lieutenant' && !reduceMotion && !motionReduced() &&
         <div className="qd-lieutenant" key={foeKey} aria-hidden="true">
-          <img src={enemies[snap.foe.look]?.part.src} alt="" />
+          <img src={snap.foe.id === "qd_snow_ape" ? inkArtUrl("art/jianghu/boss-snow-ape.webp") : enemies[snap.foe.look]?.part.src} alt="" />
           <b>{snap.foe.name}</b>
         </div>}
       {waitingBoss && <InkBossArrival key={foeKey} foe={waitingBoss}
@@ -771,7 +783,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         {waitingBoss.id === "hanqi" ? "接下試刀" : "挑戰首領"}
       </button>}
       {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-still={reduceMotion || undefined}>
-        <p className="ink-spar-caption">{snap && snap.stage > SPAR_SCENE_SPAN ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
+        <p className="ink-spar-caption">{snap && (snap.stage > SPAR_SCENE_SPAN || snap.stage === SNOW_APE_STAGE) ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
         {snap && <div className="ink-spar-info-right">
           <div className="ink-spar-hud">
             <span className="ink-spar-hud-stage">{stageLabel}</span>

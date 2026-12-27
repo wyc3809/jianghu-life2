@@ -94,6 +94,7 @@ export interface EnemyDef {
   visualScale?: number;
   /** 冇獨立倒地圖集時直接用現有貼地收身。 */
   hasCollapseFrames?: boolean;
+  snowApe?: boolean;
 }
 
 /** 一款武器嘅貼圖 + 掛點數據（全部原圖垂直、柄上鋒下） */
@@ -261,7 +262,12 @@ export const ENEMY_POOL: EnemyDef[] = [
   SPAR_E('gouke', 616, 788, { x: -35, y: -493 }, .97), // 雙鉤小兵；精英分開用 inn_blades
   SPAR_E('chifa', 616, 788, { x: -10, y: -510 }, 1.15), // 赤髮（頭陀剪影）
   // 第 20 項：敵人圖鑑專屬 AI 剪影（SpriteCook；data/foes/sprites.json），排喺基本 7 款後面
-  ...FOE_SPRITE_IDS.map((id) => SPAR_E(id, FOE_SPRITES[id]!.w, FOE_SPRITES[id]!.h, FOE_SPRITES[id]!.eye)),
+  ...FOE_SPRITE_IDS.map((id) => {
+    const { w, h, eye } = FOE_SPRITES[id]!;
+    const def = SPAR_E(id, w, h, eye);
+    if (id === "qd_snow_ape") { def.hasCollapseFrames = false; def.snowApe = true; }
+    return def;
+  }),
 ];
 
 export const FX_SPLASH_SRC = `${SPAR_BASE}fx-splash.webp`;

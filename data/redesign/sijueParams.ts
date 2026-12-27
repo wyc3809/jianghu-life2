@@ -18,5 +18,5 @@ export const SIJUE_COSTUME_NAME: Record<SijueKey, string> = {
   north: '百結布衣',
 };
 
-/** 時裝圖未到之前唔開放（到圖後改 true，並加入 interfaces/costumes.ts） */
-export const SIJUE_COSTUME_READY = false;
+/** 本屆四絕限定外觀，資格由 interfaces/costumes.ts 核對 */
+export const SIJUE_COSTUME_READY = true;

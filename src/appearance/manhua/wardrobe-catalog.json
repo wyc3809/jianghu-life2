@@ -12673,6 +12673,582 @@
       "source": "exec-bc1eb10f-eaf3-4d09-8331-e6c307f8979b.png",
       "sourceFamily": "all-sect-uniforms",
       "cell": 3
+    },
+    "bamboo-sijue-east": {
+      "src": "ink/art/wardrobe/bamboo-sijue-east.webp",
+      "bounds": [
+        96,
+        188,
+        415,
+        992
+      ],
+      "portrait": [
+        126,
+        188,
+        241,
+        241
+      ],
+      "sha256": "364b24b951a9e4ab3c616aac97eb56cfff8da48ae55b83ad886a8658523ebad5",
+      "source": "sijue-east-male.png",
+      "cell": 0
+    },
+    "topknot-sijue-east": {
+      "src": "ink/art/wardrobe/topknot-sijue-east.webp",
+      "bounds": [
+        96,
+        191,
+        415,
+        992
+      ],
+      "portrait": [
+        129,
+        191,
+        240,
+        240
+      ],
+      "sha256": "4a432360c312b1f2651b115ac4320f335bd842ee5d69188ce2698383ea17a8ec",
+      "source": "sijue-east-male.png",
+      "cell": 1
+    },
+    "master-sijue-east": {
+      "src": "ink/art/wardrobe/master-sijue-east.webp",
+      "bounds": [
+        96,
+        190,
+        415,
+        992
+      ],
+      "portrait": [
+        128,
+        190,
+        241,
+        241
+      ],
+      "sha256": "21bcca7529311a64a4e2f08f07a70f53ef7af770c1c4430a5beec14cbdef41ef",
+      "source": "sijue-east-male.png",
+      "cell": 2
+    },
+    "silver-sijue-east": {
+      "src": "ink/art/wardrobe/silver-sijue-east.webp",
+      "bounds": [
+        96,
+        192,
+        415,
+        992
+      ],
+      "portrait": [
+        102,
+        192,
+        240,
+        240
+      ],
+      "sha256": "86314286e024ea6ef52f08f9ac4226690dbb6480330f562e1352fbdc3bea2382",
+      "source": "sijue-east-male.png",
+      "cell": 3
+    },
+    "ponytail-sijue-east": {
+      "src": "ink/art/wardrobe/ponytail-sijue-east.webp",
+      "bounds": [
+        84,
+        145,
+        427,
+        992
+      ],
+      "portrait": [
+        98,
+        145,
+        254,
+        254
+      ],
+      "sha256": "4e5a264ebc30512448a7add0121bb0adcab2fb73628d589f71f48416170c4216",
+      "source": "sijue-east-female.png",
+      "cell": 0
+    },
+    "loose-sijue-east": {
+      "src": "ink/art/wardrobe/loose-sijue-east.webp",
+      "bounds": [
+        84,
+        166,
+        427,
+        992
+      ],
+      "portrait": [
+        96,
+        166,
+        248,
+        248
+      ],
+      "sha256": "e95e5152082dc8e82a23697d6037505226f37aa40ec191f58585d8d9744c8b6b",
+      "source": "sijue-east-female.png",
+      "cell": 1
+    },
+    "bun-sijue-east": {
+      "src": "ink/art/wardrobe/bun-sijue-east.webp",
+      "bounds": [
+        84,
+        149,
+        427,
+        992
+      ],
+      "portrait": [
+        125,
+        149,
+        253,
+        253
+      ],
+      "sha256": "de085ef88e43c339a87167465e3f5aad07dc59c83c46efd736630c0beda08f10",
+      "source": "sijue-east-female.png",
+      "cell": 2
+    },
+    "short-sijue-east": {
+      "src": "ink/art/wardrobe/short-sijue-east.webp",
+      "bounds": [
+        84,
+        173,
+        427,
+        992
+      ],
+      "portrait": [
+        130,
+        173,
+        246,
+        246
+      ],
+      "sha256": "622b39772144b1e0e38e71100a8e3b598a2c3821e6c1a7878156dd4eca086228",
+      "source": "sijue-east-female.png",
+      "cell": 3
+    },
+    "bamboo-sijue-west": {
+      "src": "ink/art/wardrobe/bamboo-sijue-west.webp",
+      "bounds": [
+        86,
+        57,
+        425,
+        992
+      ],
+      "portrait": [
+        115,
+        57,
+        281,
+        281
+      ],
+      "sha256": "09abddb7c7be313992cfaec0c3472e61eb75999f203caedcc217ca8a8e6b5b4b",
+      "source": "sijue-west-male.png",
+      "cell": 0
+    },
+    "topknot-sijue-west": {
+      "src": "ink/art/wardrobe/topknot-sijue-west.webp",
+      "bounds": [
+        91,
+        55,
+        421,
+        992
+      ],
+      "portrait": [
+        116,
+        55,
+        281,
+        281
+      ],
+      "sha256": "b935269f9f4430ec5d4c4c4bb592ceff2eb1148857f8ff475e8fe630bb15fe83",
+      "source": "sijue-west-male.png",
+      "cell": 1
+    },
+    "master-sijue-west": {
+      "src": "ink/art/wardrobe/master-sijue-west.webp",
+      "bounds": [
+        88,
+        56,
+        423,
+        992
+      ],
+      "portrait": [
+        115,
+        56,
+        281,
+        281
+      ],
+      "sha256": "74ef74c67e973af248c31d42a1b46ac754b8949e880a99cb202d2680438c77d7",
+      "source": "sijue-west-male.png",
+      "cell": 2
+    },
+    "silver-sijue-west": {
+      "src": "ink/art/wardrobe/silver-sijue-west.webp",
+      "bounds": [
+        77,
+        55,
+        435,
+        992
+      ],
+      "portrait": [
+        98,
+        55,
+        281,
+        281
+      ],
+      "sha256": "27e74fdc53caac6f938ff45559edc113e997888b877a82747a64b489b2bfaa18",
+      "source": "sijue-west-male.png",
+      "cell": 3
+    },
+    "ponytail-sijue-west": {
+      "src": "ink/art/wardrobe/ponytail-sijue-west.webp",
+      "bounds": [
+        101,
+        141,
+        411,
+        992
+      ],
+      "portrait": [
+        109,
+        141,
+        255,
+        255
+      ],
+      "sha256": "e3cc5e689333f8386d57f608257fd041623b0a830e09421817dbf87affeed123",
+      "source": "sijue-west-female.png",
+      "cell": 0
+    },
+    "loose-sijue-west": {
+      "src": "ink/art/wardrobe/loose-sijue-west.webp",
+      "bounds": [
+        101,
+        166,
+        411,
+        992
+      ],
+      "portrait": [
+        116,
+        166,
+        248,
+        248
+      ],
+      "sha256": "d8e9f0690832d4ce8c10caed6e029eb65e4d1f36d1616482f905c0113556b5b9",
+      "source": "sijue-west-female.png",
+      "cell": 1
+    },
+    "bun-sijue-west": {
+      "src": "ink/art/wardrobe/bun-sijue-west.webp",
+      "bounds": [
+        101,
+        143,
+        411,
+        992
+      ],
+      "portrait": [
+        130,
+        143,
+        255,
+        255
+      ],
+      "sha256": "65dfbd417c7d890b8ad217e2265b8c01f2eedbf9081331ea9030e537e17cbe31",
+      "source": "sijue-west-female.png",
+      "cell": 2
+    },
+    "short-sijue-west": {
+      "src": "ink/art/wardrobe/short-sijue-west.webp",
+      "bounds": [
+        101,
+        172,
+        411,
+        992
+      ],
+      "portrait": [
+        133,
+        172,
+        246,
+        246
+      ],
+      "sha256": "680b4c91ae841630455256e83f406dda85f0ef26599131727677c7116e0cd92c",
+      "source": "sijue-west-female.png",
+      "cell": 3
+    },
+    "bamboo-sijue-south": {
+      "src": "ink/art/wardrobe/bamboo-sijue-south.webp",
+      "bounds": [
+        111,
+        143,
+        400,
+        992
+      ],
+      "portrait": [
+        117,
+        143,
+        255,
+        255
+      ],
+      "sha256": "44a7924f7d15c22032f691a484fc2c57c0cdeab724a67ad6e2aafa0c86774f0c",
+      "source": "sijue-south-male.png",
+      "cell": 0
+    },
+    "topknot-sijue-south": {
+      "src": "ink/art/wardrobe/topknot-sijue-south.webp",
+      "bounds": [
+        111,
+        148,
+        400,
+        992
+      ],
+      "portrait": [
+        118,
+        148,
+        253,
+        253
+      ],
+      "sha256": "4f930c3e574f68da85a55d7a77832885557a63f26c997d9fa44623073a57e651",
+      "source": "sijue-south-male.png",
+      "cell": 1
+    },
+    "master-sijue-south": {
+      "src": "ink/art/wardrobe/master-sijue-south.webp",
+      "bounds": [
+        113,
+        151,
+        399,
+        992
+      ],
+      "portrait": [
+        128,
+        151,
+        252,
+        252
+      ],
+      "sha256": "a82e85ced935e5c8f5c8c8c2194547f1b57ce4bdfde3c221cf04b0481830f54b",
+      "source": "sijue-south-male.png",
+      "cell": 2
+    },
+    "silver-sijue-south": {
+      "src": "ink/art/wardrobe/silver-sijue-south.webp",
+      "bounds": [
+        96,
+        149,
+        415,
+        992
+      ],
+      "portrait": [
+        104,
+        149,
+        253,
+        253
+      ],
+      "sha256": "d7f54b69ce95d1e5789884ba0d5ada1e390b6c586b3aba45db96dd84391e4cb4",
+      "source": "sijue-south-male.png",
+      "cell": 3
+    },
+    "ponytail-sijue-south": {
+      "src": "ink/art/wardrobe/ponytail-sijue-south.webp",
+      "bounds": [
+        103,
+        107,
+        408,
+        992
+      ],
+      "portrait": [
+        98,
+        107,
+        266,
+        266
+      ],
+      "sha256": "63a3d0a6b386faef3e93de43df4fdaba1394eb0e4a16e0199682e5092bb6bae7",
+      "source": "sijue-south-female.png",
+      "cell": 0
+    },
+    "loose-sijue-south": {
+      "src": "ink/art/wardrobe/loose-sijue-south.webp",
+      "bounds": [
+        100,
+        129,
+        412,
+        992
+      ],
+      "portrait": [
+        106,
+        129,
+        259,
+        259
+      ],
+      "sha256": "718abba250b966cd4dbe977dfc724a05666035c1cf5020a402c2e92351bad499",
+      "source": "sijue-south-female.png",
+      "cell": 1
+    },
+    "bun-sijue-south": {
+      "src": "ink/art/wardrobe/bun-sijue-south.webp",
+      "bounds": [
+        110,
+        111,
+        402,
+        992
+      ],
+      "portrait": [
+        126,
+        111,
+        264,
+        264
+      ],
+      "sha256": "9c33982bf35612cba92f3d9faa6be21ed362910e0b3cddb562dbd050de6cefe0",
+      "source": "sijue-south-female.png",
+      "cell": 2
+    },
+    "short-sijue-south": {
+      "src": "ink/art/wardrobe/short-sijue-south.webp",
+      "bounds": [
+        110,
+        138,
+        401,
+        992
+      ],
+      "portrait": [
+        127,
+        138,
+        256,
+        256
+      ],
+      "sha256": "650918a4fcce424c908b6236e8572f929c548c82a08fcc9e0eea8732fe0b8392",
+      "source": "sijue-south-female.png",
+      "cell": 3
+    },
+    "bamboo-sijue-north": {
+      "src": "ink/art/wardrobe/bamboo-sijue-north.webp",
+      "bounds": [
+        109,
+        135,
+        402,
+        992
+      ],
+      "portrait": [
+        116,
+        135,
+        257,
+        257
+      ],
+      "sha256": "25c6a0e20a3f9602a4b798f03b89c6caec9b733ff3e3768fc3d6d88760256386",
+      "source": "sijue-north-male.png",
+      "cell": 0
+    },
+    "topknot-sijue-north": {
+      "src": "ink/art/wardrobe/topknot-sijue-north.webp",
+      "bounds": [
+        120,
+        138,
+        392,
+        992
+      ],
+      "portrait": [
+        109,
+        138,
+        256,
+        256
+      ],
+      "sha256": "43d4562c15e1229fdc7e1529ed3e15cfeb7391c02745439f573a51924adb644c",
+      "source": "sijue-north-male.png",
+      "cell": 1
+    },
+    "master-sijue-north": {
+      "src": "ink/art/wardrobe/master-sijue-north.webp",
+      "bounds": [
+        117,
+        141,
+        395,
+        992
+      ],
+      "portrait": [
+        116,
+        141,
+        255,
+        255
+      ],
+      "sha256": "ef00d50b0e5ac73623124f643072b2dbebe27700e2bd3734a6ade671e08b5137",
+      "source": "sijue-north-male.png",
+      "cell": 2
+    },
+    "silver-sijue-north": {
+      "src": "ink/art/wardrobe/silver-sijue-north.webp",
+      "bounds": [
+        91,
+        141,
+        420,
+        992
+      ],
+      "portrait": [
+        111,
+        141,
+        255,
+        255
+      ],
+      "sha256": "8218606e245ac90793692bb06c160a738c6646a6bf8027831f51b00cb3d2feb7",
+      "source": "sijue-north-male.png",
+      "cell": 3
+    },
+    "ponytail-sijue-north": {
+      "src": "ink/art/wardrobe/ponytail-sijue-north.webp",
+      "bounds": [
+        108,
+        147,
+        403,
+        992
+      ],
+      "portrait": [
+        105,
+        147,
+        254,
+        254
+      ],
+      "sha256": "33cc675a1dd0eab11b6dfa49fcfd9912084b07781bc4b480c6dc4cbc4c55404a",
+      "source": "sijue-north-female.png",
+      "cell": 0
+    },
+    "loose-sijue-north": {
+      "src": "ink/art/wardrobe/loose-sijue-north.webp",
+      "bounds": [
+        104,
+        167,
+        407,
+        992
+      ],
+      "portrait": [
+        116,
+        167,
+        248,
+        248
+      ],
+      "sha256": "6bb46ad208a41765bd3574920052a54c5b1a8f2a0c03b618d660aaeb595274c4",
+      "source": "sijue-north-female.png",
+      "cell": 1
+    },
+    "bun-sijue-north": {
+      "src": "ink/art/wardrobe/bun-sijue-north.webp",
+      "bounds": [
+        114,
+        147,
+        398,
+        992
+      ],
+      "portrait": [
+        132,
+        147,
+        254,
+        254
+      ],
+      "sha256": "ed0a39d943635e733fe2c409de6bd82557c0cbd58dd218c6da7ea3956f649800",
+      "source": "sijue-north-female.png",
+      "cell": 2
+    },
+    "short-sijue-north": {
+      "src": "ink/art/wardrobe/short-sijue-north.webp",
+      "bounds": [
+        110,
+        173,
+        402,
+        992
+      ],
+      "portrait": [
+        137,
+        173,
+        246,
+        246
+      ],
+      "sha256": "9660ab1eb3b3647693d18328d4938735fe8a25e96056d97196ab0e4dfe04be29",
+      "source": "sijue-north-female.png",
+      "cell": 3
     }
   },
   "sources": [
@@ -14979,6 +15555,102 @@
       ],
       "tool": "image_gen.imagegen",
       "generationNote": "玩家授權AI生成；完整人體參照已接受造型，只裁切、等比例適配及WebP壓縮。"
+    },
+    {
+      "file": "sijue-east-male.png",
+      "sha256": "f4635383aab673c85a0d0b8f3873b410c505f94d0e760138b01eb793ed4b77e7",
+      "costume": "sijue-east",
+      "heads": [
+        "bamboo",
+        "topknot",
+        "master",
+        "silver"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-east-female.png",
+      "sha256": "61500545bd77d5dfdd7bf7e9750cd987a04bef8895cf5b082931cd0f6d79286f",
+      "costume": "sijue-east",
+      "heads": [
+        "ponytail",
+        "loose",
+        "bun",
+        "short"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-west-male.png",
+      "sha256": "e09f664c1e447c0ad6d924b22f44df617e3ba3748bbcf4ba2538798933986ccb",
+      "costume": "sijue-west",
+      "heads": [
+        "bamboo",
+        "topknot",
+        "master",
+        "silver"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-west-female.png",
+      "sha256": "04a202f3e83e4d93067025e05ca88083767d712a0a1d4ea6c26e6dee8680efd0",
+      "costume": "sijue-west",
+      "heads": [
+        "ponytail",
+        "loose",
+        "bun",
+        "short"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-south-male.png",
+      "sha256": "99626285ac998f7932e9cf56d2ceb4649327845999d5ee3bc478f074df1d623b",
+      "costume": "sijue-south",
+      "heads": [
+        "bamboo",
+        "topknot",
+        "master",
+        "silver"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-south-female.png",
+      "sha256": "ffbe6eda0624b2d337a92f7617e737e3d59e0aba96c67ed9a6bed9a36d0c3fd1",
+      "costume": "sijue-south",
+      "heads": [
+        "ponytail",
+        "loose",
+        "bun",
+        "short"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-north-male.png",
+      "sha256": "24801a7dff2d7aca70a3439373e08f8ac405c6d054a341feb8942bc2686e6de0",
+      "costume": "sijue-north",
+      "heads": [
+        "bamboo",
+        "topknot",
+        "master",
+        "silver"
+      ],
+      "tool": "image_gen.imagegen"
+    },
+    {
+      "file": "sijue-north-female.png",
+      "sha256": "e515bc3439abe92247c3bd9518952866cfeaef0cbaba17e36186d6bf1fa6c419",
+      "costume": "sijue-north",
+      "heads": [
+        "ponytail",
+        "loose",
+        "bun",
+        "short"
+      ],
+      "tool": "image_gen.imagegen"
     }
   ],
   "technicalChecksPassed": true
