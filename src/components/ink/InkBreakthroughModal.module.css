@@ -1,321 +1,255 @@
-/* 江湖一生 · 修為突破（宣紙儀式：墨環、直書大字、落印；語言同 styles.css「特效時刻」）。
-   2026-11-16 由夜墨深底改明亮宣紙，跟 design/art/CURRENT-STYLE.md G 層（玩家多次指太深色）。 */
-
+/* 山水直幅。只動紙面上的風、霧、墨和落葉，底畫與彈窗尺寸固定。 */
 .root {
   position: fixed;
   inset: 0;
-  z-index: 220;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  color: #242d2c;
-  font-family: var(--game-ui-font);
+  overflow: auto;
+  background: var(--ui-fiber) center/420px repeat, #fcf6eb;
+  color: #252622;
   cursor: pointer;
-  animation: bkIn var(--motion-base) var(--ease-ink) both;
 }
-
-@keyframes bkIn {
-  from {
-    opacity: 0;
-  }
-}
-
-.rootSuccess {
-  background: radial-gradient(75% 60% at 50% 44%, #fffcf6 0%, #fbf4e6 60%, #f4e9d2 100%);
-}
-
-.rootFail {
-  background: radial-gradient(75% 60% at 50% 44%, #fffcf6 0%, #fbf2ea 60%, #f5e3d9 100%);
-}
-
-.grain {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0.06;
-  mix-blend-mode: multiply;
-  background-image: url('/ink/art/ui/paper-grain.webp');
-}
-
 .stage {
+  container-type: inline-size;
+  box-sizing: border-box;
   position: relative;
-  z-index: 6;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  width: min(100%, 520px, max(340px, 60dvh));
+  min-height: 100%;
+  margin: auto;
+  padding: env(safe-area-inset-top) 0 max(12px,env(safe-area-inset-bottom));
+  text-align: center;
+  --accent: #205c52;
 }
-
-.shake {
-  animation: bkShake var(--motion-base) linear var(--motion-slow);
-}
-
-.shakeStill {
-  animation: none;
-}
-
-@keyframes bkShake {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  20% {
-    transform: translate(-6px, 3px);
-  }
-  40% {
-    transform: translate(5px, -3px);
-  }
-  60% {
-    transform: translate(-4px, -2px);
-  }
-  80% {
-    transform: translate(3px, 2px);
-  }
-}
-
-/* 墨環：淡墨喺宣紙上慢轉 */
-.halos {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: min(86vw, 360px);
+.stage[data-outcome='fall'] { --accent: #96382b; }
+.plate {
+  position: relative;
+  width: 100%;
+  flex: none;
   aspect-ratio: 1;
-  translate: -50% -50%;
-  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
-  pointer-events: none;
 }
-
-.halo {
+.scene {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 10%, black 84%, transparent);
+}
+.painting {
+  display: block;
   width: 100%;
   height: 100%;
-  filter: sepia(0.25);
+  mask-image: radial-gradient(ellipse at 64% 58%, black 31%, transparent 50%);
+  mask-size: 280% 280%;
+  mask-position: 64% 58%;
+  animation: reveal .68s cubic-bezier(.15,.6,.25,1) both;
+}
+@keyframes reveal {
+  from { mask-size: 48% 48%; opacity: .35; }
+  to { mask-size: 280% 280%; opacity: 1; }
+}
+.current {
+  position: absolute;
+  inset: 0;
+  background: url('/ink/art/ui/ink-halo-a.webp') center/contain no-repeat;
   mix-blend-mode: multiply;
+  opacity: 0;
+  animation: breathe 1.05s ease-out;
 }
-
-.haloA {
-  opacity: 0.4;
-  animation:
-    bkHaloIn var(--motion-ritual) var(--ease-ink) both,
-    bkSpin 18s linear infinite;
+@keyframes breathe {
+  0% { opacity: 0; transform: translate(10%,22%) scale(.58) rotate(-95deg); }
+  38% { opacity: .54; }
+  100% { opacity: 0; transform: translate(10%,-20%) scale(1.18) rotate(85deg); }
 }
-
-.haloB {
-  inset: 12%;
-  width: 76%;
-  height: 76%;
-  opacity: 0.22;
-  animation:
-    bkHaloIn var(--motion-ritual) var(--ease-ink) var(--motion-quick) both,
-    bkSpin 26s linear infinite reverse;
+[data-outcome='fall'] .current { animation-name: fracture; }
+@keyframes fracture {
+  0% { opacity: 0; transform: translate(12%,-8%) scale(1.12) rotate(30deg); }
+  40% { opacity: .68; transform: translate(12%,8%) scale(.52) rotate(-65deg); }
+  68%,100% { opacity: 0; transform: translate(12%,8%) scale(1.52) rotate(-85deg); }
 }
-
-@keyframes bkHaloIn {
-  from {
-    opacity: 0;
-    scale: 0.55;
-    filter: sepia(0.25) blur(8px);
-  }
+.sunlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 60% 38%, #fffbd7 0%, #ffda88a6 10%, transparent 40%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: dawn 1.55s .14s ease-out;
 }
-
-@keyframes bkSpin {
-  to {
-    rotate: 360deg;
-  }
+@keyframes dawn {
+  0% { opacity: 0; }
+  28% { opacity: .94; }
+  100% { opacity: 0; }
 }
-
-/* 失敗：墨環轉入朱砂、向外崩散 */
-.rootFail .halo {
-  filter: invert(0.3) sepia(1) saturate(3) hue-rotate(-28deg);
-  mix-blend-mode: multiply;
+.stage[data-outcome='rise'] .current {
+  background: var(--accent);
+  mask: url('/ink/art/ui/ink-halo-a.webp') center/contain no-repeat;
 }
-
-.rootFail .haloA {
-  animation: bkHaloBreak var(--motion-ritual) var(--ease-ink) both;
+.stage[data-minor] .current, .stage[data-minor] .sunlight { display: none; }
+.stage[data-minor] .painting { animation-duration: .4s; }
+.fog {
+  position: absolute;
+  left: -30%;
+  top: 64%;
+  width: 145%;
+  height: 45%;
+  background: url('/ink/art/fx/mist.webp') center/100% 100% no-repeat;
+  animation: drift 8s ease-in-out infinite alternate;
+  opacity: .64;
 }
-
-.rootFail .haloB {
-  animation: bkHaloBreak var(--motion-ritual) var(--ease-ink) var(--motion-quick) both;
+.fog + .fog { top: 37%; left: -77%; animation: drift 5s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translateX(-12%); } to { transform: translateX(19%); } }
+.fleck {
+  position: absolute;
+  left: 61%;
+  top: 66%;
+  width: calc(1.1% + .35% * var(--i));
+  aspect-ratio: 1;
+  background: url('/ink/art/fx/ink-splash.webp') center/contain no-repeat;
+  opacity: 0;
+  animation: release 1.1s calc(.22s + .03s * var(--i)) ease-out both;
 }
-
-@keyframes bkHaloBreak {
-  0% {
-    opacity: 0;
-    scale: 0.6;
-  }
-  35% {
-    opacity: 0.5;
-    scale: 1;
-  }
-  100% {
-    opacity: 0.12;
-    scale: 1.35;
-    filter: invert(0.3) sepia(1) saturate(3) hue-rotate(-28deg) blur(5px);
-  }
+@keyframes release {
+  0% { opacity: 0; transform: translate(0,0) rotate(-65deg); }
+  20% { opacity: .88; }
+  100% { opacity: 0; transform: translate(var(--dx),calc(-1 * var(--dy))) rotate(100deg); }
 }
-
-.body {
-  position: relative;
+[data-outcome='fall'] .fleck { top: 46%; animation-duration: .71s; }
+[data-outcome='rise'] .fleck:nth-child(odd) {
+  background: #fff7d6;
+  mask: url('/ink/art/fx/ink-splash.webp') center/contain no-repeat;
+}
+.fleck:nth-child(even) {
+  width: 6%;
+  background-image: url('/ink/spar/commercial/leaf.webp');
+  animation: lift 4.6s calc(.12s + var(--i) * .52s) ease-in-out infinite;
+}
+@keyframes lift {
+  0% { opacity: 0; transform: translate(var(--dx),25cqi) rotate(-90deg); }
+  30%,68% { opacity: .88; }
+  55% { transform: translate(calc(var(--dx) - 14cqi),-8cqi) rotate(80deg); }
+  100% { opacity: 0; transform: translate(var(--dx),-60cqi) rotate(220deg); }
+}
+[data-outcome='fall'] .fleck:nth-child(even) {
+  animation-name: descend;
+  animation-duration: 4.8s;
+}
+@keyframes descend {
+  0% { opacity: 0; transform: translate(var(--dx),-42cqi) rotate(-100deg); }
+  22%,72% { opacity: .9; }
+  45% { transform: translate(calc(var(--dx) + 11cqi),4cqi) rotate(45deg); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) - 13cqi),51cqi) rotate(190deg); }
+}
+.title {
+  position: absolute;
+  left: 6%;
+  top: 11%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-  cursor: default;
+  align-items: flex-start;
+  flex-direction: row-reverse;
+  gap: 1cqi;
+  text-shadow: 0 0 6px #fff8e9, 0 0 12px #fff8e9;
 }
-
+.title strong {
+  display: grid;
+  color: #211f1c;
+  font: 400 11.8cqi/1.05 var(--ui-title);
+}
+.title strong span { animation: write .24s ease-out both; }
+@keyframes write { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .kicker {
-  margin: 0;
-  font-size: 0.82rem;
-  letter-spacing: 0.16em;
-  text-indent: 0.16em;
-  font-weight: 700;
-  color: #a34338;
-  animation: bkFade var(--motion-base) var(--ease-ink) calc(var(--motion-base) * 0.6) both;
+  writing-mode: vertical-rl;
+  color: var(--accent);
+  margin-top: .55em;
+  font: 700 4cqw/1.2 var(--game-ui-font);
+  letter-spacing: .18em;
 }
-
-/* 新境界：直書大字，逐字落墨 */
-.bigName {
-  position: relative;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1em;
-  font-family: var(--ui-title);
-  font-size: clamp(2.6rem, 12vw, 3.8rem);
-  font-weight: 700;
-  line-height: 1.08;
-  color: #242d2c;
-}
-
-.bigName span {
-  animation: bkWrite var(--motion-slow) var(--ease-brush) calc(var(--motion-base) + var(--i, 0) * var(--motion-quick))
-    both;
-}
-
-.rootFail .bigName {
-  color: #a34338;
-}
-
-@keyframes bkWrite {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-    filter: blur(5px);
-  }
-}
-
-/* 印：大字寫完先壓落，留喺字腳 */
 .seal {
   position: absolute;
-  right: -76px;
-  bottom: -10px;
-  width: 72px;
-  height: 72px;
-  animation: bkSealPress var(--motion-slow) var(--ease-stamp) calc(var(--motion-base) + var(--motion-slow)) both;
+  width: 10cqi;
+  right: -9cqi;
+  bottom: -2cqi;
+  transform: rotate(-9deg);
+  animation: stamp .2s .58s both;
 }
-
-@keyframes bkSealPress {
-  0% {
-    opacity: 0;
-    transform: scale(1.6) rotate(-14deg);
-    filter: blur(2px);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(0.94) rotate(-8deg);
-    filter: blur(0);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(-8deg);
-  }
+@keyframes stamp { from { opacity: 0; transform: translateY(-7px) rotate(-19deg); } }
+.body { width: 94%; margin: -2% 0 0; position: relative; }
+.body h2 {
+  margin: 0;
+  padding: 0 0 .43em;
+  font: 400 clamp(22px,6.8cqi,32px)/1.14 var(--ui-title);
+  letter-spacing: .08em;
+  background: var(--ui-underline) center bottom/40% 6px no-repeat;
 }
-
-.tierWrap {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 6px;
-  font-size: clamp(14px, 2.2vh, 17px);
-  letter-spacing: 0.12em;
-  animation: bkFade var(--motion-slow) var(--ease-ink) var(--motion-ritual) both;
-}
-
-.tierOld {
-  color: var(--ui-reading-muted);
-}
-
-.tierArrow {
-  color: #a34338;
-  letter-spacing: -0.1em;
-}
-
-.tierNew {
-  color: #184f53;
-  font-weight: 700;
-}
-
-.deltas {
-  margin: 0 0 4px;
-  padding: 0;
+.changes {
+  position: relative;
   list-style: none;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: clamp(13px, 1.8vh, 16px);
-  color: var(--ui-reading-muted);
-  animation: bkFade var(--motion-slow) var(--ease-ink) calc(var(--motion-ritual) + var(--motion-quick)) both;
+  justify-content: space-evenly;
+  padding: 0;
+  margin: clamp(10px,2.1dvh,23px) auto;
+  font-size: clamp(13px,3.8cqi,18px);
 }
-
-.keep {
-  color: #242d2c;
-  font-weight: 700;
-  font-size: 1.12em;
+.changes li { flex: 1; position: relative; }
+.changes li + li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 100%;
+  width: 1px;
+  background: linear-gradient(transparent,#917e6280,transparent);
 }
-
+.changes li > span, .body .reward {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .28em;
+}
+.body img { width: 1.35em; height: 1.35em; }
+.changes b {
+  display: block;
+  isolation: isolate;
+  margin-top: .24em;
+  position: relative;
+  font-size: 1.16em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.changes b::before {
+  content: '';
+  position: absolute;
+  inset: 25% 4% -7%;
+  z-index: -1;
+  opacity: .09;
+  background: var(--ui-delta) center/100% 100% no-repeat;
+  mask-image: linear-gradient(to right,black calc(var(--result-edge,114%) - 14%), transparent var(--result-edge,114%));
+}
+.changes [data-roll] { display: none; }
+.changes[data-sweeping] b span:first-child { opacity: 0; }
+.changes[data-sweeping] [data-roll] { display: block; position: absolute; inset: 0; }
+.body p { margin: .28em 0; font: 600 clamp(14px,4cqi,18px)/1.5 var(--game-ui-font); }
+.body .note { color: #65594b; font-size: clamp(12px,3.45cqi,16px); font-weight: 400; }
 .ack {
-  margin-top: 12px;
-  min-width: 108px;
-  padding: 9px 24px;
-  min-height: 44px;
+  width: 72%;
+  min-height: clamp(48px,7dvh,64px);
   border: 0;
   background: var(--ui-brush) center/100% 100% no-repeat;
-  color: var(--ui-reading-paper);
-  font-weight: 700;
-  font-family: inherit;
-  font-size: 0.9rem;
-  letter-spacing: 0.1em;
+  font: 400 clamp(20px,5.6cqi,26px)/1 var(--ui-title);
+  color: #fffaf0;
+  letter-spacing: .22em;
+  text-indent: .22em;
   cursor: pointer;
-  animation: bkFade var(--motion-slow) var(--ease-ink) calc(var(--motion-ritual) + var(--motion-base)) both;
 }
-
-.ack:focus-visible {
-  outline: 2px solid var(--ui-feedback-red);
-  outline-offset: 3px;
+.ack:active { filter: brightness(.86); }
+@media (min-aspect-ratio: 54/100) {
+  .plate { width: min(100%, 55dvh); min-width: 256px; }
+  .title { font-size: min(1cqi,.55dvh); }
+  .title strong { font-size: 11.8em; }
+  .kicker { font-size: 4em; }
+  .changes { margin-block: 10px; }
 }
-
-.ack:hover {
-  filter: brightness(.93);
+@media (min-width: 521px) {
+  .scene { mask-image: radial-gradient(ellipse 65% 64% at center, black 60%, transparent 90%); }
 }
-
-@keyframes bkFade {
-  from {
-    opacity: 0;
-  }
-}
-
-/* 減少動態：時長 token 已變 1ms；淨係要停埋無限慢轉 */
-@media (prefers-reduced-motion: reduce) {
-  .haloA,
-  .haloB {
-    animation: none;
-  }
-}
-
-:global(html[data-ink-motion='reduce']) .haloA,
-:global(html[data-ink-motion='reduce']) .haloB {
-  animation: none;
-}
+.stage[data-still] *, :global(html[data-ink-motion='reduce']) .stage * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stage * { animation: none; } }
