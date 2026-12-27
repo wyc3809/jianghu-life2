@@ -146,6 +146,8 @@ export interface LifeStore {
   /** 三張同品鍛造台合成高一品；回傳新品階，唔得就 null */
   forgeMerge: (rarity: import('@data/equipment/catalog').GearRarity) => import('@data/equipment/catalog').GearRarity | null;
   forgeMarkSeen: () => void;
+  /** 轉世：分配天賦點後重置今世；唔符合條件回傳 false */
+  rebirth: (plan: import('@core/life/rebirth').TalentPlan) => boolean;
   /** 熔煉打造品，退回部分銀兩 */
   meltForged: (id: string) => { ok: boolean; refund: number; reason?: string };
   /** 兵器淬鍊一次（銀兩＋淬鐵） */

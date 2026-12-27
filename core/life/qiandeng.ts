@@ -1,3 +1,4 @@
+import { bestSparStage } from './rebirth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { newbieActive, type CurrentGoal } from './goals';
 import { newbieEquipmentDone } from './equipment';
@@ -167,7 +168,7 @@ export function scheduleChapter(state: LifeGameState) {
 /** 第十二幕〈試刀〉：同韓七過招。只供舊檔已過四十關、尚未試刀時補回。 */
 export const QD_DUEL_EVENT = 'qd_duel';
 export function startChapterDuel(state: LifeGameState): string[] {
-  if (Number(state.character.flags.spar_stage ?? 1) <= 40 || storyProgress(state).action !== 'duel' || state.pendingCombat || state.phase !== 'playing' || !state.character.alive) return [];
+  if (bestSparStage(state.character) <= 40 || storyProgress(state).action !== 'duel' || state.pendingCombat || state.phase !== 'playing' || !state.character.alive) return [];
   return startCombat(state, { source: 'event', title: '試刀', foeName: '韓七', foePower: 'normal', rewardOnWin: {}, rewardOnLose: {}, eventId: QD_DUEL_EVENT });
 }
 
@@ -186,7 +187,7 @@ export function storyGoal(state: LifeGameState): CurrentGoal | null {
   const kicker = `主線 · 第一章 ${Math.max(0, Math.min(ACTS, ACT_NO(page) - 1))}／${ACTS}`;
   const label = ACT_LABELS[page] ?? '';
   const title = chapterOne[page]?.title ?? '';
-  if (action === 'duel' && Number(state.character.flags.spar_stage ?? 1) <= 40) {
+  if (action === 'duel' && bestSparStage(state.character) <= 40) {
     const stage = Number(state.character.flags.spar_stage ?? 1);
     return { id:'qd_trial_gate', kicker, title:'試刀 · 演武台第四十關', detail:'清過渡口的追兵，回武館接韓七一刀。', progress:{cur:stage-1,max:40} };
   }

@@ -1,3 +1,4 @@
+import { rebirthCount, rebirthFoeMult, rebirthRewardMult } from './rebirth';
 import { EVASION_CAP } from '@data/redesign/growthCaps';
 import { artPassives } from './artPassives';
 import { dominantSchool, foeSchool, schoolDamageMult, schoolEdge, type SchoolEdge } from './schoolCounter';
@@ -76,6 +77,8 @@ export interface SparHeroStats {
   reflect?: number;
   gearLifesteal?: number;
   gearBleedChance?: number;
+  /** 轉世次數令演武敵人加強嘅倍率 */
+  rebirthFoe?: { hp: number; atk: number };
   /** 披風回風反擊：閃過之後還一擊（攻擊倍率） */
   gearCounter?: number;
   /** 攻擊入面兵器嗰部分（已乘境界倍率）：每擊按兵器種類浮動 */
@@ -184,6 +187,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     weaponSpread: weapon.spread,
     comboChance: Math.min(SPAR_COMBO_CAP, weapon.combo + gearFx.combo),
     gearBleedChance: gearFx.bleedChance,
+    ...(rebirthCount(c) ? { rebirthFoe: rebirthFoeMult(c) } : {}),
     gearCounter: equippedDefs(c).find(d => d.special?.kind === 'dodge_counter')?.special?.power,
   };
   return { stats, tier, scale, hp, atk, crit, lifesteal, heal, guard, martial, gearAttack: gear.attack, gearDefense: gear.defense };
@@ -544,9 +548,15 @@ export class SparDuel {
     this.fxRng.nextFloat = () => this.rand();
     this.stage = Math.max(1, Math.floor(stage));
     this.heroHp = hero.maxHp;
-    this.queue = foes?.length ? foes : sparStageFoes(this.stage, this.legacyTrialWon);
+    this.queue = foes?.length ? foes : this.stageFoes();
     this.foeHp = this.queue[0]!.maxHp;
     this.traits = this.traitsFor(this.queue[0]);
+  }
+
+  /** 今關敵人；轉世之後逐世加強 */
+  private stageFoes(): SparFoe[] {
+    const foes = sparStageFoes(this.stage, this.legacyTrialWon), k = this.hero.rebirthFoe;
+    return !k ? foes : foes.map(f => ({ ...f, maxHp: Math.round(f.maxHp * k.hp), atk: Math.round(f.atk * k.atk) }));
   }
 
   private traitsFor(foe: SparFoe | undefined): FoeTraitState {
@@ -765,7 +775,7 @@ export class SparDuel {
       // 入新一關一律滿血（玩家 2026-10-14）
       this.stage += 1;
       this.stageElapsed = 0;
-      this.queue = sparStageFoes(this.stage, this.legacyTrialWon);
+      this.queue = this.stageFoes();
       this.idx = 0;
       this.heroHp = this.hero.maxHp;
       this.resetArt();
@@ -813,7 +823,7 @@ export class SparDuel {
     this.stageElapsed = 0;
     this.rounds.reset();
     this.foeEffects=statusFighter();this.heroEffects=statusFighter();this.heroStatusRound=0;this.usedArtIds.clear();
-    this.queue = sparStageFoes(this.stage, this.legacyTrialWon);
+    this.queue = this.stageFoes();
     this.idx = 0;
     this.foeHp = this.queue[0]!.maxHp;
     this.heroHp = this.hero.maxHp;
@@ -829,8 +839,13 @@ export function sparStageReward(stage: number): { silver: number; xp: number } {
 }
 
 /** 過關實際修為：固定 10＋4×關數，再加掛機速率 × sparStageClear 秒（審計 B2）；介面預告同入帳共用 */
+/** 連轉世加成嘅過關獎勵；介面同結算共用 */
+export function sparStageRewardFor(state: LifeGameState, stage: number): { silver: number; xp: number } {
+  const r = sparStageReward(stage), k = rebirthRewardMult(state.character);
+  return { silver: Math.round(r.silver * k), xp: Math.round(r.xp * k) };
+}
 export function sparStageClearXp(state: LifeGameState, stage: number): number {
-  return sparStageReward(stage).xp + activeCultivationGain(state, TEST_ACTIVE_CULTIVATION_SECONDS.sparStageClear);
+  return sparStageRewardFor(state, stage).xp + activeCultivationGain(state, TEST_ACTIVE_CULTIVATION_SECONDS.sparStageClear);
 }
 
 /** 存檔用：演武台去到第幾關 */

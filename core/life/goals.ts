@@ -4,6 +4,7 @@
  *   之後跟修為進度：未滿＝儲修為，滿咗＝突破。
  * 純函數、唔用 RNG；新手試煉嘅敵人同獎勵喺 data/redesign/newbie.ts。
  */
+import { canRebirth } from './rebirth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
 import { TEST_BREAKTHROUGH_FAIL_XP_LOSS } from '@data/redesign/testParams';
@@ -17,7 +18,7 @@ import { newbieEquipmentDone } from './equipment';
 import { storyGoal } from './qiandeng';
 import { yanmenGoal } from './yanmen';
 
-export type GoalAction = 'trial' | 'equip' | 'breakthrough' | 'duel' | 'story';
+export type GoalAction = 'trial' | 'equip' | 'breakthrough' | 'duel' | 'story' | 'rebirth';
 
 export interface CurrentGoal {
   id: string;
@@ -72,6 +73,9 @@ export function currentGoal(state: LifeGameState): CurrentGoal {
   const kicker = '當前目標';
   const story = !canAttemptBreakthrough(state) ? storyGoal(state) ?? yanmenGoal(state) : null;
   if (story) return story;
+  if (canRebirth(state) && !canAttemptBreakthrough(state)) {
+    return { id: 'rebirth', kicker, title: '演武主線已通關，可以轉世', detail: '帶着一身武學重走江湖。敵人更強，修為更快，還可分配天賦。', action: 'rebirth', actionLabel: '轉世' };
+  }
   if (!next) {
     return { id: 'peak', kicker, title: '已至武道巔峰', detail: '繼續過月，闖蕩江湖、傳承家族。' };
   }

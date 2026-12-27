@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { effectiveCultivationRate } from '@core/life/cultivation';
 import { idleSilverCap, idleSilverPending, idleSilverPerHour } from '@core/life/idleHarvest';
-import { sparSavedStage, sparStageClearXp, sparStageReward } from '@core/life/sparDuel';
+import { sparSavedStage, sparStageClearXp, sparStageRewardFor } from '@core/life/sparDuel';
 import { InkIcon } from './InkIcon';
 import './spar-home.css';
 import { showModalStable } from '../../ui/stableModal';
@@ -18,7 +18,7 @@ export function InkIdleHarvest({ state, onHarvest, busy }: {
   const id = useId();
   const pending = Math.floor(idleSilverPending(state));
   const cap = idleSilverCap(state);
-  const reward = sparStageReward(sparSavedStage(state));
+  const reward = sparStageRewardFor(state, sparSavedStage(state));
 
   useEffect(() => {
     const dialog = dialogRef.current;

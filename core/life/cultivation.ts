@@ -1,3 +1,4 @@
+import { rebirthCultivationMult } from './rebirth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { rollForgeDrop } from './forge';
 import { getRng } from '@core/random';
@@ -171,7 +172,7 @@ export function tierFloorRate(tier: CultivationTier): number {
 
 /** 實際累積速率＝max(功法計出嚟嘅速率, 保底速率) */
 export function effectiveCultivationRate(state: LifeGameState): number {
-  return Math.max(calculateCultivationRate(state).total, tierFloorRate(currentCultivationTier(state)));
+  return Math.max(calculateCultivationRate(state).total, tierFloorRate(currentCultivationTier(state))) * rebirthCultivationMult(state.character);
 }
 
 /** 現時所在一級（level＝大境界；分段境界帶 stage，name 會寫「先天之境・中期」） */
