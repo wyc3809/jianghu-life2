@@ -75,13 +75,13 @@ export const EVENT_FOE_PLAYER_FLOOR = 0.8;
  * 只係下限：境界基準更高就用境界基準。
  */
 export const EVENT_FOE_FIGHT = {
-  strong: { rounds: 3, share: 2 },
-  boss: { rounds: 5.5, share: 2.3 },
+  strong: { rounds: 3, share: 1.6 },
+  boss: { rounds: 5.5, share: 1.95 },
 } as const;
 /** 強敵／首領命中每境加幾多：後期玩家閃避近五成，命中唔升就次次打空 */
 export const EVENT_FOE_HIT_PER_TIER = { strong: 0.015, boss: 0.02 } as const;
 /** share 隨境界：低境裝備薄放輕，高境閃避、回血、護體齊先加重 */
-export const EVENT_FOE_SHARE_BY_TIER = { base: 0.75, perTier: 0.04, cap: 1.3 } as const;
+export const EVENT_FOE_SHARE_BY_TIER = { base: 0.6, perTier: 0.036, cap: 1.08 } as const;
 export const EVENT_FOE_FOLLOW_POWERS: readonly string[] = ['strong', 'boss'];
 /** 日常有效修煉候選；整裝、飲酒及失敗操作不計。 */
 export const DAILY_TRAINING_ACTIONS: readonly string[] = ['train_martial','train_internal','train_qinggong','temper_body','sect_ask_elder','sect_guard','sect_meditate'];

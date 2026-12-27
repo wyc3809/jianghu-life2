@@ -3,7 +3,7 @@ import { schoolEdge, type SchoolEdge } from './schoolCounter';
 import { sectArtMult } from './sectArtBonus';
 import type { LifeCharacter, CombatFighterState } from '@interfaces/lifeEngine';
 import { BASIC_STRIKE, REST_QI_MOVE, getSkillDef, sumInternalPassives, type CombatMoveDef } from '@data/skills/catalog';
-import { artVolumeMoves } from '@data/skills/volumes';
+import { artVolumeMoves, volumeSetMult } from '@data/skills/volumes';
 import { MANUAL_STAR_BONUS } from '@data/redesign/testParams';
 import { INTERNAL_PERCENT_REGEN, MEDITATE_QI_RATIO } from '@data/redesign/martialEconomyParams';
 import { autoBattleRotation, ownedVolumes } from './volumes';
@@ -33,8 +33,9 @@ export function martialTurnPlan(c: LifeCharacter, qi: number, round: number, max
     const id = rotation[(Math.max(1, round) - 1 + step) % rotation.length]!;
     const cost = getSkillDef(id)?.move?.qiCost ?? 0;
     if (qi + 1e-8 < cost) continue;
-    const stars = 1 + (c.manualStars?.[id] ?? 0) * MANUAL_STAR_BONUS;
-    return { kind: 'art', cost, moves: ownedVolumes(c,id).map(vol => ({ skillId: id, vol,
+    const owned = ownedVolumes(c, id);
+    const stars = (1 + (c.manualStars?.[id] ?? 0) * MANUAL_STAR_BONUS) * volumeSetMult(owned);
+    return { kind: 'art', cost, moves: owned.map(vol => ({ skillId: id, vol,
       move: { ...artVolumeMoves(id)[vol - 1]!, qiCost: 0, power: artVolumeMoves(id)[vol - 1]!.power * stars } })) };
   }
   if (!rotation.length) return { kind: 'basic', cost: 0, moves: [{ move: BASIC_STRIKE }] };

@@ -48,9 +48,11 @@ describe('combat difficulty', () => {
     // 強敵可有略高氣血及兩段武學，普通對手仍由上例檢查較弱。
     expect(foe.maxHp).toBeGreaterThan(player.maxHp);
     // 2026-12-24：強敵武學跟玩家八成，氣血略升
-    expect(foe.maxHp).toBeLessThan(player.maxHp * 1.6);
+    // 2026-12-27：一冊武學加強，強敵照舊捱三回合，氣血下限跟住升
+    expect(foe.maxHp).toBeLessThan(player.maxHp * 2);
     expect(foe.actionHits).toBe(2);
-    expect(foe.attack).toBeLessThan(player.attack);
+    // 一擊唔可以打走四分一以上氣血
+    expect(foe.attack).toBeLessThan(player.maxHp * 0.25);
   });
 
   it('test_江湖加壓_入門弱敵保留緩衝_高境首領增幅較大', () => {

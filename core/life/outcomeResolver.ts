@@ -1,3 +1,4 @@
+import { changeAttribute } from './attributeGrowth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { syncRngFromState, snapshotRng } from './gameState';
@@ -172,16 +173,18 @@ function applyPackOutcome(
         const gain = Math.sign(amount) * Math.max(1, Math.ceil(Math.abs(amount) / 8));
         const key = pathTail(path);
         const label = ATTR_PATH_LABEL[key] ?? '武學';
+        let changed = gain;
         if (path.includes('perception') || path.includes('intelligence')) {
-          c.attributes.wuXing = clamp(c.attributes.wuXing + gain, 1, 100);
+          changed = changeAttribute(c, 'wuXing', gain);
         } else if (path.includes('charisma')) {
-          c.attributes.meiLi = clamp(c.attributes.meiLi + gain, 1, 100);
+          changed = changeAttribute(c, 'meiLi', gain);
         } else if (path.includes('courage')) {
-          c.attributes.danShi = clamp(c.attributes.danShi + gain, 1, 100);
+          changed = changeAttribute(c, 'danShi', gain);
         } else {
           c.martial += Math.abs(gain);
         }
-        const line = `${label}${gain > 0 ? '＋' : ''}${gain}`;
+        if (!changed) return { log: `${label}略有進境` };
+        const line = `${label}${changed > 0 ? '＋' : ''}${changed}`;
         return { log: line, delta: line };
       }
       if (path.includes('internal') || path.includes('qi')) {

@@ -3,7 +3,8 @@ import { wuxiaAttributeKeys, worldAttrLabels } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { randomChineseName } from '@core/ids';
 import { artForStanding } from '@data/content/packs';
-import { grantGear, raiseBaseMaxHp, raiseBaseMaxQi, ensureGear } from './equipment';
+import { changeAttribute } from './attributeGrowth';
+import { grantGear, hpGainLines, raiseBaseMaxHp, raiseBaseMaxQi, ensureGear } from './equipment';
 import { addCondition } from './monthly';
 import { addInjury, cureCrippled } from './injuries';
 import { applyLearnMartialArt } from './flavor';
@@ -39,7 +40,7 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
         for (const [k, v] of Object.entries(eff.delta)) {
           const key = k as WuxiaAttribute;
           if (!wuxiaAttributeKeys.includes(key) || v === undefined) continue;
-          c.attributes[key] = clamp(c.attributes[key] + v, 1, 100);
+          changeAttribute(c, key, v);
         }
         break;
       case 'nature': {
@@ -90,9 +91,11 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
         }
         break;
       case 'maxHealth':
-        raiseBaseMaxHp(c, eff.amount);
-        logs.push(`氣血上限＋${eff.amount}（現 ${c.maxHealth}）`);
-        deltas.push(`氣血上限＋${eff.amount}`);
+        {
+          const lines = hpGainLines(raiseBaseMaxHp(c, eff.amount));
+          logs.push(...lines);
+          deltas.push(...lines);
+        }
         break;
       case 'maxQi':
         raiseBaseMaxQi(c, eff.amount);

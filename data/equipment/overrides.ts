@@ -90,7 +90,7 @@ function sanitizeCombat(c: GearCombatBonus | undefined): GearCombatBonus | undef
 
 function sanitizeSpecial(s: GearSpecialEffect | undefined): GearSpecialEffect | undefined {
   if (!s || typeof s !== 'object') return undefined;
-  if (!s.kind || !['burst', 'stun_proc', 'revive'].includes(s.kind)) return undefined;
+  if (!s.kind || !['burst', 'stun_proc', 'revive', 'dodge_counter'].includes(s.kind)) return undefined;
   if (typeof s.name !== 'string' || !s.name.trim()) return undefined;
   const out: GearSpecialEffect = { kind: s.kind, name: s.name, description: s.description ?? '' };
   if (typeof s.chance === 'number' && Number.isFinite(s.chance)) out.chance = Math.min(1, Math.max(0, s.chance));

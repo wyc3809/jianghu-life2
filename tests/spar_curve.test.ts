@@ -1,3 +1,4 @@
+import { sparRoundMoves } from '../core/life/sparRounds';
 import { describe, expect, it } from 'vitest';
 import { initRng } from '../core/random';
 import { createNewLife } from '../core/life/gameState';
@@ -73,10 +74,15 @@ describe('演武完整回合難度曲線（第38項）', () => {
     }
   });
 
-  it('test_spar_curve_三招及七招_同境界可推得更遠', () => {
+  it('test_spar_curve_冊數越多越強_差距約兩倍半', () => {
+    // 冊數差距收窄後，一冊同三冊可以停喺同一個章末首領
     const walls = [1, 3, 7].map(n => wallStage(lifeAtTier(4, n)));
-    expect(walls[1]).toBeGreaterThan(walls[0]!);
-    expect(walls[2]).toBeGreaterThan(walls[1]!);
+    expect(walls[1]).toBeGreaterThanOrEqual(walls[0]!);
+    expect(walls[2]).toBeGreaterThanOrEqual(walls[1]!);
+    // 同關首領：七冊用嘅回合一定少過一冊
+    const power = (n: number) => sparRoundMoves(lifeAtTier(4, n).character, 0).reduce((sum, m) => sum + m.power, 0);
+    expect(power(7) / power(1)).toBeCloseTo(2.5);
+    expect(power(3)).toBeGreaterThan(power(1));
   });
 
   it('test_spar_curve_same_seed_same_result', () => {

@@ -94,11 +94,11 @@ export const FORGE_STAT_RANGES: Record<ForgeStatKey, readonly (readonly [number,
 
 /** 各部位：主數值、副數值候選、附加效果池（非兵器唔放破甲／吸血／流血，因為只計兵刃） */
 export const FORGE_SLOT_PLAN: Record<GearSlot, { main: ForgeStatKey; mainScale?: number; sub: readonly ForgeStatKey[]; affixes: readonly ForgeStatKey[] }> = {
-  weapon: { main: 'attack', sub: ['maxHpBonus', 'maxQiBonus', 'martialBonus'], affixes: ['hitBonus', 'pierce', 'lifesteal', 'bleedChance', 'evasion'] },
-  armor: { main: 'defense', sub: ['maxHpBonus'], affixes: ['reflect', 'evasion', 'hitBonus', 'maxQiBonus', 'martialBonus'] },
+  weapon: { main: 'attack', sub: ['maxHpBonus', 'maxQiBonus', 'martialBonus'], affixes: ['hitBonus', 'pierce', 'lifesteal', 'bleedChance'] },
+  armor: { main: 'defense', sub: ['maxHpBonus'], affixes: ['reflect', 'hitBonus', 'maxQiBonus', 'martialBonus'] },
   // 2026-12-24 每部位一個主要作用：披風閃避、飾品內力＋命中、頭飾暴擊、鞋具連擊
   cloak: { main: 'evasion', mainScale: 2.2, sub: ['maxHpBonus'], affixes: ['reflect', 'maxQiBonus', 'martialBonus', 'defense'] },
-  accessory: { main: 'maxQiBonus', sub: ['hitBonus'], affixes: ['martialBonus', 'evasion', 'reflect', 'maxHpBonus'] },
+  accessory: { main: 'maxQiBonus', sub: ['hitBonus'], affixes: ['martialBonus', 'reflect', 'maxHpBonus', 'defense'] },
   head: { main: 'critRate', sub: ['martialBonus'], affixes: ['hitBonus', 'maxQiBonus', 'reflect', 'maxHpBonus'] },
   feet: { main: 'combo', sub: ['defense'], affixes: ['hitBonus', 'reflect', 'maxHpBonus', 'evasion'] },
 };
@@ -107,9 +107,10 @@ export const FORGE_STAT_AFFIX_SCALE = 0.6;
 /** 副數值（第 2 敲）係鞋具防禦時嘅比例（免同護甲搶位） */
 export const FORGE_FEET_DEFENSE_SCALE = 0.3;
 
-/** 獨特效果（絕或以上）：兵器爆發／震懾；護甲披風回生；其他爆發 */
+/** 獨特效果（絕或以上）：兵器爆發／震懾；護甲回生；披風閃避後反擊；其他爆發 */
 export const FORGE_SPECIAL_RANGES = {
   burstChance: [0.18, 0.28], burstPower: [0.5, 0.7],
   stunChance: [0.15, 0.25],
   revivePower: [0.2, 0.3],
+  counterPower: [0.9, 1.3],
 } as const;

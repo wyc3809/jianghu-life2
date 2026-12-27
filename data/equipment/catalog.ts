@@ -45,7 +45,7 @@ export interface GearCombatBonus {
   combo?: number;
 }
 
-export type GearSpecialEffectKind = 'burst' | 'stun_proc' | 'revive';
+export type GearSpecialEffectKind = 'burst' | 'stun_proc' | 'revive' | 'dodge_counter';
 
 /** 紫（epic）以上裝備獨有嘅特別效果——唔止數值加成，係真正嘅獨特戰鬥機制 */
 export interface GearSpecialEffect {

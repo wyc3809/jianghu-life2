@@ -25,7 +25,7 @@ import { tickActionPoints } from '../../core/life/actionPoints';
 import { performPracticeAction } from '../../core/life/actions';
 import { accrueIdleSilver, harvestIdleSilver } from '../../core/life/idleHarvest';
 import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageReward } from '../../core/life/sparDuel';
-import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
+import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, mergeForgeTables, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
 import { challengeWorldBoss, claimWorldBossReward, simulateWorldBossFight, worldBossWeek } from '../../core/life/worldBoss';
 import { equipGear, combatPowerScore } from '../../core/life/equipment';
 import { GEAR_SLOTS, getGearDef, type GearSlot } from '../../data/equipment/catalog';
@@ -41,6 +41,7 @@ import { emptyAncestry } from '../../core/life/ancestry';
 import { settleLifeIntoAccount } from '../../core/life/accountSettle';
 import { selectDailyTask, claimDailyTask, claimGrowthGuide, GROWTH_GUIDES } from '../../core/life/accountEconomy';
 import { pull, exchangePages, upgradeManual, manualUpgradeCost } from '../../core/life/gacha';
+import { studyWithPages } from '../../core/life/pagePractice';
 import { collectionVolumes, ownedVolumes } from '../../core/life/volumes';
 import { martialSlots, setMartialSlot, supportMartialSlots, INTERNAL_ART_SLOT, QINGGONG_ART_SLOT } from '../../core/life/martialLoadout';
 import { combatRating } from '../../core/life/combatRating';
@@ -134,6 +135,18 @@ function forgeAll(s: LifeGameState, st: { forges: number; forgeSilver: number })
   }
 }
 
+/** 玩家預期操作：銀兩打唔晒先合台；書頁剩返就研習主修 */
+function mergeTables(s: LifeGameState) {
+  for (const r of FORGE_RARITIES) while (forgeTableCount(s, r) >= 3 && mergeForgeTables(s, r));
+}
+function studyPages(meta: AncestryMeta, s: LifeGameState) {
+  for (const id of [...martialSlots(s.character), ...Object.values(supportMartialSlots(s.character))].filter(Boolean) as string[]) {
+    const main = martialSlots(s.character)[0];
+    const reserve = main && Object.values(meta.manuals ?? {}).some((m) => m.stars < 3) ? 300 : 0;
+    while ((meta.pages ?? 0) >= reserve + 50 && studyWithPages(meta, s, id));
+  }
+}
+
 function learnAndEquip(meta: AncestryMeta, s: LifeGameState) {
   const c = s.character;
   for (const id of Object.keys(meta.manuals ?? {})) {
@@ -167,11 +180,14 @@ function spendJadeAndPages(meta: AncestryMeta, s: LifeGameState, stats: { pulls:
   learnAndEquip(meta, s);
   // 書頁：先為主外功補缺卷，冇缺就升階
   const main = martialSlots(s.character)[0];
-  for (let guard = 0; guard < 20 && main; guard++) {
+  for (let guard = 0; guard < 60 && main; guard++) {
     const missing = Array.from({ length: 7 }, (_, i) => i + 1).find((v) => !collectionVolumes(meta, main).includes(v));
     if (missing && (meta.pages ?? 0) >= 200 && exchangePages(meta, main, missing)) continue;
-    const cost = manualUpgradeCost(meta, main);
-    if (!missing && cost !== null && (meta.pages ?? 0) >= cost && upgradeManual(meta, main)) continue;
+    if (missing) break;
+    // 主修齊冊後，七門已裝備武學逐門升階；第 4、5 階銀兩夠先升
+    const next = [...martialSlots(s.character), ...Object.values(supportMartialSlots(s.character))].filter((id): id is string => Boolean(id && meta.manuals?.[id]))
+      .map((id) => ({ id, cost: manualUpgradeCost(meta, id) ?? Infinity })).sort((a, b) => a.cost - b.cost)[0];
+    if (next && (meta.pages ?? 0) >= next.cost && upgradeManual(meta, next.id, s.character)) continue;
     break;
   }
   learnAndEquip(meta, s);
@@ -257,6 +273,9 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
         for (let k = 0; k < losses; k++) applySeasonPoints(mp, seasonDelta(t, t, false));
       }
       spendJadeAndPages(meta, s, stats);
+      studyPages(meta, s);
+      forgeAll(s, stats);
+      mergeTables(s);
       forgeAll(s, stats);
       if (sess === 0) for (let i = 0; i < 3; i++) performPracticeAction(s, 'train_martial');
       // 事件：上線時間四成，受疲勞限制
@@ -297,7 +316,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
     const c = s.character, ext = martialSlots(c).filter(Boolean) as string[];
     if ([1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 180].includes(day) || day === DAYS) rows.push({
       day, tier: c.cultivation.tier, spar: sparSavedStage(s) - 1, rating: combatRating(s),
-      martial: c.martial, hp: c.maxHealth, months: c.stats.monthsLived, events: stats.events, wins: stats.wins,
+      martial: c.martial, hp: c.maxHealth, attrs: Object.values(c.attributes).join('/'), months: c.stats.monthsLived, events: stats.events, wins: stats.wins,
       pulls: stats.pulls, arts: c.skills.length, mainVols: ext[0] ? ownedVolumes(c, ext[0]).length : 0,
       equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, mpJade: stats.mpJade, seasonJade: stats.seasonJade, seasonTables: stats.seasonTables, seasonTier: seasonTierIndex(mp.season?.points ?? 0), wb: Math.round(simulateWorldBossFight(s, worldBossWeek(simNow).index, day).ratio * 1000) / 1000, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
       sparMinPerDay: Math.round(stats.sparSec / 60 / day), distinct: stats.seen.size, lastFightSec: stats.lastFightSec,

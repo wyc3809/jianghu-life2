@@ -1,3 +1,4 @@
+import { EVASION_CAP } from '@data/redesign/growthCaps';
 import { artPassives } from './artPassives';
 import { dominantSchool, foeSchool, schoolDamageMult, schoolEdge, type SchoolEdge } from './schoolCounter';
 import type { SchoolId } from '@data/redesign/schools';
@@ -23,11 +24,12 @@ import {
   SPAR_FOE_HP_LATE_START,
   SPAR_KILL_HEAL,
   SPAR_OPENING_ATK_FACTORS,
+  SPAR_OPENING_HP_FACTORS,
 } from '@data/redesign/testParams';
 import { createRng } from '../random';
 import { SPAR_STAGE_TIME_LIMIT_SEC } from '@data/redesign/cultivationPacing';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { gearTotals, sumGearCombatBonuses } from './equipment';
+import { equippedDefs, gearTotals, sumGearCombatBonuses } from './equipment';
 import { activeCultivationGain } from './cultivation';
 import { SPAR_COMBO_CAP, SPAR_CRIT, TEST_ACTIVE_CULTIVATION_SECONDS } from '@data/redesign/testParams';
 import { getSkillDef } from '@data/skills/catalog';
@@ -74,6 +76,8 @@ export interface SparHeroStats {
   reflect?: number;
   gearLifesteal?: number;
   gearBleedChance?: number;
+  /** 披風回風反擊：閃過之後還一擊（攻擊倍率） */
+  gearCounter?: number;
   /** 攻擊入面兵器嗰部分（已乘境界倍率）：每擊按兵器種類浮動 */
   weaponAtk?: number;
   /** 兵器攻擊每擊浮動（±） */
@@ -173,13 +177,14 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     lifesteal: Math.min(LIFESTEAL_CAP, lifesteal.fromSkills + lifesteal.fromGear + (arts.lifesteal ?? 0)),
     killHeal: heal.onKill,
     guard: Math.min(GUARD_CAP, guard.fromArmor),
-    evasion: Math.min(.5, sumEvasionBonus(equippedMartialArts(c),c.skillRanks,c.manualStars) + gearFx.evasion),
+    evasion: Math.min(EVASION_CAP, sumEvasionBonus(equippedMartialArts(c),c.skillRanks,c.manualStars) + gearFx.evasion),
     reflect: Math.min(.4, (passive.reflect ?? 0) + gearFx.reflect),
     gearLifesteal: gearFx.lifesteal + (arts.lifesteal ?? 0),
     weaponAtk: Math.round(atk.fromWeapon * scale),
     weaponSpread: weapon.spread,
     comboChance: Math.min(SPAR_COMBO_CAP, weapon.combo + gearFx.combo),
     gearBleedChance: gearFx.bleedChance,
+    gearCounter: equippedDefs(c).find(d => d.special?.kind === 'dodge_counter')?.special?.power,
   };
   return { stats, tier, scale, hp, atk, crit, lifesteal, heal, guard, martial, gearAttack: gear.attack, gearDefense: gear.defense };
 }
@@ -365,8 +370,8 @@ export function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number
  * 目標：一般玩家（每日 60 分鐘）約 60 日打到最後一章，同修為節奏一致；校準見 production/balance/spar-ea0151.md。
  */
 const SPAR_GROWTH_ANCHORS = [
-  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22, 24], [40, 30.3, 30], [60, 37.3, 39], [80, 39.9, 48], [100, 41.8, 55.7],
-  [140, 44, 63.2], [180, 46, 71], [220, 48.1, 79.3], [SPAR_CAMPAIGN_END, 50.9, 86.7],
+  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22, 24], [40, 30.8, 30], [60, 38.8, 39], [80, 41.8, 47], [100, 43.6, 53.5],
+  [140, 45.5, 58.5], [180, 47, 63.5], [220, 48, 67.5], [SPAR_CAMPAIGN_END, 50.2, 74.5],
 ] as const;
 
 function sparGrowth(stage: number): { hp: number; attack: number } {
@@ -389,7 +394,7 @@ export function sparFoeHpFactor(stage: number): number {
 export function sparStageFoes(stage: number, legacyTrialWon = false): SparFoe[] {
   const s = Math.max(1, Math.floor(stage));
   // 血量跟主角攻擊、攻擊跟主角氣血，兩條曲線分開（data/redesign/testParams.ts）
-  const minionHp = Math.round(140 * sparFoeHpFactor(s));
+  const minionHp = Math.round(140 * sparFoeHpFactor(s) * (SPAR_OPENING_HP_FACTORS[s - 1] ?? 1));
   const pressure = 1 + Math.min(SPAR_FOE_ATK_PRESSURE.cap,
     Math.max(0, s - SPAR_OPENING_ATK_FACTORS.length) * SPAR_FOE_ATK_PRESSURE.perStage);
   const minionAtk = Math.round(16 * SPAR_FOE_ATK_GROWTH ** sparGrowth(s).attack * (SPAR_OPENING_ATK_FACTORS[s - 1] ?? 1) * pressure);
@@ -462,6 +467,8 @@ export interface SparHeroHit {
 
 export interface SparFoeHit {
   foeKilled?: boolean;
+  /** 閃過之後反擊幾多 */
+  counter?: number;
   foeCue?: CombatFoeCue;
   dmg: number;
   heroDown: boolean;
@@ -703,7 +710,10 @@ export class SparDuel {
     const evade=(this.hero.evasion??0)+this.foeEffects.blind;
     this.foeEffects.blind*=.35;
     const phantom=this.art.phantom>0;if(phantom)this.art.phantom-=1;
-    if(phantom||(evade>0 && this.rand()<Math.min(.85,evade))){this.art.counter=Math.max(this.art.counter,this.hero.arts?.counter??0);return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status};}
+    if(phantom||(evade>0 && this.rand()<Math.min(.85,evade))){this.art.counter=Math.max(this.art.counter,this.hero.arts?.counter??0);
+      const back=this.hero.gearCounter?Math.max(1,Math.round(this.hero.atk*this.hero.gearCounter*100/(100+Math.max(0,SPAR_FOE_DEFENSE[foe.tier]+this.foeEffects.defenseMod)))):0;
+      this.foeHp=Math.max(0,this.foeHp-back);
+      return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status,...(back?{counter:back,foeKilled:this.foeHp<=0}:{})};}
     const atk = traitAttackMult(this.traits, this.foeHp / Math.max(1, foe.maxHp));
     const spread = 0.85 + this.rand() * 0.3;
     let dmg = Math.max(1, Math.round(foe.atk * atk.mult * spread * (1 - this.hero.guard) * schoolDamageMult(foe.school, this.hero.school) * (1 - (this.foeEffects.weakened ?? 0))));

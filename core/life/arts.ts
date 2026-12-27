@@ -1,3 +1,4 @@
+import { changeAttribute } from './attributeGrowth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { applyLearnMartialArt } from './flavor';
@@ -182,10 +183,10 @@ export function applyStudyArt(state: LifeGameState, artId: string): string[] {
   const milestone = ART_MILESTONES.find((m) => m.at === count);
   if (milestone) {
     const attr = ART_ATTR[def.id];
-    c.attributes[attr] = (c.attributes[attr] ?? 0) + milestone.attr;
+    const attrGain = changeAttribute(c, attr, milestone.attr);
     if (milestone.rep) c.reputation += milestone.rep;
     if (count > ART_MASTERY_THRESHOLD) logs.push(`${def.name}造詣又進一境。`);
-    logs.push(`${ATTR_NAME[attr]}＋${milestone.attr}`);
+    if (attrGain) logs.push(`${ATTR_NAME[attr]}＋${attrGain}`);
     if (milestone.rep) logs.push(`名望＋${milestone.rep}`);
   }
   if (count >= ART_MASTERY_THRESHOLD && !c.skills.includes(def.masterySkillId)) {

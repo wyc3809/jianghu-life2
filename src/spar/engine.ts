@@ -412,7 +412,7 @@ export interface SparCombatHooks {
     onBeat?: (damage: number, last: boolean) => void;
   };
   /** 敵人撲擊到肉 */
-  foeStrike(): { dmg: number; heroDown: boolean; foeKilled?: boolean; fx?: CombatTraitFx[]; foeHeal?: number; foeCue?: CombatFoeCue };
+  foeStrike(): { dmg: number; heroDown: boolean; foeKilled?: boolean; fx?: CombatTraitFx[]; foeHeal?: number; foeCue?: CombatFoeCue; /** 披風回風反擊 */ counter?: number };
   /**
    * 下一個出場敵人：係咪首領、用邊款剪影（ENEMY_POOL 索引，按關卡主題）；
    * tier／trait／accent 係第 20 項敵人圖鑑（精英金邊、首領朱砂邊、特性光環、衣帶色）
@@ -1218,6 +1218,10 @@ export class SparStage {
     if (support && !r.heroDown) {
       this.supportPose = { id: support, t: 0 };
       this.identityImpact(support, r.dmg, false, false, true);
+    }
+    if (r.counter) {
+      this.showArtProcs(['counter'], e);
+      this.pushHitNumber({ x: e.x, y: this.geom().groundY - this.enemyVisualHeight(e) * 0.9, text: formatSparNumber(r.counter), gain: r.counter, age: 0, dur: 0.9, kind: 'dmg' });
     }
     if (r.dmg <= 0) return;
     const g = this.geom();

@@ -1,3 +1,4 @@
+import { changeAttribute } from './attributeGrowth';
 import type { GameEvent, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { rememberNpc, ensureStarterNpcs } from './npcCatalog';
@@ -71,7 +72,7 @@ function applyArcReward(state: LifeGameState, reward: ArcReward): string {
       c.reputation += reward.amount;
       break;
     default:
-      c.attributes[reward.kind] = Math.min(100, c.attributes[reward.kind] + reward.amount);
+      changeAttribute(c, reward.kind, reward.amount);
   }
   return reward.label;
 }
