@@ -1,0 +1,98 @@
+[
+  {
+    "key": "sijue-east-male",
+    "id": "sijue-east",
+    "sex": "male",
+    "file": "sources/sijue-east-male.png",
+    "heads": [
+      "bamboo",
+      "topknot",
+      "master",
+      "silver"
+    ]
+  },
+  {
+    "key": "sijue-east-female",
+    "id": "sijue-east",
+    "sex": "female",
+    "file": "sources/sijue-east-female.png",
+    "heads": [
+      "ponytail",
+      "loose",
+      "bun",
+      "short"
+    ]
+  },
+  {
+    "key": "sijue-west-male",
+    "id": "sijue-west",
+    "sex": "male",
+    "file": "sources/sijue-west-male.png",
+    "heads": [
+      "bamboo",
+      "topknot",
+      "master",
+      "silver"
+    ]
+  },
+  {
+    "key": "sijue-west-female",
+    "id": "sijue-west",
+    "sex": "female",
+    "file": "sources/sijue-west-female.png",
+    "heads": [
+      "ponytail",
+      "loose",
+      "bun",
+      "short"
+    ]
+  },
+  {
+    "key": "sijue-south-male",
+    "id": "sijue-south",
+    "sex": "male",
+    "file": "sources/sijue-south-male.png",
+    "heads": [
+      "bamboo",
+      "topknot",
+      "master",
+      "silver"
+    ]
+  },
+  {
+    "key": "sijue-south-female",
+    "id": "sijue-south",
+    "sex": "female",
+    "file": "sources/sijue-south-female.png",
+    "heads": [
+      "ponytail",
+      "loose",
+      "bun",
+      "short"
+    ]
+  },
+  {
+    "key": "sijue-north-male",
+    "id": "sijue-north",
+    "sex": "male",
+    "file": "sources/sijue-north-male.png",
+    "heads": [
+      "bamboo",
+      "topknot",
+      "master",
+      "silver"
+    ]
+  },
+  {
+    "key": "sijue-north-female",
+    "id": "sijue-north",
+    "sex": "female",
+    "file": "sources/sijue-north-female.png",
+    "heads": [
+      "ponytail",
+      "loose",
+      "bun",
+      "short"
+    ]
+  }
+]
