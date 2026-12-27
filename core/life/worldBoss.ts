@@ -119,7 +119,7 @@ export function simulateWorldBossFight(state: LifeGameState, weekIndex: number, 
       const move = rounds.beginMove(state.character);
       if (!move || !rounds.commitHeroMove()) break;
       sec += WORLD_BOSS_HERO_MOVE_SEC;
-      const hit = duel.heroStrike(move.power);
+      const hit = duel.heroStrike(move.power, move.move, move.artId);
       damage += hit.dmg; hits++; if (hit.crit) crits++;
       if (strikes.length < 40) strikes.push(hit.dmg);
       record({ s: 'p', d: hit.dmg, ...(hit.crit ? { c: 1 as const } : {}), hp: duel.heroHp, fhp: duel.foeHp, m: move.moveName, art: move.artId, vol: move.volume });

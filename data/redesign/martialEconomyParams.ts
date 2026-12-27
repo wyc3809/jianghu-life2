@@ -68,6 +68,20 @@ export const EVENT_FOE_DIFFICULTY = {
  * 再乘難度倍率。普通／弱敵唔受影響。真實數據：第 9 境玩家事件交手 59 戰 59 勝。
  */
 export const EVENT_FOE_PLAYER_FLOOR = 0.8;
+/**
+ * 強敵／首領要捱得住連招（2026-12-27，玩家反映首領次次直過）：
+ * 七卷連招一回合可以打七下，舊首領一回合就死（真存檔 1.0 回合、100% 勝）。
+ * rounds＝氣血最少要捱玩家幾多回合；share＝呢段時間總共打走玩家幾多成氣血（未計閃避、回血、護體、相剋）。
+ * 只係下限：境界基準更高就用境界基準。
+ */
+export const EVENT_FOE_FIGHT = {
+  strong: { rounds: 3, share: 2 },
+  boss: { rounds: 5.5, share: 2.3 },
+} as const;
+/** 強敵／首領命中每境加幾多：後期玩家閃避近五成，命中唔升就次次打空 */
+export const EVENT_FOE_HIT_PER_TIER = { strong: 0.015, boss: 0.02 } as const;
+/** share 隨境界：低境裝備薄放輕，高境閃避、回血、護體齊先加重 */
+export const EVENT_FOE_SHARE_BY_TIER = { base: 0.75, perTier: 0.04, cap: 1.3 } as const;
 export const EVENT_FOE_FOLLOW_POWERS: readonly string[] = ['strong', 'boss'];
 /** 日常有效修煉候選；整裝、飲酒及失敗操作不計。 */
 export const DAILY_TRAINING_ACTIONS: readonly string[] = ['train_martial','train_internal','train_qinggong','temper_body','sect_ask_elder','sect_guard','sect_meditate'];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildFoe, eventFoeScale, eventFoeScaleFor, startCombat } from '../core/life/combat';
-import { EVENT_FOE_BASELINE } from '../data/redesign/martialEconomyParams';
+import { buildFoe, eventFoeScale, eventFoeScaleFor, startCombat, playerRoundDamage } from '../core/life/combat';
+import { EVENT_FOE_BASELINE, EVENT_FOE_FIGHT } from '../data/redesign/martialEconomyParams';
 import { createNewLife } from '../core/life/gameState';
 import { initRng } from '../core/random';
 import { startHuashanBracket } from '../core/life/huashan';
@@ -109,5 +109,29 @@ describe('combat difficulty', () => {
   it('test_事件強敵_玩家弱過中位數_維持境界基準', () => {
     const you = { maxHp: 100, attack: 10, martial: 5 };
     expect(eventFoeScaleFor(9, 'boss', you)).toEqual(eventFoeScale(9, 'boss'));
+  });
+});
+
+describe('強敵／首領捱得住連招（2026-12-27）', () => {
+  const master = () => {
+    const s = createNewLife({ seed: 8, skipCoach: true });
+    const c = s.character;
+    c.skills = ['art_river_fist']; c.equippedArts = ['art_river_fist', null, null, null, null];
+    c.volumes = { art_river_fist: [1, 2, 3, 4, 5, 6, 7] }; c.skillRanks = { art_river_fist: 3 };
+    c.cultivation.tier = 9; c.martial = 600;
+    return s;
+  };
+  it('test_boss_七卷玩家_氣血至少捱五回合半預計傷害', () => {
+    const s = master();
+    startCombat(s, { source: 'event', title: '首領', foeName: '頭陀', foePower: 'boss' });
+    const { player, foe } = s.pendingCombat!;
+    expect(foe.maxHp).toBeGreaterThanOrEqual(Math.floor(playerRoundDamage(s, player, foe.defense) * EVENT_FOE_FIGHT.boss.rounds) - 1);
+    expect(foe.hp).toBe(foe.maxHp);
+  });
+  it('test_normal_普通敵人唔跟玩家連招加厚', () => {
+    const s = master(), weak = master();
+    weak.character.volumes = { art_river_fist: [1] };
+    for (const x of [s, weak]) startCombat(x, { source: 'event', title: '路遇', foeName: '山賊', foePower: 'normal' });
+    expect(s.pendingCombat!.foe.maxHp).toBe(weak.pendingCombat!.foe.maxHp);
   });
 });

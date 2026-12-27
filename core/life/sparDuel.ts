@@ -16,10 +16,10 @@ import { equippedMartialArts } from './martialLoadout';
 import {
   SPAR_BOSS_ATK_MUL,
   SPAR_BOSS_HP_MUL,
+  SPAR_GATE,
   SPAR_FOE_ATK_GROWTH,
   SPAR_FOE_ATK_PRESSURE,
   SPAR_FOE_HP_GROWTH,
-  SPAR_FOE_HP_LATE_GROWTH,
   SPAR_FOE_HP_LATE_START,
   SPAR_KILL_HEAL,
   SPAR_OPENING_ATK_FACTORS,
@@ -359,10 +359,14 @@ export function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number
   };
 }
 
-/** 關數、氣血成長步數、攻擊成長步數，分段之間連續插值。 */
+/**
+ * 關數、氣血成長步數、攻擊成長步數，分段之間連續插值。
+ * 2026-12-27 重新校準（玩家反映首領次次直過）：舊曲線第 40 關後幾乎唔變強，一般玩家約第 10 日就打穿 260 關。
+ * 目標：一般玩家（每日 60 分鐘）約 60 日打到最後一章，同修為節奏一致；校準見 production/balance/spar-ea0151.md。
+ */
 const SPAR_GROWTH_ANCHORS = [
-  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 9 + 20 * Math.log(SPAR_FOE_HP_LATE_GROWTH) / Math.log(SPAR_FOE_HP_GROWTH), 24], [60, 24, 31], [100, 28, 35],
-  [140, 31, 39], [180, 34, 42], [220, 38, 44], [SPAR_CAMPAIGN_END, 41, 46],
+  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22, 24], [40, 30.3, 30], [60, 37.3, 39], [80, 39.9, 48], [100, 41.8, 55.7],
+  [140, 44, 63.2], [180, 46, 71], [220, 48.1, 79.3], [SPAR_CAMPAIGN_END, 50.9, 86.7],
 ] as const;
 
 function sparGrowth(stage: number): { hp: number; attack: number } {
@@ -420,8 +424,8 @@ export function sparStageFoes(stage: number, legacyTrialWon = false): SparFoe[] 
   const bossTrait = campaign && phase === 4 ? campaign.rivalTrait : region.trait;
   const milestone = s % 50 === 0 || s === SPAR_CAMPAIGN_END;
   const reinforced = chapterEnd && s > 10;
-  const gateHp = reinforced ? (milestone ? 1.28 : 1.14) : 1;
-  const gateAttack = reinforced ? 1.08 : 1;
+  const gateHp = reinforced ? (milestone ? SPAR_GATE.milestoneHp : SPAR_GATE.hp) : 1;
+  const gateAttack = reinforced ? (milestone ? SPAR_GATE.milestoneAtk : SPAR_GATE.atk) : 1;
   const guardian = foeOf(
     boss,
     bossTrait,

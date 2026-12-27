@@ -293,7 +293,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
     }
     spendJadeAndPages(meta, s, stats);
     if (hitWall) stats.wallDays++;
-    if (process.env.DUMP_PATH && Number(process.env.DUMP_DAY) === day) (await import('node:fs')).writeFileSync(`${process.env.DUMP_PATH}-${prof.id}.json`, JSON.stringify(s));
+    if (process.env.DUMP_PATH && (process.env.DUMP_DAY ?? '').split(',').includes(String(day))) (await import('node:fs')).writeFileSync(`${process.env.DUMP_PATH}-${prof.id}-${day}.json`, JSON.stringify(s));
     const c = s.character, ext = martialSlots(c).filter(Boolean) as string[];
     if ([1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 180].includes(day) || day === DAYS) rows.push({
       day, tier: c.cultivation.tier, spar: sparSavedStage(s) - 1, rating: combatRating(s),
