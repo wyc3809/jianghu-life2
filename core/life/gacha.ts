@@ -13,7 +13,7 @@
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { getSkillDef } from '@data/skills/catalog';
 import { VOLUME_COUNT, hasVolumes } from '@data/skills/volumes';
-import { addCollectionVolume } from './volumes';
+import { addCollectionVolume, ALL_VOLUMES, collectionVolumes } from './volumes';
 import { economyDay } from './accountEconomy';
 import { createRng } from '@core/random';
 import { activeSchoolGachaPool, schoolGachaPools, schoolPoolForArt } from './schoolGachaPools';
@@ -186,7 +186,9 @@ export function pull(meta: AncestryMeta, banner: BannerId, n: number): PullResul
     b.sinceWish = isWish ? 0 : b.sinceWish + 1;
     if (hasVolumes(id)) {
       // 外功逐卷出：隨機一卷；已有呢卷＝重複本
-      const vol = rng.nextInt(1, VOLUME_COUNT);
+      // 心願命中必出未有嘅冊（2026-12-27）；齊冊先會重複
+      const missing = isWish ? ALL_VOLUMES.filter(v => !collectionVolumes(meta, id).includes(v)) : [];
+      const vol = missing.length ? rng.pick(missing) : rng.nextInt(1, VOLUME_COUNT);
       const isNew = addCollectionVolume(meta, id, vol);
       out.push({ kind: 'art', id, vol, isNew, isWish, isPremium: isPremiumArt(id), ...(!isNew ? { duplicatePages: PAGES_PER_DUPLICATE } : {}) });
       continue;

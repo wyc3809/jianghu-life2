@@ -587,7 +587,7 @@ export interface LifeGameState {
 
 /** 裝備獨特效果的戰鬥形狀（實際定義在 data/equipment/catalog.ts 嘅 GearSpecialEffect） */
 export interface CombatGearSpecial {
-  kind: 'burst' | 'stun_proc' | 'revive';
+  kind: 'burst' | 'stun_proc' | 'revive' | 'dodge_counter';
   name: string;
   description: string;
   chance?: number;
@@ -645,6 +645,8 @@ export interface CombatFighterState {
   gearSpecials?: CombatGearSpecial[];
   /** 復活型特效（如金絲軟甲）本場戰鬥已用過 */
   usedGearRevive?: boolean;
+  /** 披風反擊：每次輪到自己行動前最多還一擊 */
+  usedGearCounter?: boolean;
   /** 內功運轉模式 id（龜息／虎嘯／鶴翔／蛇盤），null／缺省＝未運轉 */
   internalMode?: string | null;
   /** 本派（三派相剋：對手出招以呢個計剋制） */

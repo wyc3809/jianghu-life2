@@ -1,3 +1,4 @@
+import { studyWithPages } from '@core/life/pagePractice';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { selectDailyTask, claimDailyTask, claimGrowthGuide, receiveOnlineJade, receiveOnlinePaidJade } from '@core/life/accountEconomy';
 /**
@@ -81,6 +82,8 @@ interface AncestryStore {
   upgradeManual: (artId: string) => void;
   pulpManual: (artId: string) => void;
   exchangePages: (artId: string, volume?: number) => void;
+  /** 書頁研習：加今世熟練；唔得就 null */
+  studyManual: (artId: string) => string[] | null;
   /** 今世銀兩換帳戶書頁（每日有上限） */
   buySilverPages: () => void;
   /** 書頁換淬鐵 */
@@ -198,6 +201,20 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
     schedulePersist(next, { immediate: true });
     queueCloudSync(next);
     get().checkMilestones();
+  },
+  studyManual: (id) => {
+    const life = useLifeStore.getState().state;
+    if (!life) return null;
+    const meta = structuredClone(get().meta);
+    let lines: string[] | null = null;
+    const next = produce(life, (draft) => { lines = studyWithPages(meta, draft, id); });
+    if (!lines) return null;
+    persistAncestry(meta);
+    set({ meta });
+    useLifeStore.setState({ state: next });
+    schedulePersist(next, { immediate: true });
+    queueCloudSync(next);
+    return lines;
   },
   buyPageIron: () => {
     const life = useLifeStore.getState().state;

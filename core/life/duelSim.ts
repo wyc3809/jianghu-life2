@@ -1,3 +1,4 @@
+import { EVASION_CAP } from '@data/redesign/growthCaps';
 import { createRng } from '@core/random';
 import { appearanceOf } from '@interfaces/appearance';
 import { sumInternalPassives, sumEvasionBonus } from '@data/skills/catalog';
@@ -80,7 +81,7 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
     attack: Math.round((12 + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0)) * (1 + (arts.attackPct ?? 0))),
     defense: 6 + Math.floor(c.attributes.genGu / 12) + gear.defense + (passive.defense ?? 0),
     hitBonus: 0.05 + c.attributes.danShi / 400 + (passive.hitBonus ?? 0) + gearCombat.hitBonus,
-    evasion: Math.min(0.45, evasion + gearCombat.evasion),
+    evasion: Math.min(EVASION_CAP, evasion + gearCombat.evasion),
     qiRegen: internalQiRegen(c).flat,
     qiRegenPercent: internalQiRegen(c).percent,
     gearSpecials: equippedDefs(c).flatMap(d => d.special ? [d.special] : []),

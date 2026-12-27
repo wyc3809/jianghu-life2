@@ -10,7 +10,8 @@ import { artForStanding, FAMILY_RULES, MAX_SECT_STANDING, getSectContent } from 
 import { addCondition } from './monthly';
 import { addInjury, healInjuries } from './injuries';
 import { HEAL_MONTHS } from '@data/injuries/tuning';
-import { grantGear, raiseBaseMaxHp, raiseBaseMaxQi, equipGear, ensureGear } from './equipment';
+import { changeAttribute } from './attributeGrowth';
+import { grantGear, hpGainLines, raiseBaseMaxHp, raiseBaseMaxQi, equipGear, ensureGear } from './equipment';
 import { snapshotRng, syncRngFromState, SECT_DEFS } from './gameState';
 import { pushChronicle } from './chronicle';
 import {
@@ -192,10 +193,10 @@ export function applyPracticeOutcome(
     }
     case 'temper_body': {
       const up = rng.nextInt(8, 20);
-      raiseBaseMaxHp(c, up);
+      const hp = raiseBaseMaxHp(c, up);
       c.actionPoints = clamp(c.actionPoints - rng.nextInt(6, 14), 0, 100);
       logs.push('藥浴之後，你在院裡站足一炷香。收勢時，膝頭比早上穩。');
-      logs.push(`氣血上限＋${up}`);
+      logs.push(...hpGainLines(hp));
       break;
     }
     case 'join_sect': {
@@ -311,7 +312,7 @@ export function applyPracticeOutcome(
         break;
       }
       c.actionPoints = clamp(c.actionPoints - rng.nextInt(4, 10), 0, 100);
-      c.attributes.danShi = clamp(c.attributes.danShi + (rng.chance(0.4) ? 1 : 0), 1, 100);
+      if (rng.chance(0.4)) changeAttribute(c, 'danShi', 1);
       logs.push('你守了一夜山門，風聲鶴唳中心膽更定。');
       if (rng.chance(0.15)) {
         logs.push('遇著探子，你與師兄合力驅離。');
@@ -474,7 +475,7 @@ export function applyPracticeOutcome(
         );
       } else {
         logs.push('你上山問到最後一戶。主人說師傅已走了三日，給你指了另一條下山路。');
-        c.attributes.wuXing = clamp(c.attributes.wuXing + 1, 1, 100);
+        changeAttribute(c, 'wuXing', 1);
       }
       break;
     }

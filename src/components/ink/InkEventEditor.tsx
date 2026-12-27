@@ -824,7 +824,7 @@ export function InkEventEditor({ onClose }: Props) {
                               setGearDraft({
                                 ...gearDraft,
                                 special: {
-                                  kind: e.target.value as 'burst' | 'stun_proc' | 'revive',
+                                  kind: e.target.value as 'burst' | 'stun_proc' | 'revive' | 'dodge_counter',
                                   name: gearDraft.special?.name ?? '',
                                   description: gearDraft.special?.description ?? '',
                                   chance: gearDraft.special?.chance,

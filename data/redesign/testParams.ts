@@ -148,6 +148,8 @@ export const SPAR_KILL_HEAL = 0.12;
 export const LIFESTEAL_HP_FACTOR = 0.01;
 /** 第38項候選值：前三關保留入門緩衝，其後使用完整敵人攻擊。 */
 export const SPAR_OPENING_ATK_FACTORS = [0.5, 0.68, 0.84] as const;
+/** 首九關氣血補正（2026-12-27）：一冊武學加強後，保留新手要修煉先過到第三關嘅起步節奏。 */
+export const SPAR_OPENING_HP_FACTORS = [1.6, 1.9, 2, 1.81, 1.64, 1.49, 1.35, 1.22, 1.1] as const;
 /** 綜合戰力顯示權重；首版測試參數，唔會反過來改戰鬥結果。 */
 export const COMBAT_RATING_WEIGHTS = { attack: 4, hpDivisor: 5, qiDivisor: 10, lifesteal: 2 } as const;
 

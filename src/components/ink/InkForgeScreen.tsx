@@ -30,6 +30,7 @@ import {
   type ForgeHeat,
 } from '@data/redesign/forgeParams';
 import {
+  canMergeForgeTables,
   forgeBlockReason,
   forgeCost,
   forgeTableCount,
@@ -86,6 +87,13 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
   const req = table ? { tableRarity: table, slot, weaponKind: slot === 'weapon' ? kind : undefined, heat } : null;
   const blocked = req ? forgeBlockReason(state, req) : 'no_table';
 
+  const merge = () => {
+    const made = table && useLifeStore.getState().forgeMerge(table);
+    if (!made) return;
+    setNotice('');
+    setTable(made);
+  };
+
   const start = () => {
     if (!req || blocked) return;
     const r = useLifeStore.getState().forgeStart(req);
@@ -114,7 +122,9 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
           </div>
           <div className="ink-forge-options">
             <section aria-label="鍛造台">
-              <h3>選台</h3>
+              <h3 className="ink-forge-pick-title">選台
+                <button type="button" className="ink-forge-merge" disabled={!table || !canMergeForgeTables(state, table)} onClick={merge}>三張合一</button>
+              </h3>
               <div className="ink-forge-tables" role="radiogroup" aria-label="選擇鍛造台">
                 {FORGE_RARITIES.map((r) => {
                   const n = forgeTableCount(state, r);

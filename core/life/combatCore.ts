@@ -55,6 +55,17 @@ function onDodge(f: CombatFighter): void {
   if (f.arts?.counter) f.chargeBonus = Math.max(f.chargeBonus, f.arts.counter);
 }
 
+/** 披風「回風反擊」：閃過之後還一擊（受防禦），對手每次行動最多一次 */
+function gearCounter(self: CombatFighter, foe: CombatFighter): string[] {
+  const s = self.gearSpecials?.find(g => g.kind === 'dodge_counter');
+  if (!s || self.usedGearCounter || self.hp <= 0 || foe.hp <= 0) return [];
+  self.usedGearCounter = true;
+  const def = effectiveDefense(foe);
+  const dmg = Math.max(1, Math.round(self.attack * (s.power ?? 1) * (1 - def / (def + 100))));
+  foe.hp = clamp(foe.hp - dmg, 0, foe.maxHp);
+  return [`${self.name}「${s.name}」發動，順勢還了一擊。${foe.name}氣血 −${dmg}。`];
+}
+
 type FoeCueState = Pick<CombatFighter, 'stun' | 'defenseMod' | 'bleedTurns' | 'bleedDamage'>;
 export function foeCueState({ stun, defenseMod, bleedTurns, bleedDamage }: CombatFighter): FoeCueState {
   return { stun, defenseMod, bleedTurns, bleedDamage };
@@ -80,6 +91,7 @@ export function effectiveDefense(f: CombatFighter): number {
 
 export function tickStatus(f: CombatFighter): string[] {
   const lines: string[] = [];
+  f.usedGearCounter = false;
   if (f.bleedTurns > 0 && f.bleedDamage > 0) {
     f.hp = clamp(f.hp - f.bleedDamage, 0, f.maxHp);
     f.bleedTurns -= 1;
@@ -151,6 +163,7 @@ export function resolveOneHit(
         ? `${attacker.name}一式「${move.name}」第${hitIndex + 1}擊——偏了。${defender.name}閃過${qing}。`
         : `${attacker.name}一式「${move.name}」——偏了。${defender.name}閃過${qing}。`,
     );
+    lines.push(...gearCounter(defender, attacker));
     return lines;
   }
 

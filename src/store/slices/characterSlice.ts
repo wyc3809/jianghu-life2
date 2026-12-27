@@ -21,7 +21,7 @@ import { canWearCostume,isCostumeId,isFashionId } from '@interfaces/costumes';
 import { applySectWarSeat } from '@core/life/sectWarHonor';
 import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, noteWorldBossRank, type WorldBossFightResult } from '@core/life/worldBoss';
 import { WORLD_BOSS_SHARED_BONUS } from '@data/redesign/worldBossParams';
-import { forgeItem, markForgeSeen, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
+import { forgeItem, markForgeSeen, mergeForgeTables, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
 import { dismantleWeapon, refineWeapon, type RefineResult } from '@core/life/weaponRefine';
 import { claimSeasonRewards } from '@core/life/seasonRewards';
 
@@ -29,7 +29,7 @@ export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'meltForged' | 'refineWeapon' | 'dismantleWeapon' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'forgeMerge' | 'meltForged' | 'refineWeapon' | 'dismantleWeapon' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
   return {
     setTitles: ids => {
       const { state, combatReplay } = get();
@@ -151,6 +151,17 @@ export function createCharacterSlice(
       save(next, true);
       set({ state: next });
       return { ok: true };
+    },
+
+    forgeMerge: (rarity) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat) return null;
+      let out: ReturnType<typeof mergeForgeTables> = null;
+      const next = produce(state, (draft) => { out = mergeForgeTables(draft, rarity); });
+      if (!out) return null;
+      save(next, true);
+      set({ state: next });
+      return out;
     },
 
     forgeMarkSeen: () => {

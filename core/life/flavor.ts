@@ -158,6 +158,8 @@ export function tryAdvanceSkill(
   skillId: string,
   source: 'practice' | 'combat',
   advanceRng?: Parameters<typeof rollAdvanceNeed>[1],
+  /** 直接指定進度（書頁研習） */
+  fixedGain?: number,
 ): string | null {
   const c = state.character;
   c.skillRanks = ensureSkillRanks(c.skillRanks);
@@ -172,7 +174,7 @@ export function tryAdvanceSkill(
     c.skillAdvanceNeed[skillId] = rollAdvanceNeed(rank, rng);
   }
   // 頭部傷：領悟進度按比例扣
-  const gain = (source === 'combat' ? 1 : PRACTICE_PROGRESS_WEIGHT) * headProgressFactor(c);
+  const gain = fixedGain ?? (source === 'combat' ? 1 : PRACTICE_PROGRESS_WEIGHT) * headProgressFactor(c);
   c.skillProgress[skillId] = (c.skillProgress[skillId] ?? 0) + gain;
 
   const need = c.skillAdvanceNeed[skillId] ?? rollAdvanceNeed(rank, rng);

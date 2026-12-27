@@ -20,7 +20,8 @@ import {
   isRecoverySupportMove,
   effectiveMoveCooldown,
 } from '@data/skills/catalog';
-import { hasVolumes, volumeMove, volumeOfMoveId } from '@data/skills/volumes';
+import { EVASION_CAP } from '@data/redesign/growthCaps';
+import { hasVolumes, volumeMove, volumeOfMoveId, volumeSetMult } from '@data/skills/volumes';
 import { autoBattleRotation, ownedVolumes } from './volumes';
 import { addCondition } from './monthly';
 import { applyCombatInjuries } from './injuries';
@@ -139,7 +140,7 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
     // 腿腳傷：閃避扣減
     evasion: Math.max(
       0,
-      Math.min(0.5, evasion + gearCombat.evasion + titleBonus.evasion + sb.evasion) - legEvasionPenalty(c),
+      Math.min(EVASION_CAP, evasion + gearCombat.evasion + titleBonus.evasion + sb.evasion) - legEvasionPenalty(c),
     ),
     // 每回合自然回內另由tickRegen處理；此處只填裝備內功回內。
     qiRegen: internalQiRegen(c).flat,
@@ -260,7 +261,8 @@ export function playerRoundDamage(state: LifeGameState, player: CombatFighter, f
   if (!rotation.length) return player.attack * mitigation * hit;
   const total = rotation.reduce((sum, id) => {
     const mult = rankPowerMult(c.skillRanks[id] ?? 0) * sectArtMult(c, id) * (1 + MANUAL_STAR_BONUS * (c.manualStars?.[id] ?? 0));
-    return sum + mult * ownedVolumes(c, id).reduce((n, vol) => { const m = volumeMove(id, vol)!; return n + m.power * (m.multiHit ?? 1); }, 0);
+    const owned = ownedVolumes(c, id);
+    return sum + mult * volumeSetMult(owned) * owned.reduce((n, vol) => { const m = volumeMove(id, vol)!; return n + m.power * (m.multiHit ?? 1); }, 0);
   }, 0);
   return player.attack * mitigation * hit * total / rotation.length;
 }

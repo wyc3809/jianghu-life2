@@ -5,11 +5,11 @@
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { getSkillDef, type CombatMoveDef } from '@data/skills/catalog';
-import { VOLUME_COUNT, artVolumeMoves, hasVolumes, normalizeVolumes } from '@data/skills/volumes';
+import { VOLUME_COUNT, artVolumeMoves, hasVolumes, normalizeVolumes, volumeSetMult } from '@data/skills/volumes';
 import { MANUAL_STAR_BONUS, PAGES_PER_DUPLICATE } from '@data/redesign/testParams';
 import { equippedMartialArts } from './martialLoadout';
 
-const ALL_VOLUMES = Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1);
+export const ALL_VOLUMES = Array.from({ length: VOLUME_COUNT }, (_, i) => i + 1);
 
 /** 角色實際已得卷；只有無明確卷記錄的舊角色才沿用卷一 */
 export function ownedVolumes(c: LifeCharacter, skillId: string): number[] {
@@ -87,9 +87,10 @@ export function autoBattleMoves(state: LifeGameState, round = 1): { skillId: str
   if (!art) return [];
   const stars = c.manualStars?.[art] ?? 0;
   const moves = artVolumeMoves(art);
-  return ownedVolumes(c, art).map((vol) => {
+  const owned = ownedVolumes(c, art), scale = (1 + MANUAL_STAR_BONUS * stars) * volumeSetMult(owned);
+  return owned.map((vol) => {
     const m = moves[vol - 1]!;
-    return { skillId: art, vol, move: stars ? { ...m, power: m.power * (1 + MANUAL_STAR_BONUS * stars) } : m };
+    return { skillId: art, vol, move: scale === 1 ? m : { ...m, power: m.power * scale } };
   });
 }
 

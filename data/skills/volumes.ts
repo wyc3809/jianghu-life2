@@ -6,6 +6,7 @@
  * ⚠ 威力倍數、內力倍數屬**測試參數**，玩家睇圖後可改。
  */
 import VOLUMES_RAW from '@content/martial/volumes.json';
+import { VOLUME_SHARE_BASE, VOLUME_SHARE_STEP } from '@data/redesign/growthCaps';
 import { SKILL_DEFS, getSkillDef, type CombatMoveDef } from './catalog';
 
 export const VOLUME_COUNT = 7;
@@ -15,6 +16,18 @@ export const VOLUME_NUMERALS = ['一', '二', '三', '四', '五', '六', '七']
 export const VOLUME_POWER_MULT = [1, 0.9, 0.95, 1.0, 1.08, 1.16, 1.32] as const;
 /** 卷 n 內力消耗＝卷一 × 倍數（測試參數） */
 export const VOLUME_QI_MULT = [1, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7] as const;
+
+const VOLUME_POWER_TOTAL = VOLUME_POWER_MULT.reduce<number>((a, b) => a + b, 0);
+
+/**
+ * 冊數補正（2026-12-27）：n 冊合計威力＝齊冊 ×（四成＋每多一冊一成），同揀中邊幾冊無關。
+ * 齊七冊＝1，一冊約 2.5 倍差（以前約 7.4 倍）。
+ */
+export function volumeSetMult(vols: readonly number[]): number {
+  if (!vols.length) return 1;
+  const share = Math.min(1, VOLUME_SHARE_BASE + VOLUME_SHARE_STEP * (vols.length - 1));
+  return share * VOLUME_POWER_TOTAL / vols.reduce((n, v) => n + (VOLUME_POWER_MULT[v - 1] ?? 0), 0);
+}
 
 /** 七卷招名（content/martial/volumes.json，玩家可直接改字） */
 const VOLUME_NAMES: Record<string, string[]> = (VOLUMES_RAW as { volumes: Record<string, string[]> }).volumes;

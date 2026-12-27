@@ -357,6 +357,8 @@ describe('life event engine', () => {
     const combat = state.pendingCombat!;
     combat.foe.hp = 1;
     combat.player.qi = 200;
+    // 呢個測試只驗獎勵：俾足夠氣血捱到首領倒下
+    combat.player.hp = combat.player.maxHp = 1e6;
     while (state.pendingCombat && state.pendingCombat.phase !== 'ended') {
       if (state.pendingCombat.phase === 'resolve') {
         const { resolveCombatDisposition } = await import('../core/life/combat');

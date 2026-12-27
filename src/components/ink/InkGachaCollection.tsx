@@ -6,6 +6,9 @@ import { PAGES_PER_DUPLICATE, PAGES_PER_EXCHANGE, TEST_SILVER_SINKS } from '@dat
 import { SCHOOLS, primarySchoolOfSkill, type SchoolId } from '@data/redesign/schools';
 import { FREE_POOL, manualUpgradeCost, manualUpgradeSilver, pageIronLeft, silverPagesLeft } from '@core/life/gacha';
 import { MANUAL_STAR_PAGE_COSTS, MANUAL_STAR_SILVER_COSTS, PAGES_TO_IRON } from '@data/redesign/martialEconomyParams';
+import { PAGES_TO_PROFICIENCY } from '@data/redesign/growthCaps';
+import { rankName, skillAdvancePercent } from '@core/life/martialRanks';
+import { canStudyWithPages } from '@core/life/pagePractice';
 import { artGrade, gradeRank } from '@data/redesign/grades';
 import { collectionVolumes } from '@core/life/volumes';
 import { useAncestryStore } from '../../store/ancestryStore';
@@ -25,6 +28,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
   const upgrade = useAncestryStore(s => s.upgradeManual);
   const pulp = useAncestryStore(s => s.pulpManual);
   const learn = useAncestryStore(s => s.learnManual);
+  const study = useAncestryStore(s => s.studyManual);
   const [sheet, setSheet] = useState<'exchange' | 'rules' | 'filter' | 'detail' | null>(null);
   const [school, setSchool] = useState<SchoolId | 'all'>('all');
   const [detail, setDetail] = useState('');
@@ -72,14 +76,15 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
     {sheet === 'filter' && <GachaSheet title="收藏流派" onClose={() => setSheet(null)}><InkSchoolTabs value={school} allowAll label="收藏流派分類" onChange={id => { setSchool(id); setSheet(null); }}/></GachaSheet>}
     {sheet === 'rules' && <GachaSheet title="入藏說明" onClose={() => setSheet(null)}>
       <h4>卷次與收藏</h4><p>外功分七卷，一卷為一招。已獲秘笈保留在收藏中；收藏卷次與目前已學卷次分開顯示。</p>
-      <h4>書頁與重複</h4><p>重複秘笈自動轉為 {PAGES_PER_DUPLICATE} 書頁。書頁為通用兌換材料，與人物頁指定武學的殘譜分開計算。舊存檔保留的重複本，可在藏本詳情轉頁。</p>
+      <h4>書頁與重複</h4><p>重複秘笈自動轉為 {PAGES_PER_DUPLICATE} 書頁。書頁可兌換銀、金武學，亦可在藏本詳情研習已學武學，增進熟練；與人物頁指定武學的殘譜分開計算。舊存檔保留的重複本，可在藏本詳情轉頁。</p>
       <h4>藏本升階</h4><p>依次消耗{MANUAL_STAR_PAGE_COSTS.join('／')}書頁，第四、五階另需{MANUAL_STAR_SILVER_COSTS.filter(n => n > 0).map(n => n.toLocaleString('zh-Hant')).join('／')}兩銀；每階效果增加10%。</p>
     </GachaSheet>}
     {sheet === 'detail' && book && <GachaSheet title={skillLabel(detail)} onClose={() => setSheet(null)} footer={<div className="ink-codex-manual-actions">
       {!state.character.skills.includes(detail) && <button type="button" className="ink-btn ink-btn--primary" onClick={() => learn(detail)}>學習</button>}
       <button type="button" className="ink-btn" disabled={upgradeCost === null || pages < (upgradeCost ?? Infinity) || money < upgradeSilver} onClick={() => upgrade(detail)}>{upgradeCost === null ? '藏本已滿階' : `升階 · ${upgradeCost}頁${upgradeSilver ? `＋${upgradeSilver.toLocaleString('zh-Hant')}兩` : ''}`}</button>
+      {canStudyWithPages(state, detail) && <button type="button" className="ink-btn" disabled={pages < PAGES_TO_PROFICIENCY.pages} onClick={() => study(detail)}>研習 · {PAGES_TO_PROFICIENCY.pages}頁</button>}
       <button type="button" className="ink-btn" disabled={book.copies < 1} onClick={() => pulp(detail)}>舊重複本轉頁{book.copies ? ` · ${book.copies}本` : ''}</button>
-      <p>現有書頁 {pages.toLocaleString('zh-Hant')} 頁{upgradeCost !== null && pages < upgradeCost ? ` · 尚欠 ${upgradeCost - pages} 頁升階` : ''}{upgradeCost !== null && money < upgradeSilver ? ` · 尚欠 ${(upgradeSilver - money).toLocaleString('zh-Hant')} 兩` : ''}</p>
+      <p role="status">現有書頁 {pages.toLocaleString('zh-Hant')} 頁{canStudyWithPages(state, detail) ? ` · ${rankName(state.character.skillRanks[detail] ?? 0)} ${skillAdvancePercent(state.character, detail) ?? 0}%` : ''}{upgradeCost !== null && pages < upgradeCost ? ` · 尚欠 ${upgradeCost - pages} 頁升階` : ''}{upgradeCost !== null && money < upgradeSilver ? ` · 尚欠 ${(upgradeSilver - money).toLocaleString('zh-Hant')} 兩` : ''}</p>
     </div>}><InkSkillSchools id={detail}/><InkMartialDetails character={state.character} collection={meta} id={detail}/></GachaSheet>}
     {sheet === 'exchange' && <GachaSheet title={choosing ? '選擇兌換武學' : '書頁兌換'} onClose={() => setSheet(null)} footer={!choosing && <div className="ink-codex-exchange-confirm">
       <p role="status">{receipt || (!swap ? '先選擇武學，再確認兌換。' : pages < PAGES_PER_EXCHANGE ? `尚欠 ${PAGES_PER_EXCHANGE - pages} 書頁` : `本次使用 ${PAGES_PER_EXCHANGE} 書頁`)}</p>

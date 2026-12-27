@@ -143,6 +143,8 @@ export interface LifeStore {
   /** 鍛造台：打造（結果即時存檔，之後介面播動畫） */
   forgeStart: (req: ForgeRequest) => { ok: boolean; reason?: ForgeFailReason };
   /** 鍛造動畫播完或跳過 */
+  /** 三張同品鍛造台合成高一品；回傳新品階，唔得就 null */
+  forgeMerge: (rarity: import('@data/equipment/catalog').GearRarity) => import('@data/equipment/catalog').GearRarity | null;
   forgeMarkSeen: () => void;
   /** 熔煉打造品，退回部分銀兩 */
   meltForged: (id: string) => { ok: boolean; refund: number; reason?: string };

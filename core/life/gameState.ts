@@ -1,6 +1,6 @@
 import { memoryLines } from './qiandengOrigin';
 import { LEGACY_FEATURES_ENABLED, isLegacyEventPaused } from '@data/redesign/legacyFeatures';
-import { syncForgedRegistry } from './forge';
+import { convertCloakSpecials, syncForgedRegistry } from './forge';
 import { backfillSparIron } from './weaponRefine';
 import { ensureCombatPreset } from './loadoutPresets';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
@@ -19,7 +19,7 @@ import { SECT_CONTENT } from '@data/content/packs';
 import { rollLifetimeChildrenMax } from './family';
 import { defaultNature, applyNatureDelta } from './nature';
 import { makeStoryState, makeWorldState } from './monthly';
-import { recomputeCapBonuses } from './equipment';
+import { baseHpCap, recomputeCapBonuses } from './equipment';
 import { applyLegacyToCharacter, type LegacyCarry } from './legacy';
 import { ensureStarterNpcs } from './npcCatalog';
 import { ensureLifeTheme, scheduleLegacyScripts, themeHintLine } from './lifeVariance';
@@ -357,6 +357,7 @@ function migrateLadderV2(c: LifeGameState['character']): void {
 
 export function migrateLifeState(raw: LifeGameState): LifeGameState {
   // 打造品要喺計裝備加成之前登記（2026-11-28 鍛造台）
+  if (raw.character?.forgedGear) convertCloakSpecials(raw);
   syncForgedRegistry(raw);
   // 兵器淬鍊（2026-12-22）：已打過嘅演武首領補發淬鐵
   if (raw.character?.flags) backfillSparIron(raw);
@@ -429,6 +430,8 @@ export function migrateLifeState(raw: LifeGameState): LifeGameState {
     c.cultivation.reserve = 0;
   }
   migrateLadderV2(c);
+  // 基礎氣血收束（2026-12-27 玩家定：超出者直接降到呢個境界嘅頂）
+  c.flags.baseMaxHp = Math.min(Number(c.flags.baseMaxHp), baseHpCap(c));
   c.flags.economy_baseline_tier ??= c.cultivation.tier;
   if (raw.month === undefined) raw.month = 1;
   if (!raw.world) raw.world = makeWorldState();

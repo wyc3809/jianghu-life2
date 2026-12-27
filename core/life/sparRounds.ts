@@ -1,6 +1,6 @@
 import { sectArtMult } from './sectArtBonus';
 import type { LifeCharacter } from '@interfaces/lifeEngine';
-import { volumeMove } from '@data/skills/volumes';
+import { volumeMove, volumeSetMult } from '@data/skills/volumes';
 import { MANUAL_STAR_BONUS } from '@data/redesign/testParams';
 import { autoBattleArtForRound, autoBattleRotation, ownedVolumes } from './volumes';
 import type { CombatMoveDef } from '@data/skills/catalog';
@@ -19,9 +19,10 @@ export function sparRoundMoves(c: LifeCharacter, rotationTurn: number): SparRoun
   const artId = autoBattleArtForRound(c, rotationTurn + 1);
   if (!artId) return [{ moveName: '基本攻擊', power: 1 }];
   const stars = c.manualStars?.[artId] ?? 0;
-  return ownedVolumes(c, artId).map(volume => {
+  const owned = ownedVolumes(c, artId), set = volumeSetMult(owned);
+  return owned.map(volume => {
     const move = volumeMove(artId, volume)!;
-    return { artId, volume, moveName: move.name, move, power: move.power * (1 + MANUAL_STAR_BONUS * stars) * rankPowerMult(c.skillRanks[artId] ?? 0) * sectArtMult(c, artId) };
+    return { artId, volume, moveName: move.name, move, power: move.power * set * (1 + MANUAL_STAR_BONUS * stars) * rankPowerMult(c.skillRanks[artId] ?? 0) * sectArtMult(c, artId) };
   });
 }
 

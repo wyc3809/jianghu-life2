@@ -50,6 +50,7 @@ import {
   type ForgeHeat,
   type ForgeStatKey,
 } from '@data/redesign/forgeParams';
+import { FORGE_MERGE_COUNT } from '@data/redesign/growthCaps';
 import { createRng, type SeededRng } from '../random';
 import { economyDay } from './accountEconomy';
 import { recomputeCapBonuses } from './equipment';
@@ -275,10 +276,38 @@ export function forgeBlockReason(state: LifeGameState, req: ForgeRequest): Forge
   return null;
 }
 
+/** 披風絕技：閃避後反擊（2026-12-27，取代同護甲重複嘅護心） */
+export const CLOAK_COUNTER = { kind: 'dodge_counter', name: '回風反擊', description: '閃過來招，順勢還以一擊' } as const;
+
+/** 舊披風嘅護心轉為回風反擊；效果高低照舊件比例換算。 */
+export function convertCloakSpecials(state: LifeGameState): void {
+  const [rl, rh] = FORGE_SPECIAL_RANGES.revivePower, [cl, ch] = FORGE_SPECIAL_RANGES.counterPower;
+  for (const g of (state.character.forgedGear ?? []) as unknown as GearDef[]) {
+    if (g.slot !== 'cloak' || g.special?.kind !== 'revive') continue;
+    const t = Math.max(0, ((g.special.power ?? rl) - rl) / (rh - rl));
+    g.special = { ...CLOAK_COUNTER, power: Math.round((cl + (ch - cl) * t) * 100) / 100 };
+  }
+}
+
+/** 三張同品鍛造台合成一張高一品：唔收銀兩、唔計每日跌落；神品唔可以合成。 */
+export function canMergeForgeTables(state: LifeGameState, rarity: GearRarity): boolean {
+  const i = rarityIndex(rarity);
+  return state.phase === 'playing' && i < rarityIndex('mythic') && forgeTableCount(state, rarity) >= FORGE_MERGE_COUNT;
+}
+export function mergeForgeTables(state: LifeGameState, rarity: GearRarity): GearRarity | null {
+  if (!canMergeForgeTables(state, rarity)) return null;
+  const next = FORGE_RARITIES[rarityIndex(rarity) + 1]!;
+  const t = (state.character.forgeTables ??= {});
+  t[rarity] = forgeTableCount(state, rarity) - FORGE_MERGE_COUNT;
+  t[next] = forgeTableCount(state, next) + 1;
+  return next;
+}
+
 function pickSpecial(rng: SeededRng, slot: GearSlot, rarity: GearRarity): GearSpecialEffect {
   const lerp = (r: readonly [number, number] | readonly number[]) => Math.round((r[0]! + (r[1]! - r[0]!) * rng.nextFloat()) * 100) / 100;
   const boost = (rarityIndex(rarity) - 3) * 0.02;
-  if (slot === 'armor' || slot === 'cloak') {
+  if (slot === 'cloak') return { ...CLOAK_COUNTER, power: lerp(FORGE_SPECIAL_RANGES.counterPower) + boost };
+  if (slot === 'armor') {
     return { kind: 'revive', name: '百煉護心', description: '氣血將盡時護住心脈，保命一次（一場戰鬥限一次）', power: lerp(FORGE_SPECIAL_RANGES.revivePower) + boost };
   }
   if (slot === 'weapon' && rng.nextFloat() < 0.4) {
@@ -289,6 +318,7 @@ function pickSpecial(rng: SeededRng, slot: GearSlot, rarity: GearRarity): GearSp
 
 function describeSpecial(s: GearSpecialEffect): string {
   const pct = (n?: number) => `${Math.round((n ?? 0) * 100)}%`;
+  if (s.kind === 'dodge_counter') return `絕技·${s.name}：${s.description}，傷害為攻擊${pct(s.power)}`;
   if (s.kind === 'revive') return `絕技·${s.name}：${s.description}，回復${pct(s.power)}氣血`;
   return `絕技·${s.name}（${pct(s.chance)}機率）：${s.description}`;
 }

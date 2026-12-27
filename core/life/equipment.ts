@@ -1,3 +1,4 @@
+import { HP_CAP_BASE, HP_CAP_PER_REALM, HP_OVERFLOW_SILVER } from '@data/redesign/growthCaps';
 import { equippedMartialArts } from './martialLoadout';
 import { sumInternalPassives } from '@data/skills/catalog';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
@@ -183,12 +184,27 @@ export function recomputeCapBonuses(c: LifeCharacter): void {
   if (c.qi > c.maxQi) c.qi = c.maxQi;
 }
 
-export function raiseBaseMaxHp(c: LifeCharacter, amount: number): void {
+/** 呢個境界嘅基礎氣血頂（未計裝備、內功） */
+export function baseHpCap(c: LifeCharacter): number {
+  return HP_CAP_BASE + HP_CAP_PER_REALM * Math.max(0, Math.floor(c.cultivation?.tier ?? 0));
+}
+
+/** 加基礎氣血：到頂後多出嘅化作銀兩。回傳實際加幾多同化作幾多銀兩。 */
+export function raiseBaseMaxHp(c: LifeCharacter, amount: number): { gained: number; silver: number } {
   ensureGear(c);
   const base = Number(c.flags.baseMaxHp ?? c.maxHealth);
-  c.flags.baseMaxHp = base + amount;
+  const gained = amount > 0 ? Math.max(0, Math.min(amount, baseHpCap(c) - base)) : amount;
+  const silver = amount > 0 ? Math.round((amount - gained) * HP_OVERFLOW_SILVER) : 0;
+  c.flags.baseMaxHp = base + gained;
+  c.money += silver;
   recomputeCapBonuses(c);
-  c.health = Math.min(c.maxHealth, c.health + amount);
+  c.health = Math.min(c.maxHealth, c.health + gained);
+  return { gained, silver };
+}
+
+/** 加氣血結算字句（只寫真正變動） */
+export function hpGainLines(r: { gained: number; silver: number }): string[] {
+  return [...(r.gained ? [`氣血上限${r.gained > 0 ? '＋' : ''}${r.gained}`] : []), ...(r.silver ? [`銀兩＋${r.silver}`] : [])];
 }
 
 export function raiseBaseMaxQi(c: LifeCharacter, amount: number): void {

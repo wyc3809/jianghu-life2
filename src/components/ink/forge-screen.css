@@ -242,3 +242,8 @@ html[data-ink-motion='reduce'] .ink-forge-reveal-gold { opacity: 0; }
 }
 html[data-ink-motion='reduce'] .ink-forge-prep img { animation: none; }
 html[data-ink-motion='reduce'] .ink-forge-prep-ember img { opacity: 0; }
+
+/* 三張同品合一：同標題一行，唔佔多一行 */
+.ink-forge-pick-title { display: flex; align-items: center; justify-content: space-between; }
+.ink-forge-merge { min-height: 32px; padding: 4px 12px; border: 1px solid #a33a32; background: transparent; color: #a33a32; font: 700 14px var(--game-ui-font); }
+.ink-forge-merge:disabled { border: 1px dashed #a89a86; color: #7a6d5c; }
