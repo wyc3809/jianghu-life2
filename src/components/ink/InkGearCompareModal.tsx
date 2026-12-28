@@ -1,3 +1,4 @@
+import { GearPowerPreview } from './InkPowerPreview';
 import { gearShine } from '../../ui/gearShine';
 import { InkPopupDetails } from './InkPopupDetails';
 import { gearShownLine, hpScale } from '@core/life/hpView';
@@ -37,7 +38,8 @@ export function InkGearCompareModal({ state, onEquip, onKeep, onCompare }: Props
             <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{rarityLabel[def.rarity]} · {result.slotLabel}</p>
             <h3 className={RARITY_COLOR_CLASS[def.rarity]}>{displayGearName(def)}</h3>
             <img key={def.id} className="ink-forge-result-icon" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width={96} height={96} />
-            <InkEquipmentResultStats result={result} />
+            <GearPowerPreview state={state} id={def.id} />
+        <InkEquipmentResultStats result={result} />
           </div>
           {equippedDef && <InkPopupDetails className="ink-gear-compare-current" title="現有裝備" label={<>現有裝備 · {displayGearName(equippedDef)}</>}>
             <InkEquipmentStatLines lines={forgeEquipmentLines(equippedDef).map((l) => gearShownLine(l, hpScale(state.character)))} />

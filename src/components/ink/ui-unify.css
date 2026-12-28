@@ -719,3 +719,22 @@ html body .ink-codex-school-grid > button:has(.ink-qingling-motion) { isolation:
   mask-image: linear-gradient(to right, transparent, black 35%);
 }
 .ink-codex-school-grid .ink-qingling-motion[data-playing='true'] { opacity: 1; }
+
+/* 預覽列保留固定高度，選取時唔推移確認掣。 */
+.ink-home-realm { color: #31594d; white-space: nowrap; }
+.ink-martial-rating { display:grid; text-align:right; font-size:12px; line-height:1.2; }
+.ink-martial-rating b { font:700 17px var(--game-ui-font); color:var(--cinnabar); }
+html body .ink-power-preview {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:0 .42em; min-height:26px; flex:none; margin:2px 0;
+  color:#30291f; font:600 clamp(12px,3.5vw,15px)/1.35 var(--game-ui-font);
+  font-variant-numeric:tabular-nums; background:var(--ui-caption) center/100% 100% no-repeat;
+}
+.ink-power-preview strong { border-bottom:2px solid #a33830; animation:ink-rating-thump .32s ease-out; }
+button[data-power-up]:not(.ink-person-gear-slot) { position:relative; }
+button[data-power-up]::before {
+  content:''; position:absolute; z-index:3; top:4px; right:5px; width:9px; height:9px;
+  background:radial-gradient(circle at 32% 22%,#f87755,#b72d20 55%,#77241b);
+  border-radius:50%; box-shadow:0 0 0 1px #fff5df,0 1px 3px #58170e77; pointer-events:none;
+}
+.ink-tab[data-power-up]::before { right:12%; top:0; }

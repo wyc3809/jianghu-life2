@@ -11,6 +11,7 @@ export type QuickTarget = 'gacha' | 'encounter' | 'live' | 'huashan' | 'skills';
 type Props = {
   state: LifeGameState;
   onlineAvailable?: boolean;
+  artUpgrade?: boolean;
   onOpen: (target: QuickTarget) => void;
 };
 
@@ -20,7 +21,7 @@ type Entry = { id: QuickTarget; icon: InkIconKey; label: string; badge?: string 
  * 主畫面功能入口（菱形器物牌章，紅點＝有嘢做）。
  * 只係捷徑：秘笈閣／論劍喺「江湖」分頁、武學喺「人物」分頁、同遊直接進多人江湖。
  */
-export function InkHomeQuick({ state, onOpen, onlineAvailable=true }: Props) {
+export function InkHomeQuick({ artUpgrade, onOpen, onlineAvailable=true }: Props) {
   const meta = useAncestryStore((s) => s.meta);
   const jade = (meta.jade?.free ?? 0) + (meta.jade?.paidTest ?? 0);
   const e = meta.encounter;
@@ -36,7 +37,7 @@ export function InkHomeQuick({ state, onOpen, onlineAvailable=true }: Props) {
       dim: !e?.offer && !e?.active,
     },
     { id: 'huashan', icon: 'swords', label: '論劍' },
-    { id: 'skills', icon: 'scroll', label: '武學', badge: (state.character.skills?.length ?? 0) === 0 },
+    { id: 'skills', icon: 'scroll', label: '武學', badge: artUpgrade },
     { id: 'live', icon: 'fan', label: '同遊江湖', dim:!onlineAvailable, badge: onlineAvailable && wildBagLikelyFull() ? '滿' : false },
   ];
   return (

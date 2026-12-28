@@ -10,7 +10,8 @@
 /** 兩次奇遇之間（真實時間）：56–84 小時＝每星期約 2–3 次 */
 export const ENCOUNTER_GAP_MIN_HOURS = 56;
 export const ENCOUNTER_GAP_MAX_HOURS = 84;
-/** 新帳戶第一次：在線 10 分鐘後 */
+/** 首次最遲十分鐘。到期回來時亦有機會留待遊玩途中揭曉 */
+export const ENCOUNTER_ENTRY_CHANCE = 0.35;
 export const ENCOUNTER_FIRST_DELAY_MINUTES = 10;
 /** 彈出之後幾耐唔揀就散（未開始計限期） */
 export const ENCOUNTER_OFFER_HOURS = 24;

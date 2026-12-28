@@ -1,4 +1,4 @@
-import { isPaidPractice, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
+import { isPaidPractice, practiceUsedToday, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
 import { usePracticeJuice } from './usePracticeJuice';
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
 import { getSkillDef } from '@data/skills/catalog';
@@ -67,7 +67,7 @@ function PracticeRows({ actions, state, busy, onPractice, juice }: Pick<Props, '
       const hint = actionHint(act, state);
       const cost = costOf(act.id, state);
       return (
-        <button key={act.id} type="button" className="ink-practice-choice"
+        <button key={act.id} data-power-up={!busy && practiceUsedToday(state, 'training') === 0 && practiceQuotaFor(act.id) === 'training' && !practiceBlockReason(state,act.id) || undefined} type="button" className="ink-practice-choice"
           aria-label={`${act.label}：${hint}${cost ? `，${cost}兩` : ''}`}
           data-ink-juice={cost ? '' : undefined}
           disabled={busy || Boolean(practiceBlockReason(state, act.id))}

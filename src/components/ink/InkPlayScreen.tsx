@@ -1,3 +1,4 @@
+import { useUpgradeHints } from './InkPowerPreview';
 import { bestSparStage } from '@core/life/rebirth';
 import { rankTitleProof } from '../../ui/rankOneProof';
 import { tapTarget } from '../../ui/tapTarget';
@@ -37,6 +38,9 @@ import type { OnlineSnapshot } from '@interfaces/online';
 import { lifeScore } from '@core/life/leaderboardScore';
 import { InkGearCompareModal } from './InkGearCompareModal';
 import { titleTierColorClass, topTitle } from '@core/life/titles';
+import { practiceBlockReason } from '@core/life/actions';
+import { practiceUsedToday } from '@core/life/practiceQuota';
+import { canAttemptBreakthrough, currentCultivationTier } from '@core/life/cultivation';
 import { combatRating } from '@core/life/combatRating';
 import { InkCultivationHud } from './InkCultivationHud';
 import { InkBrushBar } from './InkBrush';
@@ -170,14 +174,19 @@ export function InkPlayScreen({ state }: Props) {
   const encounterOpen = useAncestryStore((s) => s.encounterOpen);
   const encounterTick = useAncestryStore((s) => s.encounterTick);
   const learnManual = useAncestryStore((s) => s.learnManual);
-  // 在線奇遇：只喺開住遊戲時計（每 20 秒＋每次狀態變）
+  // 入場、回前景及遊玩期間共用存檔中同一次抽籤。
   useEffect(() => {
-    encounterTick(Date.now());
-    const t = window.setInterval(() => encounterTick(Date.now()), 20_000);
-    return () => window.clearInterval(t);
+    const arrive = () => { if (!document.hidden) encounterTick(Date.now(), true); };
+    arrive();
+    document.addEventListener('visibilitychange', arrive);
+    const timer = window.setInterval(() => { if (!document.hidden) encounterTick(Date.now()); }, 20_000);
+    return () => {
+      document.removeEventListener('visibilitychange', arrive);
+      window.clearInterval(timer);
+    };
   }, [encounterTick]);
   useEffect(() => {
-    encounterTick(Date.now());
+    if (!document.hidden) encounterTick(Date.now());
   }, [state, encounterTick]);
   useEffect(() => {
     if (!jadeToast) return;
@@ -516,7 +525,8 @@ export function InkPlayScreen({ state }: Props) {
     pendingEvent?.choices.filter((ch) => meetsRequirements(state, ch.requirements)) ?? [],
     choicePickKey(state.seed, state.pending?.eventId ?? '', state.pending?.year ?? state.year, state.pending?.month),
   ));
-  const guideBlocked = Boolean(pausedEvent || restOpen || offlineGain || state.pendingGearCompare || combatReplay || hasResult || headMoment || breakthroughResult || encounterOpen);
+  const encounterBlocked = Boolean(restOpen || offlineGain || state.pendingGearCompare || combatReplay || hasResult || headMoment || breakthroughResult || combat || eventFocus);
+  const guideBlocked = pausedEvent || encounterBlocked || encounterOpen;
   const coachStep = nextCoachStep(c.flags);
   const coach = coachCopy(coachStep);
   const showCoach =
@@ -534,6 +544,8 @@ export function InkPlayScreen({ state }: Props) {
 
   const leadTitle = topTitle(state);
   const rating = combatRating(state);
+  const account = useAncestryStore(s => s.meta);
+  const upgrades = useUpgradeHints(state, account, 'normal');
   const ratingGain = useRatingGain(
     `${state.seed}:${c.flags.legacy_generation ?? 1}:${c.name}`,
     rating,
@@ -651,7 +663,7 @@ export function InkPlayScreen({ state }: Props) {
       )}
 
 
-      {encounterOpen && <InkEncounterModal onLearn={learnManual} />}
+      {encounterOpen && !encounterBlocked && <InkEncounterModal onLearn={learnManual} />}
 
       {offlineGain !== null && (
         <InkOfflineGainModal gain={offlineGain} onClose={clearOfflineGain} />
@@ -692,8 +704,8 @@ export function InkPlayScreen({ state }: Props) {
                 </span>
               )}
             </h2>
-            <div className="ink-hud-rating" {...tapTarget(() => { setTab('person'); setPersonView('combat'); }, `戰力 ${rating.toLocaleString('zh-Hant')}，查看戰力詳解`)}>
-              <span className="ink-hud-rating-label">戰力</span>
+            <div className="ink-hud-rating" {...tapTarget(() => { setTab('person'); setPersonView('combat'); }, `${currentCultivationTier(state).name}，戰力 ${rating.toLocaleString('zh-Hant')}，查看戰力詳解`)}>
+              <span className="ink-hud-rating-label">{onHomeTab && <b className="ink-home-realm">{currentCultivationTier(state).name} · </b>}戰力</span>
               <strong className="ink-hud-rating-value">{rating.toLocaleString('zh-Hant')}</strong>
               <span className="ink-hud-rating-status" role="status" aria-atomic="true">
                 {ratingGain && (
@@ -856,7 +868,7 @@ export function InkPlayScreen({ state }: Props) {
             />
           )}
 
-          {state.phase === 'playing' && c.alive && <InkHomeQuick state={state} onlineAvailable={Boolean(InkOnlinePanel)} onOpen={openQuick} />}
+          {state.phase === 'playing' && c.alive && <InkHomeQuick artUpgrade={upgrades.arts.size > 0} state={state} onlineAvailable={Boolean(InkOnlinePanel)} onOpen={openQuick} />}
           {/* 江湖快報：只喺主畫面、冇事件卡／交手時出 */}
           {state.phase === 'playing' && <InkNewsScroll paused={!onHomeTab || eventFocus || Boolean(combat) || Boolean(state.pending)} />}
 
@@ -1044,6 +1056,7 @@ export function InkPlayScreen({ state }: Props) {
           ).map(([id, label]) => (
             <button
               key={id}
+              data-power-up={id === 'person' && (upgrades.gear.size > 0 || upgrades.arts.size > 0 || canAttemptBreakthrough(state)) || undefined}
               type="button"
               className={tab === id ? 'ink-tab ink-tab--active' : 'ink-tab'}
               aria-label={label}
@@ -1079,6 +1092,7 @@ export function InkPlayScreen({ state }: Props) {
           ).map(([id, label]) => (
             <button
               key={id}
+              data-power-up={id === 'practice' && practiceUsedToday(state, 'training') === 0 && !practiceBlockReason(state,'train_martial') || undefined}
               type="button"
               className={tab === id ? 'ink-tab ink-tab--active' : 'ink-tab'}
               aria-label={label}

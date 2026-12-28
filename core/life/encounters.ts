@@ -11,6 +11,7 @@ import { VOLUME_COUNT, hasVolumes } from '@data/skills/volumes';
 import { addCollectionVolume, collectionVolumes } from './volumes';
 import {
   ENCOUNTERS,
+  ENCOUNTER_ENTRY_CHANCE,
   ENCOUNTER_FIRST_DELAY_MINUTES,
   ENCOUNTER_GAP_MAX_HOURS,
   ENCOUNTER_GAP_MIN_HOURS,
@@ -50,15 +51,21 @@ export function trialValue(state: LifeGameState, kind: TrialKind): number {
   }
 }
 
-function ensure(meta: AncestryMeta, now: number): EncounterState {
-  meta.encounter ??= { nextAt: now + ENCOUNTER_FIRST_DELAY_MINUTES * 60_000, seq: 0, done: 0, expired: 0 };
+function ensure(meta: AncestryMeta, now: number, seed = 0): EncounterState {
+  if (!meta.encounter) {
+    const rng = createRng(now ^ seed ^ 0x2517284);
+    const wait = rng.nextFloat() < ENCOUNTER_ENTRY_CHANCE ? 0
+      : 30_000 + rng.nextFloat() * (ENCOUNTER_FIRST_DELAY_MINUTES * 60_000 - 30_000);
+    meta.encounter = { nextAt: now + wait, seq: 0, done: 0, expired: 0 };
+  }
   return meta.encounter;
 }
 
 function scheduleNext(e: EncounterState, now: number): void {
-  const rng = createRng(0x51ed270b ^ ((e.seq + 7) * 40503));
+  const rng = createRng(now ^ 0x51ed270b ^ ((e.seq + 7) * 40503));
   const hours = ENCOUNTER_GAP_MIN_HOURS + rng.nextFloat() * (ENCOUNTER_GAP_MAX_HOURS - ENCOUNTER_GAP_MIN_HOURS);
   e.nextAt = now + hours * HOUR;
+  delete e.arrivalDeferred;
 }
 
 export type EncounterTick = 'none' | 'offered' | 'offer_lapsed' | 'progress' | 'completed' | 'expired';
@@ -67,8 +74,9 @@ export type EncounterTick = 'none' | 'offered' | 'offer_lapsed' | 'progress' | '
  * 喺線上定時叫（只有開住遊戲先會叫，所以只會喺在線時彈）。
  * 返回今次發生咗乜；meta 會被修改。
  */
-export function tickEncounter(meta: AncestryMeta, state: LifeGameState | null, now: number): EncounterTick {
-  const e = ensure(meta, now);
+export function tickEncounter(meta: AncestryMeta, state: LifeGameState | null, now: number, arrival = false): EncounterTick {
+  const existing = Boolean(meta.encounter);
+  const e = ensure(meta, now, state?.seed);
   if (e.offer) {
     if (now > e.offer.at + ENCOUNTER_OFFER_HOURS * HOUR) {
       e.offer = undefined;
@@ -115,10 +123,20 @@ export function tickEncounter(meta: AncestryMeta, state: LifeGameState | null, n
     }
     return e.active.progress !== before ? 'progress' : 'none';
   }
-  if (now >= e.nextAt && state && state.phase === 'playing') {
+  if (now >= e.nextAt && state?.phase === 'playing' && state.character.alive && !state.pendingCombat) {
+    // 離線期間到期，只抽一次。將延後時間存檔，重開唔會洗走或反覆延後。
+    if (arrival && existing && !e.arrivalDeferred) {
+      const roll = createRng(state.seed ^ e.nextAt ^ 0x3c6ef372);
+      if (roll.nextFloat() >= ENCOUNTER_ENTRY_CHANCE) {
+        e.nextAt = now + 30_000 + Math.floor(roll.nextFloat() * 210_000);
+        e.arrivalDeferred = true;
+        return 'none';
+      }
+    }
+    delete e.arrivalDeferred;
     const recent = new Set([e.last?.tpl]);
     const pool = ENCOUNTERS.filter((t) => !recent.has(t.id));
-    const rng = createRng(0x2545f491 ^ ((e.seq + 1) * 2654435761));
+    const rng = createRng(state.seed ^ e.nextAt ^ 0x2545f491 ^ ((e.seq + 1) * 2654435761));
     e.seq += 1;
     e.offer = { tpl: rng.pick(pool.length ? pool : ENCOUNTERS).id, at: now };
     return 'offered';
