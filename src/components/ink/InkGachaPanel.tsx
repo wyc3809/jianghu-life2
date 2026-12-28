@@ -25,7 +25,7 @@ import type { HighlightConfig } from '../../fx/highlight';
 import { InkIcon } from './InkIcon';
 import { gachaHighlight } from '../../fx/highlight/fromGame';
 import { InkSkillSchools } from './InkSchoolTabs';
-import { InkSchoolEmblem, schoolBannerUrl } from './InkSchoolEmblem';
+import { InkSchoolEmblem, QinglingBannerMotion, schoolBannerUrl } from './InkSchoolEmblem';
 import { InkArtTraits, InkSchoolCounter } from './InkArtTraits';
 import { InkArtRow } from './InkArtList';
 import { InkGrade, gradeTextClass } from './InkGrade';
@@ -169,6 +169,7 @@ export function InkGachaPanel({ state, onEquipRequest }: Props) {
         {sheet === 'school' && <><div className="ink-codex-school-grid" role="group" aria-label="抽卡流派">{SCHOOLS.map(sc => {
           const arts = schoolArts(sc.id), on = sc.id === pool.school;
           return <button type="button" key={sc.id} aria-pressed={on} aria-label={`選${sc.name}流派`} style={{ backgroundImage: `url(${schoolBannerUrl(sc.id)})` }} onClick={() => { selectPool(banner, schoolGachaPools(banner, sc.id)[0]!.id); setSheet(null); }}>
+            {sc.id === 'qingling' && <QinglingBannerMotion />}
             {on && <span className="ink-codex-current">目前</span>}
             <InkSchoolEmblem school={sc.id} size={52} /><strong>{sc.name}</strong><small>{sc.focus}</small><small className="ink-codex-own">已得 {ownedCount(arts)}／{arts.length}</small>
           </button>;
