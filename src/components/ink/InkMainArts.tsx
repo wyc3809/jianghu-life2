@@ -1,3 +1,4 @@
+import type { UpgradeHints } from './InkPowerPreview';
 import { artGist } from './InkArtTraits';
 import { useState } from 'react';
 import { hpView } from '@core/life/hpView';
@@ -15,10 +16,10 @@ import { InkIcon } from './InkIcon';
 import { rankName } from '@core/life/martialRanks';
 import './martial-screen.css';
 
-type Props = { state: LifeGameState; selected: string | null; busy: boolean; onCancel: () => void; onChoose: (slot: number) => void };
+type Props = { upgrades: UpgradeHints; state: LifeGameState; selected: string | null; busy: boolean; onCancel: () => void; onChoose: (slot: number) => void };
 
 /** 配搭固定一屏；點欄位先比較確認，長說明與加成放於冊頁。 */
-export function InkMainArts({ state, selected, busy, onCancel, onChoose }: Props) {
+export function InkMainArts({ upgrades, state, selected, busy, onCancel, onChoose }: Props) {
   const c=state.character, slots=martialSlots(c), support=supportMartialSlots(c), regen=internalQiRegen(c);
   const [sheet,setSheet]=useState<'recovery'|'synergy'|null>(null);
   const active=schoolTally(c).filter(t=>t.level!=='none');
@@ -32,7 +33,7 @@ export function InkMainArts({ state, selected, busy, onCancel, onChoose }: Props
       ? kind === 'external' ? `${count}/7卷 · ${hpView(def.move?.qiCost ?? 0, c)}內` : `${artGist(id!)} · ${rankName(c.skillRanks[id!] ?? 0)}`
       : kind === 'external' ? '＋' : '點選裝入';
     return <li key={index} className={`ink-martial-slot${id?'':' is-empty'}`} data-martial-slot={index} data-kind={kind} data-premium={def?.premium?'1':'0'}>
-      <button type="button" disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}`} onClick={()=>onChoose(index)}>
+      <button type="button" data-power-up={(chosen ? upgrades.arts.get(index)?.has(selected!) : upgrades.arts.has(index)) || undefined} disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}`} onClick={()=>onChoose(index)}>
         <span className="ink-martial-slot-label">{kind==='external'?`外功${label}`:label}</span>
         {def||kind==='external'?<img src={codexCoverUrl(def?.premium===true)} alt="" width="48" height="72"/>:<InkIcon name="scroll" size={48}/>}
         <strong>{id?skillLabel(id):`選擇${kind==='external'?'外功':label}`}</strong>

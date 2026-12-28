@@ -93,7 +93,7 @@ interface AncestryStore {
   /** 由家族收藏學一門秘笈（今世角色） */
   learnManual: (artId: string) => void;
   /** 在線奇遇：定時叫（只喺開住遊戲時） */
-  encounterTick: (now: number) => void;
+  encounterTick: (now: number, arrival?: boolean) => void;
   /** 奇遇彈窗開住（彈出／玩家撳返） */
   encounterOpen: boolean;
   setEncounterOpen: (open: boolean) => void;
@@ -236,14 +236,14 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
   encounterReward: null,
   setEncounterOpen: (open) => set({ encounterOpen: open }),
   clearEncounterReward: () => set({ encounterReward: null }),
-  encounterTick: (now) => {
+  encounterTick: (now, arrival) => {
     const life = useLifeStore.getState().state;
     const next = structuredClone(get().meta);
     const before = JSON.stringify(next.encounter ?? null);
-    const r = tickEncounter(next, life, now);
+    const r = tickEncounter(next, life, now, arrival);
     if (JSON.stringify(next.encounter ?? null) === before) return;
     persistAncestry(next);
-    set({ meta: next, ...(r === 'offered' ? { encounterOpen: true } : {}) });
+    set({ meta: next, ...(r === 'offered' ? { encounterOpen: true } : r === 'offer_lapsed' ? { encounterOpen: false } : {}) });
     if (r !== 'progress') queueCloudSync(life);
   },
   chooseEncounter: (routeId) => {

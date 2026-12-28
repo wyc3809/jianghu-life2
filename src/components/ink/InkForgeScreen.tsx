@@ -1,3 +1,4 @@
+import { GearPowerPreview } from './InkPowerPreview';
 import { gearShine } from '../../ui/gearShine';
 /**
  * 鍛造台（2026-11-28，設計見 design/gdd/forge-system.md）。
@@ -355,6 +356,7 @@ function ForgeDone({ state, onAgain, onClose }: { state: LifeGameState; onAgain:
         {reveal ? <ForgeReveal key={def.id} def={def} /> : (
           <img key={def.id} className="ink-forge-result-icon" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def, def.slot)} alt="" width={96} height={96} draggable={false} />
         )}
+        <GearPowerPreview state={state} id={def.id} />
         <InkEquipmentResultStats result={result} scoreRef={scoreRef} />
       </div>
       {notice && <p className="ink-forge-notice" role="status">{notice}</p>}

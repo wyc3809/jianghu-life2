@@ -1,8 +1,6 @@
 import { setEquippedTitles, syncTitles } from '@core/life/titles';
-import { recomputeCapBonuses } from '@core/life/equipment';
-import { setPresetMartialSlot, ensureCombatPreset, setDuelGear } from '@core/life/loadoutPresets';
-import { syncCollectionVolumes, collectionVolumes } from '@core/life/volumes';
-import { getSkillDef } from '@data/skills/catalog';
+import { equippedMartialState } from '@core/life/loadoutPreview';
+import { ensureCombatPreset, setDuelGear } from '@core/life/loadoutPresets';
 import { useAncestryStore } from '../ancestryStore';
 import { produce } from 'immer';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -239,27 +237,8 @@ export function createCharacterSlice(
       const { state, combatReplay } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat || combatReplay) return false;
       const meta = useAncestryStore.getState().meta;
-      let ok = false;
-      const next = produce(state, draft => {
-        const c = draft.character;
-        if (skillId && !c.skills.includes(skillId)) {
-          if (!meta.manuals?.[skillId] || !getSkillDef(skillId)) return;
-          const vols = collectionVolumes(meta, skillId);
-          if (vols.length) c.volumes = { ...c.volumes, [skillId]: vols };
-          c.skills.push(skillId);
-          c.skillRanks[skillId] ??= 0;
-          c.skillProgress[skillId] ??= 0;
-        }
-        ok = setPresetMartialSlot(draft, slot, skillId, preset);
-        if (ok) {
-          syncCollectionVolumes(c, meta);
-          if (skillId && meta.manuals?.[skillId]) {
-            c.manualStars = { ...c.manualStars, [skillId]: meta.manuals[skillId].stars };
-            recomputeCapBonuses(c);
-          }
-        }
-      });
-      if (!ok) return false;
+      const next = equippedMartialState(state, meta, slot, skillId, preset);
+      if (next === state) return false;
       void save(next);
       set({ state: next });
       return true;

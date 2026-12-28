@@ -61,6 +61,7 @@ export interface AccountEconomy {
 export interface EncounterState {
   /** 下次可以彈奇遇嘅時間（ms） */
   nextAt: number;
+  arrivalDeferred?: boolean;
   seq: number;
   done: number;
   expired: number;
@@ -120,6 +121,7 @@ export const ancestryMetaSchema = z.object({
   encounter: z
     .object({
       nextAt: z.number(),
+      arrivalDeferred: z.boolean().optional(),
       seq: z.number().int().min(0),
       done: z.number().int().min(0),
       expired: z.number().int().min(0),

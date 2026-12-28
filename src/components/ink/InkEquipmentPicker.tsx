@@ -1,11 +1,13 @@
+import { InkPowerPreview, type UpgradeHints } from './InkPowerPreview';
+import { gearRating, presetRating } from '@core/life/loadoutPreview';
+import { InkGrade } from './InkGrade';
 import { gearShine } from '../../ui/gearShine';
 import { hpScale } from '@core/life/hpView';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { GRADES, GRADE_LABEL, type Grade } from '@data/redesign/grades';
+import { GRADES, GRADE_LABEL, gearGrade, type Grade } from '@data/redesign/grades';
 import { getGearDef, rarityLabel, type GearDef, type GearSlot } from '@data/equipment/catalog';
 import { displayGearName, listGearAffixes, formatAffixDisplay } from '@data/equipment/affixes';
-import { previewEquipDelta } from '@core/life/equipment';
 import { EQUIPMENT_LABEL, equipmentArtUrl, equipmentCandidates, equipmentPiecePower, equipmentStatRows, type EquipmentSort } from '../../ui/personEquipment';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { inkPopIn } from '../../ui/inkMotion';
@@ -17,8 +19,8 @@ import { InkNewbieGuide } from './InkNewbieGuide';
 import { useOnceCoach } from '../../ui/useOnceCoach';
 
 /** 揀選只預覽；確認才交回既有換裝指令，不派獎、不消耗或改動另一套配搭。 */
-export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose }: {
-  state: LifeGameState; slot: GearSlot; preset: 'normal' | 'duel'; busy: boolean; onEquip: (id: string) => boolean; onClose: () => void;
+export function InkEquipmentPicker({ baseState, upgrades, state, slot, preset, busy, onEquip, onClose }: {
+  baseState: LifeGameState; upgrades: UpgradeHints; state: LifeGameState; slot: GearSlot; preset: 'normal' | 'duel'; busy: boolean; onEquip: (id: string) => boolean; onClose: () => void;
 }) {
   const c = state.character, currentId = c.equipment?.[slot];
   const guiding = useOnceCoach(state, preset === 'normal' && slot === 'weapon' && newbieGuide(state)?.step === 'equip' ? 'equip_picker' : null);
@@ -37,9 +39,10 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
   const selected = selectedId && c.gear.includes(selectedId) ? getGearDef(selectedId) : null;
   const valid = Boolean(selected && selected.slot === slot);
   const changed = valid && selectedId !== currentId;
-  const preview = valid ? previewEquipDelta(c, selectedId!) : null;
+  const beforeRating = presetRating(baseState,preset);
+  const afterRating = changed && selectedId ? gearRating(baseState,selectedId,preset) : undefined;
   const rows = equipmentStatRows(current, selected, hpScale(c), c);
-  const powerPct = preview && preview.powerBefore > 0 ? ((preview.powerAfter - preview.powerBefore) / preview.powerBefore) * 100 : 0;
+
   const comparison = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const changedValues = comparison.current?.querySelectorAll('[data-changed]');
@@ -51,7 +54,7 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
     setChooser(null); setDetails(false); grid.current?.scrollTo({ top: 0 });
   };
   const compareColumn = (def: GearDef | null | undefined, candidate: boolean) => <div className="ink-equipment-column">
-    <h3>{candidate ? '選中裝備' : '目前裝備'}</h3>
+    <h3>{candidate ? '選中裝備' : '目前裝備'} {def && <InkGrade grade={gearGrade(def.rarity)} />}</h3>
     <div className="ink-equipment-column-body">
       {def ? <img key={def.id} ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width="72" height="72" /> : null}
       <div className="ink-equipment-column-values">
@@ -76,19 +79,20 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
         <button type="button" onClick={() => setDetails(false)}>返回裝備列表</button>
         {((detailTarget==='current'?[current,selected]:[selected,current]).filter((def,index,all): def is GearDef => Boolean(def && all.findIndex(d=>d?.id===def.id)===index))).map(def => <article key={def.id}>
           <img key={def.id} className="ink-equipment-detail-art" ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt={`${displayGearName(def)}立繪`} width="128" height="128" />
-          <h3>{displayGearName(def)}</h3><p>{rarityLabel[def.rarity]} · 裝備戰力 {equipmentPiecePower(c,def)}</p><p>{def.description}</p><ul>{listGearAffixes(def).map((line,i)=><li key={i}>{formatAffixDisplay(line)}</li>)}</ul>
+          <h3>{displayGearName(def)}</h3><p>{rarityLabel[def.rarity]} · 裝備評分 {equipmentPiecePower(c,def)}</p><p>{def.description}</p><ul>{listGearAffixes(def).map((line,i)=><li key={i}>{formatAffixDisplay(line)}</li>)}</ul>
         </article>)}
-        {preview && <p>此套裝備戰力 {preview.powerBefore} → {preview.powerAfter}</p>}
+
       </div> : <>
         <div className="ink-equipment-grid">
-          {candidates.map(def => <button type="button" key={def.id} className={`ink-equipment-item is-${def.rarity}`} data-gear-id={def.id} data-guide-target={guiding && def.id === NEWBIE_TRIAL.rewardGearId}
-            aria-label={`預覽${displayGearName(def)}，${rarityLabel[def.rarity]}，裝備戰力${equipmentPiecePower(c,def)}${currentId === def.id ? '，目前已裝備' : ''}`} aria-pressed={selectedId === def.id} onClick={() => { setSelectedId(def.id); setDetails(false); }}>
-            <img key={def.id} ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width="96" height="72" /><strong>{displayGearName(def)}</strong><span>戰力 <b>{equipmentPiecePower(c,def)}</b></span>
+          {candidates.map(def => <button type="button" key={def.id} className={`ink-equipment-item is-${def.rarity}`} data-power-up={upgrades.gear.get(slot)?.has(def.id) || undefined} data-gear-id={def.id} data-guide-target={guiding && def.id === NEWBIE_TRIAL.rewardGearId}
+            aria-label={`預覽${displayGearName(def)}，${rarityLabel[def.rarity]}，裝備評分${equipmentPiecePower(c,def)}${currentId === def.id ? '，目前已裝備' : ''}`} aria-pressed={selectedId === def.id} onClick={() => { setSelectedId(def.id); setDetails(false); }}>
+            <img key={def.id} ref={gearShine} data-gear-shine={def.rarity} src={equipmentArtUrl(def)} alt="" width="96" height="72" /><strong>{displayGearName(def)}</strong><span><InkGrade grade={gearGrade(def.rarity)} /> 評分 <b>{equipmentPiecePower(c,def)}</b></span>
           </button>)}
         </div>
         {!candidates.length && <p className="ink-equipment-empty">尚未持有符合條件的{EQUIPMENT_LABEL[slot]}。</p>}
       </>}
     </div>
+    <InkPowerPreview before={beforeRating} after={afterRating} />
     <section className="ink-equipment-compare" aria-label="換裝比較">
       {compareColumn(current, false)}
       <img className="ink-equipment-arrow" src={inkArtUrl('art/parchment-ui/icon-arrow.webp')} alt="" width="34" height="34" />
@@ -111,6 +115,6 @@ export function InkEquipmentPicker({ state, slot, preset, busy, onEquip, onClose
       if (gate.current || busy || !changed || !selectedId || !c.gear.includes(selectedId) || getGearDef(selectedId)?.slot !== slot) return;
       gate.current = true;
       if(onEquip(selectedId))onClose();else {gate.current=false;setError('未能更換裝備，請於交手結束後重試。');}
-    }}>{selectedId === currentId && valid ? '目前已裝備' : <>換上{changed && preview && <span className="ink-equipment-power-delta" data-direction={powerPct > 0 ? 'up' : powerPct < 0 ? 'down' : 'same'}>戰力 {powerPct > 0 ? '+' : powerPct < 0 ? '−' : '±'}{Math.abs(powerPct) >= 10 ? Math.round(Math.abs(powerPct)) : Math.abs(powerPct).toFixed(1)}%</span>}</>}</button>
+    }}>{selectedId === currentId && valid ? '目前已裝備' : '換上'}</button>
   </InkPersonSheet>;
 }

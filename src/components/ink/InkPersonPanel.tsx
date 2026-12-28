@@ -1,3 +1,5 @@
+import { gearRating } from '@core/life/loadoutPreview';
+import { InkPowerPreview, useUpgradeHints } from './InkPowerPreview';
 import { InkGrade } from './InkGrade';
 import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { PERSON_MARTIAL_LIBRARY_OPEN } from '@data/redesign/launchFlags';
@@ -36,7 +38,7 @@ import {
   listGearAffixes,
   summarizeAffixTotals,
 } from '@data/equipment/affixes';
-import { gearTotals, sumGearCombatBonuses, previewEquipDelta, combatPowerScore } from '@core/life/equipment';
+import { gearTotals, sumGearCombatBonuses } from '@core/life/equipment';
 import { MOVE_STANCE_LABEL, resolveMoveStance } from '@core/life/moveStance';
 import { skillDisplay } from '@core/life/flavor';
 import { rankName, skillAdvanceHint, skillAdvancePercent } from '@core/life/martialRanks';
@@ -118,6 +120,8 @@ export function InkPersonPanel({
 }: Props) {
   const [martialView, setMartialView] = useState<'loadout' | 'library' | 'rules'>('loadout');
   const [preset, setPreset] = useState<PresetKind>(initialPreset ?? 'normal');
+  const collection = useAncestryStore(s => s.meta);
+  const upgrades = useUpgradeHints(state, collection, preset);
   const displayState = preset === 'duel' && (view === 'main' || view === 'skills' || view === 'gear') ? { ...state, character: characterForPreset(state.character, 'duel') } : state;
   const [previewGearId, setPreviewGearId] = useState<string | null>(null);
   const [showStatsScroll, setShowStatsScroll] = useState(false);
@@ -125,7 +129,6 @@ export function InkPersonPanel({
   const [selectedArt, setSelectedArt] = useState<string | null>(requestedArt ?? null);
   const [equipNotice, setEquipNotice] = useState('');
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
-  const collection = useAncestryStore(s => s.meta);
   const manuals = collection.manuals;
   useEffect(() => {
     if (!requestedArt) return;
@@ -232,7 +235,7 @@ export function InkPersonPanel({
   </>;
   if (view === 'main') {
     return <InkPersonNativeContext.Provider value={true}>
-      <InkPersonOverview state={displayState} preset={preset} busy={busy} onPreset={setPreset}
+      <InkPersonOverview baseState={state} upgrades={upgrades} state={displayState} preset={preset} busy={busy} onPreset={setPreset}
         onEquip={id => {onEquip(id,preset);const next=useLifeStore.getState().state;const def=getGearDef(id);return Boolean(next && def && characterForPreset(next.character,preset).equipment[def.slot]===id);}} onView={onView} onBack={onBack}
         onStats={() => setShowStatsScroll(true)} onBest={() => onEquipBest(preset)} onOpenBoard={onOpenBoard} />
       {showStatsScroll && <InkStatsPanel state={displayState} onClose={() => setShowStatsScroll(false)} />}
@@ -242,7 +245,7 @@ export function InkPersonPanel({
   return (
     <InkPersonNativeContext.Provider value={true}>
     <section className={`ink-panel ink-attrs ink-tab-pane ink-tap-screen${view === 'skills' ? ' ink-martial-screen' : ''}`} data-martial-view={martialView} aria-label="人物詳情" ref={paneRef}>
-      {view === 'skills' ? <header className="ink-martial-page-title"><button type="button" aria-label="返回人物" onClick={() => onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="32" height="32"/>返回人物</button><h2>武學</h2><span/></header> : <button
+      {view === 'skills' ? <header className="ink-martial-page-title"><button type="button" aria-label="返回人物" onClick={() => onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="32" height="32"/>返回人物</button><h2>武學</h2><span className="ink-martial-rating">戰力<b>{combatRating(displayState).toLocaleString('zh-Hant')}</b></span></header> : <button
         type="button"
         className="ink-btn ink-btn--quiet ink-person-back"
         onClick={() => {
@@ -382,8 +385,8 @@ export function InkPersonPanel({
       {view === 'skills' && (
         <>
           {equipNotice && <p className="ink-note ink-loadout-notice" role="status">{equipNotice}</p>}
-          {martialView === 'loadout' && <InkMainArts state={displayState} selected={selectedArt} busy={busy} onCancel={() => setSelectedArt(null)} onChoose={setPickerSlot} />}
-          {pickerSlot !== null && <InkMartialPicker key={`${preset}:${pickerSlot}`} state={displayState} collection={collection} slot={pickerSlot} preset={preset} busy={busy} initialSelection={selectedArt}
+          {martialView === 'loadout' && <InkMainArts upgrades={upgrades} state={displayState} selected={selectedArt} busy={busy} onCancel={() => setSelectedArt(null)} onChoose={setPickerSlot} />}
+          {pickerSlot !== null && <InkMartialPicker key={`${preset}:${pickerSlot}`} state={displayState} baseState={state} upgrades={upgrades} collection={collection} slot={pickerSlot} preset={preset} busy={busy} initialSelection={selectedArt}
             onEquip={id => equipArt(pickerSlot, id)} onClose={() => setPickerSlot(null)} />}
           {martialView === 'rules' && <div className="ink-loadout-rules"><h4>出招與內力</h4>
             <p>演武台不耗內。其他交手每門外功起手扣一次內力，已學卷次依序連出。</p>
@@ -493,7 +496,7 @@ export function InkPersonPanel({
         <>
           <h3>裝備</h3>
           <p className="ink-note ink-gear-totals">
-            <span className="ink-gear-power">戰意 {combatPowerScore(c)}</span>
+            <span className="ink-gear-power">總戰力 {combatRating(displayState).toLocaleString('zh-Hant')}</span>
             {(() => {
               const bits = summarizeAffixTotals({ ...gearStatTotals, ...gearFxTotals });
               return bits.length ? ` · ${bits.join(' · ')}` : '';
@@ -542,7 +545,7 @@ export function InkPersonPanel({
                 const def = getGearDef(id);
                 if (!def) return null;
                 const equipped = equipment[def.slot] === id;
-                const preview = previewGearId === id ? previewEquipDelta(c, id) : null;
+                const preview = previewGearId === id ? gearRating(state, id, preset) : null;
                 const affixes = listGearAffixes(def);
                 return (
                   <InkTapCard key={id} title={displayGearName(def)} subtitle={`${SLOT_LABEL[def.slot]} · ${RARITY_SHORT[def.rarity]}${equipped?' · 已裝備':''}`} detailClassName={`ink-gear-card ink-gear-card--${def.rarity}`}>
@@ -602,15 +605,7 @@ export function InkPersonPanel({
                         {equipped ? '披中' : '披上'}
                       </button>
                     </div>
-                    {preview && !preview.alreadyEquipped && (
-                      <p
-                        className={`ink-gear-preview${
-                          preview.powerDelta >= 0 ? ' ink-gear-preview--up' : ' ink-gear-preview--down'
-                        }`}
-                      >
-                        若披上：{preview.summary}
-                      </p>
-                    )}
+                    {preview !== null && !equipped && <InkPowerPreview before={combatRating(displayState)} after={preview} />}
                   </InkTapCard>
                 );
               })}
