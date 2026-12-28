@@ -1,0 +1,44 @@
+body dialog.enc-show[open] {
+  position:fixed; inset:0; margin:0; border:0; padding:0; width:100%; height:100%;
+  display:grid; place-items:center; background:#f9f2e4; color:#201f1a; overflow:hidden;
+}
+.enc-stage,.enc-prize { position:relative; width:min(100%,61vh); height:100%; min-height:0; overflow:hidden; isolation:isolate; container-type:inline-size; }
+.enc-stage>* {position:absolute;pointer-events:none}
+.enc-stage .enc-scene,.enc-particles {inset:0;width:100%;height:100%;object-fit:fill}
+.enc-stage .enc-cloud {width:135%;max-width:none;top:37%;opacity:.85;animation:enc-mist 6s linear infinite alternate}
+.enc-stage .far {top:19%;animation:enc-mist 9s linear infinite alternate-reverse}
+@keyframes enc-mist {from{left:-42%}to{left:8%}}
+body .enc-stage h2 {top:max(8%,calc(env(safe-area-inset-top) + 40px));width:100%;margin:0;text-align:center;
+font:700 16cqw/1.1 var(--ui-title);color:#1e1b16;text-shadow:0 0 16px #fff9eb,0 0 6px #fffcf7;
+animation:enc-write .56s ease-out both}
+@keyframes enc-write {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+body .enc-stage button,body .enc-learn {pointer-events:auto;border:0;background:none;min-height:44px;color:#372819;font-weight:bold}
+body .enc-stage .enc-skip {top:env(safe-area-inset-top);right:2%;font-size:14px;min-width:62px}
+body .enc-stage .enc-release {bottom:max(9%,env(safe-area-inset-bottom));left:39%;width:22%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(#c4442b,#9b241a);color:#fff9e9;font:700 14cqw/1 var(--ui-title);
+  box-shadow:0 0 0 3px ivory,0 0 0 5px #a43726,0 0 32px #ffdf89}
+.enc-release:after {content:'';position:absolute;inset:-12%;border:3px solid transparent;border-top-color:#bd3622;border-bottom-color:white;border-radius:50%;animation:enc-spin 1s linear infinite}
+@keyframes enc-spin {to{transform:rotate(360deg)}}
+.enc-stage .enc-portrait,.enc-guest,.enc-strike {width:100%;top:20%;mask-image:linear-gradient(transparent,#000 15% 79%,transparent)}
+.enc-stage .enc-portrait,.enc-guest {animation:enc-ink .65s ease-out both}
+@keyframes enc-ink {from{clip-path:polygon(0 100%,0 100%,0 100%)}to{clip-path:polygon(0 -110%,210% 100%,0 100%)}}
+.enc-gift {width:22%;bottom:15%;left:39%;animation:enc-throw .84s .67s ease-out both}
+@keyframes enc-throw {from{transform:translate(40%,-150%) rotate(-160deg);opacity:0}to{transform:rotate(9deg);opacity:1}}
+.enc-open {display:flex;width:55%;left:22.5%;bottom:12%;perspective:500px}
+.enc-open img {width:50%;transform-origin:left;animation:enc-flip .7s ease-out both}
+.enc-open img:first-child {transform-origin:right;animation-name:enc-flip-back}
+@keyframes enc-flip {from{transform:rotateY(-88deg)}to{transform:rotateY(-18deg)}}
+@keyframes enc-flip-back {from{transform:rotateY(88deg)}to{transform:rotateY(18deg)}}
+body .enc-receipt .enc-prize {overflow-y:auto;overscroll-behavior:contain;text-align:center;padding:env(safe-area-inset-top) 0 max(10px,env(safe-area-inset-bottom))}
+.enc-prize .enc-portrait {width:100%;height:min(48vh,100cqw);object-fit:cover;mask-image:linear-gradient(#000 75%,transparent)}
+.enc-prize .enc-summary {margin:-2vh auto 0;position:relative;width:90%;padding:0 4px}
+.enc-prize p {margin:.45em auto;line-height:1.55;font-size:clamp(13px,4cqw,17px)}
+.enc-prize .ink-enc-title {font:700 8cqw/1.25 var(--ui-title);margin:.2em auto}
+.enc-prize .ink-enc-meta {color:#94382a}
+body .enc-prize .enc-pocket {display:block;margin:10px auto 0;width:50%;min-height:46px;padding:0;border:0;
+  background:var(--ui-confirm,url('/ink/art/parchment-ui/brush-confirm.webp')) center/100% 100% no-repeat;
+  font:700 clamp(16px,5cqw,22px)/1.3 var(--ui-title);color:#fff9ed;white-space:nowrap}
+.enc-pocket:active,.enc-release:active {filter:brightness(.79)}
+.enc-prize .enc-summary {animation:enc-write .34s ease-out both}
+.enc-prize .enc-portrait {object-position:center 28%}
+.enc-open img {box-shadow:0 4px 5px #321b0e45}

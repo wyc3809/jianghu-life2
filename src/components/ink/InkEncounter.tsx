@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { EncounterPortrait, InkEncounterShow } from './InkEncounterShow';
 import { InkModal } from './InkModal';
 import { createPortal } from 'react-dom';
 import { getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
@@ -25,11 +27,20 @@ export function InkEncounterModal({ onLearn }: { onLearn: (id: string) => void }
     setOpen(false);
   };
 
+  const [seen, setSeen] = useState('');
+  const at = reward ? e?.last?.at : e?.offer?.at;
+  const key = String(at) + (reward ?? '');
+  if (at != null && seen !== key) {
+    return createPortal(<InkEncounterShow key={key} at={at} id={reward ?? undefined} done={() => setSeen(key)}/>, document.body);
+  }
+
   if (reward) {
     const def = getSkillDef(reward);
     return createPortal(
-      <InkModal className="ink-modal ink-enc" aria-label="奇遇收穫" onDismiss={close} onClick={close}>
-        <div className="ink-modal-card ink-enc-card is-reward" onClick={(ev) => ev.stopPropagation()}>
+      <InkModal className="enc-show enc-receipt" aria-label="奇遇收穫" onDismiss={close} onClick={close}>
+        <div className="enc-prize" onClick={(ev) => ev.stopPropagation()}>
+          <EncounterPortrait id={reward}/>
+          <div className="enc-summary">
           <p className="ink-enc-kicker">奇遇 · 收穫</p>
           <h3 className="ink-enc-title">
             「{meta.encounter?.last?.vol ? volumeLabel(reward, meta.encounter.last.vol) : skillLabel(reward)}」
@@ -39,13 +50,8 @@ export function InkEncounterModal({ onLearn }: { onLearn: (id: string) => void }
           </p>
           <p className="ink-enc-story">{def?.flavor}</p>
           <p className="ink-note">已收入秘笈收藏，可到秘笈閣查看。</p>
-          <div className="ink-enc-actions">
-            <button type="button" className="ink-enc-btn is-main" onClick={() => { onLearn(reward); close(); }}>
-              立即學習
-            </button>
-            <button type="button" className="ink-enc-btn" onClick={close}>
-              稍後
-            </button>
+          <button type="button" className="enc-pocket" onClick={close}>收入囊中</button>
+          <button type="button" className="enc-learn" onClick={() => { onLearn(reward); close(); }}>立即學習 ›</button>
           </div>
         </div>
       </InkModal>,
