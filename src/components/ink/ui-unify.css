@@ -703,3 +703,20 @@ html body .ink-codex-school-grid small { white-space: nowrap; color: #4a3c2e; }
 html body .ink-codex-page .ink-codex-volume > .ink-codex-school-picker { justify-content: flex-start; gap: 8px; }
 html body .ink-codex-sheet .ink-school-tabs.has-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html body .ink-codex-sheet .ink-school-tabs strong { white-space: nowrap; font-size: 17px; }
+
+/* 抽卡流派：保留整條竹枝同起跳空間，影片唔參與格線排版。 */
+html body .ink-codex-school-grid > button:has(.ink-qingling-motion) { isolation: isolate; }
+.ink-codex-school-grid .ink-qingling-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right center;
+  background: #faedd9;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: linear-gradient(to right, transparent, black 35%);
+}
+.ink-codex-school-grid .ink-qingling-motion[data-playing='true'] { opacity: 1; }
