@@ -187,5 +187,3 @@ body .ink-person-footer .ink-person-presets button { min-height:44px; font-size:
 .person-leaves.is-near img { width:25px; height:29px; }
 .person-leaves img:nth-child(3n+2) { filter:saturate(.78) brightness(var(--leaf-light,1)); }
 .person-leaves img:nth-child(3n) { filter:hue-rotate(110deg) saturate(.5) brightness(var(--leaf-light,1)); }
-@media (prefers-reduced-motion:reduce) { .person-leaves { display:none; } }
-html[data-ink-motion="reduce"] .person-leaves { display:none; }

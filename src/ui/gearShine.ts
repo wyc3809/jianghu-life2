@@ -24,6 +24,6 @@ export function gearShine(image: HTMLImageElement | null) {
   const unwatch = watchVisualActivity(active => {
     if (active) glint.play();
     else { glint.pause(); glint.seek(0); }
-  }, { element: image, reduced: true, covered: true });
+  }, { element: image, covered: true });
   return () => { unwatch(); glint.revert(); };
 }

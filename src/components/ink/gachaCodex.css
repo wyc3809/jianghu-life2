@@ -89,7 +89,6 @@
   .scroll-shell--play .ink-codex-page .ink-school-tabs button strong { font-size: 13px; }
   .ink-codex-theatre { height: 145px; }
 }
-@media (prefers-reduced-motion: reduce) { .ink-codex-pulls > button { transition: none; } }
 
 .scroll-shell--play .ink-codex-heading h3 { background: none; border: 0; padding: 0; font: 700 28px/1.2 var(--game-ui-font); }
 .ink-codex-edition small { display: none; }

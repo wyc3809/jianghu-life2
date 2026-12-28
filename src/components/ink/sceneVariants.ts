@@ -59,13 +59,4 @@ export function sceneClassNames(
   return bits.join(' ');
 }
 
-/** 是否應關閉招牌動效（設定閘 ⊕ 系統偏好） */
-export function shouldReduceInkMotion(): boolean {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.inkMotion === 'reduce') {
-    return true;
-  }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    return true;
-  }
-  return false;
-}
+export { motionReduced as shouldReduceInkMotion } from '../../ui/inkMotion';

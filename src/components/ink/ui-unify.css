@@ -603,7 +603,6 @@ html body .ink-practice-combo small { display: block; font: 600 12px var(--game-
 @keyframes ink-combo-pop { from { transform: scale(1.45); } to { transform: scale(1); } }
 html body .ink-practice-cost { margin-left: auto; padding-left: 8px; white-space: nowrap; font-size: 12px; color: #6b5a48; }
 html body .ink-practice-cost b { font-size: 15px; color: #a33a32; margin-right: 1px; }
-@media (prefers-reduced-motion: reduce) { html body .ink-practice-combo { animation: none; } }
 
 /* 修煉橫額銀兩（EA0.148.1）：玩家定唔要底框；字用宣紙光暈喺圖上都睇得清 */
 html body .ink-practice-title .ink-practice-quota { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }

@@ -292,13 +292,6 @@
   padding: 4px 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-vs *,
-  .ink-battle-result * {
-    animation: none !important;
-  }
-}
-
 /* ===== 處置敵人（同結算頁同款） ===== */
 .ink-foe-fate .ink-foe-fate-note {
   margin: 0 0 12px;

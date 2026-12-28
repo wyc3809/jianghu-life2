@@ -251,5 +251,4 @@
 @media (min-width: 521px) {
   .scene { mask-image: radial-gradient(ellipse 65% 64% at center, black 60%, transparent 90%); }
 }
-.stage[data-still] *, :global(html[data-ink-motion='reduce']) .stage * { animation: none; }
-@media (prefers-reduced-motion: reduce) { .stage * { animation: none; } }
+.stage[data-still] * { animation: none; }

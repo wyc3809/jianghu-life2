@@ -56,8 +56,8 @@ export default function InkSectWar({
     [replay, setReplay] = useState<SectBattleReplay | null>(null),
     [report, setReport] = useState<SectWarReport | null>(null),
     [trial, setTrial] = useState(initialTrial);
-  const [reduced, setReduced] = useState(readReducedMotion),
-    [sheet, setSheet] = useState<Sheet>(null),
+  const reduced = false;
+  const [sheet, setSheet] = useState<Sheet>(null),
     [side, setSide] = useState(0),
     [rival, setRival] = useState("sect_wudang"),
     [duel, setDuel] = useState<SectSelectionResult | null>(null);
@@ -154,20 +154,6 @@ export default function InkSectWar({
       if (timer) clearInterval(timer);
     };
   }, [trial, replay]);
-  useEffect(() => {
-    const q = matchMedia("(prefers-reduced-motion: reduce)"),
-      change = () => setReduced(readReducedMotion()),
-      observer = new MutationObserver(change);
-    q.addEventListener("change", change);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-ink-motion"],
-    });
-    return () => {
-      q.removeEventListener("change", change);
-      observer.disconnect();
-    };
-  }, []);
   const loadReplay = async (
     roster: Parameters<typeof buildWarReplay>[0],
     seed: number,
@@ -782,16 +768,6 @@ export default function InkSectWar({
               >
                 播放速度 ×{view.speed}
               </button>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={reduced}
-                  onChange={(e) =>
-                    setReduced(e.target.checked || readReducedMotion())
-                  }
-                />
-                減少動態
-              </label>
               {assets?.simplified && <p>部分素材使用同圖簡化後備。</p>}
               <button type="button" onClick={trial ? closeToLobby : openTrial}>
                 {trial ? "返回正式會武" : "觀摩獨立試演"}
@@ -859,10 +835,4 @@ function WarSheet({
 }
 function WarPortrait({appearance}:{assets:WarAssets|null;appearance:unknown}) {
   return <AppearanceCanvas appearance={readAppearance(appearance)} mode="portrait"/>;
-}
-function readReducedMotion(): boolean {
-  return (
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.dataset.inkMotion === "reduce"
-  );
 }

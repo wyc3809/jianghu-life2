@@ -54,7 +54,7 @@ export function InkJianghuMap({ online, onOpen, onBack }: { online: boolean; onO
     if (!map) return;
     return watchVisualActivity(active => {
       map.toggleAttribute('data-ambient-active', active);
-    }, { element: map, covered: true, reduced: true, dialogs: true });
+    }, { element: map, covered: true, dialogs: true });
   }, []);
   useEffect(() => scheduleVisualPreload(() => {
     new Image().src = JIANGHU_ENTRANCE_ART;

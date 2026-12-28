@@ -49,7 +49,6 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
   const [internal, setInternal] = useState<string | null>(null);
   const [qinggong, setQinggong] = useState<string | null>(null);
   const seen = useRef<Set<string> | null>(null);
-  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const accept = useCallback((next: OnlineSnapshot) => {
     confirmOnlineCommands(next.confirmedRequests);
     setSnapshot(next); setConnected(true);
@@ -215,7 +214,7 @@ export default function InkOnlinePanel({ standalone = false, onBack, onPrepare, 
         </button>)}
       </div>}
     </>}
-    {replay && me && replay.replays[me.id] && <Suspense fallback={<p role="status">載入交手演出……</p>}><BattleFlow key={replay.id} battle={replay} me={me.id} reduceMotion={reduced}
+    {replay && me && replay.replays[me.id] && <Suspense fallback={<p role="status">載入交手演出……</p>}><BattleFlow key={replay.id} battle={replay} me={me.id} reduceMotion={false}
       notice={<span className="online-battle-note">切磋不傷身 · 勝負只論名次</span>} onDone={() => setReplay(null)} /></Suspense>}
   </section>;
   return standalone ? (

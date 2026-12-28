@@ -101,10 +101,7 @@ body .ink-spar-info :is(.ink-spar-caption, .ink-spar-hud-theme, .ink-spar-enemy-
 @keyframes inkSparEnemyName {
   from { opacity: 0; transform: translateY(2px); }
 }
-:is(html[data-ink-motion='reduce'], .ink-spar-info[data-still='true']) .ink-spar-enemy-name { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .ink-spar-enemy-name { animation: none; }
-}
+.ink-spar-info[data-still='true'] .ink-spar-enemy-name { animation: none; }
 .ink-spar-info .ink-spar-bar.ink-spar-bar--foe {
   position: static;
   display: grid;

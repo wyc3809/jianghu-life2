@@ -87,17 +87,14 @@ export function InkScrollCinema({queue,config,onDone,renderAction}:Props) {
   const cards = config.rewards;
   const multi = cards.length>1;
   const [muted,setMuted]=useState(isInkAudioMuted);
-  const [pos,setPos] = useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?queue.length:0);
+  const [pos,setPos] = useState(0);
   const [selected,setSelected] = useState(queue[0]!);
   const playing = pos<queue.length;
   const card = queue[pos] ?? selected;
   useLayoutEffect(()=>{
     const el=dialog.current!;
     showModalStable(el);
-    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const stop=()=>{if(media.matches)setPos(queue.length)};
-    media.addEventListener('change',stop);
-    return ()=>{media.removeEventListener('change',stop);el.close()};
+    return () => el.close();
   },[queue.length]);
   const next=queue[pos+1];
   useEffect(()=>{

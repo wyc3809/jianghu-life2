@@ -39,10 +39,8 @@ body dialog.qd-dialog::backdrop { background:#1f241fd6; }
 .qd-log b { margin-left:auto; font-size:12px; }
 .qd-log p { text-align:center; }
 @media(max-height:660px){.qd-art {height:27dvh} .qd-paper p {line-height:1.55} .qd-paper footer button {font-size:14px}}
-@media(prefers-reduced-motion:no-preference){
-  html:not([data-ink-motion='reduce']) .qd-art::after {content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 30%,#ffdb8340,transparent 60%);animation:qd-glow 4s ease-in-out infinite alternate;pointer-events:none}
-  html:not([data-ink-motion='reduce']) .qd-art[data-page='9']::after {background:linear-gradient(96deg, transparent 48%,#cbe5ea54 49%,transparent 51%) 0 0/33px 96px;animation:qd-rain .55s linear infinite}
-}
+html .qd-art::after {content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 30%,#ffdb8340,transparent 60%);animation:qd-glow 4s ease-in-out infinite alternate;pointer-events:none}
+html .qd-art[data-page='9']::after {background:linear-gradient(96deg, transparent 48%,#cbe5ea54 49%,transparent 51%) 0 0/33px 96px;animation:qd-rain .55s linear infinite}
 @keyframes qd-glow {from{opacity:0}to{opacity:1}}
 @keyframes qd-rain {to{background-position:-33px 96px}}
 

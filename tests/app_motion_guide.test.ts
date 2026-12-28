@@ -40,9 +40,9 @@ describe('App動畫啟停與畫質', () => {
     const loop=createVisualLoop(draw,{request:cb=>{callback=cb;return 1;},cancel:()=>{}});
     loop.setActive(true);loop.dispose();callback(100);expect(draw).not.toHaveBeenCalled();
   });
-  it('test_motion_重疊高光背景與減少動態只通知狀態改變', () => {
+  it('test_motion_只因高光背景同彈窗暫停_忽略動態偏好', () => {
     const {doc,motion,mutate}=browser(),change=vi.fn();
-    const stop=watchVisualActivity(change,{covered:true,reduced:true,dialogs:true});
+    const stop=watchVisualActivity(change,{covered:true,dialogs:true});
     const a=holdHighlightVisibility(),b=holdHighlightVisibility();a();expect(change.mock.calls.map(c=>c[0])).toEqual([true,false]);b();
     doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));
     doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));
@@ -50,8 +50,8 @@ describe('App動畫啟停與畫質', () => {
     motion.matches=false;motion.dispatchEvent(new Event('change'));
     doc.documentElement.dataset.inkMotion='reduce';mutate();delete doc.documentElement.dataset.inkMotion;mutate();
     doc.querySelector.mockReturnValue({});mutate();doc.querySelector.mockReturnValue(null);mutate();
-    expect(change.mock.calls.map(c=>c[0])).toEqual([true,false,true,false,true,false,true,false,true,false,true]);
-    stop();doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));expect(change).toHaveBeenCalledTimes(11);
+    expect(change.mock.calls.map(c=>c[0])).toEqual([true,false,true,false,true,false,true]);
+    stop();doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));expect(change).toHaveBeenCalledTimes(7);
   });
   it('test_motion_閒時預載可取消_回前景只執行一次', () => {
     const {doc}=browser();let id=0;const pending=new Map<number,()=>void>(),load=vi.fn();

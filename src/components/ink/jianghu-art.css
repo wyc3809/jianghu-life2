@@ -38,7 +38,3 @@
 @media (max-height: 700px) {
   .ink-live .live-scene > .ink-jianghu-feature-art { --jianghu-art-size: 62px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ink-jianghu-feature-art > img.is-ready { animation: none; }
-}
-html[data-ink-motion='reduce'] .ink-jianghu-feature-art > img.is-ready { animation: none; }

@@ -1,32 +1,28 @@
 import { highlightCoversPage, watchHighlightVisibility } from './highlightVisibility';
 
-/** 視覺循環共用前景／遮蔽／減少動態判斷；不觸碰遊戲時間或獎勵。 */
+/** 視覺循環共用前景／遮蔽判斷；不觸碰遊戲時間或獎勵。 */
 export function watchVisualActivity(onChange: (active: boolean) => void, options: {
-  element?: Element; covered?: boolean; reduced?: boolean; dialogs?: boolean;
+  element?: Element; covered?: boolean; dialogs?: boolean;
 } = {}): () => void {
   let intersecting = true, disposed = false, previous: boolean | undefined;
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const update = () => {
     if (disposed) return;
-    const reduced = motion.matches || document.documentElement.dataset.inkMotion === 'reduce';
     const active = !document.hidden && intersecting && !(options.covered && highlightCoversPage())
-      && !(options.reduced && reduced) && !(options.dialogs && document.querySelector('dialog[open]'));
+      && !(options.dialogs && document.querySelector('dialog[open]'));
     if (active !== previous) { previous = active; onChange(active); }
   };
   const io = options.element && typeof IntersectionObserver !== 'undefined'
     ? new IntersectionObserver(([entry]) => { intersecting = Boolean(entry?.isIntersecting); update(); }) : null;
   if (options.element) io?.observe(options.element);
   const settings = new MutationObserver(update);
-  settings.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ink-motion'] });
   if (options.dialogs) settings.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
   const unwatch = watchHighlightVisibility(update);
-  motion.addEventListener('change', update);
   document.addEventListener('visibilitychange', update);
   update();
   return () => {
     disposed = true;
     io?.disconnect(); settings.disconnect(); unwatch();
-    motion.removeEventListener('change', update); document.removeEventListener('visibilitychange', update);
+    document.removeEventListener('visibilitychange', update);
   };
 }
 

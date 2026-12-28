@@ -78,4 +78,3 @@
   .online-income-grid { gap: 8px; }
   .online-income-grid strong { font-size: 23px; }
 }
-@media (prefers-reduced-motion: reduce) { .ink-online button:active:not(:disabled) { transform: none; } }

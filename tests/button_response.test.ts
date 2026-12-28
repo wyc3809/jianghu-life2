@@ -20,7 +20,7 @@ describe('按壓回彈的重入及清理',()=>{
  it('test_key_拖動取消或背景及偏好變化_不播回彈且解除監聽',()=>{
   const el=button(),key=inkControlPress(el);mock.watch.mock.calls[0]![0](false);key.release();key.cancel();expect(mock.animate).toHaveBeenCalledTimes(1);expect(mock.watch.mock.results[0]!.value).toHaveBeenCalledTimes(1);expect(el.dataset.inkPress).toBeUndefined();
  });
- it('test_key_減少動態直接完成且只清理一次',()=>{
-  document.documentElement.dataset.inkMotion='reduce';const finish=vi.fn(),key=inkControlPress(button(),finish);key.release();key.cancel();expect(finish).toHaveBeenCalledTimes(1);expect(mock.animate).not.toHaveBeenCalled();
+ it('test_key_舊偏好仍會回彈且只清理一次',()=>{
+  document.documentElement.dataset.inkMotion='reduce';const finish=vi.fn(),key=inkControlPress(button(),finish);key.release();key.cancel();expect(finish).toHaveBeenCalledTimes(1);expect(mock.animate).toHaveBeenCalledTimes(2);
  });
 });

@@ -34,9 +34,3 @@
   from { opacity: .9; }
   to { opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ink-jianghu-view[data-jianghu-entry] > .ink-jianghu-detail > .ink-panel,
-  .ink-jianghu-view[data-jianghu-entry='online'] .ink-live { animation: none; }
-}
-html[data-ink-motion='reduce'] .ink-jianghu-view[data-jianghu-entry] > .ink-jianghu-detail > .ink-panel,
-html[data-ink-motion='reduce'] .ink-jianghu-view[data-jianghu-entry='online'] .ink-live { animation: none; }

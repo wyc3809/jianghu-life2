@@ -73,12 +73,8 @@
   1% {opacity:1; transform:translateX(0)}
   10% {transform:translateX(20px)}
 }
-.boss-arrival[data-still] *,html[data-ink-motion='reduce'] .boss-arrival * { animation:none }
-.boss-arrival[data-still] :is(.arrival-light,.arrival-embers),html[data-ink-motion='reduce'] .boss-arrival :is(.arrival-light,.arrival-embers) {display:none}
-@media(prefers-reduced-motion:reduce){
-  .boss-arrival * {animation:none!important}
-  .boss-arrival :is(.arrival-light,.arrival-embers) {display:none}
-}
+.boss-arrival[data-still] * { animation:none }
+.boss-arrival[data-still] :is(.arrival-light,.arrival-embers) {display:none}
 .ink-spar-stage .arrival-info::before {
   inset:-10px -10px -30px;
   background:linear-gradient(#fff6e7f2, #fff6e7c9 39%, transparent);
@@ -87,8 +83,6 @@
   position:absolute; pointer-events:none; width:100%; height:100%; inset:0;
   animation:arrival-clear .6s both;
 }
-html[data-ink-motion='reduce'] .arrival-streamer {display:none}
-@media(prefers-reduced-motion:reduce){.arrival-streamer{display:none}}
 
 /* 雁門故人 · 刀尖前的水紋和沿刀口掠過的寒光 */
 .hanqi-tide { position:absolute; inset:0; pointer-events:none }

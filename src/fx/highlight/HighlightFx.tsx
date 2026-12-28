@@ -4,7 +4,7 @@
  * 呢個檔案負責 DOM 圖層、HUD、標題、獎勵卡、資訊面板同領取飛幣；3D 同粒子交畀 Director。
  * 以 React.lazy 按需載入（Three.js／GSAP 唔入首屏）。
  */
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { Director, type Phase } from './director';
@@ -41,10 +41,6 @@ export function prefetchHighlightAssets(subject: HighlightSubject = 'chest'): vo
   else preloadChestTextures();
 }
 
-function reduceMotionPref(): boolean {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.inkMotion === 'reduce') return true;
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 const SUBJECT_NAME: Record<HighlightSubject, string> = { chest: '寶箱', token: '武學令', cauldron: '丹爐', codex: '秘笈' };
 
@@ -144,7 +140,6 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
   const [panelIdx, setPanelIdx] = useState(0);
   /** 面板數字滾完之後，切換卡片直接顯示終值 */
   const [statsFinal, setStatsFinal] = useState(false);
-  const reduce = useMemo(reduceMotionPref, []);
   const codex = config.subject === 'codex';
   const RewardList = codex ? 'div' : Fragment;
   const topGrade = config.targetGrade === 5;
@@ -188,7 +183,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
       },
       config,
       { onPhase: setPhase, onGrade: setGrade, onReveal: () => setRevealed(true), onDone },
-      { reduceMotion: reduce },
+      { reduceMotion: false },
     );
     director.current = d;
     const ro = new ResizeObserver(() => d.resize());
@@ -209,7 +204,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
     const d = director.current;
     if (!d) return;
     const cards = Array.from(cardsRef.current?.querySelectorAll<HTMLElement>('[data-card]') ?? []);
-    if (reduce || rootRef.current?.dataset.skipped === '1') {
+    if (rootRef.current?.dataset.skipped === '1') {
       gsap.set(cards, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
       gsap.set(panelRef.current, { opacity: 1 });
       setStatsFinal(true); d.revealSettled(); return;
@@ -447,7 +442,6 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
       data-equipment={panelCard?.equipmentResult ? "" : undefined}
       data-quick-action={renderRewardAction ? '1' : undefined}
       data-top={topGrade ? '1' : undefined}
-      data-reduce={reduce ? '1' : undefined}
       role="dialog"
       aria-modal="true"
       aria-label={`${SUBJECT_NAME[config.subject]}：${titleText}`}
