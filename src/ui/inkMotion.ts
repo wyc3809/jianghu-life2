@@ -3,7 +3,6 @@
  * 唔好喺組件各自亂寫 keyframes。canvas（演武台角色）仍由 src/spar/engine.ts 自己播。
  *
  * - 只 import 用到嘅函數（tree-shake 後約十幾 KB）
- * - 減少動態（系統設定）時全部直接跳到終點，唔播
  * - 所有函數對 null / 已卸載元素安全
  *
  * 設計見 docs/architecture/adr-004-anime-js-ui-motion.md。
@@ -40,7 +39,7 @@ export function inkSurfaceIn(target: HTMLElement | null, kind: 'page' | 'sheet' 
     ease: 'outCubic',
     onComplete: stop,
   });
-  unwatch = watchVisualActivity(active => { if (!active) stop(); }, { reduced: true });
+  unwatch = watchVisualActivity(active => { if (!active) stop(); });
   if (stopped) unwatch();
   return stop;
 }
@@ -121,7 +120,7 @@ export function inkControlPress(target: HTMLElement, onSettled: () => void = () 
     '--ink-key-light':.88,'--ink-key-sat':1.1,
     duration:80,ease:'outQuad',
   });
-  unwatch = watchVisualActivity(active => { if (!active) stop(); }, { reduced: true });
+  unwatch = watchVisualActivity(active => { if (!active) stop(); });
   if (stopped) unwatch();
   return response;
 }
@@ -149,13 +148,9 @@ export const INK_EASE = {
 type El = Element | null | undefined;
 type Els = El | ArrayLike<Element> | null | undefined;
 
+// 所有遊戲畫面一律完整演出，切到背景仍由 visualActivity 暫停。
 export function motionReduced(): boolean {
-  try {
-    return document.documentElement.dataset.inkMotion === 'reduce'
-      || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-  } catch {
-    return false;
-  }
+  return false;
 }
 
 function list(t: Els): Element[] {
@@ -237,7 +232,7 @@ export function inkEquipmentRowsIn(container: HTMLElement | null): () => void {
     }),
   ];
   const stop = () => animations.forEach((animation) => animation.revert());
-  const unwatch = watchVisualActivity((active) => { if (!active) stop(); }, { reduced: true });
+  const unwatch = watchVisualActivity((active) => { if (!active) stop(); });
   return () => { unwatch(); stop(); };
 }
 
@@ -375,7 +370,7 @@ export function inkSeasonMist(root: HTMLElement) {
   }));
   const unwatch = watchVisualActivity(active => {
     for(const loop of loops) if(active) loop.play(); else loop.pause();
-  },{element:root,reduced:true});
+  },{element:root});
   return () => { unwatch(); for(const loop of loops) loop.revert(); };
 }
 
@@ -401,7 +396,7 @@ export function inkCourtyardLeaves(layer: HTMLElement | null, near: boolean) {
   });
   const stop = watchVisualActivity(active => {
     if (active) loop.play(); else loop.pause();
-  }, { element: layer, reduced: true, dialogs: true, covered: true });
+  }, { element: layer, dialogs: true, covered: true });
   return () => { stop(); loop.revert(); };
 }
 
@@ -411,7 +406,7 @@ export function inkRidgeWind(root:HTMLElement){
   const loops=figures.map((figure,i)=>animate(figure,{
     skewX:[-.23,.23,-.23],duration:3900+i*410,ease:'inOutSine',loop:true,autoplay:false,
   }));
-  const stop=watchVisualActivity(active=>loops.forEach(loop=>active?loop.play():loop.pause()),{element:root,reduced:true,dialogs:true,covered:true});
+  const stop=watchVisualActivity(active=>loops.forEach(loop=>active?loop.play():loop.pause()),{element:root,dialogs:true,covered:true});
   return ()=>{stop();loops.forEach(loop=>loop.revert());};
 }
 

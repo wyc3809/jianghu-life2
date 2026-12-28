@@ -6,7 +6,6 @@
  *
  * 只畫位圖（`public/ink/art/fx/`，`scripts/art/build_ink_fx.py`），唔用 SVG；
  * 粒子邏輯喺 `src/fx/ambient/particles.ts`。唔攔截點擊（pointer-events: none）；
- * 系統設定「減少動態」時唔畫。
  */
 import { useEffect, useRef } from 'react';
 import { inkArtUrl } from '../../ui/inkAssets';
@@ -136,7 +135,7 @@ export function InkAmbientFx({ mode, season = 'spring', paused = false, classNam
     const unwatch = watchVisualActivity(active => {
       loop.setActive(active);
       if (!active) ctx.clearRect(0, 0, w, h);
-    }, { element: canvas, covered: true, reduced: true, dialogs: true });
+    }, { element: canvas, covered: true, dialogs: true });
 
     return () => {
       unwatch(); loop.dispose();

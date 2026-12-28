@@ -139,9 +139,3 @@
 @media (max-height: 700px) {
   .ink-jianghu-comic[data-scene='sect'], .ink-jianghu-comic[data-scene='huashan'] { height: 96px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ink-jianghu-comic-arrival { display: none; }
-  .ink-jianghu-comic-prop > img.is-ready { animation: none; }
-}
-html[data-ink-motion='reduce'] .ink-jianghu-comic-arrival { display: none; }
-html[data-ink-motion='reduce'] .ink-jianghu-comic-prop > img.is-ready { animation: none; }

@@ -86,14 +86,6 @@
 @media (max-width: 350px) {
   .ink-map-destination-face { font-size: 16px; padding-inline: 8px; gap: 5px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ink-map-atmosphere { display: none; }
-  .ink-map-destination-light { animation: none; }
-  .ink-map-destination-face, .ink-map-destination-dot::after { transition: none; }
-}
-html[data-ink-motion='reduce'] .ink-map-atmosphere { display: none; }
-html[data-ink-motion='reduce'] .ink-map-destination-light { animation: none; }
-html[data-ink-motion='reduce'] :is(.ink-map-destination-face, .ink-map-destination-dot::after) { transition: none; }
 
 /* 點中建築先見到所選位置嘅材質，題字同命中範圍照用原位。 */
 .ink-map-destination::after {

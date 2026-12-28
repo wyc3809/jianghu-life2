@@ -22,8 +22,6 @@ export default function CodexStage({ premium }: { premium: boolean }) {
     camera.position.set(0, 1.5, 5.3); camera.lookAt(0, 1.25, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const reduce = () => motion.matches || document.documentElement.dataset.inkMotion === 'reduce';
     let active = false, raf = 0, disposed = false;
     const render = () => { if (!disposed && !document.hidden && !highlightCoversPage() && !document.querySelector('dialog[open]')) renderer.render(scene, camera); };
     const draw = (now: number) => {
@@ -39,7 +37,6 @@ export default function CodexStage({ premium }: { premium: boolean }) {
     };
     const resume = () => {
       cancelAnimationFrame(raf); raf = 0;
-      if (reduce()) { codex.root.rotation.y = -.08; codex.root.position.y = 0; }
       render();
       if (active) raf = requestAnimationFrame(draw);
     };
@@ -51,7 +48,7 @@ export default function CodexStage({ premium }: { premium: boolean }) {
       camera.position.z = Math.max(4.8, 3.1 / camera.aspect); render();
     };
     const ro = new ResizeObserver(resize); ro.observe(canvas);
-    const unwatch = watchVisualActivity(value => { active = value; resume(); }, { element: canvas, covered: true, reduced: true, dialogs: true });
+    const unwatch = watchVisualActivity(value => { active = value; resume(); }, { element: canvas, covered: true, dialogs: true });
     const lost = (event: Event) => { event.preventDefault(); setFailed(true); };
     canvas.addEventListener('webglcontextlost', lost);
     codex.root.userData.invalidate = render;

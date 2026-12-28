@@ -815,15 +815,6 @@
   will-change: transform;
 }
 
-/* 減少動態：墨環、光束、提示、泥金游走停低（震屏同粒子由 Director 處理） */
-.root[data-reduce] .rays i,
-.root[data-reduce] .curtain i,
-.root[data-reduce] .beams i,
-.root[data-reduce] .hint,
-.root[data-reduce] .seal,
-.root[data-reduce] .card::after {
-  animation: none;
-}
 
 /* 抽卡所選武學可喺揭曉原地裝備；其他演出沿用原領取按鈕。 */
 .claimActions {
@@ -886,7 +877,6 @@
 .root[data-subject='codex'] .cards > :only-child { width: 130px; min-height: 150px; }
 .root[data-subject='codex'] .cards > :only-child .codexCardArt { height: 100px !important; }
 .root[data-subject='codex'] .cards > :only-child .cardName { font-size: 17px; }
-.root[data-reduce] .title span { transform: none !important; opacity: 1 !important; filter: none !important; }
 .root[data-subject='codex'][data-phase='settle'] :is(.rays i, .curtain i, .card::after, .seal) { animation: none; }
 
 /* 沿用主頁紙底墨線及朱砂按鈕；少一層偽元素紋理，文字保持清晰。 */

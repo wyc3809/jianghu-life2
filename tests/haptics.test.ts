@@ -18,9 +18,9 @@ describe('iPhone原生觸覺與瀏覽器後備',()=>{
   native.isNativePlatform.mockReturnValue(false);const {haptic,hapticsSupported}=await import('../src/ui/haptics');expect(hapticsSupported()).toBe(false);haptic('light');expect(native.impact).not.toHaveBeenCalled();
   const vibrate=vi.fn();vi.stubGlobal('navigator',{vibrate});expect(hapticsSupported()).toBe(true);haptic('light');expect(vibrate).toHaveBeenCalledWith(8);
  });
- it('test_haptic_關閉或減少動態不發原生震動',async()=>{
+ it('test_haptic_震動只跟遊戲獨立開關',async()=>{
   const {haptic,setHapticsEnabled}=await import('../src/ui/haptics');setHapticsEnabled(false);haptic('light');setHapticsEnabled(true);
-  document.documentElement.dataset.inkMotion='reduce';haptic('medium');delete document.documentElement.dataset.inkMotion;vi.stubGlobal('window',{matchMedia:()=>({matches:true})});haptic('heavy');expect(native.impact).not.toHaveBeenCalled();
+  document.documentElement.dataset.inkMotion='reduce';haptic('medium');delete document.documentElement.dataset.inkMotion;vi.stubGlobal('window',{matchMedia:()=>({matches:true})});haptic('heavy');expect(native.impact).toHaveBeenCalledTimes(2);
  });
  it('test_haptic_原生插件拒絕不令操作拋錯或退回重震',async()=>{
   native.impact.mockRejectedValueOnce(new Error('fixture unavailable'));const {haptic}=await import('../src/ui/haptics');expect(()=>haptic('light')).not.toThrow();await Promise.resolve();

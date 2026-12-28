@@ -90,9 +90,6 @@ body:has(.ink-unified-battle) .ink-task-dock { visibility: hidden; }
   .ink-unified-volumes li { min-height: 56px; }
   .ink-unified-callout { top: 17%; }
 }
-@media(prefers-reduced-motion: reduce) {
-  .ink-unified-battle .ink-brush-bar__fill { transition: none; }
-}
 /* 同一個實時Canvas喺主頁／首領全屏之間搬動，唔重建對戰。 */
 .ink-spar-boss-screen--unified { padding: 0; }
 .ink-unified-canvas-host > div, .ink-spar-battle-canvas { width: 100%; height: 100%; }

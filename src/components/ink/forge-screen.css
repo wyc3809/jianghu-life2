@@ -90,9 +90,6 @@
 .ink-forge-bag li button { flex: none; min-height: 40px; padding: 4px 12px; border: 1px solid #8f8466; border-radius: 4px; background: #fff; }
 .ink-forge-bag li.is-empty { justify-content: center; color: var(--ink-mid, #5a5648); }
 
-@media (prefers-reduced-motion: reduce) { .ink-forge-tap { animation: none; } }
-[data-ink-motion='reduce'] .ink-forge-tap { animation: none; }
-
 /* 成品揭曉以原鍛造場景及成品透明圖為底，光只畫喺器物遮罩內。 */
 .ink-forge-reveal {
   position: relative;
@@ -169,12 +166,6 @@
   0%, 63% { opacity: 0; }
   100% { opacity: var(--forge-halo-alpha); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ink-forge-reveal.is-ready :is(.ink-forge-reveal-art, .ink-forge-reveal-gold, .ink-forge-reveal-halo) { animation: none; }
-  .ink-forge-reveal-gold { opacity: 0; }
-}
-html[data-ink-motion='reduce'] .ink-forge-reveal.is-ready :is(.ink-forge-reveal-art, .ink-forge-reveal-gold, .ink-forge-reveal-halo) { animation: none; }
-html[data-ink-motion='reduce'] .ink-forge-reveal-gold { opacity: 0; }
 
 /* 開爐前先見爐房。隨火候變化嘅只係爐口暖光及三粒火星。 */
 .ink-forge-prep {
@@ -236,12 +227,6 @@ html[data-ink-motion='reduce'] .ink-forge-reveal-gold { opacity: 0; }
   background: var(--ui-brush) center / 100% 100% no-repeat, #9b392f !important;
   border-color: #8e3c2f !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ink-forge-prep img { animation: none; }
-  .ink-forge-prep-ember img { opacity: 0; }
-}
-html[data-ink-motion='reduce'] .ink-forge-prep img { animation: none; }
-html[data-ink-motion='reduce'] .ink-forge-prep-ember img { opacity: 0; }
 
 /* 三張同品合一：同標題一行，唔佔多一行 */
 .ink-forge-pick-title { display: flex; align-items: center; justify-content: space-between; }

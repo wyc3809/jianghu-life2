@@ -495,9 +495,3 @@
   color: #3d7a4f;
   font-size: 26px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .traitTag.isCharging {
-    animation: none;
-  }
-}

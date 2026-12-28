@@ -38,7 +38,7 @@ export function InkWindRibbon({ look }: {look:string}) {
       }
     };
     const loop = createVisualLoop(paint);
-    const unwatch = watchVisualActivity(loop.setActive, { element: pen.canvas, covered:true, reduced:true, dialogs:true });
+    const unwatch = watchVisualActivity(loop.setActive, { element: pen.canvas, covered:true, dialogs:true });
     return () => { unwatch(); loop.dispose(); };
   },[look]);
   return <canvas className="arrival-streamer" ref={ref} width={400} height={400} />;

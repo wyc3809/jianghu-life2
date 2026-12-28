@@ -36,11 +36,6 @@ export function prefetchHighlight(subject: HighlightSubject = 'chest'): void {
 
 export type { HighlightConfig, RewardCard, Grade, HighlightSubject } from './types';
 
-/** 減少動態（遊戲設定或系統設定）：打鬥演出退返 2D */
-export function prefersReducedMotion(): boolean {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.inkMotion === 'reduce') return true;
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 /** 抽卡待機書冊按頁面需要載入。 */
 export const CodexStageLazy = lazy(() => import('./CodexStage'));

@@ -40,10 +40,10 @@ describe('冊頁動效的生命週期',()=>{
   const el=surface(),stop=inkSurfaceIn(el);mocks.animate.mock.calls[0]![1].onComplete();stop();
   expect(mocks.animate.mock.results[0]!.value.revert).toHaveBeenCalledTimes(1);expect(el.dataset.inkEntering).toBeUndefined();
  });
- it('test_surface_系統或遊戲減少動態及背景_直接顯示且不排動畫',()=>{
+ it('test_surface_系統及舊偏好仍播放_背景不播放',()=>{
   document.documentElement.dataset.inkMotion='reduce';inkSurfaceIn(surface());
   delete document.documentElement.dataset.inkMotion;vi.stubGlobal('window',{matchMedia:()=>({matches:true})});inkSurfaceIn(surface());
   vi.stubGlobal('window',{matchMedia:()=>({matches:false})});Object.assign(document,{hidden:true});inkSurfaceIn(surface());inkSurfaceIn(null);
-  expect(mocks.animate).not.toHaveBeenCalled();expect(mocks.watch).not.toHaveBeenCalled();
+  expect(mocks.animate).toHaveBeenCalledTimes(2);expect(mocks.watch).toHaveBeenCalledTimes(2);
  });
 });

@@ -754,11 +754,6 @@
     font-size: 10px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .war-actions button:active {
-    transform: none;
-  }
-}
 @media (max-height: 660px) {
   .war-focus-copy > small {
     display: none;

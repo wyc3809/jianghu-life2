@@ -18,4 +18,3 @@
 .ink-news-rod { border-radius: 5px; background: linear-gradient(90deg, #4a2f1c, #8a5a34 45%, #3d2616); margin-block: -4px; }
 @keyframes ink-news-open { from { clip-path: inset(0 50% 0 50%); opacity: .4 } to { clip-path: inset(0 0 0 0); opacity: 1 } }
 @keyframes ink-news-close { from { clip-path: inset(0 0 0 0); opacity: 1 } to { clip-path: inset(0 50% 0 50%); opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .ink-news-scroll, .ink-news-scroll.is-closing { animation-duration: 1ms; } }

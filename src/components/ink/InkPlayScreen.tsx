@@ -258,16 +258,16 @@ export function InkPlayScreen({ state }: Props) {
     return () => window.clearTimeout(t);
   }, [sealText, clearSeal]);
 
-  // 清走舊版自選設定；跟隨系統即時更新，CSS與Canvas用同一偏好。
+  // 清走舊版自選設定。
   useEffect(() => {
-    document.documentElement.dataset.inkMotion = reduceMotion ? 'reduce' : 'full';
+    delete document.documentElement.dataset.inkMotion;
     try {
       localStorage.removeItem('ink_text_scale');
       localStorage.removeItem('ink_reduce_motion');
     } catch {
       /* ignore */
     }
-  }, [reduceMotion]);
+  }, []);
 
   useEffect(() => {
     const ym = `${state.year}-${state.month ?? 1}`;
@@ -464,7 +464,7 @@ export function InkPlayScreen({ state }: Props) {
     const unwatch = watchVisualActivity(value => {
       active = value;
       loop.setActive(active && ready && !stopped);
-    }, { element: el, covered: true, reduced: true });
+    }, { element: el, covered: true });
     const start = window.setTimeout(() => {
       ready = true;
       loop.setActive(active && !stopped);

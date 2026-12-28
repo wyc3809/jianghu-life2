@@ -1574,13 +1574,6 @@ body::before {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-skill-advance-bar--close .ink-skill-advance-fill {
-    animation: none;
-    box-shadow: 0 0 4px 1px rgba(163, 58, 50, 0.45);
-  }
-}
-
 .ink-combat-move-meta {
   display: block;
   margin-top: 1px;
@@ -2831,16 +2824,6 @@ body::before {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-combat-stance-stamp {
-    animation: none !important;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-combat-stance-stamp {
-  animation: none !important;
-}
-
 .ink-combat-mode-btn {
   padding: 6px 4px;
   border: 1px solid var(--ink-faint);
@@ -3173,104 +3156,6 @@ body .ink-gear-compare-card { display:flex; flex-direction:column; overflow:hidd
   to { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-btn--pulse,
-  .ink-btn--ack,
-  .ink-modal,
-  .ink-modal-card,
-  .ink-enter,
-  .ink-event,
-  .ink-choice,
-  .ink-seal-stamp,
-  .ink-result-seal,
-  .ink-flash,
-  .ink-flash p,
-  .ink-result,
-  .ink-panel,
-  .ink-mist-layer,
-  .ink-seal-static,
-  .ink-brand,
-  .ink-eyebrow,
-  .ink-tagline,
-  .ink-rule,
-  .ink-verse p,
-  .ink-cta-stack,
-  .ink-scroll-flip,
-  .ink-tab-pane,
-  .ink-bar-fill,
-  .ink-tab--active::after,
-  .ink-nature-card.ink-nature--dominant,
-  .ink-combat-beat,
-  .ink-combat,
-  .ink-home-focus,
-  .ink-result-delta-label,
-  .ink-delta-row,
-  .ink-event-body.ink-write-in,
-  .ink-event h3.ink-write-in,
-  .ink-choice-list--reveal,
-  .ink-choice-list--reveal .ink-choice,
-  .ink-result--staged .ink-result-story,
-  .ink-result--staged .ink-result-deltas,
-  .ink-result--staged .ink-btn--ack,
-  .scroll-shell.ink-month-turn::after {
-    animation: none !important;
-    transition: none !important;
-    filter: none !important;
-  }
-  .ink-delta-row,
-  .ink-choice-list--await,
-  .ink-result--staged .ink-result-deltas,
-  .ink-result--staged .ink-btn--ack {
-    opacity: 1 !important;
-    transform: none !important;
-    pointer-events: auto !important;
-  }
-  .ink-bar-fill--live {
-    transition: none !important;
-  }
-  .ink-btn:active:not(:disabled),
-  .ink-btn--primary:active:not(:disabled),
-  .ink-choice:active:not(:disabled),
-  .ink-tab:active,
-  .ink-tab--active:active,
-  .ink-practice-btn:active:not(:disabled),
-  .ink-icon-btn:active,
-  .ink-combat-action:active:not(:disabled),
-  .ink-combat-filter:active,
-  .ink-combat-detail-btn:active,
-  .ink-combat-log-toggle:active {
-    transform: none !important;
-  }
-}
-
-/* 設定「減少動態」：與系統偏好同效 */
-html[data-ink-motion='reduce'] .ink-event-body.ink-write-in,
-html[data-ink-motion='reduce'] .ink-event h3.ink-write-in,
-html[data-ink-motion='reduce'] .ink-choice-list--reveal,
-html[data-ink-motion='reduce'] .ink-choice-list--reveal .ink-choice,
-html[data-ink-motion='reduce'] .ink-result--staged .ink-result-story,
-html[data-ink-motion='reduce'] .ink-result--staged .ink-result-deltas,
-html[data-ink-motion='reduce'] .ink-result--staged .ink-btn--ack,
-html[data-ink-motion='reduce'] .ink-result--staged .ink-result-seal,
-html[data-ink-motion='reduce'] .scroll-shell.ink-month-turn::after,
-html[data-ink-motion='reduce'] .ink-scroll-flip,
-html[data-ink-motion='reduce'] .ink-enter,
-html[data-ink-motion='reduce'] .ink-choice,
-html[data-ink-motion='reduce'] .ink-seal-stamp,
-html[data-ink-motion='reduce'] .ink-delta-row {
-  animation: none !important;
-  transition: none !important;
-  filter: none !important;
-}
-
-html[data-ink-motion='reduce'] .ink-choice-list--await,
-html[data-ink-motion='reduce'] .ink-result--staged .ink-result-deltas,
-html[data-ink-motion='reduce'] .ink-result--staged .ink-btn--ack,
-html[data-ink-motion='reduce'] .ink-delta-row {
-  opacity: 1 !important;
-  transform: none !important;
-  pointer-events: auto !important;
-}
 
 /* —— 全域按壓觸感（.is-pressed：pointer 事件；避開入場／脈衝動畫鎖 transform）—— */
 .ink-btn,
@@ -4612,96 +4497,6 @@ body .ink-bottom-dock .ink-nav-center.is-pressed::after {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-combat-fx,
-  .ink-combat-fx--center.ink-combat-fx--move,
-  .ink-combat-brush--shi,
-  .ink-combat-brush--xu,
-  .ink-combat-brush--jia,
-  .ink-combat--shock,
-  .ink-bar-fill--ghost,
-  .ink-combat-beat-line--hit::before,
-  .ink-combo-burst,
-  .ink-combo-burst::before,
-  .ink-aura--turtle,
-  .ink-aura--tiger,
-  .ink-aura--crane,
-  .ink-aura--serpent,
-  .ink-combat-seal {
-    animation: none !important;
-    filter: none !important;
-    transform: none !important;
-  }
-
-  .ink-combo-burst,
-  .ink-combo-burst::before,
-  .ink-combat-seal {
-    opacity: 1;
-  }
-  .ink-combat-fx {
-    opacity: 1;
-    top: auto;
-    position: relative;
-    display: inline-block;
-    margin: 0 6px 4px 0;
-  }
-  .ink-combat-fx-layer {
-    position: relative;
-    inset: auto;
-    margin: 4px 0 6px;
-  }
-  .ink-combat-brush,
-  .ink-combat-particle {
-    display: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-combat-fx,
-html[data-ink-motion='reduce'] .ink-combat-brush--shi,
-html[data-ink-motion='reduce'] .ink-combat-brush--xu,
-html[data-ink-motion='reduce'] .ink-combat-brush--jia,
-html[data-ink-motion='reduce'] .ink-combat--shock,
-html[data-ink-motion='reduce'] .ink-bar-fill--ghost,
-html[data-ink-motion='reduce'] .ink-combat-beat-line--hit::before,
-html[data-ink-motion='reduce'] .ink-combo-burst,
-html[data-ink-motion='reduce'] .ink-combo-burst::before,
-html[data-ink-motion='reduce'] .ink-aura--turtle,
-html[data-ink-motion='reduce'] .ink-aura--tiger,
-html[data-ink-motion='reduce'] .ink-aura--crane,
-html[data-ink-motion='reduce'] .ink-aura--serpent,
-html[data-ink-motion='reduce'] .ink-combat-seal {
-  animation: none !important;
-  filter: none !important;
-  transform: none !important;
-}
-
-html[data-ink-motion='reduce'] .ink-combo-burst,
-html[data-ink-motion='reduce'] .ink-combo-burst::before,
-html[data-ink-motion='reduce'] .ink-combat-seal {
-  opacity: 1;
-}
-
-html[data-ink-motion='reduce'] .ink-combat-brush,
-html[data-ink-motion='reduce'] .ink-combat-particle {
-  display: none;
-}
-
-html[data-ink-motion='reduce'] .ink-combat-fx {
-  opacity: 1;
-  position: relative;
-  display: inline-block;
-  margin: 0 6px 4px 0;
-  top: auto;
-  left: auto;
-  right: auto;
-}
-
-html[data-ink-motion='reduce'] .ink-combat-fx-layer {
-  position: relative;
-  inset: auto;
-  margin: 4px 0 6px;
-}
-
 /* —— EA0.8：一軸成景（鎮居／事件／結果） —— */
 .scroll-shell--play {
   max-width: 460px;
@@ -4947,8 +4742,7 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
   .scroll-shell--event .ink-event-banner { height: clamp(72px, 15svh, 110px); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-ink-motion='reduce']) .scroll-shell--event .ink-event-banner:has([src$="banner-rain-inn.webp"])::before {
+html .scroll-shell--event .ink-event-banner:has([src$="banner-rain-inn.webp"])::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -4958,7 +4752,6 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
     mix-blend-mode: screen;
     animation: innWick 3.6s ease-in-out infinite;
   }
-}
 
 @keyframes innWick {
   0%, 100% { opacity: .22; }
@@ -4982,11 +4775,9 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
   mask: url('/ink/art/ui/brush-bar.webp') center / 100% 100% no-repeat;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-ink-motion='reduce']) .scroll-shell--event .ink-event h3::after {
+html .scroll-shell--event .ink-event h3::after {
     animation: inkSceneUnroll 380ms 100ms var(--ease-brush) both;
   }
-}
 
 .scroll-shell--event .ink-event-year {
   margin-top: 2px;
@@ -5114,22 +4905,6 @@ html[data-ink-motion='reduce'] .ink-combat-fx-layer {
   .scroll-shell--event {
     padding-top: max(8px, env(safe-area-inset-top));
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-shell--event .ink-event-banner,
-  .scroll-shell--event .ink-event-banner-img,
-  .ink-result-wash {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-html[data-ink-motion='reduce'] .scroll-shell--event .ink-event-banner,
-html[data-ink-motion='reduce'] .scroll-shell--event .ink-event-banner-img,
-html[data-ink-motion='reduce'] .ink-result-wash {
-  animation: none !important;
-  transform: none !important;
 }
 
 /* 手機資訊層：長身份只留兩行；紙面不做玻璃卡。 */
@@ -5683,20 +5458,6 @@ html[data-ink-motion='reduce'] .ink-result-wash {
   color: var(--cinnabar);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-nav-center-inkring,
-  .ink-nav-center-inkring img {
-    animation: none;
-    opacity: 0.28;
-  }
-  .ink-nav-center-ripple {
-    display: none;
-  }
-  .ink-xp-particle {
-    display: none;
-  }
-}
-
 /* 修為數字動畫配色（方案建議：淺青主調、淡金強調） */
 :root {
   --xp-cyan: #7ec8c8;
@@ -6148,24 +5909,6 @@ html[data-ink-motion='reduce'] .ink-result-wash {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-brush-bar__fill,
-  .ink-brush-ring__fill {
-    transition: none;
-  }
-  .ink-brush-bar--intro .ink-brush-bar__fill {
-    animation: none;
-  }
-  .ink-brush-ring__flow {
-    animation: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-brush-bar--intro .ink-brush-bar__fill,
-html[data-ink-motion='reduce'] .ink-brush-ring__flow {
-  animation: none;
-}
-
 /* ===== 底部分卷導航：預留空間＋宣紙漸層底（放檔尾，避免被上面各 media query 覆寫）===== */
 
 /* 導航總高 ≈ 分卷圖示 70px ＋ 中央圓鈕上浮 ＋「修為」標籤 ≈ 150px */
@@ -6339,37 +6082,8 @@ html[data-ink-motion='reduce'] .ink-brush-ring__flow {
   margin-top: 2px;
 }
 
-/* ===== 減少動態：所有用動態語言時長嘅動畫一律即時完成（停喺終態）===== */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-quick: 1ms;
-    --motion-base: 1ms;
-    --motion-slow: 1ms;
-    --motion-ritual: 1ms;
-  }
-}
-
-html[data-ink-motion='reduce'] {
-  --motion-quick: 1ms;
-  --motion-base: 1ms;
-  --motion-slow: 1ms;
-  --motion-ritual: 1ms;
-}
 
 /* 過月鈕殘墨環：原 reduce 規則（.ink-nav-center-inkring img）特異度低過 .inkring-a／-b，需要加強 */
-@media (prefers-reduced-motion: reduce) {
-  .ink-nav-center-inkring .inkring-a,
-  .ink-nav-center-inkring .inkring-b,
-  .ink-nav-center .ink-nav-center-inkring {
-    animation: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-nav-center-inkring .inkring-a,
-html[data-ink-motion='reduce'] .ink-nav-center-inkring .inkring-b,
-html[data-ink-motion='reduce'] .ink-nav-center .ink-nav-center-inkring {
-  animation: none;
-}
 
 /* ===== 戰鬥打擊感（UI 動畫第四步）===== */
 
@@ -6461,18 +6175,6 @@ html[data-ink-motion='reduce'] .ink-nav-center .ink-nav-center-inkring {
     opacity: 0;
     clip-path: inset(-50% 0 -50% 0);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ink-bar-splash,
-  .ink-combat-slash {
-    display: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-bar-splash,
-html[data-ink-motion='reduce'] .ink-combat-slash {
-  display: none;
 }
 
 /* 傷害數字：零高度錨點夾喺名字行同血條之間，數字浮喺血條上（扣血位置），唔推郁版面 */
@@ -6712,16 +6414,6 @@ html[data-ink-motion='reduce'] .ink-combat-slash {
   letter-spacing: 0.3em;
   color: var(--ink-wash);
   animation: inkMomentFade var(--motion-base) var(--ease-ink) var(--motion-ritual) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ink-moment__halo {
-    animation: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-moment__halo {
-  animation: none;
 }
 
 /* ===== 部位傷勢（人物欄；元件 InkInjuryCard.tsx）===== */
@@ -6987,16 +6679,6 @@ html[data-ink-motion='reduce'] .ink-moment__halo {
   100% {
     opacity: 0;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ink-moment-toast {
-    animation: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-moment-toast {
-  animation: none;
 }
 
 /* 頂欄：身有重傷／傷殘（按鈕 24px 觸控範圍，墨點畫喺 ::after） */
@@ -7289,25 +6971,6 @@ html[data-ink-motion='reduce'] .ink-moment-toast {
   font-size: 1.2rem;
   line-height: 1;
   color: var(--choice-color);
-}
-
-html[data-ink-motion='reduce'] .ink-event.is-snapping,
-html[data-ink-motion='reduce'] .ink-event :is(.ink-choice-ink, .ink-swipe-hint),
-html[data-ink-motion='reduce'] .ink-event .ink-swipe-card::before,
-html[data-ink-motion='reduce'] .ink-event .ink-swipe-card::after {
-  transform: none;
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ink-swipe-card.is-swipeable::before,
-  .ink-swipe-card.is-swipeable::after { transform: none; }
-  .ink-event.is-snapping,
-  .ink-event .ink-choice-ink,
-  .ink-choice--swipe,
-  .ink-swipe-hint {
-    transition: none;
-  }
 }
 
 /* ===== 祖祠（InkAncestryPanel） ===== */
@@ -7671,27 +7334,6 @@ html[data-ink-motion='reduce'] .ink-event .ink-swipe-card::after {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-achv {
-    animation: inkAchvFade 2.2s linear var(--d) both;
-  }
-  .ink-achv::after,
-  .ink-achv-seal,
-  .ink-achv-name i {
-    animation: none;
-  }
-}
-
-html[data-ink-motion='reduce'] .ink-achv {
-  animation: inkAchvFade 2.2s linear var(--d) both;
-}
-
-html[data-ink-motion='reduce'] .ink-achv::after,
-html[data-ink-motion='reduce'] .ink-achv-seal,
-html[data-ink-motion='reduce'] .ink-achv-name i {
-  animation: none;
-}
-
 @keyframes inkAchvFade {
   0%,
   100% {
@@ -7983,13 +7625,6 @@ html[data-ink-motion='reduce'] .ink-achv-name i {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-spar-boss-name,
-  .ink-spar-clear-note {
-    animation: none;
-  }
-}
-
 /* ===== 人物 · 戰力頁（演武數值總覽） ===== */
 .ink-combat-grid {
   display: grid;
@@ -8083,12 +7718,6 @@ html[data-ink-motion='reduce'] .ink-achv-name i {
   100% {
     opacity: 0;
     filter: blur(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ink-spar-place {
-    animation: none;
   }
 }
 
@@ -8826,10 +8455,6 @@ html[data-ink-motion='reduce'] .ink-achv-name i {
 .t-wish { color: var(--cinnabar); }
 .t-premium { color: #8a5a12; }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-pull-card { animation: none; }
-}
-
 .ink-pages {
   display: flex;
   align-items: center;
@@ -9083,10 +8708,6 @@ button.ink-enc-strip {
   50% { box-shadow: 0 0 0 4px rgba(176, 122, 28, 0.18); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-enc-strip.is-offer { animation: none; }
-}
-
 /* 人物、錢袋及氣血頂欄。 */
 .ink-hud {
   padding: 2px 0 8px 0;
@@ -9216,12 +8837,6 @@ button.ink-enc-strip {
   28%, 72% { opacity: 1; transform: translateY(0) scale(1) rotate(-2deg); }
   100% { opacity: 0; transform: translateY(-14px) scale(1) rotate(-2deg); }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ink-hud-rating-gain { animation: none; }
-}
-
-html[data-ink-motion='reduce'] .ink-hud-rating-gain { animation: none; }
 
 /* 第二行：氣血｜內力｜疲勞度，一行過 */
 .ink-hud-bars {
@@ -10173,12 +9788,6 @@ html[data-ink-motion='reduce'] .ink-hud-rating-gain { animation: none; }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ink-spar-trait.is-charging {
-    animation: none;
-  }
-}
-
 /* ===== 環境特效（InkAmbientFx；玩家 2026-10-10：場景會動＋墨韻粒子）===== */
 .ink-ambient {
   pointer-events: none;
@@ -10223,9 +9832,6 @@ html[data-ink-motion='reduce'] .ink-hud-rating-gain { animation: none; }
 @media (max-width: 350px) {
   .ink-quick-icon.ink-badge, .ink-quick-btn:first-child .ink-quick-icon.ink-badge { width: 55px !important; height: 55px !important; }
   .ink-quick-icon .ink-badge-label { font-size: 15px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ink-quick-btn:active .ink-badge, .ink-tab:active .ink-badge { transform: none; }
 }
 .ink-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ink-wallet-name { font-size: 10px; line-height: 1; color: var(--ink-mid); letter-spacing: 0; }
@@ -10303,10 +9909,6 @@ body dialog.ink-task-modal .ink-task-popover { position: relative; padding: 18px
 .ink-nav-center--badge .ink-month-progress { position: absolute; bottom: 1px; left: 14%; width: 72%; height: 4px; }
 .ink-nav-center--badge.ink-nav-center--capped .ink-nav-center-tier { color: var(--cinnabar); }
 .ink-nav-center--badge.ink-nav-center--glow .ink-month-badge { filter: drop-shadow(0 0 4px #a33a3260); }
-@media (prefers-reduced-motion: reduce) {
-  .ink-nav-center--badge:active:not(:disabled) { transform: none; }
-}
-html[data-ink-motion='reduce'] .ink-nav-center--badge:active:not(:disabled) { transform: none; }
 
 /* EA0.65：介面控制、資源及數字統一字體；角色圖示唔再使用姓氏。 */
 :root { --game-ui-font: 'Noto Sans CJK TC', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
@@ -10330,10 +9932,6 @@ html[data-ink-motion='reduce'] .ink-nav-center--badge:active:not(:disabled) { tr
 .ink-hud-person-badge { filter: drop-shadow(0 2px 1px #29241c33); }
 .ink-hud-avatar--badge .ink-hud-avatar-lv { bottom: -5px; z-index: 1; line-height: 14px; font-size: 9px; }
 .ink-hud-avatar--badge:active .ink-hud-person-badge { transform: scale(.94); }
-@media (prefers-reduced-motion: reduce) {
-  .ink-hud-avatar--badge:active .ink-hud-person-badge { transform: none; }
-}
-html[data-ink-motion='reduce'] .ink-hud-avatar--badge:active .ink-hud-person-badge { transform: none; }
 
 /* 無文字頭像：讓面部佔滿牌章中央，唔沿用器物圖示嘅飽和度濾鏡。 */
 .ink-hud-person-badge.ink-badge--compact .ink-badge-object { filter: drop-shadow(0 1px 1px #17151040); }
@@ -10803,4 +10401,3 @@ body :is(.scroll-shell, dialog, .ink-modal) * {
 body :is(.scroll-shell, dialog, .ink-modal) *::-webkit-scrollbar { display: none; }
 .ink-hud-rating:has(.ink-hud-rating-gain) .ink-hud-rating-value { animation: ink-rating-thump .5s ease-out; }
 @keyframes ink-rating-thump { 0% { transform: scale(1); } 30% { transform: scale(1.08); color: #c0392b; } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .ink-hud-rating:has(.ink-hud-rating-gain) .ink-hud-rating-value { animation: none; } }

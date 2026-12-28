@@ -3,7 +3,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 /**
  * 震動回饋（手機）：原生App用Capacitor Haptics，支援的瀏覽器用navigator.vibrate；iOS Safari不冒稱有原生觸覺。
- * 設定「震動」可關（localStorage `ink_haptics`）；減少動態時亦唔震。
+ * 設定「震動」可關（localStorage `ink_haptics`）。
  * 由 src/audio/inkAudio.ts 各音效入口順手觸發——聲同震同一刻。
  */
 
@@ -45,14 +45,10 @@ export function setHapticsEnabled(next: boolean): void {
   }
 }
 
-function reduceMotion(): boolean {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.inkMotion === 'reduce') return true;
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
-/** 震一下；唔支援／已關／減少動態 → 乜都唔做 */
+/** 震一下；唔支援／已關 → 乜都唔做 */
 export function haptic(kind: HapticKind): void {
-  if (!enabled || !hapticsSupported() || reduceMotion()) return;
+  if (!enabled || !hapticsSupported()) return;
   try {
     if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Haptics')) {
       const feedback = kind === 'ritual' || kind === 'fail'
