@@ -738,3 +738,8 @@ button[data-power-up]::before {
   border-radius:50%; box-shadow:0 0 0 1px #fff5df,0 1px 3px #58170e77; pointer-events:none;
 }
 .ink-tab[data-power-up]::before { right:12%; top:0; }
+body .ink-equipment-item > span > .ink-grade {
+  position:absolute; top:4px; left:4px; z-index:1;
+  background:#fff9ec; font-size:11px; line-height:1.1;
+}
+body .ink-equipment-item > img { height:calc(100% - 32px); }
