@@ -21,3 +21,9 @@ describe('同遊對話',()=>{
   expect(conversation([m,{...second,sender:'2'}],[])).toHaveLength(2);
  });
 });
+
+it('酒席與同一人前後的普通訊息分開，連續發言仍合併',()=>{
+ const invite={...m,seq:5,feast:{left:9,drank:true}};
+ const rows=conversation([m,invite,{...m,seq:6},{...m,seq:7}],[]);
+ expect(rows.map(row=>row.kind==='speech'?row.messages.map(item=>item.seq):[])).toEqual([[4],[5],[6,7]]);
+});
