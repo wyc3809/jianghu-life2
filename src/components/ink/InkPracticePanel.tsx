@@ -1,6 +1,3 @@
-import { useState } from 'react';
-import type { Drill } from '@data/redesign/practiceGames';
-import { DrillMenu, PracticeGame } from './InkPracticeGames';
 import { isPaidPractice, practiceUsedToday, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
 import { usePracticeJuice } from './usePracticeJuice';
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
@@ -133,9 +130,6 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
   const c = state.character;
   const sect = c.sectId ? state.sects[c.sectId] : null;
   const juice = usePracticeJuice(onPractice);
-  const [quick,setQuick]=useState(false);
-  const [game,setGame]=useState<Drill|null>(null);
-  const action=trainingActions.find(a=>a.id===game);
 
   return (
     <section key="practice" ref={juice.cardRef} className="ink-panel ink-practice ink-tab-pane">
@@ -149,14 +143,8 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             </div>
           </div>
           <section className="ink-practice-group ink-practice-group--training" aria-label="武學與體魄">
-            <div className="drill-tabs">
-              <button disabled={busy} aria-pressed={!quick} onClick={()=>setQuick(false)}>四季試煉</button>
-              <button disabled={busy} aria-pressed={quick} onClick={()=>setQuick(true)}>快速連練</button>
-            </div>
-            {quick?<PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} juice={juice} />:<DrillMenu busy={busy} open={setGame}/>}
-            {game&&action&&<PracticeGame id={game} label={action.label} cost={practiceSilverCost(state,'training')}
-              hint={actionHint(action,state)} blocked={busy?'請稍候':practiceBlockReason(state,game)}
-              exit={()=>setGame(null)} settle={el=>{juice.tap(game,el);setGame(null);}}/>}
+            <h4>武學與體魄</h4>
+            <PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} juice={juice} />
           </section>
           <div className="ink-practice-links">
             <button type="button" className="ink-practice-choice" aria-label="門派" disabled={busy} onClick={() => onView('sect')}>
