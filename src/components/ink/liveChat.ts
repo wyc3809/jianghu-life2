@@ -25,7 +25,7 @@ export function conversation(messages:LiveMessage[],events:Extract<ChatLine,{kin
  for(const m of messages){
   while(next<ordered.length&&ordered[next].at<=Date.parse(m.created_at)) rows.push(ordered[next++]);
   const last=rows.at(-1);
-  if(last?.kind==='speech'&&last.messages[0].sender===m.sender)last.messages.push(m);
+  if(last?.kind==='speech'&&!m.feast&&!last.messages[0].feast&&last.messages[0].sender===m.sender)last.messages.push(m);
   else rows.push({kind:'speech',messages:[m]});
  }
  return rows.concat(ordered.slice(next));
