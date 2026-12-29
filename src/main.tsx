@@ -8,6 +8,7 @@ import './components/ink/art-theme.css';
 import './components/ink/ink-lettering.css';
 import './components/ink/ink-depth.css';
 import './components/ink/ui-unify.css';
+import './components/ink/type-depth.css';
 import { installGameSelectionGuard } from './ui/gameSelection';
 import { installPressFeedback } from './ui/pressFeedback';
 import { watchAccountDeletion } from './store/accountDeletion';

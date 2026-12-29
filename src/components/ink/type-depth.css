@@ -1,0 +1,61 @@
+/* 字面層次只用投影，不改字級、行高、按鈕盒或既有按壓位移。 */
+:root {
+  --type-wash: 0 -.04em 0 #fffaf0ce, 0 .055em .035em #47331d33, .04em .1em .15em #38291538;
+  --type-paper: 0 .045em 0 #fff8e5, .035em .095em .035em #4c2d2052, .05em .135em .12em #4c2d2026;
+  --type-carved: -.045em 0 #261c18, .045em 0 #261c18, 0 -.045em #38241c,
+    0 .055em #4a281f, .035em .105em #251914, .045em .15em .095em #160e0c94;
+  --type-rim: -.025em 0 #fff8e7bb, .025em 0 #fff8e7bb, 0 -.025em #fff8e7bb, 0 .025em #fff8e7bb;
+  --type-comic: var(--type-rim), .035em .055em .025em #32201abc, .065em .095em .02em #ab352999;
+}
+
+/* ① 只選標題及名稱，旁邊的武學簡介、試煉條件和故事沿用原樣。 */
+html body :is(
+  .ink-person-top h2, .ink-martial-page-title h2, .ink-practice-title h3, .ink-codex-heading h3,
+  .ink-huashan-panel > h3, .ink-world-boss-head h2, .ink-jianghu-detail > .ink-panel > h3,
+  .ink-person-sheet > header h2, .ink-codex-sheet > header h3, .ink-settings-head h2,
+  .ink-modal-card:not(.ink-bres-card) > :is(h2,h3), .qd-paper article > h2,
+  .ink-event-scroll > h3, .ink-enc-title, .ink-home-realm, .ink-nav-center-tier,
+  .ink-art-name > b, .ink-martial-slot strong, .ink-martial-candidates button > strong,
+  .ink-martial-details h3, .ink-world-boss-tier-name, .scroll-name h2
+) { text-shadow:var(--type-wash); }
+html body :is(.ink-spar-boss-name,.ink-world-boss-name) {
+  text-shadow:0 .05em .08em #27191080,0 0 .25em #fff8e58c;
+}
+
+/* ② 深字保留筆畫之間的紙白，白字才用厚墨邊。 */
+html body :is(.ink-swipe-text,.ink-swipe-hint,.ink-enc-route-label,.ink-enc-btn:not(.is-main),.ink-btn--quiet,.enc-learn) {
+  text-shadow:var(--type-paper);
+}
+html body :is(
+  .qd-paper footer button,.scroll-actions > button,.ink-btn--primary,.ink-equipment-confirm,.ink-martial-confirm,.ink-enc-btn.is-main,
+  .ink-enc-claim,.enc-pocket,.enc-release,.ink-choice-mark,.ink-badge .ink-badge-label,
+  .ink-map-destination .ink-map-destination-face
+) { text-shadow:var(--type-carved); }
+html body .ink-btn .ink-btn-sub { text-shadow:none; }
+
+/* 不覆蓋遊戲按鍵本身的 transition / transform。 */
+html body :is(button,a):is(:active,.is-pressed):not(:disabled):is(
+  .qd-paper footer button,.scroll-actions > button,.ink-btn--primary,.ink-equipment-confirm,.ink-martial-confirm,.ink-enc-btn.is-main,
+  .ink-enc-claim,.enc-pocket,.enc-release
+), html body button:is(:active,.is-pressed):not(:disabled) :is(.ink-badge-label,.ink-choice-mark,.ink-map-destination-face) {
+  text-shadow:0 .04em .03em #1a110f;
+}
+html body button:is(:active,.is-pressed):not(:disabled) :is(.ink-swipe-text,.ink-enc-route-label),
+html body button:is(:active,.is-pressed):not(:disabled):is(.ink-btn--quiet,.ink-enc-btn:not(.is-main),.enc-learn) {
+  text-shadow:0 .025em #fff8e5;
+}
+html body :is(.ink-swipe-text,.ink-enc-route-label,.ink-badge .ink-badge-label,.ink-choice-mark) {
+  transition:text-shadow 95ms ease-out;
+}
+
+/* ③ 保留數值正負色及裝備稀有度色，細字減輕描邊。 */
+html body :is(
+  .ink-hud-rating-value,.ink-person-summary > div:first-child > strong,.ink-martial-rating b,
+  .ink-world-boss-damage strong,.ink-vs-rating b,.enc-prize .ink-enc-title,
+  .ink-forge-reveal:is([data-rarity="epic"],[data-rarity="mythic"],[data-rarity="divine"]) h3,
+  .ink-codex-result-detail[data-premium="1"] h4,.scroll-cinema[data-rare="true"] .scroll-name h2
+) { text-shadow:var(--type-comic); }
+html body :is(.ink-power-preview b,.ink-power-preview strong,.ink-gear-power,.ink-hud-rating-gain,
+  .scroll-grid [data-premium="true"] > span) {
+  text-shadow:var(--type-rim), .045em .075em .02em #a3372a88;
+}

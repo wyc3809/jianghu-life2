@@ -2820,6 +2820,11 @@ export class SparStage {
     }
     ctx.font = `800 ${size}px ${this.uiFontFamily}`;
     ctx.lineWidth = Math.max(3, size * 0.22);
+    // 只改傷害字背面的朱砂影，不改回血顏色、字級或飄字軌跡。
+    if (f.kind !== 'heal') {
+      ctx.strokeStyle = `rgba(${CINNABAR},0.84)`;
+      ctx.strokeText(f.text, f.x + size * .06, y + size * .115);
+    }
     ctx.strokeStyle = `rgba(${INK},0.92)`;
     ctx.strokeText(f.text, f.x, y);
     ctx.fillStyle = fill;

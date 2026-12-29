@@ -103,7 +103,7 @@ export function InkScrollCinema({queue,config,onDone,renderAction}:Props) {
   const complete=()=>setPos(queue.length);
   const advance=()=>setPos(pos+1);
   return createPortal(<dialog ref={dialog} className="scroll-cinema" aria-label="秘笈揭曉"
-    data-phase={playing?'reveal':'settle'} data-skill={card.skillId}
+    data-phase={playing?'reveal':'settle'} data-skill={card.skillId} data-rare={!!card.isPremium}
     onCancel={e=>{e.preventDefault();if(playing)complete();else onDone();}}>
     <div className="scroll-stage">
       {!playing && <header className="scroll-wallet">
