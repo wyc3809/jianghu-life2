@@ -248,6 +248,8 @@ export class WarRenderer {
         ctx.font = "bold 15px serif";
         ctx.textAlign = "center";
         ctx.lineWidth = 3;
+        ctx.strokeStyle = "#a3372abe";
+        ctx.strokeText(text, x + 1, y + 1.6);
         ctx.strokeStyle = "#f8f0df";
         ctx.strokeText(text, x, y);
         ctx.fillStyle = COLOURS[1 - u.side];
