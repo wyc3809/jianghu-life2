@@ -63,7 +63,7 @@ export function createEventSlice(
       if(!state)return null;
       let result:Strike|null=null;
       const next=produce(state,draft=>{result=courtAction(draft,action,Date.now());});
-      if(next!==state){set({state:next});save(next,action.type!=='tap'||!!next.court&&totalHits(next.court)%25===0);}
+      if(next!==state){set({state:next});save(next,action.type!=='tap'||!!next.court&&(totalHits(next.court)%25===0||!!(result as Strike|null)?.chest));}
       return result;
     },
     choose: (choiceId: string) => {

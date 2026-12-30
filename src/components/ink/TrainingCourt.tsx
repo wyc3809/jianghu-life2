@@ -3,7 +3,8 @@ import {createPortal} from 'react-dom';
 import type {LifeGameState} from '@interfaces/lifeEngine';
 import type {Ground,Strike} from '@interfaces/trainingCourt';
 import {mineRanks,mineDepth,mineZones,depthStep,grounds,globalNames,grades,tiers,tierBoost,upgrades} from '@data/redesign/court';
-import {totalHits,capacity,interval,level,newCourt,offlineHours,perHour,perTap,quote,stage} from '@core/life/trainingCourt';
+import {MineDetail,YieldText} from "./MineDetail";
+import {excavated,totalHits,capacity,interval,level,newCourt,offlineHours,perHour,perTap,quote,stage} from '@core/life/trainingCourt';
 import {useLifeStore} from '../../store/lifeStore';
 import {inkArtUrl} from '../../ui/inkAssets';
 import './training-court.css';
@@ -24,7 +25,7 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
   const act=useLifeStore(s=>s.trainCourt),setTab=useLifeStore(s=>s.setTab);
   const [i,selectReward]=useState<Ground>(0),[pane,open]=useState(-1),[batch,size]=useState(1);
   const [bursts,show]=useState<Burst[]>([]),[now,clock]=useState(Date.now);
-  const obj=useRef<HTMLImageElement>(null),serial=useRef(0),start=useRef<number|null>(null);
+  const obj=useRef<HTMLDivElement>(null),serial=useRef(0),start=useRef<number|null>(null);
   const timers=useRef(new Set<number>());
   useEffect(()=>{
     const id=window.setInterval(()=>clock(Date.now()),500),pending=timers.current;
@@ -35,7 +36,8 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
   const treasure=bursts.find(b=>b.chest);
   const pick=useRef<HTMLImageElement>(null);
   const hits=totalHits(c),rank=stage(hits),cap=capacity(c),remain=Math.ceil((interval(c)-c.regen-Math.max(0,now-c.stamp))/1000);
-  const {floor,zone,progress}=mineDepth(hits);
+  const {floor,zone,progress}=mineDepth(excavated(c));
+  const phase=[25,50,75,90].filter(n=>progress>=n).length;
   const [,region,tint]=mineZones[zone];
   const fury=c.fury>now,combo=now-c.last<1400?c.combo:0;
   const away=c.offline.some(v=>v>0);
@@ -48,18 +50,45 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
     const timer=window.setTimeout(()=>{show(list=>list.filter(b=>b.id!==id));timers.current.delete(timer);},r.chest?2400:r.extra.length||r.grade>=3?1500:830);
     timers.current.add(timer);
   }
-  function tap(x:number,y:number){
-    const r=act({type:'tap'});
-    burst(r,x,y);
-    if(pick.current&&r?.text.includes('+')){
-      pick.current.getAnimations().forEach(a=>a.cancel());
-      pick.current.animate([{transform:'rotate(32deg)'},{transform:'rotate(-12deg)',offset:.32},{transform:'rotate(0deg)'}],{duration:260,easing:'ease-out'});
+  function tap(x:number,y:number,clientX?:number,clientY?:number){
+    const rock=obj.current,box=rock?.closest('.tc');
+    const spot=rock?.querySelector('.ore-eye')?.getBoundingClientRect();
+    const aimed=spot&&clientX!==undefined&&clientY!==undefined&&
+      Math.hypot(clientX-spot.left-spot.width/2,clientY-spot.top-spot.height/2)<=Math.max(24,spot.width*.48);
+    const r=act({type:'tap',veinId:aimed?c.vein?.id:undefined});
+    // 三道浮字避開礦芯，實際噴出位置仍跟手指。
+    const lane=serial.current%3;
+    burst(r,r?.resource===undefined||r.extra.length?50:[24,75,50][lane],lane===2?34:40);
+    if(!rock||!box||r?.resource===undefined)return;
+    const strong=r.critical||(r.multiplier??1)>1||r.grade>=3;
+    navigator.vibrate?.(r.chest?[17,33,21]:strong?15:6);
+    const axe=pick.current;
+    if(axe){
+      axe.getAnimations().filter(a=>!('animationName' in a)).forEach(a=>a.cancel());
+      axe.animate([{transform:'rotate(32deg)'},{transform:'rotate(-12deg)',offset:.19},
+        {transform:'rotate(-12deg)',offset:.36},{transform:'none'}],{duration:180,easing:'ease-out'});
     }
-    if(!r?.text.includes('+'))return;
-    const el=obj.current;
-    el?.getAnimations().filter(a=>!('animationName' in a)).forEach(a=>a.cancel());
-    const d=serial.current%2?1:-1;
-    el?.animate([{transform:'none'},{transform:`translate(${d*4}px,4px) rotate(${d*3}deg)`,filter:'brightness(1.28)'},{transform:'none'}],{duration:200});
+    rock.getAnimations().forEach(a=>a.cancel());
+    const impact=strong?'translateY(7px) scale(1.08,.89)':'translateY(4px) scale(1.045,.94)';
+    rock.animate([{transform:'none'},{transform:impact,offset:.19},{transform:impact,offset:.36},
+      {transform:'scale(.98,1.035)',offset:.7},{transform:'none'}],{duration:180});
+    // 以實際畫面座標飛向銀兩或收穫簿，安全區及背景不參與動畫。
+    const rect=box.getBoundingClientRect();
+    const fly=(name:string,silver:boolean,j:number)=>{
+      const dest=box.querySelector(silver?'header img':'.tc-log')!;
+      const end=dest.getBoundingClientRect(),im=document.createElement('img');
+      im.className='mine-flight';im.alt='';im.src=icon(name);box.append(im);
+      const sx=rect.width*x/100,sy=rect.height*y/100;
+      const path=im.animate([
+        {transform:'translate('+sx+'px,'+sy+'px) scale(.5)'},
+        {transform:'translate('+(sx+((j%2?1:-1)*(25+j*8)))+'px,'+(sy-50-j*7)+'px) rotate(55deg) scale(1.2)',offset:.34},
+        {transform:'translate('+(end.left+end.width/2-rect.left)+'px,'+(end.top+end.height/2-rect.top)+'px) rotate(360deg) scale(.6)',opacity:.25}
+      ],{duration:530,delay:j*32,fill:'backwards',easing:'ease-in'});
+      path.onfinish=path.oncancel=()=>im.remove();
+    };
+    for(let j=0;j<(strong?5:1);j++)fly(['qi','silver','scroll'][r.resource],r.resource===1,j);
+    if(r.prize)fly(r.prize,false,2);
+    if(r.chest){fly('silver',true,3);fly('scroll',false,4);}
   }
   const range=pane===2?7:5;
   return createPortal(<section className={'tc'+(fury?' fury':'')} aria-label="修煉場" style={vars({'--tint':tint,'--scene':`url("${inkArtUrl('art/court/mine-'+zone+'.webp')}")`})}>
@@ -76,12 +105,17 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
     <div className={'tc-stage rank'+rank+' zone'+zone}>
       <div className="mine-haze"/>
       {Array.from({length:7},(_,j)=><i key={j} className="tc-drift" style={vars({'--n':j})}/>)}
-      <img ref={obj} className="tc-target" alt="" draggable={false} src={ore(zone)}/>
-      {treasure&&<div className="mine-rubble" key={treasure.id}>{[0,1].map(j=><img alt="" key={j} src={ore(mineDepth((floor-1)*depthStep-1).zone)}/>)}</div>}
-      <div className="mine-seam" style={{opacity:.12+.008*progress}}/>
+      <div className="mine-rock" ref={obj}>
+        <img className="tc-target" alt="" draggable={false} src={ore(zone)}/>
+        <MineDetail phase={phase} zone={zone} tint={tint} vein={c.vein}/>
+      </div>
+      {treasure&&<div className="mine-rubble" key={treasure.id}>{Array.from({length:10},(_,j)=>{
+        const ray=(n:number)=>[50+82*Math.cos(n*Math.PI/5),50+82*Math.sin(n*Math.PI/5)].map(x=>x+'%').join(' ');
+        return <img alt="" key={j} style={vars({clipPath:'polygon(50% 50%,'+ray(j)+','+ray(j+1)+')','--dx':Math.cos((j+.5)*Math.PI/5)*55+'%','--dy':Math.sin((j+.5)*Math.PI/5)*53+'%'})} src={ore(mineDepth((floor-1)*depthStep-1).zone)}/>;
+      })}</div>}
       <img ref={pick} className={workers?"mine-pick mine-auto":"mine-pick"} src={ore(7)} alt=""/>
-      {last?.text.includes('+')&&<div className="mine-strike" key={last.id}>
-        {Array.from({length:9},(_,j)=><i key={j} style={vars({'--angle':(188+j*21)+'deg','--reach':(48+14*(j%4))+'px'})}/>)}
+      {last?.resource!==undefined&&<div className="mine-strike" key={last.id}>
+        {Array.from({length:last.critical||last.chest||(last.multiplier??1)>1?21:11},(_,j)=><i key={j} style={vars({'--angle':(191+j*149%158)+'deg','--reach':(46+17*(j%5))+'px'})}/>)}
       </div>}
     </div>
     {workers>0&&<small className="tc-worker">弟子 ×{workers}　採礦中</small>}
@@ -93,17 +127,20 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
         const dx=e.clientX-start.current;start.current=null;
         if(Math.abs(dx)>45)return;
         const rect=e.currentTarget.parentElement!.getBoundingClientRect();
-        tap(Math.max(25,Math.min(74,(e.clientX-rect.left)*100/rect.width)),Math.max(35,Math.min(pane<0?76:50,(e.clientY-rect.top)*100/rect.height)));
+        tap(Math.max(25,Math.min(74,(e.clientX-rect.left)*100/rect.width)),Math.max(35,Math.min(pane<0?76:50,(e.clientY-rect.top)*100/rect.height)),e.clientX,e.clientY);
       }} onClick={e=>{if(e.detail===0)tap(50,45);}}/>
     {last&&last.grade>=2&&<div className={'tc-impact rarity'+last.grade} key={last.id}>
       <img alt="" src={inkArtUrl('art/forge/burst-'+['rare','epic','mythic','divine'][last.grade-2]+'.webp')}/>
       {last.grade===5&&<img alt="" src={inkArtUrl('art/encounter/dragon.webp')}/>}
     </div>}
+    {bursts.filter(b=>b.prize).slice(-1).map(b=><div key={b.id} className="mine-rare">
+      <img alt="" src={icon(b.prize!)}/><strong>{{jade:'玉石入囊',swords:'神兵出土',book:'武學重現'}[b.prize!]}</strong>
+    </div>)}
     {combo>=3&&<b className="tc-combo">{combo} 連擊</b>}
     {treasure&&<div className="mine-chest" key={'loot'+treasure.id} role="status"><img alt="" src={ore(8)}/><strong>{treasure.chest}</strong></div>}
     {bursts.map(b=><div className={'tc-float grade'+b.grade+(b.grade>2||b.extra.length?' big':'')} key={b.id}
-      style={{left:b.x+'%',top:b.y+'%'}}>
-      {b.text.includes('+')&&<><i/>{Array.from({length:5+b.grade*2},(_,j)=><img className="tc-spark" alt="" key={j} style={vars({'--angle':(j*137)+'deg','--reach':(32+9*(j%5)+b.grade*10)+'px'})} src={j%2?ore(zone):icon(b.text.startsWith('銀兩')?'silver':b.text.startsWith('殘卷')?'scroll':'qi')}/>)}</>}<b>{b.text}</b>
+      style={{left:b.x+'%',top:(treasure?55:b.y)+'%'}}>
+      {b.resource!==undefined&&<i/>}<YieldText text={b.text}/>
       {(b.grade>0||b.critical)&&<em>{b.critical?'暴擊 ':''}{grades[b.grade]}</em>}
       {b.extra.length>Number(!!b.chest)&&<small>{b.extra.filter(t=>t!==b.chest).join(' · ')}</small>}
     </div>)}
@@ -130,7 +167,7 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
           {c.history.length?c.history.map((x,j)=><p key={j}>{x}</p>):<p>輕點礦石，試試手氣。</p>}
         </div>:pane===3?<div className="tc-detail">
           <h3>{region} · 第 {fmt(floor)} 層</h3>
-          <p>再掘 {depthStep-progress} 次便可開箱，進入下一層。弟子代採不計掘進。每層有機會發現前人洞府、武學遺跡或隱藏寶庫。</p>
+          <p>再掘 {depthStep-progress} 格便可開箱，進入下一層。弟子代採不計掘進。金色礦芯出現後，限時 1.5 秒擊中可得該擊主獎 3 至 10 倍，另掘進 3 格。每層有機會發現前人洞府、武學遺跡或隱藏寶庫。</p>
           {mineZones.map(([first,name],j)=><p key={first}>{j===zone?'所在':j<zone?'已過':'未至'}　{first} 層起 · {name}</p>)}
           <h3>{mineRanks[rank]} · 已擊 {fmt(hits)} 次</h3>
           {tiers.map((t,j)=><p key={t}>{j<=rank?'已達':'待修'}　{mineRanks[j]}　{fmt(t)} 擊　×{tierBoost[j]}</p>)}

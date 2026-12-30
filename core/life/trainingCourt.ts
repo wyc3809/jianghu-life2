@@ -24,6 +24,9 @@ export const interval=(c:Court)=>90000-3000*level(c,0,16);
 export const stage=(n:number)=>tiers.filter(t=>n>=t).length-1;
 export const offlineHours=(c:Court,i:Ground)=>level(c,i,8)?2*(level(c,i,8)+level(c,i,18)):0;
 export const totalHits=(c:Court)=>c.hits[0]+c.hits[1]+c.hits[2];
+// 掘進加成只影響礦層，不改三擊輪替、鐵鎬等級或抽獎次數。
+export const excavated=(c:Court)=>totalHits(c)+(c.bonusDepth??0);
+export const veinLife=1500;
 /** 每三擊洗一次牌，讀檔、切換升級分頁都不會改變下一擊。 */
 function rewardTrack(s:LifeGameState,c:Court):Ground{
   const n=totalHits(c);
@@ -147,28 +150,39 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
   c.combo=now-c.last<=1400?c.combo+1:1;
   c.last=now;
   if(now>=c.fury&&!rng.chance(.01*lv(17)))c.energy--;
+  const previous=excavated(c);
+  const veinRng=createRng(s.seed+Math.imul(totalHits(c)+1,0x6d2b79f5));
+  if(c.vein&&now>=c.vein.until)delete c.vein;
+  const struck=!!c.vein&&a.type==='tap'&&a.veinId===c.vein.id;
+  const multiplier=struck?veinRng.nextInt(3,10):1;
+  if(struck){
+    delete c.vein;
+    c.bonusDepth=(c.bonusDepth??0)+3;
+  }
   const before=stage(totalHits(c));
   c.hits[i]++;
   const extra:string[]=before===stage(totalHits(c))?[]:['進化 · '+mineRanks[before+1]];
+  if(struck)extra.push('破綻 ×'+multiplier+' · 掘進 +3');
   if(now>=c.fury&&rng.chance(.001*lv(4))){c.fury=now+5000*(1+lv(20));extra.push('狂熱');}
   const chance=rng.nextFloat();
   const grade=chance<.0005?5:chance<.005?4:chance<.02?3:chance<.08*(1+.05*lv(10))?2:chance<.3?1:0;
   const critical=rng.chance(.05+.01*lv(1)),twice=rng.chance(.02*lv(3)),triple=rng.chance(.005*lv(11));
   const raw=(1+lv(0)*.05)*boost(c,i)*(critical?2+.5*lv(2):1)*(twice?2:1)*(triple?3:1)*(1+Math.min(5,Math.floor(c.combo/10))*.05);
   const amount=base(s,i)*payouts[grade]*soften(raw);
-  const gain=credit(s,c,i,Math.floor(amount)+Number(rng.chance(amount%1)));
+  const gain=credit(s,c,i,multiplier*(Math.floor(amount)+Number(rng.chance(amount%1))));
   if(twice)extra.push('連擊');if(triple)extra.push('三倍');
   const drop=(tag:string,p:number,limit:number)=>{
     const n=c.drops[tag]??0;
     if(n>=limit||!rng.chance(p))return false;
     c.drops[tag]=n+1;return true;
   };
+  let prize:Strike['prize'];
   const bonus=1+.1*lv(12);
   if(rng.chance(.03)&&c.energy<capacity(c)){c.energy++;extra.push('精力 +1');}
   if(rng.chance(.015)){s.character.money+=5;extra.push('銀兩 +5');}
   if(rng.chance(.01)){c.pages+=5;extra.push('殘卷 +5');}
   if(rng.chance(.005*lv(14)+.01*lv(21))){c.pages+=10;extra.push('寶箱 · 殘卷 +10');}
-  if(drop('jade',.003+.0005*lv(13),5)){addJadePending(s,5);extra.push('免費玉石 +5');}
+  if(drop('jade',.003+.0005*lv(13),5)){prize='jade';addJadePending(s,5);extra.push('免費玉石 +5');}
   if(drop('core',.0015*(i===1?1+.2*lv(14):1),4)){c.cores++;extra.push('機關核心');}
   if(drop('plan',.0003,1)){c.plans++;extra.push('天工圖譜');}
   if(drop('gear',.005*(i===1?bonus:1),4)){
@@ -176,18 +190,19 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
     const previous=s.pendingGearCompare;
     const name=grantGear(s,item,{newOnly:true});
     s.pendingGearCompare=previous;
-    if(name)extra.push(name);else{s.character.money+=20;extra.push('重複裝備 · 銀兩 +20');}
+    if(name){prize="swords";extra.push(name);}else{s.character.money+=20;extra.push('重複裝備 · 銀兩 +20');}
   }
   const rare=drop('premium',.00005*(i===2?1+.2*lv(14):1),1);
   if(rare||drop('skill',.001*(i===1?1:bonus),2)){
     const result=teach(s,rare,rng.next());
-    if(result)extra.push(result);else{c.pages+=50;extra.push('殘卷 +50');}
+    if(result){prize="book";extra.push(result);}else{c.pages+=50;extra.push('殘卷 +50');}
   }
   // 在扣精力並入帳這一擊後才結算，讀檔及弟子產量不會補發寶箱。
-  const hits=totalHits(c);
+  const layer=Math.floor(excavated(c)/depthStep);
   let chest:string|undefined;
-  if(hits%depthStep===0){
-    const roll=createRng(s.seed+Math.imul(hits/depthStep,0x165667b1)).nextFloat();
+  if(layer>Math.floor(previous/depthStep)){
+    delete c.vein;
+    const roll=createRng(s.seed+Math.imul(layer,0x165667b1)).nextFloat();
     const [label,silver,pages]=roll<.04?['隱藏寶庫',50,25] as const:
       roll<.12?['武學遺跡',10,40] as const:roll<.22?['前人洞府',35,10] as const:
       ['礦層寶箱',10,5] as const;
@@ -195,10 +210,12 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
     c.pages+=pages;
     chest=label+' · 銀兩 +'+silver+' · 殘卷 +'+pages;
     extra.push(chest);
+  }else if(!c.vein&&(totalHits(c)===3||veinRng.chance(struck ? .2 : .09))){
+    c.vein={id:totalHits(c),until:now+veinLife,slot:veinRng.nextInt(0,5)};
   }
   const text=grounds[i].resource+' +'+Math.round(gain).toLocaleString('zh-Hant');
   if(extra.length||grade>=3)c.history=[text+' '+extra.join(' · '),...c.history].slice(0,12);
-  return {text,grade,extra,critical,chest};
+  return {text,grade,extra,critical,chest,resource:i,multiplier,prize};
 }
 
 /** 只由已核銷的多人獎勵或奇遇收據入帳，野外及奇遇每天各限一次。 */

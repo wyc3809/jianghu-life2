@@ -52,7 +52,7 @@
 .tc-float small{background:#273b34ed;transform:none;font-size:15px;max-width:50cqw;white-space:normal}
 .grade1{--a:#6cd790}.grade2{--a:#5acfff}.grade3{--a:#d298fd}.grade4{--a:#ffae20}.grade5{--a:#ff5b35}
 .tc-float:is(.grade3,.grade4,.grade5) i{inset:-60px -20px}
-.tc-float.grade5 i{box-shadow:0 0 120px 50px #ffcd5e}
+.tc-float.grade5 i{border-radius:50%;box-shadow:0 0 46px 13px #ffcd5eba}
 @keyframes tc-rise{0%{opacity:0;transform:translate(-50%,15px) scale(.76)}15%{opacity:1;transform:translate(-50%,-9px)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
 .tc-sheet{position:absolute;inset:auto 0 0;z-index:3;height:44%;display:flex;flex-direction:column;box-sizing:border-box;
  background:url('/ink/art/parchment-ui/paper-fiber.webp') center/380px,#fff9ed;padding:5px 3% max(6px,env(safe-area-inset-bottom));box-shadow:0 -4px 12px #3a201a38;border-top:2px solid #73513980;animation:tc-open .2s}
@@ -72,10 +72,7 @@
 .tc-detail button{width:100%}
 @media(min-width:560px){.tc{padding-inline:16px}}
 .tc-stage{inset:21% 0 16%}
-.tc-stage .tc-target{height:100%;width:130%;left:-15%;max-width:none;bottom:3%}
 .tc-stage::before{bottom:0}
-.tc-float .tc-spark{position:absolute;left:50%;top:30%;height:15px;width:15px;animation:tc-burst .53s ease-out both}
-@keyframes tc-burst{from{transform:rotate(var(--angle));opacity:1}to{opacity:0;transform:rotate(var(--angle)) translateX(var(--reach)) rotate(120deg)}}
 .tc .tc-old,.tc .tc-log{top:calc(22cqh + env(safe-area-inset-top))}
 @media(max-height:640px){
 .tc header h2{font-size:27px}.tc-site button{font-size:24px}
@@ -105,17 +102,12 @@
 .tc-worker{bottom:19%}
 @media(max-height:670px){.tc-worker{bottom:21%}}
 .tc .tc-stats{background:var(--brush);color:#fff;padding:4px 19px;font-size:clamp(12px,3.7cqw,17px)}
-.tc .tc-target{left:0;width:70%;height:55%;bottom:15%;object-position:center bottom}
 .tc-stage::before{bottom:14%;height:9%}
 .tc-drift{width:5px;height:5px;background:var(--tint);border-radius:50%;box-shadow:0 0 7px var(--tint)}
 .mine-haze{position:absolute;inset:0 -22% 30%;background:radial-gradient(ellipse at 40% 40%,#fffbebac,transparent 60%);animation:mine-wisp 9s alternate infinite ease-in-out}
 @keyframes mine-wisp{from{transform:translateX(-15%)}to{transform:translateX(15%)}}
 .mine-pick{position:absolute;width:41%;height:35%;object-fit:contain;bottom:48%;left:46%;transform-origin:85% 16%;filter:drop-shadow(1px 3px 4px #31211265)}
-.mine-seam{position:absolute;bottom:26%;left:30%;width:42%;height:25%;background:var(--tint);filter:drop-shadow(0 0 6px var(--tint));clip-path:polygon(0 100%,32% 60%,29% 55%,58% 40%,70% 10%,64% 37%,98% 1%,62% 47%,38% 59%,46% 91%,32% 66%)}
-.mine-strike{position:absolute;top:48%;left:51%;width:1px;height:1px;box-shadow:0 0 22px 14px var(--tint);animation:mine-flash .4s both}
-.mine-strike i{position:absolute;width:13px;height:3px;background:white;box-shadow:0 0 6px 2px var(--tint);animation:tc-burst .4s ease-out both}
 .mine-strike i:nth-child(even){height:9px;background:#49413b;clip-path:polygon(0 40%,52% 0,100% 90%,32% 100%)}
-@keyframes mine-flash{0%,100%{opacity:0}20%,55%{opacity:1}}
 .tc footer{position:relative;z-index:2}
 .tc .mine-progress{display:flex;width:95%;align-items:center;gap:2%;margin:0 auto 1cqh;font:700 clamp(15px,2.6cqh,21px) var(--ui-title);text-shadow:0 0 5px white}
 .mine-progress span{flex:1}
@@ -129,11 +121,32 @@
 .tc .tc-combo{background:var(--brush);padding:5px 16px;transform:rotate(-7deg);color:white;text-shadow:0 1px #471e0a;right:1%;top:60%;pointer-events:none}
 .tc .tc-worker{bottom:22%}
 @media(max-height:680px){.tc .tc-worker{bottom:25%}.tc .tc-stats{padding:4px 11px;font-size:11px}}
-.mine-rubble{position:absolute;inset:31% 15% 15%}
-.mine-rubble img{position:absolute;width:100%;height:100%;object-fit:contain;object-position:center bottom;clip-path:polygon(0 0,57% 0,40% 36%,53% 55%,42% 100%,0 100%);animation:mine-break .58s both}
-.mine-rubble img+img{--away:30%;clip-path:polygon(57% 0,100% 0,100% 100%,42% 100%,53% 55%,40% 36%)}
-@keyframes mine-break{to{transform:translate(var(--away,-30%),20%) rotate(14deg);opacity:0}}
 .mine-auto{animation:mine-work 3.2s ease-in-out infinite}
 @keyframes mine-work{0%,65%,100%{rotate:0deg}82%{rotate:24deg}88%{rotate:-9deg}}
 .tc-stage:is(.zone3,.zone4,.zone5,.zone6)::before{bottom:17%}
 .tc-stage.zone6::before{bottom:16%}
+.mine-rock,.mine-rubble{position:absolute;inset:30% 15% 15%;transform-origin:center bottom;container-type:size}
+.mine-rock .tc-target,.mine-rubble img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.ore-face{position:absolute;bottom:0;left:0;right:0;margin:auto;width:min(100cqw,100cqh);aspect-ratio:1}
+.ore-face>canvas,.ore-eye canvas{width:100%;height:100%;display:block}
+.phase4>canvas{animation:vein-glow .66s ease-in-out infinite alternate}
+@keyframes vein-glow{to{filter:brightness(1.4) drop-shadow(0 0 4px var(--tint))}}
+.ore-eye{position:absolute;z-index:1;width:clamp(53px,28cqw,84px);aspect-ratio:1;transform:translate(-50%,-50%);animation:vein-window 1.5s linear both}
+.ore-eye:before,.ore-eye:after{content:"";position:absolute;inset:2%;border-radius:50%;border:2px solid #fff7c2;border-inline-color:transparent;box-shadow:0 0 6px #ffb830;animation:vein-turn 1.45s linear infinite}
+.ore-eye:after{inset:22%;background:radial-gradient(#fff9b1,transparent 69%);border:0;animation:vein-pulse .4s ease infinite alternate}
+@keyframes vein-window{0%,95%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes vein-turn{to{transform:rotate(360deg)}}
+@keyframes vein-pulse{to{opacity:.15;transform:scale(.5)}}
+.mine-strike{position:absolute;top:48%;left:51%;width:1px;height:1px;box-shadow:0 0 22px 14px var(--tint);animation:mine-flash .48s both}
+.mine-strike:before{content:"";position:absolute;width:30cqw;height:18cqw;transform:translate(-40%,-95%) rotate(-50deg);border-top:6px solid ivory;border-radius:60%;filter:drop-shadow(0 3px 1px #ffffff70);animation:mine-flash .18s both}
+.mine-strike i{position:absolute;width:13px;height:3px;background:white;box-shadow:0 0 6px 2px var(--tint);animation:ore-chip .46s ease-out both}
+@keyframes ore-chip{from{transform:rotate(var(--angle))}50%{transform:translateY(9px) rotate(var(--angle)) translateX(calc(var(--reach)*.65)) rotate(45deg)}to{transform:translateY(95px) rotate(var(--angle)) translateX(var(--reach)) rotate(145deg);opacity:0}}
+@keyframes mine-flash{0%,100%{opacity:0}13%,49%{opacity:1}}
+.mine-flight{position:absolute;left:0;top:0;width:30px;margin:-15px;z-index:4;pointer-events:none;filter:drop-shadow(0 0 3px ivory)}
+.mine-rubble img{animation:mine-break .58s ease-out both}
+@keyframes mine-break{45%{transform:translate(var(--dx),calc(var(--dy) - 12%)) rotate(8deg)}to{transform:translate(var(--dx),calc(var(--dy) + 35%)) rotate(25deg);opacity:0}}
+.mine-rock:has(+.mine-rubble){animation:ore-return .48s both}
+@keyframes ore-return{0%,50%{opacity:0}100%{opacity:1}}
+.mine-rare{position:absolute;top:26%;z-index:5;text-align:center;pointer-events:none;animation:mine-find 1.45s both}
+.mine-rare img{display:block;margin:auto;width:17cqw;filter:drop-shadow(0 0 14px #ffbe33)}
+.mine-rare strong{background:var(--brush);color:white;padding:4px 22px}
