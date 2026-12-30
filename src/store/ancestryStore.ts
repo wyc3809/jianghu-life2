@@ -8,6 +8,7 @@ import { selectDailyTask, claimDailyTask, claimGrowthGuide, receiveOnlineJade, r
  */
 import { queueCloudSync } from '../cloud/sync';
 import { create } from 'zustand';
+import {courtGift} from '@core/life/trainingCourt';
 import { produce } from 'immer';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import type { WuxiaAttribute } from '@interfaces/lifeEngine';
@@ -264,6 +265,11 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
     if (!id) return null;
     persistAncestry(next);
     set({ meta: next, encounterReward: id, encounterOpen: true });
+    const life=useLifeStore.getState().state;
+    if(life?.phase==='playing'&&life.character.alive){
+      const updated=produce(life,draft=>{courtGift(draft,'奇遇',Date.now());});
+      if(updated!==life){useLifeStore.setState({state:updated});schedulePersist(updated,{immediate:true});}
+    }
     queueCloudSync(useLifeStore.getState().state);
     get().checkMilestones(); // 新卷同步落角色
     return id;

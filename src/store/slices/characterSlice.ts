@@ -1,3 +1,4 @@
+import {courtGift} from '@core/life/trainingCourt';
 import { setEquippedTitles, syncTitles } from '@core/life/titles';
 import { equippedMartialState } from '@core/life/loadoutPreview';
 import { ensureCombatPreset, setDuelGear } from '@core/life/loadoutPresets';
@@ -107,7 +108,8 @@ export function createCharacterSlice(
       const { state } = get();
       if (!state || state.phase !== 'playing' || !rewards?.length) return [];
       let lines: string[] = [];
-      const next = produce(state, (draft) => { lines = claimBanditRewards(draft, rewards); });
+      const next = produce(state, (draft) => { lines = claimBanditRewards(draft, rewards);
+        if(lines.length){const gift=courtGift(draft,'野外',Date.now());if(gift)lines.push(gift);} });
       if (!lines.length) return [];
       save(next);
       set({ state: next });
@@ -118,7 +120,8 @@ export function createCharacterSlice(
       const { state } = get();
       if (!state || state.phase !== 'playing') return [];
       let lines: string[] = [];
-      const next = produce(state, (draft) => { lines = claimWorldBossReward(draft, Date.now(), WORLD_BOSS_SHARED_BONUS, server)?.lines ?? []; });
+      const next = produce(state, (draft) => { lines = claimWorldBossReward(draft, Date.now(), WORLD_BOSS_SHARED_BONUS, server)?.lines ?? [];
+        if(lines.length)lines.push(courtGift(draft,'世界首領',Date.now())); });
       if (next === state) return [];
       save(next);
       set({ state: next });
