@@ -1,7 +1,7 @@
-/** 道場獨立模擬：每日一輪，三場輪替。修為按首境，以清空的容量量度潛在產量。 */
+/** 道場獨立模擬：每日一輪，木人樁三項產出。修為按首境，以清空的容量量度潛在產量。 */
 import {createNewLife} from '../core/life/gameState';
-import {accrueCourt,courtAction,newCourt,stage} from '../core/life/trainingCourt';
-import type {Ground} from '../interfaces/trainingCourt';
+import {accrueCourt,courtAction,newCourt,stage,totalHits} from '../core/life/trainingCourt';
+
 const start=Date.UTC(2026,11,30);
 const s=createNewLife(8463),c=s.court=newCourt(start);
 s.character.money=0;
@@ -11,8 +11,7 @@ for(let d=1;d<=365;d++){
  const now=start+d*86400000;
  accrueCourt(s,now,true);
  for(let j=0;j<960;j++){
-  const site=Math.floor(j/320) as Ground;
-  courtAction(s,{type:'tap',site},now+j*220);
+  courtAction(s,{type:'tap'},now+j*220);
   earned+=s.character.cultivation.xp;
   s.character.cultivation.xp=0;
  }
@@ -22,5 +21,5 @@ for(let d=1;d<=365;d++){
    courtAction(s,{type:'buy',site,slot,batch:1},end);
   }
  }
- if([1,7,30,90,180,365].includes(d))console.log([d,earned,s.character.money,c.pages,c.cores,c.plans,c.hits.map(n=>stage(n)+1),Object.values(c.levels).reduce((a,b)=>a+b,0)]);
+ if([1,7,30,90,180,365].includes(d))console.log([d,earned,s.character.money,c.pages,c.cores,c.plans,stage(totalHits(c))+1,Object.values(c.levels).reduce((a,b)=>a+b,0)]);
 }

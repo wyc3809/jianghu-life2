@@ -1,4 +1,4 @@
-import {courtAction} from '@core/life/trainingCourt';
+import {courtAction,totalHits} from '@core/life/trainingCourt';
 import type {Strike} from '@interfaces/trainingCourt';
 import { produce } from 'immer';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -63,7 +63,7 @@ export function createEventSlice(
       if(!state)return null;
       let result:Strike|null=null;
       const next=produce(state,draft=>{result=courtAction(draft,action,Date.now());});
-      if(next!==state){set({state:next});save(next,action.type!=='tap'||(next.court?.hits[action.site]??0)%25===0);}
+      if(next!==state){set({state:next});save(next,action.type!=='tap'||!!next.court&&totalHits(next.court)%25===0);}
       return result;
     },
     choose: (choiceId: string) => {

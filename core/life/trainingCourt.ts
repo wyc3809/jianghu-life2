@@ -1,6 +1,6 @@
 import type {LifeGameState} from '@interfaces/lifeEngine';
 import type {Court,Ground,CourtAction,Strike} from '@interfaces/trainingCourt';
-import {grounds,tiers,tierBoost,upgrades,payouts} from '@data/redesign/court';
+import {postRanks,grounds,tiers,tierBoost,upgrades,payouts} from '@data/redesign/court';
 import {getSkillDef} from '@data/skills/catalog';
 import {rollForgeResult} from '@data/equipment/catalog';
 import {createRng} from '../random';
@@ -23,7 +23,19 @@ export const capacity=(c:Court)=>1000+100*level(c,0,15);
 export const interval=(c:Court)=>90000-3000*level(c,0,16);
 export const stage=(n:number)=>tiers.filter(t=>n>=t).length-1;
 export const offlineHours=(c:Court,i:Ground)=>level(c,i,8)?2*(level(c,i,8)+level(c,i,18)):0;
-const boost=(c:Court,i:Ground)=>tierBoost[stage(c.hits[i])]*(1+.2*level(c,i,19))*(1+level(c,i,9));
+export const totalHits=(c:Court)=>c.hits[0]+c.hits[1]+c.hits[2];
+/** 每三擊洗一次牌，讀檔、切換升級分頁都不會改變下一擊。 */
+function rewardTrack(s:LifeGameState,c:Court):Ground{
+  const n=totalHits(c);
+  const rng=createRng(s.seed+Math.imul(Math.floor(n/3)+1,0x85ebca6b));
+  const start=rng.nextInt(0,2);
+  const i=(start+(rng.chance(.5)?1:2)*(n%3))%3 as Ground;
+  if(i===0&&s.character.cultivation.xp>=currentCultivationTier(s).cap&&cultivationReserve(s)>=cultivationReserveCap(s)){
+    return rng.chance(.5)?1:2;
+  }
+  return i;
+}
+const boost=(c:Court,i:Ground)=>tierBoost[stage(totalHits(c))]*(1+.2*level(c,i,19))*(1+level(c,i,9));
 const base=(s:LifeGameState,i:Ground)=>i===0?Math.max(1,Math.round(effectiveCultivationRate(s)*2)):1;
 // 保留基本產量，疊加多重增益後按平方根遞減，品階倍率另計。
 const soften=(n:number)=>n<=2?n:2+Math.sqrt(n-1)-1;
@@ -96,8 +108,9 @@ function teach(s:LifeGameState,rare:boolean,seed:number){
 /** 只有手動一擊會擲獎，特殊掉落不套用一般產量倍率。 */
 export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
   if(s.phase!=='playing'||!s.character.alive||s.pending||s.pendingCombat)return note('請先處理眼前之事');
-  const i=a.site,c=s.court??(s.court=newCourt(now));
+  const c=s.court??(s.court=newCourt(now));
   accrueCourt(s,now);
+  const i=a.type==='tap'?rewardTrack(s,c):a.site;
   const lv=(k:number)=>level(c,i,k);
   if(a.type==='read'){c.offline=[0,0,0];return note('已閱');}
   if(a.type==='buy'){
@@ -130,18 +143,13 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
   }
   if(now<c.last)return note('請核對時間');
   if(!c.energy&&now>=c.fury)return note('精力已盡');
-  if(i===0){
-    // 修為與儲備都滿時，留住精力。
-    const cult=s.character.cultivation;
-    if(cult.xp>=currentCultivationTier(s).cap&&cultivationReserve(s)>=cultivationReserveCap(s))return note('修為已滿，請先突破');
-  }
-  const rng=createRng(s.seed+Math.imul(c.hits[0]+c.hits[1]+c.hits[2]+1,0x9e3779b1));
+  const rng=createRng(s.seed+Math.imul(totalHits(c)+1,0x9e3779b1));
   c.combo=now-c.last<=1400?c.combo+1:1;
   c.last=now;
   if(now>=c.fury&&!rng.chance(.01*lv(17)))c.energy--;
-  const before=stage(c.hits[i]);
+  const before=stage(totalHits(c));
   c.hits[i]++;
-  const extra:string[]=before===stage(c.hits[i])?[]:['進化 · '+grounds[i].ranks[before+1]];
+  const extra:string[]=before===stage(totalHits(c))?[]:['進化 · '+postRanks[before+1]];
   if(now>=c.fury&&rng.chance(.001*lv(4))){c.fury=now+5000*(1+lv(20));extra.push('狂熱');}
   const chance=rng.nextFloat();
   const grade=chance<.0005?5:chance<.005?4:chance<.02?3:chance<.08*(1+.05*lv(10))?2:chance<.3?1:0;
