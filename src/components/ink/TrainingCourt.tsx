@@ -34,7 +34,7 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
   const hits=totalHits(c),rank=stage(hits),cap=capacity(c),remain=Math.ceil((interval(c)-c.regen-Math.max(0,now-c.stamp))/1000);
   const fury=c.fury>now,combo=now-c.last<1400?c.combo:0;
   const away=c.offline.some(v=>v>0);
-  const workers=channels.reduce((sum,j)=>sum+level(c,j,5),0);
+  const workers=channels.reduce<number>((sum,j)=>sum+level(c,j,5),0);
   function burst(r:Strike|null,x=50,y=39){
     if(!r)return;
     const id=++serial.current;
