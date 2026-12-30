@@ -1,3 +1,5 @@
+/* 採礦熱區覆蓋大半個畫面，使用揮鎬回饋，避免手機為整個矩形加上觸控底色。 */
+.tc button{-webkit-tap-highlight-color:transparent}
 .tc{
  --brush:url('/ink/art/parchment-ui/brush-confirm.webp') center/100% 92% no-repeat;
  --red:#a43626;--paper:#fff9ed;
