@@ -134,3 +134,33 @@ it('test_礦山_每百擊掘進跨區且讀檔不重領',()=>{
  expect(courtAction(saved,{type:'tap'},time+90000).chest).toBeUndefined();
  expect(saved.court!.history.filter(h=>h.includes(chest))).toHaveLength(1);
 });
+
+it('test_礦芯_限時單次主獎加成及跨層餘額',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ c.hits=[32,32,34];
+ c.vein={slot:1,id:98,until:time+1500};
+ const normal=structuredClone(s);
+ const ordinary=courtAction(normal,{type:'tap'},time);
+ const hit=courtAction(s,{type:'tap',veinId:98},time);
+ expect(hit.multiplier).toBeGreaterThanOrEqual(3);
+ expect(hit.multiplier).toBeLessThanOrEqual(10);
+ const value=(text:string)=>Number(text.split('+')[1].replaceAll(',',''));
+ expect(value(hit.text)).toBe(value(ordinary.text)*hit.multiplier!);
+ expect(c.hits).toEqual(normal.court!.hits);
+ expect(hit.chest).toBeTruthy();
+ expect(c.bonusDepth).toBe(3);
+ expect(mineDepth(99+c.bonusDepth!).progress).toBe(2);
+ const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
+ expect(saved.court!.bonusDepth).toBe(3);
+ const next=courtAction(saved,{type:'tap',veinId:98},time+50);
+ expect(next.chest).toBeUndefined();
+ expect(next.multiplier).toBe(1);
+});
+it('test_礦芯_失效及未命中不得加成',()=>{
+ const s=start();
+ for(let j=0;j<3;j++)courtAction(s,{type:'tap'},time);
+ const id=s.court!.vein!.id;
+ expect(courtAction(s,{type:'tap',veinId:id+1},time+40).multiplier).toBe(1);
+ expect(courtAction(s,{type:'tap',veinId:id},time+1500).multiplier).toBe(1);
+ expect(s.court!.bonusDepth).toBeUndefined();
+});
