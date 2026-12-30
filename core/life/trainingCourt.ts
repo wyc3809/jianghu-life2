@@ -12,15 +12,16 @@ import {grantGear} from './equipment';
 import {FREE_POOL,PREMIUM_POOL} from './gacha';
 import {economyDay} from './accountEconomy';
 
+const initialEnergy=300;
 /** 舊存檔第一次操作先建道場。 */
 export function newCourt(now:number):Court{
-  return {energy:1000,regen:0,stamp:now,pages:0,cores:0,plans:0,hits:[0,0,0],levels:{},
+  return {energy:initialEnergy,regen:0,stamp:now,pages:0,cores:0,plans:0,hits:[0,0,0],levels:{},
     fraction:[0,0,0],day:economyDay(now),drops:{},combo:0,last:0,fury:0,offline:[0,0,0],history:[]};
 }
 const key=(i:Ground,k:number)=>String(k>=15?k:i*100+100+k);
 export const level=(c:Court,i:Ground,k:number)=>c.levels[key(i,k)]??0;
-export const capacity=(c:Court)=>1000+100*level(c,0,15);
-export const interval=(c:Court)=>90000-3000*level(c,0,16);
+export const capacity=(c:Court)=>initialEnergy+50*level(c,0,15);
+export const interval=(c:Court)=>Math.max(30000,60000-1500*level(c,0,16));
 export const stage=(n:number)=>tiers.filter(t=>n>=t).length-1;
 export const offlineHours=(c:Court,i:Ground)=>level(c,i,8)?2*(level(c,i,8)+level(c,i,18)):0;
 export const totalHits=(c:Court)=>c.hits[0]+c.hits[1]+c.hits[2];
@@ -62,9 +63,10 @@ export function accrueCourt(s:LifeGameState,now:number,offline=false){
   const elapsed=now-c.stamp;
   c.stamp=now;
   if(c.day!==economyDay(now)){c.day=economyDay(now);c.drops={};}
-  const total=c.regen+elapsed;
-  c.energy=Math.min(capacity(c),c.energy+Math.floor(total/interval(c)));
-  c.regen=c.energy===capacity(c)?0:total%interval(c);
+  // 舊檔超額精力可繼續使用，滿額期間不累積回復時間。
+  const cap=capacity(c),period=interval(c),total=c.regen+elapsed;
+  if(c.energy<cap)c.energy=Math.min(cap,c.energy+Math.floor(total/period));
+  c.regen=c.energy>=cap?0:total%period;
   for(const i of [0,1,2] as const){
     if(!level(c,i,5))continue;
     const away=offline||elapsed>15000;
@@ -122,8 +124,9 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
     const q=quote(c,i,k,batch,s.character.money);
     if(!q.ok)return note(q.locked||'材料不足');
     s.character.money-=q.silver;c.pages-=q.scroll;c.cores-=q.parts;c.plans-=q.charts;
-    if(k===16)c.regen=Math.floor(c.regen*(interval(c)-q.count*3000)/interval(c));
+    const oldInterval=interval(c);
     c.levels[key(i,k)]=lv(k)+q.count;
+    if(k===16)c.regen=Math.floor(c.regen*interval(c)/oldInterval);
     return note('提升 '+q.count+' 重');
   }
   if(a.type==='advance'){
@@ -209,6 +212,10 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
     s.character.money+=silver;
     c.pages+=pages;
     chest=label+' · 銀兩 +'+silver+' · 殘卷 +'+pages;
+    if(layer===1){
+      c.cores++;
+      chest+=' · 機關核心 +1';
+    }
     extra.push(chest);
   }else if(!c.vein&&(totalHits(c)===3||veinRng.chance(struck ? .2 : .09))){
     c.vein={id:totalHits(c),until:now+veinLife,slot:veinRng.nextInt(0,5)};
