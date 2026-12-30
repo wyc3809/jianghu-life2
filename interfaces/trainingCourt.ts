@@ -10,5 +10,5 @@ export const courtSchema=z.object({
 });
 export type Court=z.infer<typeof courtSchema>;
 export type Ground=0|1|2;
-export type CourtAction={site:Ground}&({type:'tap'}|{type:'buy';slot:number;batch:number}|{type:'study'}|{type:'advance'}|{type:'read'});
+export type CourtAction={type:'tap'}|{site:Ground}&({type:'buy';slot:number;batch:number}|{type:'study'}|{type:'advance'}|{type:'read'});
 export type Strike={text:string;grade:number;extra:string[];critical?:boolean};
