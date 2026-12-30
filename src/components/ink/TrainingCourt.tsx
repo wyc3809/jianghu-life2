@@ -95,8 +95,8 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
     <header><button onClick={()=>setTab('home')}>‹ 返回</button><h2>修煉</h2>
       <button onClick={()=>open(4)}><img alt="銀兩" src={icon('silver')}/>{compact(money)}</button></header>
     <div className="tc-bar">
-      <b>精力 {c.energy}/{cap}</b><span><i style={{width:100*c.energy/cap+'%'}}/></span>
-      <button onClick={()=>open(1)}>{fury?'狂熱 '+Math.ceil((c.fury-now)/1000)+' 秒':c.energy===cap?'精力已滿':Math.max(0,remain)+' 秒 +1'}</button>
+      <b>精力 {c.energy}/{cap}</b><span><i style={{width:Math.min(100,100*c.energy/cap)+'%'}}/></span>
+      <button onClick={()=>open(1)}>{fury?'狂熱 '+Math.ceil((c.fury-now)/1000)+' 秒':c.energy>cap?'超額保留':c.energy===cap?'精力已滿':Math.max(0,remain)+' 秒 +1'}</button>
     </div>
     <div className="tc-site"><button onClick={()=>open(3)}>藏寶礦山</button></div>
     <div className="tc-stats">第 {fmt(floor)} 層 · {region}</div>
@@ -137,7 +137,7 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
       <img alt="" src={icon(b.prize!)}/><strong>{{jade:'玉石入囊',swords:'神兵出土',book:'武學重現'}[b.prize!]}</strong>
     </div>)}
     {combo>=3&&<b className="tc-combo">{combo} 連擊</b>}
-    {treasure&&<div className="mine-chest" key={'loot'+treasure.id} role="status"><img alt="" src={ore(8)}/><strong>{treasure.chest}</strong></div>}
+    {treasure&&<div className="mine-chest" key={'loot'+treasure.id} role="status"><img alt="" src={ore(8)}/><strong>{treasure.chest?.split(' · 機關核心').map((line,j)=>j?<span key={j} style={{display:'block'}}>機關核心{line}</span>:line)}</strong></div>}
     {bursts.map(b=><div className={'tc-float grade'+b.grade+(b.grade>2||b.extra.length?' big':'')} key={b.id}
       style={{left:b.x+'%',top:(treasure?55:b.y)+'%'}}>
       {b.resource!==undefined&&<i/>}<YieldText text={b.text}/>
@@ -146,7 +146,7 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
     </div>)}
     <footer>
       <button className="mine-progress" onClick={()=>open(3)}>
-        <img src={ore(7)} alt=""/><span>掘進 {progress}/{depthStep}<i><b style={{width:progress+'%'}}/></i></span><img src={ore(8)} alt="寶箱"/>
+        <img src={ore(7)} alt=""/><span>{floor===1?'首箱送核心 · ':''}掘進 {progress}/{depthStep}<i><b style={{width:progress+'%'}}/></i></span><img src={ore(8)} alt="寶箱"/>
       </button>
       <nav>{tabs.map((t,k)=><button key={k} onClick={()=>open(k)}><img src={k===0?ore(7):k===3?ore(zone):icon(icons[k])} alt=""/>{t}</button>)}</nav>
     </footer>
@@ -171,6 +171,8 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
           {mineZones.map(([first,name],j)=><p key={first}>{j===zone?'所在':j<zone?'已過':'未至'}　{first} 層起 · {name}</p>)}
           <h3>{mineRanks[rank]} · 已擊 {fmt(hits)} 次</h3>
           {tiers.map((t,j)=><p key={t}>{j<=rank?'已達':'待修'}　{mineRanks[j]}　{fmt(t)} 擊　×{tierBoost[j]}</p>)}
+          {floor===1&&<p>首層開箱必得機關核心一枚，可用來招募弟子。</p>}
+          {c.energy>cap&&<p>超出上限的精力會保留，用至上限以下才繼續恢復。</p>}
           <p>每 {interval(c)/1000} 秒恢復一點精力。每三擊各得一次修為、銀兩、武學殘卷，次序隨機。修為及儲備已滿時，改得銀兩或殘卷。</p>
           {channels.map(j=><p key={j}>{grounds[j].resource} · 基礎 {perTap(state,c,j).toFixed(1)} · 每小時 +{fmt(perHour(state,c,j))} · 離線 {offlineHours(c,j)} 小時</p>)}
           <p>傳承不耗精力。機關核心、天工圖譜可由手動擊打取得。奇遇與野外每日首次領獎各得一枚核心，華山論劍或世界首領領獎可得圖譜。收穫簿可用殘卷參悟武學。</p>

@@ -1,7 +1,7 @@
 import {it,expect,describe} from 'vitest';
 import {createNewLife,migrateLifeState} from '../core/life/gameState';
 import {lifeGameStateSchema} from '../interfaces/lifeEngine';
-import {accrueCourt,courtAction,courtGift,level,newCourt,price,quote,stage} from '../core/life/trainingCourt';
+import {capacity,interval,accrueCourt,courtAction,courtGift,level,newCourt,price,quote,stage} from '../core/life/trainingCourt';
 import {currentCultivationTier,cultivationReserveCap} from '../core/life/cultivation';
 import {mineDepth,upgrades} from '../data/redesign/court';
 const time=Date.UTC(2026,11,30,19,59,59);
@@ -19,9 +19,9 @@ describe('修煉場',()=>{
   const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
   expect(saved.court).toEqual(s.court);
   saved.court!.energy=0;
-  courtAction(saved,{type:'tap'},time+89999);
+  courtAction(saved,{type:'tap'},time+59999);
   expect(saved.court!.hits).toEqual([1,1,1]);
-  courtAction(saved,{type:'tap'},time+90000);
+  courtAction(saved,{type:'tap'},time+60000);
   expect(saved.court!.hits.reduce((a,b)=>a+b,0)).toBe(4);
  });
  it('test_修煉場_分段定價和批量購買不透支',()=>{
@@ -45,7 +45,7 @@ describe('修煉場',()=>{
   const money=s.character.money;
   for(let n=1;n<=200;n++)accrueCourt(s,time+3000*n);
   expect(s.character.money).toBeGreaterThan(money);
-  expect(c.energy).toBe(1000);
+  expect(c.energy).toBe(300);
   const hour=3600000;
   accrueCourt(s,time+hour,true);
   expect(c.offline).toEqual([0,0,0]);
@@ -163,4 +163,51 @@ it('test_礦芯_失效及未命中不得加成',()=>{
  expect(courtAction(s,{type:'tap',veinId:id+1},time+40).multiplier).toBe(1);
  expect(courtAction(s,{type:'tap',veinId:id},time+1500).multiplier).toBe(1);
  expect(s.court!.bonusDepth).toBeUndefined();
+});
+
+it('test_礦山_初始精力與五小時離線回滿',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ expect([c.energy,capacity(c),interval(c)]).toEqual([300,300,60000]);
+ c.energy=0;
+ accrueCourt(s,time+18000000-1,true);
+ expect(c.energy).toBe(299);
+ accrueCourt(s,time+18000000,true);
+ expect(c.energy).toBe(300);
+});
+it('test_礦山_批量升級保留回復比例及滿級上限',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ s.character.money=1000000;c.pages=100000;c.cores=100;
+ c.energy=10;c.regen=30000;
+ for(const slot of [15,16])courtAction(s,{type:'buy',site:0,slot,batch:Infinity},time);
+ expect([capacity(c),interval(c),c.regen]).toEqual([1300,30000,15000]);
+ accrueCourt(s,time+15000);
+ expect(c.energy).toBe(11);
+});
+it('test_礦山_超額精力讀檔與升級不扣減且不儲存回復時間',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ c.energy=1000;c.pages=100;
+ const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
+ const old=saved.court!;
+ accrueCourt(saved,time+86400000,true);
+ expect(old.energy).toBe(1000);
+ courtAction(saved,{type:'buy',site:0,slot:15,batch:1},time+86400000);
+ expect([old.energy,capacity(old)]).toEqual([1000,350]);
+ courtAction(saved,{type:'tap'},time+86401000);
+ expect(old.energy).toBe(999);
+ old.energy=349;
+ accrueCourt(saved,time+86460999);
+ expect(old.energy).toBe(349);
+ accrueCourt(saved,time+86461000);
+ expect(old.energy).toBe(350);
+});
+it('test_礦山_弱點跨首層必送核心且第二層不重領',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ c.hits=[32,32,34];c.vein={id:98,slot:0,until:time+1500};c.drops.core=4;
+ const first=courtAction(s,{type:'tap',veinId:98},time);
+ expect(first.chest).toContain('機關核心 +1');
+ expect(c.cores).toBe(1);
+ const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
+ saved.court!.hits=[66,65,65];
+ expect(courtAction(saved,{type:'tap'},time).chest).not.toContain('機關核心');
+ expect(saved.court!.cores).toBe(1);
 });
