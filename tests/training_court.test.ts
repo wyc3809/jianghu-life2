@@ -3,7 +3,7 @@ import {createNewLife,migrateLifeState} from '../core/life/gameState';
 import {lifeGameStateSchema} from '../interfaces/lifeEngine';
 import {accrueCourt,courtAction,courtGift,level,newCourt,price,quote,stage} from '../core/life/trainingCourt';
 import {currentCultivationTier,cultivationReserveCap} from '../core/life/cultivation';
-import {upgrades} from '../data/redesign/court';
+import {mineDepth,upgrades} from '../data/redesign/court';
 const time=Date.UTC(2026,11,30,19,59,59);
 function start(){
  const s=createNewLife(4521);
@@ -110,8 +110,27 @@ it('test_木人樁_合計舊場次進化並保留各項弟子',()=>{
  c.fraction=[.2,.3,.4];
  const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
  const hit=courtAction(saved,{type:'tap'},time);
- expect(hit.extra).toContain('進化 · 青銅人');
+ expect(hit.extra).toContain('進化 · 玄鐵鎬');
  expect(saved.court!.levels).toEqual(c.levels);
  expect(saved.court!.fraction).toEqual(c.fraction);
  expect(saved.court!.hits.reduce((a,b)=>a+b,0)).toBe(20000);
+});
+
+it('test_礦山_每百擊掘進跨區且讀檔不重領',()=>{
+ for(const [j,n] of [0,1000,3000,6000,10000,20000,50000].entries()){
+  expect(mineDepth(n)).toEqual({floor:n/100+1,zone:j,progress:0});
+  if(n)expect(mineDepth(n-1).zone).toBe(j-1);
+ }
+ const s=start(),c=s.court=newCourt(time);
+ c.hits=[300,300,399];c.energy=0;
+ expect(courtAction(s,{type:'tap'},time).chest).toBeUndefined();
+ c.energy=1;
+ const chest=courtAction(s,{type:'tap'},time).chest!;
+ expect(chest).toMatch(/銀兩 \+\d+ · 殘卷 \+\d+/);
+ expect(s.character.money).toBeGreaterThanOrEqual(3010);
+ expect(c.pages).toBeGreaterThanOrEqual(5);
+ expect(c.history[0]).toContain(chest);
+ const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
+ expect(courtAction(saved,{type:'tap'},time+90000).chest).toBeUndefined();
+ expect(saved.court!.history.filter(h=>h.includes(chest))).toHaveLength(1);
 });
