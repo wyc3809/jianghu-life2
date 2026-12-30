@@ -1,6 +1,6 @@
 import type {LifeGameState} from '@interfaces/lifeEngine';
 import type {Court,Ground,CourtAction,Strike} from '@interfaces/trainingCourt';
-import {postRanks,grounds,tiers,tierBoost,upgrades,payouts} from '@data/redesign/court';
+import {depthStep,mineRanks,grounds,tiers,tierBoost,upgrades,payouts} from '@data/redesign/court';
 import {getSkillDef} from '@data/skills/catalog';
 import {rollForgeResult} from '@data/equipment/catalog';
 import {createRng} from '../random';
@@ -149,7 +149,7 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
   if(now>=c.fury&&!rng.chance(.01*lv(17)))c.energy--;
   const before=stage(totalHits(c));
   c.hits[i]++;
-  const extra:string[]=before===stage(totalHits(c))?[]:['進化 · '+postRanks[before+1]];
+  const extra:string[]=before===stage(totalHits(c))?[]:['進化 · '+mineRanks[before+1]];
   if(now>=c.fury&&rng.chance(.001*lv(4))){c.fury=now+5000*(1+lv(20));extra.push('狂熱');}
   const chance=rng.nextFloat();
   const grade=chance<.0005?5:chance<.005?4:chance<.02?3:chance<.08*(1+.05*lv(10))?2:chance<.3?1:0;
@@ -183,9 +183,22 @@ export function courtAction(s:LifeGameState,a:CourtAction,now:number):Strike{
     const result=teach(s,rare,rng.next());
     if(result)extra.push(result);else{c.pages+=50;extra.push('殘卷 +50');}
   }
+  // 在扣精力並入帳這一擊後才結算，讀檔及弟子產量不會補發寶箱。
+  const hits=totalHits(c);
+  let chest:string|undefined;
+  if(hits%depthStep===0){
+    const roll=createRng(s.seed+Math.imul(hits/depthStep,0x165667b1)).nextFloat();
+    const [label,silver,pages]=roll<.04?['隱藏寶庫',50,25] as const:
+      roll<.12?['武學遺跡',10,40] as const:roll<.22?['前人洞府',35,10] as const:
+      ['礦層寶箱',10,5] as const;
+    s.character.money+=silver;
+    c.pages+=pages;
+    chest=label+' · 銀兩 +'+silver+' · 殘卷 +'+pages;
+    extra.push(chest);
+  }
   const text=grounds[i].resource+' +'+Math.round(gain).toLocaleString('zh-Hant');
   if(extra.length||grade>=3)c.history=[text+' '+extra.join(' · '),...c.history].slice(0,12);
-  return {text,grade,extra,critical};
+  return {text,grade,extra,critical,chest};
 }
 
 /** 只由已核銷的多人獎勵或奇遇收據入帳，野外及奇遇每天各限一次。 */
