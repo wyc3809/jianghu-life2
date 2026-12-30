@@ -1,3 +1,4 @@
+import type {CourtAction,Strike} from '@interfaces/trainingCourt';
 import type { ForgeFailReason, ForgeRequest } from '@core/life/forge';
 import type { WorldBossFightResult } from '@core/life/worldBoss';
 import { create } from 'zustand';
@@ -95,6 +96,7 @@ export interface LifeStore {
   recordSectWarSeat: (seat: import('@core/life/sectWarHonor').SectWarSeat) => void;
   /** 特效時刻播完：移出佇列（見 core/life/moments.ts） */
   ackMoment: (moment: LifeMoment) => void;
+  trainCourt:(action:CourtAction)=>Strike|null;
   practice: (actionId: PracticeActionId, opts?: { sectId?: string; artId?: string; insight?: boolean }) => void;
   combatMove: (moveId: string) => void;
   /** 自動戰鬥：計好成場（未套用），畀介面逐招演出 */

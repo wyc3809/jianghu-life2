@@ -1,0 +1,103 @@
+import {it,expect,describe} from 'vitest';
+import {createNewLife,migrateLifeState} from '../core/life/gameState';
+import {lifeGameStateSchema} from '../interfaces/lifeEngine';
+import {accrueCourt,courtAction,courtGift,level,newCourt,price,quote,stage} from '../core/life/trainingCourt';
+import {currentCultivationTier,cultivationReserveCap} from '../core/life/cultivation';
+import {upgrades} from '../data/redesign/court';
+const time=Date.UTC(2026,11,30,19,59,59);
+function start(){
+ const s=createNewLife(4521);
+ s.pending=null;s.pendingCombat=null;s.character.money=3000;
+ return s;
+}
+describe('修煉場',()=>{
+ it('test_修煉場_舊檔首次擊打及跨場共用精力',()=>{
+  const s=start();
+  expect(s.court).toBeUndefined();
+  for(const site of [0,1,2] as const)courtAction(s,{site,type:'tap'},time);
+  expect(s.court!.hits).toEqual([1,1,1]);
+  const saved=migrateLifeState(lifeGameStateSchema.parse(JSON.parse(JSON.stringify(s))));
+  expect(saved.court).toEqual(s.court);
+  saved.court!.energy=0;
+  courtAction(saved,{type:'tap',site:1},time+89999);
+  expect(saved.court!.hits[1]).toBe(1);
+  courtAction(saved,{type:'tap',site:1},time+90000);
+  expect(saved.court!.hits[1]).toBe(2);
+ });
+ it('test_修煉場_分段定價和批量購買不透支',()=>{
+  const s=start(),c=s.court=newCourt(time);
+  for(const [n,r] of [[24,1.05],[25,1.08],[49,1.08],[50,1.1],[99,1.1],[100,1.12]])
+   expect(price(100,n)/price(100,n-1)).toBeCloseTo(r,2);
+  const q=quote(c,0,0,Infinity,s.character.money);
+  courtAction(s,{type:'buy',site:0,slot:0,batch:Infinity},time);
+  expect(s.character.money).toBe(3000-q.silver);
+  expect(level(c,0,0)).toBe(q.count);
+  expect(quote(c,0,0,1,s.character.money).ok).toBe(false);
+  const money=s.character.money;
+  courtAction(s,{type:'buy',site:0,slot:5,batch:1},time);
+  expect(s.character.money).toBe(money);
+  expect(upgrades).toHaveLength(22);
+ });
+ it('test_修煉場_弟子不扣精力離線有上限且不追溯',()=>{
+  const s=start(),c=s.court=newCourt(time);
+  c.cores=3;c.plans=3;c.pages=100;
+  courtAction(s,{type:'buy',site:1,slot:5,batch:1},time);
+  const money=s.character.money;
+  for(let n=1;n<=200;n++)accrueCourt(s,time+3000*n);
+  expect(s.character.money).toBeGreaterThan(money);
+  expect(c.energy).toBe(1000);
+  const hour=3600000;
+  accrueCourt(s,time+hour,true);
+  expect(c.offline).toEqual([0,0,0]);
+  courtAction(s,{type:'buy',site:1,slot:8,batch:1},time+hour);
+  accrueCourt(s,time+26*hour,true);
+  expect(c.offline[1]).toBe(12);
+  accrueCourt(s,time+26*hour,true);
+  expect(c.offline[1]).toBe(12);
+  expect(c.drops).toEqual({});
+ });
+ it('test_修煉場_修為已滿保留精力及每日核心',()=>{
+  const s=start(),c=s.court=newCourt(time);
+  s.character.cultivation.xp=currentCultivationTier(s).cap;
+  s.character.cultivation.reserve=cultivationReserveCap(s);
+  courtAction(s,{type:'tap',site:0},time);
+  expect(c.hits[0]).toBe(0);
+  courtGift(s,'奇遇',time);courtGift(s,'奇遇',time);
+  expect(c.cores).toBe(1);
+  courtGift(s,'奇遇',time+1000);
+  expect(c.cores).toBe(2);
+  expect([0,5000,20000,50000,100000].map(stage)).toEqual([0,1,2,3,4]);
+ });
+ it('test_修煉場_特殊獎勵獨立封頂及殘卷參悟',()=>{
+  const s=start(),c=s.court=newCourt(time);
+  c.energy=3000;c.levels['15']=20;
+  for(let i=0;i<3000;i++)courtAction(s,{type:'tap',site:2},time+i*110);
+  expect(c.drops.jade??0).toBeLessThanOrEqual(5);
+  expect(c.drops.plan??0).toBeLessThanOrEqual(1);
+  expect(c.drops.premium??0).toBeLessThanOrEqual(1);
+  const before=c.pages,n=s.character.skills.length;
+  courtAction(s,{type:'study',site:2},time+400000);
+  expect(c.pages).toBe(before-1000);
+  expect(s.character.skills.length).toBe(n+1);
+  expect(lifeGameStateSchema.safeParse(s).success).toBe(true);
+ });
+});
+
+it('test_修煉場_批量升級同逐級升級同價且全局共用',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ c.pages=3000;
+ const q=quote(c,0,15,10,s.character.money);
+ expect(q.ok).toBe(true);
+ for(let k=0;k<10;k++)courtAction(s,{type:'buy',site:2,slot:15,batch:1},time);
+ expect(level(c,1,15)).toBe(10);
+ expect(c.pages).toBe(3000-q.scroll);
+ expect(s.character.money).toBe(3000-q.silver);
+});
+it('test_修煉場_每日參悟限制與換日',()=>{
+ const s=start(),c=s.court=newCourt(time);
+ c.pages=3000;
+ for(let j=0;j<2;j++)courtAction(s,{type:'study',site:2},time);
+ expect(c.pages).toBe(2000);
+ courtAction(s,{type:'study',site:2},time+1000);
+ expect(c.pages).toBe(1000);
+});

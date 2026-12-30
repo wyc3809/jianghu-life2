@@ -1,3 +1,5 @@
+import {courtAction} from '@core/life/trainingCourt';
+import type {Strike} from '@interfaces/trainingCourt';
 import { produce } from 'immer';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import {
@@ -54,8 +56,16 @@ export function createEventSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'choose' | 'dismissEvent' | 'practice'> {
+): Pick<LifeStore, 'choose' | 'dismissEvent' | 'practice' | 'trainCourt'> {
   return {
+    trainCourt: action=>{
+      const {state}=get();
+      if(!state)return null;
+      let result:Strike|null=null;
+      const next=produce(state,draft=>{result=courtAction(draft,action,Date.now());});
+      if(next!==state){set({state:next});save(next,action.type!=='tap'||(next.court?.hits[action.site]??0)%25===0);}
+      return result;
+    },
     choose: (choiceId: string) => {
       const { state } = get();
       if (!state?.pending || state.pendingCombat) return;

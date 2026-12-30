@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import {TrainingCourt} from './TrainingCourt';
 import { isPaidPractice, practiceUsedToday, practiceQuotaFor, practiceRemaining, practiceSilverCost } from '@core/life/practiceQuota';
 import { usePracticeJuice } from './usePracticeJuice';
 import { martialSlots, supportMartialSlots } from '@core/life/martialLoadout';
@@ -130,6 +132,8 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
   const c = state.character;
   const sect = c.sectId ? state.sects[c.sectId] : null;
   const juice = usePracticeJuice(onPractice);
+  const [classic,setClassic]=useState(false);
+  if(!classic&&view==='main')return <TrainingCourt state={state} classic={()=>setClassic(true)} busy={busy}/>;
 
   return (
     <section key="practice" ref={juice.cardRef} className="ink-panel ink-practice ink-tab-pane">
@@ -143,6 +147,7 @@ export function InkPracticePanel({ state, view, onView, busy, onPractice }: Prop
             </div>
           </div>
           <section className="ink-practice-group ink-practice-group--training" aria-label="武學與體魄">
+            <button type="button" className="court-classic" onClick={()=>setClassic(false)}>返回修煉場</button>
             <h4>武學與體魄</h4>
             <PracticeRows actions={trainingActions} state={state} busy={busy} onPractice={onPractice} juice={juice} />
           </section>

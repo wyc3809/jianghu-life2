@@ -1,3 +1,4 @@
+import {accrueCourt,courtGift} from '@core/life/trainingCourt';
 import { pushChronicle } from '@core/life/chronicle';
 import { syncForgedRegistry } from '@core/life/forge';
 import { rebirth, rebirthCount } from '@core/life/rebirth';
@@ -144,10 +145,11 @@ export function createProgressionSlice(
       syncRngFromState(state);
       track('life_resume', { year: state.year });
       const elapsedMs = Date.now() - loaded.savedAt;
+      accrueCourt(state,Date.now(),true);
       const offline = applyOfflineCultivation(state, elapsedMs);
       // 掛機銀兩：同修為一樣最多計 48 小時，入「待收成」
       const offlineSilver = accrueIdleSilver(state, offline.countedSeconds);
-      if (offline.gainedXp > 0 || offlineSilver >= 1) {
+      if (state.court || offline.gainedXp > 0 || offlineSilver >= 1) {
         track('cultivation_offline_gain', {
           gainedXp: Math.round(offline.gainedXp),
           countedSeconds: Math.round(offline.countedSeconds),
@@ -297,7 +299,9 @@ export function createProgressionSlice(
       if (!state) return;
       let logs: string[] = [];
       const next = produce(state, (draft) => {
+        const previous=draft.character.flags.huashan_claimed;
         logs = claimOnlineHuashan(draft, season, placement, wins);
+        if(previous!==draft.character.flags.huashan_claimed)logs.push(courtGift(draft,'華山論劍',Date.now()));
       });
       void save(next);
       set({
@@ -410,6 +414,7 @@ export function createProgressionSlice(
       const next = produce(state, (draft) => {
         // 野外掛機：修為 ×WILD_XP_MUL（只限同遊頁開住、伺服器確認身處野外，見 src/cloud/liveBoost.ts）
         tickCultivationCore(draft, deltaSeconds * wildXpMultiplier());
+        accrueCourt(draft,Date.now());
         tickActionPoints(draft, deltaSeconds);
         accrueIdleSilver(draft, deltaSeconds);
       });

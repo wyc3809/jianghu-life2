@@ -1,3 +1,4 @@
+import { courtSchema, type Court } from './trainingCourt';
 import { MARTIAL_LOADOUT_LIMIT } from '@data/redesign/testParams';
 import { z } from 'zod';
 import { characterAppearanceSchema, type CharacterAppearance } from './appearance';
@@ -540,6 +541,7 @@ export type LifeMoment =
 export interface LifeGameState {
   version: 1;
   seed: number;
+  court?: Court;
   rngState: string;
   year: number;
   month: number;
@@ -840,6 +842,7 @@ export const lifeCharacterSchema = z.object({
 export const lifeGameStateSchema = z.object({
   version: z.literal(1),
   seed: z.number(),
+  court: courtSchema.optional(),
   rngState: z.string(),
   year: z.number(),
   month: z.number().default(1),
