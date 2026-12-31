@@ -553,6 +553,12 @@ export function prepareOpeningAudio() {
   if (sfxAudible()) getAC();
 }
 
+export function playOpeningDrop() {
+  if (!sfxAudible() || ac?.state !== 'running') return;
+  synth({ freq: 480, slideTarget: 1130, freqSlide: 1, dur: .055, gain: .036,
+    noiseMix: .09, noiseFilter: 1700, adsr: { attack: .003, decay: .055, sustain: .07, release: .19 } });
+}
+
 export function playOpeningSeal() {
   if (!sfxAudible() || ac?.state !== 'running') return;
   const when = ac.currentTime;
