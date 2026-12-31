@@ -29,7 +29,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * 設定頁「帳戶 · 存檔」區：永遠顯示綁定狀態、最近存檔時間、同步結果
  * （design/agreed-design-2026-10.md §6）；雲端有開通先出綁定電郵、換機登入、由雲端載入、排行榜。
  */
-export function InkCloudSection() {
+export function InkCloudSection({ atTitle = false }: { atTitle?: boolean } = {}) {
   const [id, setId] = useState<CloudIdentity | null>(null);
   const [checking, setChecking] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -110,7 +110,7 @@ export function InkCloudSection() {
           <dd className={syncStatus === 'retrying' && configured && id ? 'is-warn' : undefined}>{syncText}</dd>
         </div>
       </dl>
-      {configured && (
+      {configured && !atTitle && (
         <div className="ink-cloud-actions">
           <button type="button" className="ink-settings-seg-btn"
             disabled={checking || !id || busy || syncStatus === 'uploading'}
@@ -178,7 +178,7 @@ export function InkCloudSection() {
           </div>
         </>
       )}
-      {confirmDelete ? (
+      {!atTitle && (confirmDelete ? (
         <div className="ink-account-delete">
           <p className="ink-settings-note">刪除後，{configured ? '雲端帳戶、' : '本機帳戶、'}角色、裝備及玉石將永久失去，無法復原。只有刪除帳戶才可另開新卷。</p>
           <label>請輸入「刪除帳戶」確認
@@ -208,7 +208,7 @@ export function InkCloudSection() {
       ) : (
         <button type="button" className="ink-btn ink-btn--quiet" disabled={busy || checking || (configured && !id)}
           onClick={() => { setConfirmDelete(true); setMsg(''); }}>刪除帳戶</button>
-      )}
+      ))}
       {msg && <p className="ink-cloud-msg" role="status">{msg}</p>}
     </section>
   );

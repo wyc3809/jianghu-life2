@@ -1,0 +1,43 @@
+body .ink-start .wy-tools {
+  display:flex; justify-content:space-around; width:min(100%,330px);
+  background:radial-gradient(ellipse closest-side,#fff8eac9,transparent);
+}
+body .wy-tools button {
+  display:grid; justify-items:center; position:relative;
+  min-width:56px; min-height:46px; padding:2px 6px; border:0; background:none;
+  font:700 16px/1.4 var(--ui-title); color:#222c27;
+  text-shadow:0 0 3px #fffaf1,0 1px #fff; cursor:pointer;
+}
+.wy-tools img { width:34px; height:34px; object-fit:contain; transition:translate .14s; }
+.wy-tools button:active img { translate:0 2px; }
+.wy-tools i { position:absolute; right:7px; top:2px; background:#b42d21; width:8px; height:8px; border-radius:50%; box-shadow:0 0 0 2px #fff7e9; }
+.wy-version { font:12px/1.4 var(--game-ui-font); color:#635441; text-shadow:0 0 3px #fff; }
+body .wy-panel {
+  position:fixed; inset:0; margin:auto; padding:16px 20px 22px;
+  width:min(91vw,410px); max-height:76dvh; border:1px solid #b19872; border-radius:8px;
+  color:#292722; background-color:#fffaf0; background-image:var(--ui-fiber); background-size:384px;
+  box-shadow:0 6px 35px #21170b3b,inset 0 0 18px #a6712821;
+  font:16px/1.7 var(--game-ui-font); text-align:start; overflow:hidden;
+}
+body .wy-panel[open] { display:flex; flex-direction:column; }
+.wy-panel::backdrop { background:#161f20a8; }
+.wy-panel header { display:flex; align-items:center; justify-content:space-between; flex:none; border-bottom:1px solid #ad987e80; }
+.wy-panel h2 { margin:0; font:700 25px/1.5 var(--ui-title); }
+.wy-panel h3,.wy-panel summary { font:700 18px/1.55 var(--ui-title); color:#873127; margin:16px 0 4px; }
+.wy-panel p { margin:8px 0 12px; }
+.wy-panel p:empty { margin:0; }
+.wy-panel button,.wy-panel summary { cursor:pointer; }
+.wy-panel header button { color:#4f4537; background:none; border:0; min-height:44px; font:16px var(--ui-title); }
+.wy-panel-body { overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; min-height:0; }
+.wy-panel .wy-action {
+  display:block; margin:14px auto 0; width:85%; min-height:48px; border:0;
+  background:var(--ui-brush) center/100% 100% no-repeat;
+  color:white; font:700 18px var(--ui-title);
+}
+.wy-panel .ink-settings-label { display:none; }
+.wy-panel .ink-cloud-input { font-size:16px; }
+@media (max-height:680px) {
+  body .ink-start .ink-start-keyart { min-height:24px; }
+  body .ink-start .ink-cta-stack { gap:4px; }
+  .wy-tools img { width:26px; height:26px; }
+}

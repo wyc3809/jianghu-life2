@@ -1,3 +1,4 @@
+import { TitleServices } from "./TitleServices";
 import { useEffect, useState, useCallback } from 'react';
 import { InkOpening, shouldPlayOpening } from './InkOpening';
 import { prepareOpeningAudio } from "../../audio/inkAudio";
@@ -80,6 +81,7 @@ export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor 
           {slot === 'saved' && hint && <span className="ink-btn-sub">{hint}</span>}
           {slot === 'error' && <span className="ink-btn-sub">未能確認存檔，請稍後再試</span>}
         </button>
+        <TitleServices />
         {/* 開發工具：事件一覽／編輯器／定種子只喺開發版顯示 */}
         {import.meta.env.DEV && (
           <a className="ink-btn ink-btn--quiet" href={`${import.meta.env.BASE_URL}events.html`}>
