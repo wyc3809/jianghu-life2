@@ -56,7 +56,7 @@
   font-variant-numeric: lining-nums tabular-nums;
   transform-origin: right center;
 }
-.ink-equipment-stat-row[data-tone='red']:first-child .ink-equipment-stat-value { color: #872e26; }
+.ink-equipment-stat-row .ink-equipment-stat-value { color: var(--ui-ink); text-shadow: none; }
 .ink-equipment-stat-row[data-tone='red']:first-child .ink-equipment-stat-value::before {
   content: '';
   position: absolute;

@@ -1,3 +1,4 @@
+import { InkBriefStory } from './InkBriefStory';
 import { useState } from 'react';
 import { InkSwipePanel, type Slot } from './InkSwipePanel';
 import type { GameEvent, LifeGameState } from '@interfaces/lifeEngine';
@@ -89,15 +90,7 @@ export function InkEventPanel({
           {state.pending?.kind === 'special' ? ' · 奇遇' : pendingEvent.tags?.includes('town_lantern') ? ' · 千燈鎮' : ''}
         </p>
         <h3>{pendingEvent.title}</h3>
-        {eventBodyParas.map((para, i) => (
-          <p
-            key={`${pendingEvent.id}-p${i}`}
-            className="ink-event-body ink-write-in"
-            style={{ ['--i' as string]: i }}
-          >
-            {para}
-          </p>
-        ))}
+        <InkBriefStory key={pendingEvent.id} event paragraphs={eventBodyParas}/>
       </div>
     </InkSwipePanel>
   );

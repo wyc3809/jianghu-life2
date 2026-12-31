@@ -1,3 +1,4 @@
+import { InkBriefStory } from './InkBriefStory';
 import { useUpgradeHints } from './InkPowerPreview';
 import { bestSparStage } from '@core/life/rebirth';
 import { rankTitleProof } from '../../ui/rankOneProof';
@@ -49,7 +50,6 @@ import { InkOfflineGainModal } from './InkOfflineGainModal';
 import { useCultivationTicker } from '../../hooks/useCultivationTicker';
 import {
   isLearnSkillDeltaLine,
-  isLearnSkillStoryLine,
   isRankUpStoryLine,
   LEARN_SKILL_MARKER,
   RANK_UP_MARKER,
@@ -89,12 +89,6 @@ import { InkAchievementToast } from './InkAchievementToast';
 import { flyInkDots } from '../../ui/hudFlyer';
 import { splitFeedback, visibleResultDeltas, type ResultNotice } from '../../ui/resultFormat';
 
-/** 經過超過幾多字就先摺起（約四行） */
-const RESULT_STORY_CLAMP_CHARS = 72;
-/** 長文自動捲動：開頭停一陣再開始，每秒捲幾多 px（測試參數） */
-const RESULT_STORY_SCROLL_DELAY_MS = 1200;
-const RESULT_STORY_SCROLL_PX_PER_SEC = 16;
-
 /** 底部導航 icon（第 18 項：統一 icon） */
 const TAB_ICONS: Record<'home' | 'person' | 'jianghu' | 'practice', InkIconKey> = {
   home: 'house',
@@ -104,7 +98,7 @@ const TAB_ICONS: Record<'home' | 'person' | 'jianghu' | 'practice', InkIconKey> 
 };
 import { useRollingNumber } from '../../hooks/useRollingNumber';
 import { HighlightFxLazy, canUseWebGL, prefetchHighlight } from '../../fx/highlight';
-import { createVisualLoop, scheduleVisualPreload, watchVisualActivity } from '../../ui/visualActivity';
+import { scheduleVisualPreload } from '../../ui/visualActivity';
 import { breakthroughHighlight, momentHighlight } from '../../fx/highlight/fromGame';
 import { useBgmScene } from '../../audio/bgm';
 import { InkNewsScroll } from './InkNewsScroll';
@@ -436,62 +430,18 @@ export function InkPlayScreen({ state }: Props) {
   };
 
 
-  // 結果彈窗：故事同系統訊息分開；長文自動慢慢捲落去（玩家要求 2026-10-09，取代「展開全文」）
-  const resultStoryRef = useRef<HTMLDivElement | null>(null);
   // 結算字句嘅氣血數字用顯示倍率（2026-12-20）
   const hpShowScale = hpScale(c);
   const resultStory = useMemo(() => {
-    const paras: { text: string; learn: boolean }[] = [];
+    const paras: string[] = [];
     const notices = new Map<string, ResultNotice>();
     for (const raw of scaleHpText(lastResult?.feedback ?? '', hpShowScale).split(/\n\n+/)) {
-      const learn = isLearnSkillStoryLine(raw) || isRankUpStoryLine(raw);
       const split = splitFeedback(raw.replace(LEARN_SKILL_MARKER, '').replace(RANK_UP_MARKER, ''));
       for (const notice of split.notices) notices.set(`${notice.label}:${notice.text}`, notice);
-      for (const text of split.story) paras.push({ text, learn });
+      for (const text of split.story) paras.push(text);
     }
-    const chars = paras.reduce((n, p) => n + p.text.length, 0);
-    return { paras, notices: [...notices.values()], long: chars > RESULT_STORY_CLAMP_CHARS };
+    return { paras, notices: [...notices.values()] };
   }, [lastResult, hpShowScale]);
-  useEffect(() => {
-    const el = resultStoryRef.current;
-    if (!el || !resultStory.long) return;
-    el.scrollTop = 0;
-    if (reduceMotion) return;
-    let pos = 0;
-    let stopped = false;
-    let ready = false;
-    let active = false;
-    const loop = createVisualLoop((_now, dt) => {
-      pos += dt * RESULT_STORY_SCROLL_PX_PER_SEC;
-      el.scrollTop = pos;
-      if (pos >= el.scrollHeight - el.clientHeight) loop.setActive(false);
-    });
-    const stop = () => {
-      stopped = true;
-      loop.setActive(false);
-    };
-    // 玩家自己掂／捲就交返畀佢
-    el.addEventListener('pointerdown', stop);
-    el.addEventListener('wheel', stop, { passive: true });
-    el.addEventListener('touchstart', stop, { passive: true });
-    el.addEventListener('keydown', stop);
-    const unwatch = watchVisualActivity(value => {
-      active = value;
-      loop.setActive(active && ready && !stopped);
-    }, { element: el, covered: true });
-    const start = window.setTimeout(() => {
-      ready = true;
-      loop.setActive(active && !stopped);
-    }, RESULT_STORY_SCROLL_DELAY_MS);
-    return () => {
-      window.clearTimeout(start);
-      unwatch(); loop.dispose();
-      el.removeEventListener('pointerdown', stop);
-      el.removeEventListener('wheel', stop);
-      el.removeEventListener('touchstart', stop);
-      el.removeEventListener('keydown', stop);
-    };
-  }, [showResult, lastResult, resultStory.long, reduceMotion]);
   // 成就改做頂部動畫；其餘（威望、稱號）留喺結果頁做細籤
   const achievementNames = useMemo(
     () => resultStory.notices.filter((n) => n.label === '成就').map((n) => n.text),
@@ -1009,9 +959,7 @@ export function InkPlayScreen({ state }: Props) {
             onClose={clearResult}
             story={<>
               {lastResult.choiceText && <p className="ink-result-choice">{lastResult.choiceText}</p>}
-              {resultStory.paras.map((para, i) => (
-                <p key={`${i}-${para.text.slice(0, 12)}`} className={`ink-event-body${para.learn ? ' ink-event-body--learn-skill' : ''}`}>{para.text}</p>
-              ))}
+              <InkBriefStory key={resultKey} paragraphs={resultStory.paras} />
               {resultNotices.length > 0 && (
                 <ul className="ink-result-notices" aria-label="江湖記事">
                   {resultNotices.map((n, i) => (

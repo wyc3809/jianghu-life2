@@ -50,12 +50,12 @@ html body :is(.ink-swipe-text,.ink-enc-route-label,.ink-badge .ink-badge-label,.
 
 /* ③ 保留數值正負色及裝備稀有度色，細字減輕描邊。 */
 html body :is(
-  .ink-person-summary > div:first-child > strong,.ink-martial-rating b,
+  .ink-person-summary > div:first-child > strong,
   .ink-world-boss-damage strong,.ink-vs-rating b,.enc-prize .ink-enc-title,
   .ink-forge-reveal:is([data-rarity="epic"],[data-rarity="mythic"],[data-rarity="divine"]) h3,
   .ink-codex-result-detail[data-premium="1"] h4,.scroll-cinema[data-rare="true"] .scroll-name h2
 ) { text-shadow:var(--type-comic); }
-html body :is(.ink-power-preview b,.ink-power-preview strong,.ink-gear-power,.ink-hud-rating-gain,
+html body :is(.ink-hud-rating-gain,
   .scroll-grid [data-premium="true"] > span) {
   text-shadow:var(--type-rim), .045em .075em .02em #a3372a88;
 }

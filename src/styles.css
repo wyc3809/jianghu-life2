@@ -2329,7 +2329,7 @@ body::before {
 
 .ink-tab {
   position: relative;
-  font-family: 'Kaiti TC', 'STKaiti', 'KaiTi', 'DFKai-SB', 'Noto Serif CJK TC', serif;
+  font-family: var(--ink-pen);
   font-size: var(--fs-label);
   font-weight: var(--fw-ui);
   letter-spacing: 0.1em;
@@ -5435,14 +5435,14 @@ html .scroll-shell--event .ink-event h3::after {
 }
 
 .ink-nav-center-tier {
-  font-family: 'Kaiti TC', 'STKaiti', 'KaiTi', 'DFKai-SB', 'Noto Serif CJK TC', serif;
+  font-family: var(--ink-pen);
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   color: var(--cultivation-blue);
 }
 
 .ink-nav-center-action {
-  font-family: 'Kaiti TC', 'STKaiti', 'KaiTi', 'DFKai-SB', 'Noto Serif CJK TC', serif;
+  font-family: var(--ink-pen);
   font-size: 0.88rem;
   font-weight: var(--fw-ui);
   color: var(--ink);
@@ -9818,7 +9818,7 @@ button.ink-enc-strip {
 .ink-badge { position: relative; display: inline-block; flex: none; overflow: visible; }
 .ink-badge-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .ink-badge-object { position: absolute; width: 60%; height: 60%; left: 20%; top: -5%; object-fit: contain; filter: saturate(.65) drop-shadow(0 1px 1px #17151080); pointer-events: none; }
-.ink-badge .ink-badge-label { position: absolute; top: 49%; left: -8%; width: 116%; text-align: center; white-space: nowrap; color: #f4ead1; font-family: 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif; font-size: 17px; font-weight: 900; line-height: 1.2; letter-spacing: 0; -webkit-text-stroke: 3px #171613; paint-order: stroke fill; text-shadow: 0 2px 1px #171613; }
+.ink-badge .ink-badge-label { position: absolute; top: 49%; left: -8%; width: 116%; text-align: center; white-space: nowrap; color: #f4ead1; font-family: var(--game-ui-font); font-size: 17px; font-weight: 900; line-height: 1.2; letter-spacing: 0; -webkit-text-stroke: 3px #171613; paint-order: stroke fill; text-shadow: 0 2px 1px #171613; }
 .ink-badge .ink-badge-label.is-long { font-size: 14px; }
 .ink-badge--compact .ink-badge-object { inset: 8%; width: 84%; height: 84%; }
 .ink-quick-icon.ink-badge, .ink-quick-btn:first-child .ink-quick-icon.ink-badge { width: 66px; height: 66px; background: none; border: none; box-shadow: none; filter: drop-shadow(0 2px 1px #29241c33); }

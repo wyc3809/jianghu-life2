@@ -1,4 +1,4 @@
-import { InkPowerPreview, type UpgradeHints } from './InkPowerPreview';
+import { powerLabel, InkPowerPreview, type UpgradeHints } from './InkPowerPreview';
 import { equippedMartialState, presetRating } from '@core/life/loadoutPreview';
 import { InkGrade, gradeTextClass } from './InkGrade';
 import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
@@ -46,7 +46,7 @@ export function InkMartialPicker({ baseState, upgrades, state, collection, slot,
     </button>
   </div>;
   return <InkPersonSheet title={title} onClose={onClose} className="ink-martial-sheet">
-    <p className="ink-martial-picker-context">{preset==='duel'?'對戰配搭':'普通配搭'} · {target} · 可跨流派配搭</p>
+    <p className="ink-martial-picker-context">{preset==='duel'?'對戰配搭':'普通配搭'} · {target} · 顯示換上後戰力升跌</p>
     <div className="ink-martial-filters" role="group" aria-label="武學品質篩選">{([['all','全部'],['ordinary','銀・金・玉'],['premium','鑽']] as const).map(([id,label])=><button key={id} type="button" aria-pressed={rarity===id} onClick={()=>{setRarity(id);setDetailId(null);body.current?.scrollTo({top:0});}}>{label}</button>)}</div>
     <div className="ink-martial-picker-body" ref={body} role="region" aria-label="候選武學">
       {detailId?<><button type="button" className="ink-martial-detail-back" onClick={()=>setDetailId(null)}>返回武學列表</button><InkMartialDetails character={c} collection={collection} id={detailId}/></>:
@@ -55,6 +55,7 @@ export function InkMartialPicker({ baseState, upgrades, state, collection, slot,
         <img src={codexCoverUrl(view.premium)} alt="" width="40" height="60"/>
         <strong className={gradeTextClass(artGrade(view.id))}>{view.def.name} <InkGrade grade={artGrade(view.id)}/></strong><span>{GRADE_LABEL[artGrade(view.id)]}品 · {view.rank}</span>
         <small>{kind==='external'?`${view.learned?view.usable:view.collected}／7卷 · 耗內${view.cost}`:null}</small><small className="ink-art-gist">{artGist(view.id)}</small>
+        {upgrades.changes.get(slot)?.has(view.id)&&<small className="ink-art-power">{powerLabel(upgrades.changes.get(slot)!.get(view.id)!)}</small>}
         {view.occupied>=0&&<em>{view.occupied===slot?'目前已裝備':`已配外功${view.occupied+1}`}</em>}
       </button>)}{!candidates.length&&<p className="ink-martial-empty">尚無符合條件的武學，可前往秘笈閣取得。</p>}</div>}
     </div>

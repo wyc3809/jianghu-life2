@@ -33,7 +33,7 @@
   gap: 8px;
 }
 .ink-world-boss-best h3 { margin: 0; font: 400 19px/1.25 var(--ui-title); }
-.ink-world-boss-merit .ink-world-boss-best strong { font-family: Georgia, var(--game-ui-font); font-size: 23px; }
+.ink-world-boss-merit .ink-world-boss-best strong { font-family: var(--game-ui-font); font-size: 23px; }
 .ink-world-boss-merit .ink-world-boss-prize { margin: 3px 0 5px; color: var(--ui-reading-muted); }
 .ink-world-boss-tiers { margin: 0; padding: 0; list-style: none; }
 .ink-world-boss-tiers li {
