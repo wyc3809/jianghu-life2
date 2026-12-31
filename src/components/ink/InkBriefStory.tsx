@@ -1,0 +1,13 @@
+import { useState } from 'react';
+import { briefStory } from '../../ui/briefStory';
+
+export function InkBriefStory({paragraphs,event=false}:{paragraphs:string[];event?:boolean}) {
+  const [expanded,setExpanded]=useState(false);
+  const {full,brief,shortened}=briefStory(paragraphs,event?86:64);
+  return <>
+    {(expanded?full:brief).map((text,i)=><p key={i} className={event?'ink-event-body ink-write-in':'ink-event-body'}
+      style={{['--i' as string]:i}}>{text}</p>)}
+    {shortened&&<button type="button" className="ink-story-more" aria-expanded={expanded}
+      onPointerDown={e=>e.stopPropagation()} onClick={()=>setExpanded(!expanded)}>{expanded?'收起全文':'查看全文'}</button>}
+  </>;
+}

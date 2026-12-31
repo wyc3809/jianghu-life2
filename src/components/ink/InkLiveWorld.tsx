@@ -232,7 +232,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const news=snapshot?.news??[];
  const events:Extract<ChatLine,{kind:'event'}>[]=[];
  if(tab==='here'||tab==='world'){
-  for(const n of (tavern?news.slice(-4,-1):news))events.push({kind:'event',key:'n'+n.seq,at:n.at,seal:{duel:'戰',revenge:'仇',bandit:'剿',season:'晉',huashan:'劍'}[n.kind],text:n.text});
+  for(const n of (tavern?news.slice(-4,-1).filter((n,i,list)=>n.text!==news.at(-1)?.text&&!list.slice(i+1).some(next=>next.text===n.text)):news))events.push({kind:'event',key:'n'+n.seq,at:n.at,seal:{duel:'戰',revenge:'仇',bandit:'剿',season:'晉',huashan:'劍'}[n.kind],text:n.text});
   for(const b of tab==='here'?fights:snapshot?.liveBattles??[])if(b.id!==activeFight?.id)events.push({kind:'event',key:b.id,at:b.startedAt,seal:'戰',text:b.names.join(' 對陣 ')+' · 觀戰',watch:b.id});
  }
  const rows=conversation(chat.messages,events);
@@ -392,7 +392,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    </div>}
    {sheet==='claim'&&<><p>領取後，氣運將由 ×1 重新累積。</p><div className="live-quick"><button className="online-frame" onClick={()=>setSheet(null)}>繼續累積</button><button className="online-frame is-hot" disabled={pending} onClick={()=>void run(async()=>{const r=await liveCommand<{jade:number}>('wildClaim',{});setSheet(null);setNotice('已領取 · 玉石＋'+r.jade);})}>確認領取</button></div></>}
   </InkPersonSheet>}
-  {travel&&<InkModal aria-label="前往野外" onDismiss={()=>setTravel(null)}><div className="ink-modal-card"><h3>前往{liveRoom(travel.live?.room).name}？</h3><p>到埗後再選對手，不會自動交戰。</p><button className="ink-btn ink-btn--primary" disabled={pending} onClick={()=>go(roomOf(travel))}>確認前往</button><button className="ink-btn" onClick={()=>setTravel(null)}>取消</button></div></InkModal>}
+  {travel&&<InkModal className="ink-modal ink-live-confirm" aria-label="前往野外" onDismiss={()=>setTravel(null)}><div className="ink-modal-card"><h3>前往{liveRoom(travel.live?.room).name}？</h3><p>到埗後再選對手，不會自動交戰。</p><button className="ink-btn ink-btn--primary" disabled={pending} onClick={()=>go(roomOf(travel))}>確認前往</button><button className="ink-btn" onClick={()=>setTravel(null)}>取消</button></div></InkModal>}
   {panel==='treat'&&<InkPersonSheet className="chat-sheet" title="大宴群俠" onClose={()=>setPanel(null)}>
    <p>免費請四海樓同道飲酒。每席十杯，每人限飲一次。十分鐘後散席，可再請客。</p>
    <p>不扣銀兩，飲酒亦無屬性加成。</p>
@@ -509,7 +509,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <div className="live-peer-actions"><button type="button" className="online-frame is-hot" disabled={pending||Boolean(me.busy)||Boolean(p?.busy)} onClick={()=>void run(async()=>{await liveCommand('revenge',{target:e.id});setEnemiesOpen(false);})}>復仇</button></div></article>;})}
     {!enemies.length&&<p className="live-chat-empty">暫無仇敵。</p>}</div>
   </InkPersonSheet>}
-  {confirm&&<InkModal aria-label="確認同遊交手" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>與{confirm.name}交手？</h3><p>戰敗損失未領所得一成，得勝可取對方損失的一半。同一對手每日限掠奪一次。</p><button type="button" className="ink-btn ink-btn--primary" disabled={pending||!canFight(peerOf(confirm.id)??confirm)} onClick={()=>void run(async()=>{await liveCommand('attack',{target:confirm.id});setConfirm(null);setPeersOpen(false);})}>確認交手</button><button type="button" className="ink-btn" onClick={()=>setConfirm(null)}>再想想</button></div></InkModal>}
+  {confirm&&<InkModal className="ink-modal ink-live-confirm" aria-label="確認同遊交手" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>與{confirm.name}交手？</h3><p>落敗扣未領收益一成，勝出可得對方損失的一半。每名對手每日限掠一次。</p><button type="button" className="ink-btn ink-btn--primary" disabled={pending||!canFight(peerOf(confirm.id)??confirm)} onClick={()=>void run(async()=>{await liveCommand('attack',{target:confirm.id});setConfirm(null);setPeersOpen(false);})}>確認交手</button><button type="button" className="ink-btn" onClick={()=>setConfirm(null)}>再想想</button></div></InkModal>}
   {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><InkBattleFlow key={watch.id}
     // 對陣頁同首領交手一樣完整展示；戰果由伺服器定，演出快慢唔影響結果
     vs={{title:'同遊交鋒',...liveWatchVs(watch,snapshot)}}
@@ -523,10 +523,11 @@ function WineBanner({line,feast,now,self,disabled,drink}:{
  line:LiveMessage;feast:NonNullable<LiveMessage['feast']>;now:number;self:boolean;disabled:boolean;drink:()=>void;
 }){
  const closed=!feast.left||Date.parse(line.created_at)+600000<=now;
- const label=closed?'已散席':self?'已請客':feast.drank?'已飲過':'飲一杯';
+ if(closed)return <div className="hall-wine-closed">大宴群俠 · 已散席</div>;
+ const label=self?'已請客':feast.drank?'已飲過':'飲一杯';
  return <div className="hall-wine" data-seq={line.seq}>
   <img src={inkArtUrl('art/sihai/wine.webp')} alt=""/>
-  <div><strong>{line.name}大宴群俠</strong><small>{closed?'此席已散':<>— 尚餘 <b>{feast.left}</b> 杯 —</>}</small></div>
+  <div><strong>{line.name}大宴群俠</strong><small>尚餘 <b>{feast.left}</b> 杯</small></div>
   <button className="hall-red" disabled={disabled||closed||self||feast.drank} onClick={drink}>{label}</button>
  </div>;
 }

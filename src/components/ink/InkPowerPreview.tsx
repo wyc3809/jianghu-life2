@@ -8,12 +8,16 @@ import { getGearDef, type GearSlot } from '@data/equipment/catalog';
 import { martialCandidates } from '../../ui/martialView';
 
 const number = (n: number) => n.toLocaleString('zh-Hant');
+export function powerLabel(n:number) {
+  return n===0?'戰力持平':'戰力 '+(n>0?'+':'')+number(n);
+}
 export function InkPowerPreview({ before, after }: { before: number; after?: number }) {
   const delta = (after ?? before) - before;
   return <div className="ink-power-preview" role="status" aria-atomic="true">
     總戰力 <b>{number(before)}</b>
-    {after !== undefined && <> → <b>{number(after)}</b>
-      <strong key={delta}>{delta === 0 ? '不變' : (delta > 0 ? '+' : '−') + number(Math.abs(delta))}</strong></>}
+    {after !== undefined && delta===0 && <strong>不變</strong>}
+    {after !== undefined && delta!==0 && <> → <b>{number(after)}</b>
+      <strong key={delta}>{(delta > 0 ? '+' : '−') + number(Math.abs(delta))}</strong></>}
   </div>;
 }
 
@@ -39,16 +43,24 @@ export function useUpgradeHints(state: LifeGameState, meta: AncestryMeta, preset
       gear.get(slot)!.add(id);
     }
     const arts = new Map<number, Set<string>>();
+    const contributions = new Map<number,number>();
+    const changes = new Map<number,Map<string,number>>();
     for (let slot=0; slot<=QINGGONG_ART_SLOT; slot++) {
+      const without = equippedMartialState(state,meta,slot,null,preset);
+      contributions.set(slot,rating-presetRating(without,preset));
+      const deltas = new Map<string,number>();
+      changes.set(slot,deltas);
       for (const art of martialCandidates(view,meta,slot)) {
         if (art.occupied >= 0) continue;
         const next = equippedMartialState(state,meta,slot,art.id,preset);
-        if (presetRating(next,preset) <= rating) continue;
+        const delta=presetRating(next,preset)-rating;
+        deltas.set(art.id,delta);
+        if (delta <= 0) continue;
         if (!arts.has(slot)) arts.set(slot, new Set());
         arts.get(slot)!.add(art.id);
       }
     }
-    return {gear, arts};
+    return {gear, arts, contributions, changes};
   }, [key]);
 }
 export type UpgradeHints = ReturnType<typeof useUpgradeHints>;

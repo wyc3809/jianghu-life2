@@ -16,20 +16,20 @@ export function InkFoeDisposition({ state, combat, onResolve }: {
   useBgmScene('combat');
   const dominant = dominantNature(state.character);
   const options: [CombatFoeDisposition, string, string, string][] = [
-    ['kill', '殺', '殺死', `殺死對手，獲得修為，「惡」上升${dominant === 'xia' ? ' · 俠性較高，殺人會影響心性' : ''}`],
-    ['release', '放', '放走', `放走對手，不取其性命${dominant === 'e' ? ' · 放走對手會影響心性' : ''}`],
-    ['stun', '暈', '擊暈', '點穴制住，不傷性命 · 戰利品可能較少'],
-    ...(combat.foeSurrendered ? [['cripple', '廢', '廢武功', '斷其根基，任其苟活 · 較殺人留情，較放人狠絕'] as [CombatFoeDisposition, string, string, string]] : []),
+    ['kill', '殺', '殺死', `得修為，「惡」上升${dominant === 'xia' ? ' · 有違俠心' : ''}`],
+    ['release', '放', '放走', `饒他一命${dominant === 'e' ? ' · 心性有變' : ''}`],
+    ['stun', '暈', '擊暈', '點穴留命，戰利品或減少'],
+    ...(combat.foeSurrendered ? [['cripple', '廢', '廢武功', '留其性命，斷其武脈'] as [CombatFoeDisposition, string, string, string]] : []),
   ];
   return createPortal(
     <InkModal className="ink-modal ink-battle-result ink-foe-fate" aria-label={`處置 ${combat.foe.name}`}>
       <div className="ink-modal-card ink-bres-card">
         <p className="ink-bres-seal" aria-hidden="true">勝</p>
-        <h3 className="ink-bres-heading">{combat.title === combat.foe.name ? `處置${combat.foe.name}` : `${combat.title} · 處置${combat.foe.name}`}</h3>
+        <h3 className="ink-bres-heading">處置{combat.foe.name}</h3>
         <p className="ink-foe-fate-note">
-          {combat.foeSurrendered ? '對方已求饒。處置方式將影響人物心性。' : '勝負已分。處置對手將影響人物心性。'}
+          {combat.foeSurrendered ? '對方求饒，如何處置？' : '勝負已分，如何處置？'}
         </p>
-        <ul className="ink-bres-lines ink-foe-fate-list">
+        <ul className="ink-bres-scroll ink-foe-fate-list">
           {options.map(([id, mark, label, hint], i) => (
             <li key={id} style={{ animationDelay: `${0.3 + i * 0.1}s` }}>
               <button type="button" className="ink-foe-fate-btn" onClick={() => onResolve(id)}>
