@@ -41,5 +41,3 @@ body .wy-panel[open] { display:flex; flex-direction:column; }
   body .ink-start .ink-cta-stack { gap:4px; }
   .wy-tools img { width:26px; height:26px; }
 }
-.wy-panel .wy-contact { font-size:14px; }
-.wy-panel .wy-contact a { color:#185848; text-decoration:underline; }

@@ -9,7 +9,7 @@ const noticeVersion = 'EA0.162.8';
 const services = [
   ['公告', 'scroll', '江湖告示'],
   ['帳戶', 'hat', '帳戶與存檔'],
-  ['客服', 'fan', '百曉堂'],
+  ['客服', 'fan', '百曉堂 · 自助'],
   ['修復', 'tablet', '修復畫面'],
 ] as const;
 type Tab = typeof services[number];
@@ -70,13 +70,12 @@ function Help() {
     <details><summary>畫面缺圖或讀不到存檔？</summary>
       <p>缺圖可用「修復」。若存檔讀取失敗，請先檢查網絡並重新讀取，保留原裝置上的資料。</p>
     </details>
-    <p>回報問題時，請附上版本、裝置型號及出錯前的操作。切勿提供登入連結、驗證碼或私人資料。</p>
+    <p>如問題仍未解決，可先記下版本、裝置型號及出錯前的操作。</p>
     <button className="wy-action" onClick={async () => {
       try { await navigator.clipboard.writeText('江湖未央 ' + APP_VERSION); setMessage('已複製版本資料'); }
       catch { setMessage('請記下版本 ' + APP_VERSION); }
     }}>複製版本資料</button>
     <p role="status">{message}</p>
-    <p className="wy-contact">一般問題可到 <a href="https://github.com/wyc3809/jianghu-life2/issues" target="_blank" rel="noopener noreferrer">GitHub 公開問題頁</a> 回報。所有人都能看見內容，請勿張貼帳戶資料。</p>
   </>;
 }
 
