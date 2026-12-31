@@ -181,6 +181,12 @@ body .ink-spar-stage .ink-spar-challenge {
   pointer-events:auto;
   touch-action:manipulation;
 }
+body .ink-spar-stage .ink-spar-challenge small {
+  display:block;
+  font:400 12px/1.3 var(--ui-title);
+  letter-spacing:0;
+  white-space:nowrap;
+}
 .ink-spar-challenge:active { filter:brightness(.86); }
 .ink-spar-challenge:focus-visible { outline:2px solid var(--ui-ink); outline-offset:2px; }
 

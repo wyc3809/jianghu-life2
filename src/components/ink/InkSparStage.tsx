@@ -28,6 +28,7 @@ import { watchVisualActivity } from '../../ui/visualActivity';
 import { SparStage, loadSparImages, loadSparImage, loadSparUiImages, type SparCombatHooks } from '../../spar/engine';
 import { sparArtAt, sparArtOrder } from '../../spar/artCycle';
 import { SPAR_CAMPAIGN_END, SPAR_SCENE_SPAN, SparDuel, formatSparNumber, sparHeroStats, sparRand, sparSavedProgress, sparSavedStage, type SparDuelSnapshot } from '@core/life/sparDuel';
+import { sparPhase } from "@core/life/sparPhases";
 import { InkBrushBar } from './InkBrush';
 import { inkPopIn, inkRevealChars, inkShake, inkTweenVar } from '../../ui/inkMotion';
 import {
@@ -162,6 +163,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   const boss = snap?.foe?.boss && encounter === 'challenge' && homeVisible && !failed ? snap.foe : null;
   const bossBattle = boss !== null && boss === challenged;
   const waitingBoss = boss && !bossBattle ? boss : null;
+  const challengeHint = snap?.stage === 150 ? "傷後破甲追擊" : sparPhase(snap?.stage ?? 1).hint;
   const bossKey = bossBattle ? `${snap!.stage}:${snap!.foe!.name}` : '';
   const bossRef = useRef(bossBattle); bossRef.current = bossBattle;
   const bossKeyRef = useRef(bossKey); bossKeyRef.current = bossKey;
@@ -773,7 +775,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {waitingBoss && <InkBossArrival key={foeKey} foe={waitingBoss}
         still={reduceMotion || motionReduced()} fallback={enemies[waitingBoss.look]?.part.src} />}
       {waitingBoss && <button ref={waitingBoss.id === "hanqi" ? trialButton : undefined} type="button" className="ink-spar-challenge"
-        aria-label={`挑戰首領：${waitingBoss.name}`}
+        aria-label={`挑戰首領：${waitingBoss.name}${challengeHint ? "，" + challengeHint : ""}`}
         onClick={() => {
           const duel = duelRef.current;
           if (!homeRef.current || !duel?.startBossChallenge(waitingBoss)) return;
@@ -782,6 +784,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           setChallenged(waitingBoss);
         }}>
         {waitingBoss.id === "hanqi" ? "接下試刀" : "挑戰首領"}
+        {challengeHint && <small>{challengeHint}</small>}
       </button>}
       {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-ape={snap?.foe?.id === "qd_snow_ape" || undefined} data-still={reduceMotion || undefined}>
         <p className="ink-spar-caption">{snap && (snap.stage > SPAR_SCENE_SPAN || snap.stage === SNOW_APE_STAGE) ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>
