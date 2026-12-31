@@ -67,8 +67,17 @@ const numerals='一二三四五六七';
 export function WeekPanel({event}:{event:WeekControl}) {
   const {week:w,pending,refresh,retry,note}=event;
   useEffect(()=>{flushCloudSync();void refresh();},[refresh]);
+  const [minutes,setMinutes]=useState(0);
+  useEffect(()=>{
+    setMinutes(0);
+    const start=Date.now();
+    const tick=window.setInterval(()=>setMinutes(Math.floor((Date.now()-start)/60000)),60000);
+    return ()=>window.clearInterval(tick);
+  },[w]);
   if(!w) return <p>{retry?'暫時未能讀取活動。':'正在查閱名冊…'}{retry && <button onClick={()=>void refresh()}>重試</button>}</p>;
-  const end=new Intl.DateTimeFormat('zh-HK',{timeZone:'Asia/Hong_Kong',month:'long',day:'numeric'}).format(new Date(w.ends));
+  const left=Math.max(1,Math.ceil((Date.parse(w.ends)-Date.parse(w.now))/60000)-minutes);
+  const end=left>=1440 ? Math.floor(left/1440)+' 日 '+Math.floor(left%1440/60)+' 小時'
+    : left>=60 ? Math.floor(left/60)+' 小時 '+left%60+' 分鐘' : left+' 分鐘';
   const sum=w.gifts.reduce((a,b)=>a+b,0);
   return <section className="wy-week">
     <header>
@@ -77,7 +86,7 @@ export function WeekPanel({event}:{event:WeekControl}) {
       <p>第 {w.day} 日 · 已領 {w.taken.length}／7</p>
       <p>七禮共 {sum} 玉石</p>
     </header>
-    <p>每日凌晨四時解鎖一禮。進度累計，漏領可補。香港時間 {end} 凌晨四時截止。</p>
+    <p>每日解鎖一禮，進度累計，漏領可補。尚餘 {end}。</p>
     <div className="wy-week-note" role="status">
       <span>{retry?'連線未確認，請刷新核對。':note || '按雲端存檔計算進度'}</span>
       <button disabled={pending!==null} onClick={()=>{flushCloudSync();void refresh();}}>刷新</button>
