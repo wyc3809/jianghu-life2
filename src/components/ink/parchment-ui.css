@@ -499,7 +499,7 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; 
 
 /* 數值同升跌印：用同一字款及符號，顏色輔助讀數。 */
 .ink-stat-number {
-  font-family: Georgia, var(--game-ui-font);
+  font-family: var(--game-ui-font);
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
 }

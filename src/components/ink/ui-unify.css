@@ -796,5 +796,11 @@ html body .ink-live-confirm .ink-modal-card > :is(h3,p) { grid-column:1/-1; marg
 html body .ink-live-confirm .ink-modal-card p { font:16px/1.65 var(--game-ui-font); }
 html body .ink-live-confirm .ink-modal-card button { width:100%; min-height:46px; padding-inline:4px; margin:0; }
 .hall-wine-closed { font:14px/1.6 var(--game-ui-font); color:#62594d; }
-html body .ink-gear-compare-body .ink-equipment-stat-row .ink-equipment-stat-value { color:var(--ui-ink); text-shadow:none; }
 html body .ink-martial-support .ink-martial-slot strong { text-shadow:none; }
+@media(max-height:660px) {
+  html body .ink-battle-result .ink-bres-card { padding-top:14px; max-height:90dvh; }
+  html body .ink-battle-result .ink-bres-seal { width:38px; height:38px; font-size:24px; margin:0; }
+  html body .ink-battle-result .ink-bres-heading { font-size:19px; }
+  html body .ink-battle-result .ink-bres-stars { margin-bottom:5px; }
+  html body .ink-battle-result .ink-bres-story { margin-bottom:4px; }
+}
