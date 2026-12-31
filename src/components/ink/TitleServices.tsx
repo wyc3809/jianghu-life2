@@ -6,7 +6,7 @@ import { APP_VERSION } from '../../version';
 import { InkCloudSection } from './InkCloudSection';
 import './title-services.css';
 
-const noticeVersion = 'EA0.162.8';
+const noticeVersion = 'EA0.164.0';
 const services = [
   ['公告', 'scroll', '江湖告示'],
   ['帳戶', 'hat', '帳戶與存檔'],
@@ -117,7 +117,10 @@ export function TitleServices() {
       <div className="wy-panel-body">
         {tab?.[0] === '公告' && <>
           {bulletins.map(l=><section key={l.id}><h3>{l.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{l.body}</p></section>)}
-          <h3>開卷新貌 · {noticeVersion}</h3>
+          <h3>七日之約 · {noticeVersion}</h3>
+          <p>到「日常 → 七日之約」完成七項任務，共可領取 660 免費玉石。新角色從首次建立雲端存檔起算，舊角色從更新後首次進入江湖起算。</p>
+          <p>每日解鎖一份。提早完成亦計算，漏領可於七日內補領。</p>
+          <h3>開卷新貌 · EA0.162.8</h3>
           <p>雲作工作室的雨滴落入群山，揭開千燈鎮的晨霧。輕觸畫面可略過片頭，點「江湖未央」四字可重播。</p>
           <h3>演武台 · 六段試煉</h3>
           <p>過了二十關，記得添置兵甲。四十一關起，留意首領出招時露出的破綻。遇上強敵，不妨換兩門熟招輪攻。</p>

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { WeekPanel, type WeekControl } from './FirstWeek';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { DAILY_TASKS, GROWTH_GUIDES, dailyProgress } from '@core/life/accountEconomy';
 import { DAILY_TASK_JADE, DAILY_TASK_LIMIT, GUIDE_MAJOR_JADE, GUIDE_STEP_JADE } from '@data/redesign/martialEconomyParams';
@@ -15,11 +17,17 @@ function JadeReward({ n }: { n: number }) {
  * 日常及成長引導（2026-12-25 改任務卡：每張卡一個主掣，進度用筆刷條，唔再用表單式「選擇／領取」兩個掣）。
  * 主頁只保留一個入口。
  */
-export function InkAccountTasks({ state, onClose }: { state: LifeGameState; onClose: () => void }) {
+export function InkAccountTasks({ week, state, onClose }: { week?: WeekControl; state: LifeGameState; onClose: () => void }) {
+  const [opening,setOpening]=useState(!!week?.available);
   const meta = useAncestryStore((s) => s.meta), select = useAncestryStore((s) => s.selectDaily), claim = useAncestryStore((s) => s.claimDaily), guide = useAncestryStore((s) => s.claimGuide);
   const e = meta.economy, d = e?.daily;
   const picked = d?.selected.length ?? 0, claimed = d?.claimed.length ?? 0;
   return <GachaSheet title="日常與成長" onClose={onClose}>
+    {week?.show && <nav className="wy-week-tabs" aria-label="任務分類">
+      <button aria-pressed={!opening} onClick={()=>setOpening(false)}>日常與成長</button>
+      <button aria-pressed={opening} data-gift={week.available || undefined} onClick={()=>setOpening(true)}>七日之約</button>
+    </nav>}
+    {week?.show && opening ? <WeekPanel event={week}/> : <>
     <div className="ink-task-head">
       <h4>江湖日常</h4>
       <span className="ink-task-pips" aria-label={`已領 ${claimed}／${DAILY_TASK_LIMIT}`}>
@@ -56,5 +64,6 @@ export function InkAccountTasks({ state, onClose }: { state: LifeGameState; onCl
           : <span className="ink-task-status is-muted">未完成</span>}
       </li>;
     })}</ul>
+    </>}
   </GachaSheet>;
 }

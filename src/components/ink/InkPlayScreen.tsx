@@ -68,6 +68,7 @@ import { InkEventPanel } from './InkEventPanel';
 import { InkFoeDisposition } from './InkFoeDisposition';
 import { InkEventBattle, InkResultCard } from './InkEventBattle';
 import { InkNewbieGuide, useDailyGuide } from './InkNewbieGuide';
+import { useFirstWeek } from './FirstWeek';
 import { InkAccountTasks } from './InkAccountTasks';
 import { InkHomeGoals } from './InkHomeGoals';
 import { InkIdleHarvest } from './InkIdleHarvest';
@@ -246,6 +247,7 @@ export function InkPlayScreen({ state }: Props) {
     setPersonPreset('normal'); setRequestedArt(null); setPersonView('main'); setTab('person');
   };
   const mail = useMailbox();
+  const week = useFirstWeek();
   const [mailOpen,setMailOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
@@ -856,7 +858,7 @@ export function InkPlayScreen({ state }: Props) {
 
           {hasTask && (
             <InkHomeGoals
-              section="task" guideBlocked={guideBlocked || showOnceCoach || dailyGuide.open || dailyTasks || Boolean(sealText)}
+              week={week} section="task" guideBlocked={guideBlocked || showOnceCoach || dailyGuide.open || dailyTasks || Boolean(sealText)}
               state={state}
               busy={Boolean(combat)}
               onHarvest={() => {
@@ -890,7 +892,7 @@ export function InkPlayScreen({ state }: Props) {
             action={<button type="button" onClick={() => {checkMilestones(); setDailyTasks(true);}}>查看日常</button>}>
             鎮上又貼了新榜。今日可選三件差事，辦妥後到「日常」領取玉石。
           </InkNewbieGuide>}
-          {dailyTasks && <InkAccountTasks state={state} onClose={() => setDailyTasks(false)}/>}
+          {dailyTasks && <InkAccountTasks week={week} state={state} onClose={() => setDailyTasks(false)}/>}
 
           {/* 短提示用 portal 掛喺 body：唔喺翻頁層入面佔位，唔推郁演武台同入口 */}
           {flashLines.length > 0 && state.phase === 'playing' && !hasResult && createPortal(

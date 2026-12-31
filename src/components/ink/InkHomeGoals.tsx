@@ -1,3 +1,4 @@
+import type { WeekControl } from './FirstWeek';
 import { InkRebirth } from './InkRebirth';
 import { chapterDue } from '@core/life/qiandeng';
 import { yanmenDue } from '@core/life/yanmen';
@@ -20,6 +21,7 @@ import { InkModal } from './InkModal';
 import { idleSilverCap, idleSilverPending, idleSilverPerHour } from '@core/life/idleHarvest';
 
 type Props = {
+  week?: WeekControl;
   state: LifeGameState;
   onAction: (action: GoalAction) => void;
   /** 撳「收成」 */
@@ -33,7 +35,7 @@ type Props = {
  * 主畫面「當前目標」＋「掛機收益」（design/agreed-design-2026-10.md §5）。
  * 收益放喺演武台上方；目標喺演武台下方，詳情可展開。
  */
-export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
+export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, guideBlocked }: Props) {
   const [story, setStory] = useState(false);
   const schedule = useLifeStore(s => s.scheduleChapter);
   const [rebirthOpen, setRebirthOpen] = useState(false);
@@ -85,7 +87,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
               <span className="ink-task-chevron" aria-hidden>⌃</span>
           </button>
         </div>
-        <button type="button" className="ink-goal-btn" disabled={busy} onClick={()=>{check();setTasksOpen(true);}}>日常</button>
+        <button type="button" className="ink-goal-btn wy-daily-trigger" data-gift={week?.available || undefined} disabled={busy} onClick={()=>{check();setTasksOpen(true);}}>日常</button>
         {goal.action && (
           <button type="button" className="ink-goal-btn" disabled={busy}
             onClick={() => act(goal.action!)}>
@@ -106,7 +108,7 @@ export function InkHomeGoals({ state, onAction, onHarvest, busy, section, guideB
       </InkModal>, document.body)}
       {story && <InkChapter state={state} close={() => setStory(false)} onAction={onAction} />}
       {rebirthOpen && <InkRebirth state={state} onClose={() => setRebirthOpen(false)} />}
-      {tasksOpen && <InkAccountTasks state={state} onClose={()=>setTasksOpen(false)} />}
+      {tasksOpen && <InkAccountTasks week={week} state={state} onClose={()=>setTasksOpen(false)} />}
       {section !== 'task' && <div className="ink-idle-row">
         <dl className="ink-idle">
           <div>

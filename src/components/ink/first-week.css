@@ -1,0 +1,38 @@
+.wy-week-tabs { display:flex; gap:6px; margin:4px 0 12px; }
+.wy-week-tabs button,.wy-week button {
+  cursor:pointer; color:#2c5145; font:17px var(--ui-title); border:0; padding:0 7px;
+  min-height:44px; background:none;
+}
+.wy-week-tabs button { position:relative; flex:1; }
+.wy-week-tabs button[aria-pressed=true],.wy-week li button {
+  color:#fffaf0; background:var(--ui-brush) center/100% 93% no-repeat;
+}
+.wy-daily-trigger { position:relative; }
+.wy-week-tabs [data-gift]::after,.wy-daily-trigger[data-gift]::after {
+  content:''; position:absolute; width:9px; height:9px; border-radius:50%;
+  right:2px; top:1px; background:#bd3325; box-shadow:0 0 0 2px #fff5df;
+}
+.wy-week { font:15px/1.55 var(--game-ui-font); color:#2b302a; }
+.wy-week header { position:relative; isolation:isolate; padding:9px 10px 15px; color:#284a42; }
+.wy-week header img {
+  position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; object-position:80% 46%;
+  mask-image:linear-gradient(to right,transparent,#0002 26%,#000 74%);
+}
+.wy-week h3 { font:700 26px var(--ui-title); margin:0; }
+.wy-week header p { margin:3px 0; font:700 15px var(--ui-title); }
+.wy-week > p { font-size:14px; margin:8px 0 0; color:#5d4e3b; }
+.wy-week-note { display:flex; align-items:center; justify-content:space-between; font-size:14px; color:#813125; }
+.wy-week-note button { flex:none; }
+.wy-week ol { padding:0; margin:0; }
+.wy-week li { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) 58px 70px; border-top:1px solid #71573738; padding:10px 0; }
+.wy-week li span { display:flex; align-items:center; gap:3px; font-weight:700; }
+.wy-week li b { text-align:center; font:16px var(--ui-title); color:#4a635a; }
+.wy-week strong { font:700 18px var(--ui-title); }
+.wy-week small { display:block; font-size:13px; color:#594f42; }
+.wy-week progress { width:85%; height:6px; accent-color:#266452; }
+.wy-week li[data-status=taken] b { transform:rotate(-8deg); color:#9a3123; }
+.wy-week li[data-status=locked] b { color:#70604f; }
+@media(max-width:360px) {
+  .wy-week li { grid-template-columns:minmax(0,1fr) 49px 60px; }
+  .wy-week strong,.wy-week li button { font-size:15px; }
+}
