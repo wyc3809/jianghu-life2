@@ -50,6 +50,8 @@ const OnlinePreview = import.meta.env.VITE_ONLINE_PUBLIC === '1' || (import.meta
 const isOnlinePreview = Boolean(OnlinePreview) && new URLSearchParams(window.location.search).get('online') === '1';
 
 // 雲端：開機揾身份，雲端存檔較新就先寫返本機（最多等 2.5 秒）
+const bootLabel = document.querySelector("#wy-boot span");
+if (bootLabel) bootLabel.textContent = "正在核對存檔…";
 const boot = isSpineLab || isRigLab || isFxDemo || isBattlePreview || isSectBattlePreview || isMartialPreview || isOnlinePreview ? Promise.resolve({ restored: false }) : bootCloud(readLocalSavedAt, writeLocal);
 
 void boot.then(async ({ restored }) => {
