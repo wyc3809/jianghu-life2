@@ -50,7 +50,7 @@ html body :is(.ink-swipe-text,.ink-enc-route-label,.ink-badge .ink-badge-label,.
 
 /* ③ 保留數值正負色及裝備稀有度色，細字減輕描邊。 */
 html body :is(
-  .ink-hud-rating-value,.ink-person-summary > div:first-child > strong,.ink-martial-rating b,
+  .ink-person-summary > div:first-child > strong,.ink-martial-rating b,
   .ink-world-boss-damage strong,.ink-vs-rating b,.enc-prize .ink-enc-title,
   .ink-forge-reveal:is([data-rarity="epic"],[data-rarity="mythic"],[data-rarity="divine"]) h3,
   .ink-codex-result-detail[data-premium="1"] h4,.scroll-cinema[data-rare="true"] .scroll-name h2

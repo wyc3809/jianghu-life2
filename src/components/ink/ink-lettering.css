@@ -3,7 +3,7 @@
   --ink-pen: 'Jianghu Wuxia Titles', 'Jianghu Names', var(--game-ui-font);
   --ink-pine: #20594b;
 }
-body :is(.ink-person-name h3, .ink-hud .ink-name, .ink-hud-rating-value,
+body :is(.ink-person-name h3, .ink-hud .ink-name,
   .ink-money-chip .ink-wallet-value, .ink-martial-slot strong, .ink-equipment-name,
   .ink-settings-note, .ink-audio-row-label, .ink-equipment-empty, .ink-goal-title,
   .ink-practice-btn-text strong, .ink-practice-title h3, .ink-practice h4,
