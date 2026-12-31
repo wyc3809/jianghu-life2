@@ -2,7 +2,7 @@ import type { WeekPack } from '@core/life/weekPacks';
 import { cloudRealtimeClient, ensureIdentity } from './cloud';
 
 export type Week = {
-  uid:string; day:number; best:number[]; targets:number[]; taken:number[];
+  uid:string; total:number; day:number; best:number[]; targets:number[]; taken:number[];
   names:string[]; packs:WeekPack[]; next:string; ends:string; now:string;
 };
 

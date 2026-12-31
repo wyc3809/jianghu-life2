@@ -6,7 +6,7 @@ import { APP_VERSION } from '../../version';
 import { InkCloudSection } from './InkCloudSection';
 import './title-services.css';
 
-const noticeVersion = 'EA0.165.0';
+const noticeVersion = 'EA0.165.1';
 const services = [
   ['公告', 'scroll', '江湖告示'],
   ['帳戶', 'hat', '帳戶與存檔'],
@@ -118,7 +118,7 @@ export function TitleServices() {
         {tab?.[0] === '公告' && <>
           {bulletins.map(l=><section key={l.id}><h3>{l.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{l.body}</p></section>)}
           <h3>七日之約 · {noticeVersion}</h3>
-          <p>到「日常 → 七日之約」完成七項任務，可得銀兩、武學殘卷、淬鐵等物資，第七日另贈絕品鍛造台。舊版已領的玉石保留，行囊自動補發。新角色從首次建立雲端存檔起算，舊角色從更新後首次進入江湖起算。</p>
+          <p>到「日常 → 七日之約」完成七項任務，共可得 4,600 免費玉石、武學殘卷、淬鐵等物資，第七日另贈絕品鍛造台。新角色從首次建立雲端存檔起算，舊角色從更新後首次進入江湖起算。</p>
           <p>每日解鎖一份。提早完成亦計算，漏領可於七日內補領。</p>
           <h3>開卷新貌 · EA0.162.8</h3>
           <p>雲作工作室的雨滴落入群山，揭開千燈鎮的晨霧。輕觸畫面可略過片頭，點「江湖未央」四字可重播。</p>
