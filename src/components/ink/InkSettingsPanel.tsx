@@ -9,6 +9,8 @@ import { showModalStable } from '../../ui/stableModal';
 import { BGM_CREDITS } from '@data/redesign/bgmParams';
 
 type Props = {
+  mailCount?: number;
+  onMail?: () => void;
   open: boolean;
   onClose: () => void;
   /** 混音設定改咗（遙測用） */
@@ -73,7 +75,7 @@ export function InkSettingsPanel({
   open,
   onClose,
   onAudioChange,
-  onReviewGuide,
+  onReviewGuide, mailCount, onMail,
 }: Props) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -126,6 +128,9 @@ export function InkSettingsPanel({
         </header>
 
         <div className="ink-settings-content">
+        {onMail && <button type="button" className="wy-mail-entry" onClick={onMail}>
+          飛鴿傳書 {mailCount ? <b>{mailCount}</b> : null}　›
+        </button>}
         <section className="ink-settings-block" aria-label="聲音">
           <p className="ink-settings-label">聲音</p>
           <AudioChannelRow

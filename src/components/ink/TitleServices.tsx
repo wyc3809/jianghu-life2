@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import "./title-services.css";
 import { inkArtUrl } from '../../ui/inkAssets';
+import { notice, post, type Letter } from '../../cloud/mail';
 import { APP_VERSION } from '../../version';
 import { InkCloudSection } from './InkCloudSection';
 import './title-services.css';
@@ -81,6 +82,14 @@ function Help() {
 
 export function TitleServices() {
   const [tab, setTab] = useState<Tab | null>(null);
+  const [bulletins,setBulletins] = useState<Letter[]>([]);
+  useEffect(() => {
+    let active = true;
+    void post().then(box => {
+      if (active) setBulletins(box.letters.filter(notice));
+    }).catch(() => { /* 本機仍可閱讀版本公告 */ });
+    return () => { active = false; };
+  }, [tab]);
   const modal = useRef<HTMLDialogElement>(null);
   const [unread, setUnread] = useState(() => {
     try { return localStorage.getItem('wy.notice') !== noticeVersion; } catch { return true; }
@@ -94,11 +103,12 @@ export function TitleServices() {
           modal.current?.querySelector(".wy-panel-body")?.scrollTo(0, 0);
           if (item[0] === '公告') {
             setUnread(false);
+            for (const l of bulletins) if (!l.read) void post('read',l.id).catch(()=>{});
             try { localStorage.setItem('wy.notice', noticeVersion); } catch { /* Session only. */ }
           }
         }}>
         <img src={inkArtUrl('art/icons/ui-' + item[1] + '-128.webp')} alt="" />
-        {item[0]}{item[0] === '公告' && unread && <i aria-label="未讀" />}
+        {item[0]}{item[0] === '公告' && (unread || bulletins.some(l=>!l.read)) && <i aria-label="未讀" />}
       </button>)}
     </nav>
     <small className="wy-version">雲作工作室 · Raindrop Studio　{APP_VERSION}</small>
@@ -106,6 +116,7 @@ export function TitleServices() {
       <header><h2 id="wy-panel-title">{tab?.[2]}</h2><button type="button" onClick={() => modal.current?.close()}>收起</button></header>
       <div className="wy-panel-body">
         {tab?.[0] === '公告' && <>
+          {bulletins.map(l=><section key={l.id}><h3>{l.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{l.body}</p></section>)}
           <h3>開卷新貌 · {noticeVersion}</h3>
           <p>雲作工作室的雨滴落入群山，揭開千燈鎮的晨霧。輕觸畫面可略過片頭，點「江湖未央」四字可重播。</p>
           <h3>演武台 · 六段試煉</h3>
