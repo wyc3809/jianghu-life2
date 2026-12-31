@@ -15,11 +15,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/jianghu-life2/assets/index-_QH77Ji8.js"></script>
+    <style>
+      #wy-boot { position:fixed; inset:0; background:#fffaf2; color:#302b24; display:grid; place-content:center; justify-items:center; gap:18px; font:15px serif; }
+      #wy-boot strong { font-size:30px; letter-spacing:.18em; }
+      #wy-boot span { color:#805343; letter-spacing:.12em; }
+      #wy-boot a { visibility:hidden; padding:12px; color:#942e20; animation:wy-retry 0s 12s forwards; }
+      @keyframes wy-retry { to { visibility:visible; } }
+    </style>
+    <script type="module" crossorigin src="/jianghu-life2/assets/index-DwkGu11N.js"></script>
     <link rel="modulepreload" crossorigin href="/jianghu-life2/assets/vendor-wSX09lns.js">
-    <link rel="stylesheet" crossorigin href="/jianghu-life2/assets/index-Cj9UfpeY.css">
+    <link rel="stylesheet" crossorigin href="/jianghu-life2/assets/index-BFj1wriv.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="wy-boot" role="status">
+        <strong>江湖未央</strong>
+        <span>正展開畫卷…</span>
+        <a href="">重新載入</a>
+      </div>
+    </div>
   </body>
 </html>
