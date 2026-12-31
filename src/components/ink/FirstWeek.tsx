@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { cloudConfigured } from '../../cloud/cloud';
 import { firstWeek, weekStatus, type Week } from '../../cloud/firstWeek';
 import { flushCloudSync, getCloudLastSyncedAt, subscribeCloudSyncStatus } from '../../cloud/sync';
+import { useAncestryStore } from '../../store/ancestryStore';
 import { useLifeStore } from '../../store/lifeStore';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { packText } from '@core/life/weekPacks';
@@ -26,8 +27,12 @@ export function useFirstWeek() {
       setWeek(result);
       setRetry(false);
       const credited=useLifeStore.getState().collectWeek(result.uid,result.taken,result.packs);
+      const wallet=useAncestryStore.getState();
+      const source='mail:'+result.uid;
+      const jadeDue=result.total>(wallet.meta.economy?.onlineCredited?.[source]??0);
+      if (jadeDue) wallet.receiveOnlineJade(source,result.total);
+      if (credited || jadeDue) flushCloudSync();
       if (credited) {
-        flushCloudSync();
         setNote(day ? '已收入囊中，收據見飛鴿傳書。' : '已補發 '+credited+' 份行囊。');
       } else if (day) setNote('已更新領取紀錄。');
     } catch {
