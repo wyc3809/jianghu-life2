@@ -5,6 +5,8 @@ import type {Ground,Strike} from '@interfaces/trainingCourt';
 import {mineRanks,mineDepth,mineZones,depthStep,grounds,globalNames,grades,tiers,tierBoost,upgrades} from '@data/redesign/court';
 import {MineDetail,YieldText} from "./MineDetail";
 import {excavated,totalHits,capacity,interval,level,newCourt,offlineHours,perHour,perTap,quote,stage} from '@core/life/trainingCourt';
+import {jadePending} from '@core/life/jadePending';
+import {useAncestryStore} from '../../store/ancestryStore';
 import {useLifeStore} from '../../store/lifeStore';
 import {inkArtUrl} from '../../ui/inkAssets';
 import './training-court.css';
@@ -32,6 +34,9 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
     return ()=>{clearInterval(id);pending.forEach(t=>clearTimeout(t));};
   },[]);
   const c=state.court??newCourt(now),g=grounds[i],money=state.character.money;
+  const jade=useAncestryStore(s=>s.meta.jade?.free??0)+jadePending(state);
+  const xp=state.character.cultivation.xp+(state.character.cultivation.reserve??0);
+  const wallet=[['qi','修為',xp],['silver','銀兩',money],['scroll','殘卷',c.pages],['jade','免費玉石',jade]] as const;
   const last=bursts.at(-1);
   const treasure=bursts.find(b=>b.chest);
   const pick=useRef<HTMLImageElement>(null);
@@ -72,10 +77,10 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
     const impact=strong?'translateY(7px) scale(1.08,.89)':'translateY(4px) scale(1.045,.94)';
     rock.animate([{transform:'none'},{transform:impact,offset:.19},{transform:impact,offset:.36},
       {transform:'scale(.98,1.035)',offset:.7},{transform:'none'}],{duration:180});
-    // 以實際畫面座標飛向銀兩或收穫簿，安全區及背景不參與動畫。
+    // 四種資源各自飛往對應圖示，裝備與武學飛向收穫簿，安全區及背景不參與動畫。
     const rect=box.getBoundingClientRect();
-    const fly=(name:string,silver:boolean,j:number)=>{
-      const dest=box.querySelector(silver?'header img':'.tc-log')!;
+    const fly=(name:string,j:number)=>{
+      const dest=box.querySelector<HTMLElement>('[data-mine="'+name+'"] img')??box.querySelector<HTMLElement>('.tc-log')!;
       const end=dest.getBoundingClientRect(),im=document.createElement('img');
       im.className='mine-flight';im.alt='';im.src=icon(name);box.append(im);
       const sx=rect.width*x/100,sy=rect.height*y/100;
@@ -84,24 +89,39 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
         {transform:'translate('+(sx+((j%2?1:-1)*(25+j*8)))+'px,'+(sy-50-j*7)+'px) rotate(55deg) scale(1.2)',offset:.34},
         {transform:'translate('+(end.left+end.width/2-rect.left)+'px,'+(end.top+end.height/2-rect.top)+'px) rotate(360deg) scale(.6)',opacity:.25}
       ],{duration:530,delay:j*32,fill:'backwards',easing:'ease-in'});
-      path.onfinish=path.oncancel=()=>im.remove();
+      path.oncancel=()=>im.remove();
+      path.onfinish=()=>{
+        im.remove();
+        if(!dest.isConnected)return;
+        const target=dest.closest('button')!;
+        target.animate([{transform:'none'},{transform:'scale(1.1)',color:'#ac311e',offset:.35},{transform:'none'}],{duration:210});
+      };
     };
-    for(let j=0;j<(strong?5:1);j++)fly(['qi','silver','scroll'][r.resource],r.resource===1,j);
-    if(r.prize)fly(r.prize,false,2);
-    if(r.chest){fly('silver',true,3);fly('scroll',false,4);}
+    for(let j=0;j<(strong?5:1);j++)fly(wallet[r.resource][0],j);
+    if(r.prize)fly(r.prize,2);
+    if(r.prize!=='jade'&&r.extra.some(t=>t.startsWith('免費玉石')))fly('jade',2);
+    if(r.extra.some(t=>t.startsWith('銀兩 +')))fly('silver',1);
+    if(r.extra.some(t=>t.startsWith('殘卷 +')))fly('scroll',2);
+    if(r.chest){fly('silver',3);fly('scroll',4);}
   }
   const range=pane===2?7:5;
   return createPortal(<section className={'tc'+(fury?' fury':'')} aria-label="修煉場" style={vars({'--tint':tint,'--scene':`url("${inkArtUrl('art/court/mine-'+zone+'.webp')}")`})}>
-    <header><button onClick={()=>setTab('home')}>‹ 返回</button><h2>修煉</h2>
-      <button onClick={()=>open(4)}><img alt="銀兩" src={icon('silver')}/>{compact(money)}</button></header>
+    <header><button onClick={()=>setTab('home')}>‹ 返回</button><h2>藏寶礦山</h2>
+      <button className="tc-log" onClick={()=>open(4)}>{away?'離線收成':'收穫簿'} ›</button></header>
+    <div className="mine-wallet">
+      {wallet.map(([name,title,value])=><button key={name} data-mine={name} aria-label={title+' '+fmt(value)} onClick={()=>open(4)}>
+        <img alt="" src={icon(name)}/><span>{compact(value)}</span>
+      </button>)}
+    </div>
     <div className="tc-bar">
       <b>精力 {c.energy}/{cap}</b><span><i style={{width:Math.min(100,100*c.energy/cap)+'%'}}/></span>
       <button onClick={()=>open(1)}>{fury?'狂熱 '+Math.ceil((c.fury-now)/1000)+' 秒':c.energy>cap?'超額保留':c.energy===cap?'精力已滿':Math.max(0,remain)+' 秒 +1'}</button>
     </div>
-    <div className="tc-site"><button onClick={()=>open(3)}>藏寶礦山</button></div>
-    <div className="tc-stats">第 {fmt(floor)} 層 · {region}</div>
-    <button className="tc-old" onClick={classic}>原有修煉 ›</button>
-    <button className="tc-log" onClick={()=>open(4)}>{away?'離線收成':'收穫簿'} ›</button>
+    <div className="tc-site">
+      <button onClick={classic}>原有修煉 ›</button>
+      <button className="tc-stats" onClick={()=>open(3)}>第 {fmt(floor)} 層 · {region}</button>
+      <span>{mineRanks[rank]}</span>
+    </div>
     <div className={'tc-stage rank'+rank+' zone'+zone}>
       <div className="mine-haze"/>
       {Array.from({length:7},(_,j)=><i key={j} className="tc-drift" style={vars({'--n':j})}/>)}
@@ -160,7 +180,8 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
       <div className="tc-list" key={pane+'-'+i}>
         {pane===4?<div className="tc-detail">
           {away&&<button onClick={()=>burst(act({type:'read',site:i}))}>離線已入袋 · 修為 {fmt(c.offline[0])}、銀兩 {fmt(c.offline[1])}、殘卷 {fmt(c.offline[2])}　已閱</button>}
-          <p>銀兩 {fmt(money)}　修為 {fmt(state.character.cultivation.xp+(state.character.cultivation.reserve??0))}</p>
+          <p>修為（含儲備）{fmt(xp)}　銀兩 {fmt(money)}</p>
+          <p>免費玉石 {fmt(jade)}{jadePending(state)>0?'（含待入帳 '+fmt(jadePending(state))+'）':''}</p>
           <button disabled={busy||c.pages<1000} onClick={()=>burst(act({type:'study',site:i}))}>參悟普通武學 · 1,000 殘卷（每日一次）</button>
           <button disabled={busy||c.pages<100} onClick={()=>burst(act({type:'advance',site:i}))}>研習首門外功 · 100 殘卷（每日五次）</button>
           <h3>近十二次額外收穫</h3>
