@@ -26,6 +26,7 @@ import {
   playInkPageFlip,
   playInkBlade,
 } from '../../audio/inkAudio';
+import { InkMailbox, useMailbox } from './InkMailbox';
 import { InkSettingsPanel } from './InkSettingsPanel';
 import { InkLeaderboardPanel } from './InkLeaderboardPanel';
 import { inkGlint, inkHop, inkPageIn, inkRevealChars, inkSurfaceIn } from '../../ui/inkMotion';
@@ -244,6 +245,8 @@ export function InkPlayScreen({ state }: Props) {
     prepareNewbieEquipment();
     setPersonPreset('normal'); setRequestedArt(null); setPersonView('main'); setTab('person');
   };
+  const mail = useMailbox();
+  const [mailOpen,setMailOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const resultTitleRef = useRef<HTMLHeadingElement | null>(null);
@@ -720,6 +723,7 @@ export function InkPlayScreen({ state }: Props) {
           <button
             type="button"
             className="ink-icon-btn ink-hud-settings"
+            data-mail={mail.count || undefined}
             onClick={() => setSettingsOpen(true)}
             title="設定"
             aria-label="開啟設定"
@@ -785,7 +789,10 @@ export function InkPlayScreen({ state }: Props) {
 
       {boardOpen && <InkLeaderboardPanel onClose={() => setBoardOpen(false)} />}
 
+      {mailOpen && <InkMailbox mail={mail} close={()=>setMailOpen(false)} />}
       <InkSettingsPanel
+        mailCount={mail.count}
+        onMail={()=>{setSettingsOpen(false);setMailOpen(true);}}
         onReviewGuide={newbieActive(state) || nextCoachStep({ ...c.flags, coach_done: false }) !== 'done'
           ? () => { resumeCoach(); setSettingsOpen(false); setTab('home'); } : undefined}
         open={settingsOpen}

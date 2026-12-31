@@ -1,0 +1,41 @@
+body .ink-hud-settings[data-mail] { position:relative; }
+.ink-hud-settings[data-mail]::after,.wy-mail summary i {
+  content:""; display:inline-block; width:9px; height:9px; border-radius:50%;
+  background:#ac2d20; box-shadow:0 0 0 2px #fff6e6; margin-right:6px;
+}
+.ink-hud-settings[data-mail]::after { position:absolute; right:0; top:3px; }
+body .wy-mail-entry {
+  display:block; margin:4px auto 14px; width:100%; padding:10px;
+  background:var(--ui-brush) center/100% 100% no-repeat; border:0;
+  color:#fff8e7; font:20px/1.4 var(--ui-title); cursor:pointer;
+}
+.wy-mail-entry b { display:inline-block; background:#fff7e6; color:#8a2519; border-radius:20px; min-width:24px; font-size:16px; }
+body .wy-mail { height:min(76dvh,660px); }
+.wy-mail-actions { display:flex; gap:8px; padding:10px 0; flex-wrap:wrap; }
+.wy-mail button,.wy-mail input,.wy-mail textarea,.wy-mail select {
+  font:16px/1.45 var(--game-ui-font); color:#263c32; background:#fffaf1; border:1px solid #bdae95;
+  padding:8px; border-radius:5px; min-height:44px;
+}
+.wy-mail button { background:#27574a; color:white; border:0; padding-inline:12px; }
+.wy-mail button:disabled { opacity:.5; }
+.wy-mail details { padding-bottom:10px; border-bottom:1px solid #846b463d; }
+.wy-mail small,.wy-mail footer { display:block; font:14px/1.6 var(--game-ui-font); color:#615644; margin-top:6px; }
+.wy-mail footer { margin:24px 0 4px; font-size:13px; }
+.wy-mail footer button { display:block; margin-top:6px; }
+.wy-mail p { white-space:pre-wrap; }
+.wy-mail fieldset { border:0; margin:0; padding:0; min-width:0; }
+.wy-mail input,.wy-mail select,.wy-mail textarea { display:block; width:100%; margin:3px 0 10px; }
+.wy-mail textarea { min-height:110px; }
+.wy-mail [role=status] { color:#8f3424; }
+.wy-mail form button { margin:4px 6px 6px 0; }
+.wy-mail button:not(header button) {
+  background:var(--ui-brush) center/100% 94% no-repeat;
+  font-family:var(--ui-title); padding-inline:17px;
+}
+.wy-mail .wy-mail-actions { gap:3px; }
+.wy-mail .wy-mail-actions button { padding-inline:12px; }
+.wy-mail form label { display:block; margin-top:8px; }
+.wy-mail footer { overflow-wrap:normal; word-break:break-all; }
+@media(max-width:365px) {
+  .wy-mail .wy-mail-actions button { padding-inline:8px; font-size:14px; }
+}
