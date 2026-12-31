@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { cloudConfigured } from '../../cloud/cloud';
 import { firstWeek, weekStatus, type Week } from '../../cloud/firstWeek';
 import { flushCloudSync, getCloudLastSyncedAt, subscribeCloudSyncStatus } from '../../cloud/sync';
-import { useAncestryStore } from '../../store/ancestryStore';
+import { useLifeStore } from '../../store/lifeStore';
 import { inkArtUrl } from '../../ui/inkAssets';
-import { InkIcon } from './InkIcon';
+import { packText } from '@core/life/weekPacks';
 import './first-week.css';
 
 export function useFirstWeek() {
@@ -25,11 +25,11 @@ export function useFirstWeek() {
       const result=await firstWeek(day);
       setWeek(result);
       setRetry(false);
-      if (day) {
-        useAncestryStore.getState().receiveOnlineJade('mail:'+result.uid,result.total);
+      const credited=useLifeStore.getState().collectWeek(result.uid,result.taken,result.packs);
+      if (credited) {
         flushCloudSync();
-        setNote(result.awarded ? '玉石 ＋'+result.awarded+'，收據已送到飛鴿傳書。' : '已更新領取紀錄。');
-      }
+        setNote(day ? '已收入囊中，收據見飛鴿傳書。' : '已補發 '+credited+' 份行囊。');
+      } else if (day) setNote('已更新領取紀錄。');
     } catch {
       setRetry(true);
     } finally {
@@ -78,13 +78,13 @@ export function WeekPanel({event}:{event:WeekControl}) {
   const left=Math.max(1,Math.ceil((Date.parse(w.ends)-Date.parse(w.now))/60000)-minutes);
   const end=left>=1440 ? Math.floor(left/1440)+' 日 '+Math.floor(left%1440/60)+' 小時'
     : left>=60 ? Math.floor(left/60)+' 小時 '+left%60+' 分鐘' : left+' 分鐘';
-  const sum=w.gifts.reduce((a,b)=>a+b,0);
+
   return <section className="wy-week">
     <header>
       <img src={inkArtUrl('art/theme/town-manhua.webp')} alt=""/>
       <h3>初入江湖</h3>
       <p>第 {w.day} 日 · 已領 {w.taken.length}／7</p>
-      <p>七禮共 {sum} 玉石</p>
+      <p>七日禮 · 絕品鍛造台</p>
     </header>
     <p>每日解鎖一禮，進度累計，漏領可補。尚餘 {end}。</p>
     <div className="wy-week-note" role="status">
@@ -99,9 +99,10 @@ export function WeekPanel({event}:{event:WeekControl}) {
           <small>{goals[i]}</small>
           {status==='todo' && <progress value={w.best[i]} max={w.targets[i]} aria-label={name}/>}
         </div>
-        <span><InkIcon name="jade" size={19}/>{w.gifts[i]}</span>
+
         {status==='ready'?<button disabled={pending!==null} onClick={()=>void refresh(day)}>{pending===day?'領取中':'領取'}</button>
         : <b>{status==='taken'?'已領':status==='locked'?'待開':w.best[i]+'／'+w.targets[i]}</b>}
+        <div className="wy-week-gifts">{packText(w.packs[i]!).map(item=><span key={item}>{item}</span>)}</div>
       </li>;
     })}</ol>
   </section>;

@@ -1,3 +1,4 @@
+import { creditWeekPacks, type WeekPack } from '@core/life/weekPacks';
 import type {CourtAction,Strike} from '@interfaces/trainingCourt';
 import type { ForgeFailReason, ForgeRequest } from '@core/life/forge';
 import type { WorldBossFightResult } from '@core/life/worldBoss';
@@ -187,6 +188,7 @@ export interface LifeStore {
   clearSuccession: () => void;
   /** 掛機收成：待收成銀兩入袋，返回收咗幾多 */
   harvestIdle: () => number;
+  collectWeek: (uid:string, days:number[], packs:WeekPack[]) => number;
 }
 
 async function save(state: LifeGameState, immediate = true) {
@@ -196,6 +198,15 @@ async function save(state: LifeGameState, immediate = true) {
 export const useLifeStore = create<LifeStore>()(
   immer((set, get) => ({
     state: null,
+    collectWeek: (uid,days,packs) => {
+      let count=0;
+      set(draft=>{
+        if (draft.state) count=creditWeekPacks(draft.state,uid,days,packs);
+      });
+      const state=get().state;
+      if (count && state) void save(state);
+      return count;
+    },
     debugOpen: false,
     bootstrapped: false,
     sealText: null,
