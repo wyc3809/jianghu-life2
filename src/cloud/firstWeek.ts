@@ -1,8 +1,9 @@
+import type { WeekPack } from '@core/life/weekPacks';
 import { cloudRealtimeClient, ensureIdentity } from './cloud';
 
 export type Week = {
   uid:string; day:number; best:number[]; targets:number[]; taken:number[];
-  names:string[]; gifts:number[]; awarded:number; total:number; next:string; ends:string; now:string;
+  names:string[]; packs:WeekPack[]; next:string; ends:string; now:string;
 };
 
 export function weekStatus(w:Week, day:number) {
@@ -18,7 +19,7 @@ export async function firstWeek(day:number):Promise<Week> {
   const controller=new AbortController();
   const timeout=window.setTimeout(()=>controller.abort(),15000);
   try {
-    const {data,error}=await client.rpc('wy_first_week',{p_day:day}).abortSignal(controller.signal);
+    const {data,error}=await client.rpc('wy_week_packs',{p_day:day}).abortSignal(controller.signal);
     if(error || data?.uid!==user.userId || (await client.auth.getSession()).data.session?.user.id!==data.uid)
       throw new Error('week unavailable');
     return data as Week;
