@@ -1,3 +1,4 @@
+import { sparGateFactor, sparStrikeFactor, type SparTraining } from "./sparPhases";
 import { rebirthCount, rebirthFoeMult, rebirthRewardMult } from './rebirth';
 import { EVASION_CAP } from '@data/redesign/growthCaps';
 import { artPassives } from './artPassives';
@@ -62,6 +63,7 @@ import {
  */
 
 export interface SparHeroStats {
+  training?: SparTraining;
   maxHp: number;
   atk: number;
   /** 0..1 */
@@ -171,6 +173,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const guard = { fromArmor: 1 - (1 - def / (def + GUARD_DEFENSE_K)) * (100 / (100 + (passive.defense ?? 0))), cap: GUARD_CAP };
   const arts = artPassives(c);
   const stats: SparHeroStats = {
+    training: { attack: gear.attack, defense: def, tier },
     school: dominantSchool(c),
     arts,
     maxHp: Math.max(1, Math.round(c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0))),
@@ -438,7 +441,7 @@ export function sparStageFoes(stage: number, legacyTrialWon = false): SparFoe[] 
   const guardian = foeOf(
     boss,
     bossTrait,
-    Math.round(minionHp * SPAR_BOSS_HP_MUL * gateHp),
+    Math.round(minionHp * SPAR_BOSS_HP_MUL * gateHp * sparGateFactor(s)),
     Math.round(minionAtk * SPAR_BOSS_ATK_MUL * gateAttack),
   );
   const weakness = s === 40 && legacyTrialWon ? {kind:'multiHit' as const, clue:'他擋得住頭一下，收臂卻總慢半拍。'} : SPAR_BOSS_WEAKNESSES[s];
@@ -541,7 +544,9 @@ export class SparDuel {
   readonly usedArtIds = new Set<string>();
 
   /** foes：自訂敵人隊列（世界首領用）；冇就按關數出 */
+  private readonly campaign: boolean;
   constructor(hero: SparHeroStats, stage = 1, private rand: SparRand = sparRand(0, stage), foes?: SparFoe[], private legacyTrialWon = false) {
+    this.campaign = !foes?.length;
     this.hero = hero;
     this.resetArt();
     this.fxRng.chance = p => this.rand() < p;
@@ -588,7 +593,7 @@ export class SparDuel {
     const bleeding = this.foeEffects.bleedTurns > 0 && this.foeEffects.bleedDamage > 0;
     const bonus = bleeding && weakness?.kind === 'bleed'
       && sparWeaknessIsOpen(weakness, previousHp / foe.maxHp, this.foeCharging)
-      ? Math.round(Math.min(foe.maxHp * .035, this.hero.atk * .85))
+      ? Math.round(Math.min(foe.maxHp * .035, this.hero.atk * .85) * (this.campaign && this.stage >= 41 ? 1.2 : 1))
       : 0;
     this.foeEffects.hp = Math.max(0, previousHp - bonus);
     this.foeEffects.maxHp = foe.maxHp;
@@ -668,10 +673,13 @@ export class SparDuel {
       const atkHit=w>0?this.hero.atk-weaponAtk+weaponAtk*(1-w+2*w*roll):this.hero.atk;
       const hitPower=extra?COMBO_POWER:1;
       const defense=move ? Math.max(0,SPAR_FOE_DEFENSE[foe.tier]+this.foeEffects.defenseMod)*(1-(move.pierce??0)) : 0;
-      const opening = this.counterReady ? 1.35 : move && weakness && sparWeaknessIsOpen(weakness, this.foeHp / foe.maxHp, this.foeCharging)
-        ? sparWeaknessDamageMult(weakness, move, artId) : 1;
+      const exposed = weakness && sparWeaknessIsOpen(weakness, this.foeHp / foe.maxHp, this.foeCharging);
+      const match = move && exposed ? sparWeaknessDamageMult(weakness, move, artId) : 1;
+      const opening = this.counterReady ? 1.35 : match;
+      const training = this.campaign ? sparStrikeFactor(this.stage, this.hero.training, this.usedArtIds.size,
+        match > 1, !!exposed && this.foeEffects.defenseMod < 0) : 1;
       this.counterReady = false;
-      const raw=Math.max(1,Math.round(atkHit*Math.max(0,power)*hitPower*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening*special));
+      const raw=Math.max(1,Math.round(atkHit*Math.max(0,power)*hitPower*spread*(critical?this.hero.critMul:1)*100/(100+defense)*opening*special*training));
       const t=traitOnFoeHit(this.traits,raw);
       // 反震以敵人自身攻擊為上限（2026-11-28 平衡檢視 B1）：主角攻擊跟境界放大、氣血冇，
       // 照受擊傷害反彈會令第 41 關起嘅反震首領變成打唔過嘅死局。
