@@ -547,3 +547,22 @@ export function setAmbientVolume(vol: number) {
     ambientBus.gain.value = Math.max(0, Math.min(1, vol));
   }
 }
+
+/** 印章觸紙與木座餘響。未解鎖音訊時保持靜音，避免稍後補播。 */
+export function prepareOpeningAudio() {
+  if (sfxAudible()) getAC();
+}
+
+export function playOpeningDrop() {
+  if (!sfxAudible() || ac?.state !== 'running') return;
+  synth({ freq: 480, slideTarget: 1130, freqSlide: 1, dur: .055, gain: .036,
+    noiseMix: .09, noiseFilter: 1700, adsr: { attack: .003, decay: .055, sustain: .07, release: .19 } });
+}
+
+export function playOpeningSeal() {
+  if (!sfxAudible() || ac?.state !== 'running') return;
+  const when = ac.currentTime;
+  synth({ freq: 142, dur: .045, gain: .07, noiseMix: .52, noiseFilter: 1250, when,
+    adsr: { attack: .002, decay: .04, sustain: .08, release: .13 } });
+  synth({ freq: 75, dur: .08, gain: .055, harmonics: [2, 3], when: when + .012 });
+}

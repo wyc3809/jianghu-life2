@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import { InkOpening, shouldPlayOpening } from './InkOpening';
+import { prepareOpeningAudio } from "../../audio/inkAudio";
 import { inspectSlot } from '../../store/saveSlot';
 import { inkArtUrl } from '../../ui/inkAssets';
 
@@ -13,6 +15,8 @@ type Props = {
 export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor }: Props) {
   const [slot, setSlot] = useState<'checking' | 'empty' | 'saved' | 'error'>('checking');
   const [hint, setHint] = useState('');
+  const [opening, setOpening] = useState(shouldPlayOpening);
+  const closeOpening = useCallback(() => setOpening(false), []);
   useEffect(() => {
     let active = true;
     let check = 0;
@@ -49,14 +53,18 @@ export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor 
     } catch { setSlot('error'); }
   };
   return (
-    <div className="scroll-shell ink-enter ink-start">
+    <>
+    <div className="scroll-shell ink-enter ink-start" inert={opening}>
       <div className="ink-start-bg" aria-hidden>
         <img src={inkArtUrl('art/theme/town-manhua.webp')} alt="" decoding="async" />
+        <img className="wy-morning" src={inkArtUrl("art/fx/mist.webp")} alt="" />
       </div>
       <header className="ink-hero">
         <p className="ink-eyebrow">卷一 · 風起千燈</p>
         <h1 className="ink-brand">
+          <button type="button" className="wy-replay" aria-label="江湖未央，重播片頭" onClick={() => { prepareOpeningAudio(); setOpening(true); }}>
           <img src={inkArtUrl('art/theme/weiyang-gold.webp')} alt="江湖未央" width="1080" height="376" />
+          </button>
         </h1>
         <p className="ink-tagline">人有歸期，江湖未央。</p>
       </header>
@@ -102,5 +110,7 @@ export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor 
         )}
       </div>
     </div>
+    {opening && <InkOpening onDone={closeOpening} />}
+    </>
   );
 }
