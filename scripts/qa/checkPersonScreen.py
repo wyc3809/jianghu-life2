@@ -8,6 +8,19 @@ result={'actualIphone':False,'cloudRequestsBlocked':True,'source':'design/art/pe
 
 def state(page):return page.evaluate('JSON.parse(localStorage.getItem("jianghu_life_v1_ls")).state')
 def main_geometry(page):
+ # 紅點唔可以改變紙框尺寸，兩種狀態測完復原。
+ assert page.locator('.ink-person-actions button').evaluate_all("""buttons => buttons.length===4 && buttons.every(b=>{
+   const saved=b.getAttribute('data-power-up');
+   const size=()=>{const s=getComputedStyle(b,'::before');return [s.width,s.height].join('/')};
+   try {
+     b.removeAttribute('data-power-up');
+     const frame=size();
+     b.setAttribute('data-power-up','true');
+     return size()===frame && getComputedStyle(b,'::after').width==='9px';
+   } finally {
+     if(saved===null)b.removeAttribute('data-power-up');else b.setAttribute('data-power-up',saved);
+   }
+ })"""), '人物頁提升紅點改變紙框尺寸'
  assert not page.locator('.ink-bottom-dock,.ink-hud,.scroll-shell--has-tabs').count(), 'person page must use full screen'
  assert page.get_by_role('button',name='返回鎮居',exact=True).evaluate(VISIBLE)
  assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')

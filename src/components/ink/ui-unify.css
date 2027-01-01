@@ -732,7 +732,9 @@ html body .ink-power-preview {
 }
 .ink-power-preview strong { animation:ink-rating-thump .32s ease-out; }
 button[data-power-up]:not(.ink-person-gear-slot) { position:relative; }
-button[data-power-up]::before {
+/* 人物頁嘅 ::before 留畀紙框及墨底，提示紅點獨立放喺右上角。 */
+button[data-power-up]:not(:where(.ink-person-actions > button, .ink-person-tiles > button, .ledger-nav > button))::before,
+:is(.ink-person-actions, .ink-person-tiles, .ledger-nav) > button[data-power-up]::after {
   content:''; position:absolute; z-index:3; top:4px; right:5px; width:9px; height:9px;
   background:radial-gradient(circle at 32% 22%,#f87755,#b72d20 55%,#77241b);
   border-radius:50%; box-shadow:0 0 0 1px #fff5df,0 1px 3px #58170e77; pointer-events:none;
