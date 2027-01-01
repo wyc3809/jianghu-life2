@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createNewLife } from '../core/life/gameState';
-import { combatRating, combatRatingTier } from '../core/life/combatRating';
+import { combatRating, combatRatingBreakdown, combatRatingTier } from '../core/life/combatRating';
 import { sparHeroStats, sparStageFoes } from '../core/life/sparDuel';
 
 describe('戰力及演武氣血改版', () => {
@@ -60,4 +60,13 @@ it('test_spar_real_health_sync_nonlethal_and_retreat_recovers', () => {
   d.retreat();
   useLifeStore.getState().sparSyncHealth(d.heroHp);
   expect(useLifeStore.getState().state!.character.health).toBe(s.character.maxHealth);
+});
+
+it('戰力四項佔比取自同一套未取整數值', () => {
+  const state = createNewLife({seed:42,skipCoach:true});
+  for (const tier of [0,4,9,14]) {
+    state.character.cultivation.tier=tier;
+    const {offense,survival,recovery,qi}=combatRatingBreakdown(state);
+    expect(Math.round(offense+survival+recovery+qi)).toBe(combatRating(state));
+  }
 });

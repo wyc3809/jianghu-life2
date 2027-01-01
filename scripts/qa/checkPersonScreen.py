@@ -67,8 +67,18 @@ with sync_playwright() as p:
     d=picker(page,slot);assert not d.locator('[data-gear-id="'+wrong+'"]').count();close(page,'更換'+slot)
    tap(page,'普通配搭');main_geometry(page)
    # Martial support/cancel remains a native sheet and has no old pagination.
-   tap(page,'武學');page.get_by_role('button',name='選擇外功欄位2',exact=True).scroll_into_view_if_needed();tap(page,'選擇外功欄位2');d=page.get_by_role('dialog',name='選擇外功',exact=True);assert not d.get_by_role('button',name=re.compile('下一頁|上一頁')).count();close(page,'選擇外功')
-   tap(page,'返回人物');tap(page,'更多');tap(page,'身世與身法');assert page.locator('.ink-person-detail-body').count();tap(page,'← 返回人物')
+   tap(page,'武學');page.locator('[data-martial-slot="1"] button').click()
+   if not page.locator('dialog.ink-martial-sheet[open]').count(): page.locator('.folio-actions button').first.click()
+   d=page.get_by_role('dialog',name='選擇外功',exact=True);assert not d.get_by_role('button',name=re.compile('下一頁|上一頁')).count();close(page,'選擇外功')
+   tap(page,'返回人物')
+   for label in ['修行詳情','境界修行','戰力詳解']:
+    tap(page,'更多')
+    assert page.locator('.person-index nav button').count()==5
+    tap(page,label)
+    assert page.locator('.ledger-top h2').inner_text()==label
+    assert page.locator('.ink-person-detail-body').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+    tap(page,'返回人物')
+   tap(page,'心性，查看身世與身法');assert page.locator('.ink-person-detail-body').count();tap(page,'← 返回人物')
    main_geometry(page)
    before_return=snapshots(page);tap(page,'返回鎮居');assert page.locator('.ink-bottom-dock').is_visible() and page.locator('.ink-nav-center').is_visible()
    assert snapshots(page)==before_return, 'returning must not advance a month or change equipment'
