@@ -31,11 +31,11 @@ export function InkMainArts({ upgrades, state, selected, busy, onCancel, onChoos
     const compatible=!chosen||chosen.kind===kind;
     const choosing = chosen && compatible;
     const detail = def
-      ? kind === 'external' ? `${count}/7卷 · ${hpView(def.move?.qiCost ?? 0, c)}內` : `${artGist(id!)} · ${rankName(c.skillRanks[id!] ?? 0)}`
+      ? kind === 'external' ? `耗內 ${hpView(def.move?.qiCost ?? 0, c)}` : `${artGist(id!)} · ${rankName(c.skillRanks[id!] ?? 0)}`
       : kind === 'external' ? '＋' : '點選裝入';
     return <li key={index} className={`ink-martial-slot${id?'':' is-empty'}`} data-martial-slot={index} data-kind={kind} data-premium={def?.premium?'1':'0'}>
       <button type="button" data-power-up={(chosen ? upgrades.arts.get(index)?.has(selected!) : upgrades.arts.has(index)) || undefined} disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}${power}`} onClick={()=>onChoose(index)}>
-        <span className="ink-martial-slot-label">{kind==='external'?`外功${label}`:label}</span>
+        <span className="ink-martial-slot-label">{kind==='external'?`外功${label}${def ? ' · '+count+'/7 卷' : ''}`:label}</span>
         {def||kind==='external'?<img src={codexCoverUrl(def?.premium===true)} alt="" width="48" height="72"/>:<InkIcon name="scroll" size={48}/>}
         <strong>{id?skillLabel(id):`選擇${kind==='external'?'外功':label}`}</strong>
         {choosing ? <span className="ink-martial-target">選此欄位</span> : <small>{id&&<span className="ink-art-power">{power}</span>}{detail}</small>}
