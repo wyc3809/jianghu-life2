@@ -119,13 +119,13 @@ describe('世界首領（全服）', () => {
     expect(r.ratio).toBeGreaterThan(0);
     expect(r.overview.poolLeft).toBeCloseTo(WORLD_BOSS_POOL_FLOOR - r.damage, 6);
     expect(r.overview.me.rank).toBe(1);
-    expect(r.overview.me.rankTier).toBe(4);
+    expect(r.overview.me.rankTier).toBe(6);
   });
 
   it('test_world_boss_rank_tiers_by_share', () => {
     const users = Array.from({ length: 20 }, (_, i) => `u${i}`);
     const t = worldBossRankTiers(users);
-    expect(t.u0).toBe(4);
+    expect(t.u0).toBe(6);
     expect(t.u1).toBe(3);
     expect(t.u3).toBe(2);
     expect(t.u6).toBe(1);
@@ -149,7 +149,7 @@ describe('世界首領（全服）', () => {
       save: async () => true,
     }, () => NOW + WEEK_MS, () => 1);
     const o = await later.execute(user, { action: 'overview' }) as { me: { lastWeekTier?: number }; poolMax: number };
-    expect(o.me.lastWeekTier).toBe(4);
+    expect(o.me.lastWeekTier).toBe(6);
     expect(o.poolMax).toBe(WORLD_BOSS_POOL_FLOOR);
   });
 

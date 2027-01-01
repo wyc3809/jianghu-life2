@@ -11,7 +11,7 @@ import { addCondition } from './monthly';
 import { addInjury, healInjuries } from './injuries';
 import { HEAL_MONTHS } from '@data/injuries/tuning';
 import { changeAttribute } from './attributeGrowth';
-import { grantGear, hpGainLines, raiseBaseMaxHp, raiseBaseMaxQi, equipGear, ensureGear } from './equipment';
+import { grantGear, hpGainLines, qiGainLines, raiseBaseMaxHp, raiseBaseMaxQi, equipGear, ensureGear } from './equipment';
 import { snapshotRng, syncRngFromState, SECT_DEFS } from './gameState';
 import { pushChronicle } from './chronicle';
 import {
@@ -164,11 +164,11 @@ export function applyPracticeOutcome(
     case 'train_internal': {
       const qiGain = rng.nextInt(8, 18);
       const cap = rng.nextInt(3, 8);
-      raiseBaseMaxQi(c, cap);
+      const qiUp = raiseBaseMaxQi(c, cap);
       c.qi = clamp(c.qi + qiGain, 0, c.maxQi);
       logs.push('你坐下調息，等一口氣吐盡才再吸。練到後半段，氣息到了胸口也能往下走。');
       logs.push(`內息＋${qiGain}`);
-      logs.push(`內力上限＋${cap}`);
+      logs.push(...qiGainLines(qiUp));
       const internals = c.skills.filter((id) => getSkillDef(id)?.kind === 'internal');
       const equipped = opts?.focusEquipped ? supportMartialSlots(c).internal : null;
       const breath = equipped ?? internals[0] ?? c.skills.find((s) => /breath|吐納/i.test(s));

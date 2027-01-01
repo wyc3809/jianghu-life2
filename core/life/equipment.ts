@@ -1,4 +1,4 @@
-import { HP_CAP_BASE, HP_CAP_PER_REALM, HP_OVERFLOW_SILVER } from '@data/redesign/growthCaps';
+import { HP_CAP_BASE, HP_CAP_PER_REALM, HP_OVERFLOW_SILVER, QI_CAP_BASE, QI_CAP_PER_REALM } from '@data/redesign/growthCaps';
 import { equippedMartialArts } from './martialLoadout';
 import { sumInternalPassives } from '@data/skills/catalog';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
@@ -207,12 +207,26 @@ export function hpGainLines(r: { gained: number; silver: number }): string[] {
   return [...(r.gained ? [`氣血上限${r.gained > 0 ? '＋' : ''}${r.gained}`] : []), ...(r.silver ? [`銀兩＋${r.silver}`] : [])];
 }
 
-export function raiseBaseMaxQi(c: LifeCharacter, amount: number): void {
+/** 呢個境界嘅基礎內力頂（未計裝備、內功） */
+export function baseQiCap(c: LifeCharacter): number {
+  return QI_CAP_BASE + QI_CAP_PER_REALM * Math.max(0, Math.floor(c.cultivation?.tier ?? 0));
+}
+
+/** 加基礎內力：到頂後多出嘅化作銀兩。 */
+export function raiseBaseMaxQi(c: LifeCharacter, amount: number): { gained: number; silver: number } {
   ensureGear(c);
   const base = Number(c.flags.baseMaxQi ?? c.maxQi);
-  c.flags.baseMaxQi = base + amount;
+  const gained = amount > 0 ? Math.max(0, Math.min(amount, baseQiCap(c) - base)) : amount;
+  const silver = amount > 0 ? Math.round((amount - gained) * HP_OVERFLOW_SILVER) : 0;
+  c.flags.baseMaxQi = base + gained;
+  c.money += silver;
   recomputeCapBonuses(c);
-  c.qi = Math.min(c.maxQi, c.qi + amount);
+  c.qi = Math.min(c.maxQi, c.qi + gained);
+  return { gained, silver };
+}
+
+export function qiGainLines(r: { gained: number; silver: number }): string[] {
+  return [...(r.gained ? [`內力上限${r.gained > 0 ? '＋' : ''}${r.gained}`] : []), ...(r.silver ? [`銀兩＋${r.silver}`] : [])];
 }
 
 export function listOwnedGear(): typeof GEAR_CATALOG {

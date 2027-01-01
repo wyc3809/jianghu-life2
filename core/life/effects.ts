@@ -4,7 +4,7 @@ import { getRng } from '@core/random';
 import { randomChineseName } from '@core/ids';
 import { artForStanding } from '@data/content/packs';
 import { changeAttribute } from './attributeGrowth';
-import { grantGear, hpGainLines, raiseBaseMaxHp, raiseBaseMaxQi, ensureGear } from './equipment';
+import { grantGear, hpGainLines, qiGainLines, raiseBaseMaxHp, raiseBaseMaxQi, ensureGear } from './equipment';
 import { addCondition } from './monthly';
 import { addInjury, cureCrippled } from './injuries';
 import { applyLearnMartialArt } from './flavor';
@@ -98,9 +98,11 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
         }
         break;
       case 'maxQi':
-        raiseBaseMaxQi(c, eff.amount);
-        logs.push(`內力上限＋${eff.amount}（現 ${c.maxQi}）`);
-        deltas.push(`內力上限＋${eff.amount}`);
+        {
+          const lines = qiGainLines(raiseBaseMaxQi(c, eff.amount));
+          logs.push(...lines);
+          deltas.push(...lines);
+        }
         break;
       case 'reputation':
         c.reputation += eff.amount;

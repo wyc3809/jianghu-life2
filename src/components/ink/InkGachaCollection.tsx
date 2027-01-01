@@ -1,3 +1,5 @@
+import { artBreakProgress, artBreaks } from '@core/life/artBreak';
+import { ART_BREAK_BONUS } from '@data/redesign/gateParams';
 import { useRef, useState } from 'react';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getSkillDef, skillKindLabel, skillLabel } from '@data/skills/catalog';
@@ -19,6 +21,8 @@ import { InkMartialDetails } from './InkMartialDetails';
 import { GachaSheet } from './InkGachaReveal';
 import './martial-screen.css';
 
+const BREAK_NUMERALS = ['', '一', '二', '三', '四', '五'];
+
 /** 家藏先看藏本；兌換、規則及養成分開點入，預覽不扣資源。 */
 export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; onDraw: () => void }) {
   const meta = useAncestryStore(s => s.meta);
@@ -28,6 +32,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
   const upgrade = useAncestryStore(s => s.upgradeManual);
   const pulp = useAncestryStore(s => s.pulpManual);
   const learn = useAncestryStore(s => s.learnManual);
+  const breakOne = useAncestryStore(s => s.breakArt);
   const study = useAncestryStore(s => s.studyManual);
   const [sheet, setSheet] = useState<'exchange' | 'rules' | 'filter' | 'detail' | null>(null);
   const [school, setSchool] = useState<SchoolId | 'all'>('all');
@@ -48,6 +53,7 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
   const book = manuals[detail];
   const upgradeCost = manualUpgradeCost(meta, detail);
   const upgradeSilver = manualUpgradeSilver(meta, detail);
+  const breaking = artBreakProgress(meta, detail);
   const ironLeft = pageIronLeft(meta, Date.now());
   const money = state.character.money;
   const openExchange = () => { setSwap(''); setVolume(0); setChoosing(false); setReceipt(''); submit.current = false; setSheet('exchange'); };
@@ -77,14 +83,16 @@ export function InkGachaCollection({ state, onDraw }: { state: LifeGameState; on
     {sheet === 'rules' && <GachaSheet title="入藏說明" onClose={() => setSheet(null)}>
       <h4>卷次與收藏</h4><p>外功分七卷，一卷為一招。已獲秘笈保留在收藏中；收藏卷次與目前已學卷次分開顯示。</p>
       <h4>書頁與重複</h4><p>重複秘笈自動轉為 {PAGES_PER_DUPLICATE} 書頁。書頁可兌換銀、金武學，亦可在藏本詳情研習已學武學，增進熟練；與人物頁指定武學的殘譜分開計算。舊存檔保留的重複本，可在藏本詳情轉頁。</p>
+      <h4>武學突破</h4><p>玉、鑽外功集齊七卷後，再得的重複冊會儲起，用來突破，最多五重，每重威力增加{Math.round(ART_BREAK_BONUS * 100)}%。</p>
       <h4>藏本升階</h4><p>依次消耗{MANUAL_STAR_PAGE_COSTS.join('／')}書頁，第四、五階另需{MANUAL_STAR_SILVER_COSTS.filter(n => n > 0).map(n => n.toLocaleString('zh-Hant')).join('／')}兩銀；每階效果增加10%。</p>
     </GachaSheet>}
     {sheet === 'detail' && book && <GachaSheet title={skillLabel(detail)} onClose={() => setSheet(null)} footer={<div className="ink-codex-manual-actions">
       {!state.character.skills.includes(detail) && <button type="button" className="ink-btn ink-btn--primary" onClick={() => learn(detail)}>學習</button>}
       <button type="button" className="ink-btn" disabled={upgradeCost === null || pages < (upgradeCost ?? Infinity) || money < upgradeSilver} onClick={() => upgrade(detail)}>{upgradeCost === null ? '藏本已滿階' : `升階 · ${upgradeCost}頁${upgradeSilver ? `＋${upgradeSilver.toLocaleString('zh-Hant')}兩` : ''}`}</button>
+      {breaking && <button type="button" className="ink-btn" disabled={breaking.have < breaking.need} onClick={() => breakOne(detail)}>突破 · {breaking.need}冊</button>}
       {canStudyWithPages(state, detail) && <button type="button" className="ink-btn" disabled={pages < PAGES_TO_PROFICIENCY.pages} onClick={() => study(detail)}>研習 · {PAGES_TO_PROFICIENCY.pages}頁</button>}
       <button type="button" className="ink-btn" disabled={book.copies < 1} onClick={() => pulp(detail)}>舊重複本轉頁{book.copies ? ` · ${book.copies}本` : ''}</button>
-      <p role="status">現有書頁 {pages.toLocaleString('zh-Hant')} 頁{canStudyWithPages(state, detail) ? ` · ${rankName(state.character.skillRanks[detail] ?? 0)} ${skillAdvancePercent(state.character, detail) ?? 0}%` : ''}{upgradeCost !== null && pages < upgradeCost ? ` · 尚欠 ${upgradeCost - pages} 頁升階` : ''}{upgradeCost !== null && money < upgradeSilver ? ` · 尚欠 ${(upgradeSilver - money).toLocaleString('zh-Hant')} 兩` : ''}</p>
+      <p role="status">現有書頁 {pages.toLocaleString('zh-Hant')} 頁{breaking ? ` · 重複冊 ${breaking.have}` : ''}{canStudyWithPages(state, detail) ? ` · ${rankName(state.character.skillRanks[detail] ?? 0)} ${skillAdvancePercent(state.character, detail) ?? 0}%` : ''}{artBreaks(meta, detail) ? ` · 已突破${BREAK_NUMERALS[artBreaks(meta, detail)]}重` : ''}{upgradeCost !== null && pages < upgradeCost ? ` · 尚欠 ${upgradeCost - pages} 頁升階` : ''}{upgradeCost !== null && money < upgradeSilver ? ` · 尚欠 ${(upgradeSilver - money).toLocaleString('zh-Hant')} 兩` : ''}</p>
     </div>}><InkSkillSchools id={detail}/><InkMartialDetails character={state.character} collection={meta} id={detail}/></GachaSheet>}
     {sheet === 'exchange' && <GachaSheet title={choosing ? '選擇兌換武學' : '書頁兌換'} onClose={() => setSheet(null)} footer={!choosing && <div className="ink-codex-exchange-confirm">
       <p role="status">{receipt || (!swap ? '先選擇武學，再確認兌換。' : pages < PAGES_PER_EXCHANGE ? `尚欠 ${PAGES_PER_EXCHANGE - pages} 書頁` : `本次使用 ${PAGES_PER_EXCHANGE} 書頁`)}</p>

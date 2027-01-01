@@ -11,7 +11,7 @@ import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_TRAITS } from '@data/foes/traits';
 import { WORLD_BOSS_DAILY_TRIES, WORLD_BOSS_RANK_TIERS, WORLD_BOSS_TIERS } from '@data/redesign/worldBossParams';
 import { FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
-import { worldBossReplay, worldBossRewardText, worldBossStatus, worldBossTierIndex, type WorldBossLogEntry } from '@core/life/worldBoss';
+import { worldBossExtras, worldBossReplay, worldBossRewardText, worldBossStatus, worldBossTierIndex, type WorldBossLogEntry } from '@core/life/worldBoss';
 import type { WorldBossOverview } from '@core/online/worldBoss';
 import { SPAR_BACKGROUNDS } from '../../spar/rig';
 import { useLifeStore } from '../../store/lifeStore';
@@ -291,7 +291,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
                 {current && <span className="ink-stat-change" data-direction="up">目前</span>}
                 {next && <span className="ink-world-boss-tier-next">下一檔</span>}
               </div>
-              <small>{tier.tables.map((rarity) => FORGE_RARITY_NAME[rarity]).join('＋')}</small>
+              <small>{[...tier.tables.map((rarity) => FORGE_RARITY_NAME[rarity]), ...worldBossExtras(tier)].join('＋')}</small>
               <span className="ink-stat-number">{sharedReady ? (rankShare(index) ? `全服前 ${Math.round(rankShare(index)! * 100)}%` : '出過手') : `≥ ${pct(tier.minRatio)}`}</span>
             </li>;
           })}

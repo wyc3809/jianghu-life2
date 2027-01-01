@@ -90,6 +90,7 @@ export function sectCombatSnapshot(state: LifeGameState): LifeGameState {
     "gear",
     "equipment",
     "manualStars",
+    "artBreaks",
     "mainArts",
     "equippedArts",
     "supportArts",

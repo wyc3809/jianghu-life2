@@ -28,3 +28,7 @@ export const FORGE_MERGE_COUNT = 3;
 
 /** 閃避總上限（所有戰鬥） */
 export const EVASION_CAP = 0.35;
+
+/** 基礎內力上限（未計裝備、內功）＝底＋每境 ×境界：最高境界 2,500。多出 1 點化幾多銀兩同氣血一樣。 */
+export const QI_CAP_BASE = 400;
+export const QI_CAP_PER_REALM = 150;

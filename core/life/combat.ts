@@ -261,7 +261,7 @@ export function playerRoundDamage(state: LifeGameState, player: CombatFighter, f
   const hit = clamp(0.62 + player.hitBonus, 0.12, 0.95);
   if (!rotation.length) return player.attack * mitigation * hit;
   const total = rotation.reduce((sum, id) => {
-    const mult = rankPowerMult(c.skillRanks[id] ?? 0) * sectArtMult(c, id) * artGradePower(id) * (1 + MANUAL_STAR_BONUS * (c.manualStars?.[id] ?? 0));
+    const mult = rankPowerMult(c.skillRanks[id] ?? 0) * sectArtMult(c, id) * artGradePower(id, false, c.artBreaks) * (1 + MANUAL_STAR_BONUS * (c.manualStars?.[id] ?? 0));
     const owned = ownedVolumes(c, id);
     return sum + mult * volumeSetMult(owned) * owned.reduce((n, vol) => { const m = volumeMove(id, vol)!; return n + m.power * (m.multiHit ?? 1); }, 0);
   }, 0);
@@ -989,7 +989,7 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
       const combo = checkCombo(historyMoves);
 
       const modeLifesteal = modeLifestealBonus(combat.player.internalMode);
-      const powerMult = (sid ? rankPowerMult(rank) * sectArtMult(state.character, sid) * artGradePower(sid) : 1) * wpn.power * modeAttackMult(combat.player.internalMode);
+      const powerMult = (sid ? rankPowerMult(rank) * sectArtMult(state.character, sid) * artGradePower(sid, false, state.character.artBreaks) : 1) * wpn.power * modeAttackMult(combat.player.internalMode);
       let comboStanceMult = playerStanceMult;
       let effectiveMove = move;
       let savedFoeEvasion: number | null = null;
