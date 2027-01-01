@@ -243,7 +243,7 @@ export function worldBossEnemy(id: string): EnemyDef {
     part: { src: `${SPAR_BASE}sil/enemy-${id}.webp`, w: 616, h: 788, dx: -308, dy: -788 },
     eyes: [],
     scale: 1.25,
-    visualScale: 1.5,
+    visualScale: 2.1,
     hasCollapseFrames: false,
   };
 }

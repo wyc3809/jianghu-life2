@@ -30,7 +30,10 @@ describe('世界首領對打重播（2026-11-29 演武動作）', () => {
       const replay = worldBossReplay({ log: [], bossHp: 100, heroMaxHp: 50, heroDown: false }, week, '測試');
       expect(replay.foeName).toBe(boss.skin?.name);
       expect(worldBossSkinForName(replay.foeName)).toBe(boss.skin);
-      const sprite = worldBossEnemy(boss.skin!.id).part.src;
+      const enemy = worldBossEnemy(boss.skin!.id);
+      expect(enemy.visualScale).toBeGreaterThan(1.5);
+      expect(enemy.scale).toBe(1.25);
+      const sprite = enemy.part.src;
       expect(existsSync(new URL(`../public${sprite}`, import.meta.url))).toBe(true);
       for (const [action, count] of Object.entries(ENEMY_FRAME_COUNTS)) {
         for (let frame = 0; frame < count; frame++) {

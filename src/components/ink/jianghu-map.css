@@ -137,3 +137,13 @@
   color: var(--cinnabar);
   box-shadow: inset 0 -2px var(--cinnabar);
 }
+
+.ink-map-mythic {
+  position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+  width:min(52%,78px); aspect-ratio:1; pointer-events:none;
+  filter:drop-shadow(0 2px 3px #22150866);
+}
+.ink-map-mythic img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.ink-map-mythic img + img {
+  inset:9%; width:82%; height:82%; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
