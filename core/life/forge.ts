@@ -50,6 +50,7 @@ import {
   type ForgeHeat,
   type ForgeStatKey,
 } from '@data/redesign/forgeParams';
+import { REFORGE_COST } from '@data/redesign/gateParams';
 import { FORGE_MERGE_COUNT } from '@data/redesign/growthCaps';
 import { createRng, type SeededRng } from '../random';
 import { economyDay } from './accountEconomy';
@@ -276,6 +277,17 @@ export function forgeBlockReason(state: LifeGameState, req: ForgeRequest): Forge
   return null;
 }
 
+/** 將逐條數值寫入裝備（打造、重鍊共用） */
+function applySpecs(def: GearDef, specs: readonly LineSpec[], rarity: GearRarity): void {
+  const combat: GearCombatBonus = {};
+  for (const s of specs) {
+    const v = lineValue(s, rarity);
+    if (PCT_KEYS.includes(s.key)) (combat as Record<string, number>)[s.key] = ((combat as Record<string, number>)[s.key] ?? 0) + v;
+    else (def as unknown as Record<string, number>)[s.key] = ((def as unknown as Record<string, number>)[s.key] ?? 0) + v;
+  }
+  if (Object.keys(combat).length) def.combat = combat;
+}
+
 /** 披風絕技：閃避後反擊（2026-12-27，取代同護甲重複嘅護心） */
 export const CLOAK_COUNTER = { kind: 'dodge_counter', name: '回風反擊', description: '閃過來招，順勢還以一擊' } as const;
 
@@ -377,13 +389,7 @@ export function forgeItem(state: LifeGameState, req: ForgeRequest): ForgeOutcome
     ...(kind ? { weaponKind: kind } : {}),
     description: `${FORGE_HEAT[req.heat].name}所鑄，出自${FORGE_RARITY_NAME[req.tableRarity]}鍛造台。`,
   };
-  const combat: GearCombatBonus = {};
-  for (const s of specs) {
-    const v = lineValue(s, rarity);
-    if (PCT_KEYS.includes(s.key)) (combat as Record<string, number>)[s.key] = ((combat as Record<string, number>)[s.key] ?? 0) + v;
-    else (def as unknown as Record<string, number>)[s.key] = ((def as unknown as Record<string, number>)[s.key] ?? 0) + v;
-  }
-  if (Object.keys(combat).length) def.combat = combat;
+  applySpecs(def, specs, rarity);
   let special: string | undefined;
   if (rarityIndex(rarity) >= rarityIndex('epic')) {
     def.special = pickSpecial(rng, req.slot, rarity);
@@ -411,6 +417,76 @@ export function forgeItem(state: LifeGameState, req: ForgeRequest): ForgeOutcome
   };
   c.forgeLast = record;
   return { ok: true, item: stored, record };
+}
+
+function forgedRecord(state: LifeGameState, id: string) {
+  return state.character.forgedGear?.find((g) => g.id === id);
+}
+
+/** 重鍊一次幾多銀兩：同一件越鍊越貴 */
+export function reforgeCost(state: LifeGameState, id: string): number {
+  const g = forgedRecord(state, id);
+  if (!g) return 0;
+  const times = Math.min(REFORGE_COST.cap, Number(g.reforged ?? 0) || 0);
+  return Math.round(forgeCost(state, g.rarity as GearRarity, 'gentle') * REFORGE_COST.base * (1 + REFORGE_COST.step * times));
+}
+
+/** 未決定取捨嘅重鍊結果 */
+export function pendingReforge(state: LifeGameState): GearDef | null {
+  const r = state.character.forgeReroll;
+  return r && forgedRecord(state, r.id) ? (r as unknown as GearDef) : null;
+}
+
+/**
+ * 重鍊：付銀兩，品階、部位、名不變，全部數值同詞條重新擲一次。
+ * 新結果先存喺 forgeReroll，玩家揀留新定留舊（resolveReforge）先生效；未揀之前唔可以再鍊。
+ */
+export function reforgeGear(state: LifeGameState, id: string): GearDef | null {
+  const c = state.character, old = forgedRecord(state, id), cost = reforgeCost(state, id);
+  if (!old || state.phase !== 'playing' || !c.alive || pendingReforge(state) || c.money < cost) return null;
+  const slot = old.slot as GearSlot, rarity = old.rarity as GearRarity, plan = FORGE_SLOT_PLAN[slot];
+  const counter = Number(c.flags.reforge_count ?? 0);
+  const rng = forgeRng(state, 0x52464f52, counter);
+  const subKey = plan.sub[rng.nextInt(0, plan.sub.length - 1)]!;
+  const specs: LineSpec[] = [], used = new Set<ForgeStatKey>();
+  for (let i = 0; i < FORGE_STRIKES[rarity]; i++) {
+    const t = rng.nextFloat(), m = FORGE_ROLL_MIN + (FORGE_ROLL_MAX - FORGE_ROLL_MIN) * rng.nextFloat();
+    if (i === 0) specs.push({ key: plan.main, t, m, scale: plan.mainScale ?? 1, kind: 'main' });
+    else if (i === 1) specs.push({ key: subKey, t, m, scale: slot === 'feet' && subKey === 'defense' ? FORGE_FEET_DEFENSE_SCALE : 1, kind: 'sub' });
+    else {
+      const pool = plan.affixes.filter((k) => !used.has(k) && k !== plan.main && k !== subKey);
+      if (!pool.length) continue;
+      const key = pool[rng.nextInt(0, pool.length - 1)]!;
+      used.add(key);
+      specs.push({ key, t, m, scale: PCT_KEYS.includes(key) ? 1 : FORGE_STAT_AFFIX_SCALE, kind: 'affix' });
+    }
+  }
+  const def: GearDef = {
+    id: old.id, name: old.name, slot, rarity, description: String(old.description ?? ''),
+    ...(old.weaponKind ? { weaponKind: old.weaponKind as WeaponKind } : {}),
+  };
+  applySpecs(def, specs, rarity);
+  if (rarityIndex(rarity) >= rarityIndex('epic')) def.special = pickSpecial(rng, slot, rarity);
+  c.money -= cost;
+  c.flags.reforge_count = counter + 1;
+  old.reforged = (Number(old.reforged ?? 0) || 0) + 1;
+  c.forgeReroll = { ...def, forgeCost: old.forgeCost, forgeTable: old.forgeTable, reforged: old.reforged } as unknown as NonNullable<typeof c.forgeReroll>;
+  return def;
+}
+
+/** 重鍊取捨：takeNew＝換上新詞，否則保留原樣。 */
+export function resolveReforge(state: LifeGameState, takeNew: boolean): boolean {
+  const c = state.character, pending = pendingReforge(state);
+  if (!pending) return false;
+  // 登記表要用純資料，唔可以留住 immer 草稿
+  const next = JSON.parse(JSON.stringify(pending)) as GearDef;
+  if (takeNew) {
+    c.forgedGear = c.forgedGear!.map((g) => (g.id === next.id ? (next as unknown as typeof g) : g));
+    registerForgedGear([next]);
+    recomputeCapBonuses(c);
+  }
+  c.forgeReroll = null;
+  return true;
 }
 
 /** 介面播完（或跳過）之後標記已睇 */

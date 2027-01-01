@@ -20,7 +20,7 @@ import { canWearCostume,isCostumeId,isFashionId } from '@interfaces/costumes';
 import { applySectWarSeat } from '@core/life/sectWarHonor';
 import { challengeWorldBoss, claimWorldBossReward, markWorldBossSharedWin, noteWorldBossRank, type WorldBossFightResult } from '@core/life/worldBoss';
 import { WORLD_BOSS_SHARED_BONUS } from '@data/redesign/worldBossParams';
-import { forgeItem, markForgeSeen, mergeForgeTables, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
+import { reforgeGear, resolveReforge, forgeItem, markForgeSeen, mergeForgeTables, meltForgedGear, type ForgeFailReason, type ForgeRequest } from '@core/life/forge';
 import { dismantleWeapon, refineWeapon, type RefineResult } from '@core/life/weaponRefine';
 import { claimSeasonRewards } from '@core/life/seasonRewards';
 
@@ -28,7 +28,7 @@ export function createCharacterSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'forgeMerge' | 'meltForged' | 'refineWeapon' | 'dismantleWeapon' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
+): Pick<LifeStore, 'worldBossSharedWin' | 'worldBossClaim' | 'seasonRewardClaim' | 'banditRewardClaim' | 'guildCoClaim' | 'worldBossChallenge' | 'forgeStart' | 'forgeMarkSeen' | 'forgeMerge' | 'reforge' | 'resolveReforge' | 'meltForged' | 'refineWeapon' | 'dismantleWeapon' | 'equipOwned' | 'prepareNewbieEquipment' | 'resolveGearCompare' | 'startNewbieTrial' | 'startChapterDuel' | 'setMartialSlot' | 'setAppearance' | 'recordSectWarSeat' | 'setTitles' | 'checkTitles' | 'receiveRankTitles'> {
   return {
     setTitles: ids => {
       const { state, combatReplay } = get();
@@ -163,6 +163,24 @@ export function createCharacterSlice(
       save(next, true);
       set({ state: next });
       return out;
+    },
+
+    reforge: (id) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !state.character.alive || state.pendingCombat) return false;
+      let ok = false;
+      const next = produce(state, (draft) => { ok = Boolean(reforgeGear(draft, id)); });
+      if (!ok) return false;
+      save(next, true);
+      set({ state: next });
+      return true;
+    },
+    resolveReforge: (takeNew) => {
+      const { state } = get();
+      if (!state) return;
+      const next = produce(state, (draft) => { resolveReforge(draft, takeNew); });
+      save(next, true);
+      set({ state: next });
     },
 
     forgeMarkSeen: () => {

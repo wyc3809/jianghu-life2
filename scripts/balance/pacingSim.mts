@@ -25,13 +25,15 @@ import { tickActionPoints } from '../../core/life/actionPoints';
 import { performPracticeAction } from '../../core/life/actions';
 import { accrueIdleSilver, harvestIdleSilver } from '../../core/life/idleHarvest';
 import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparRand, sparStageFoes, sparSavedStage, sparStageClearXp, sparStageRewardFor } from '../../core/life/sparDuel';
-import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, syncForgedRegistry, mergeForgeTables, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
+import { awardSparStageForgeTable, forgeBlockReason, forgeCost, forgeItem, forgeTableCount, syncForgedRegistry, mergeForgeTables, reforgeCost, reforgeGear, resolveReforge, meltForgedGear, isForgedEquipped } from '../../core/life/forge';
 import { challengeWorldBoss, claimWorldBossReward, simulateWorldBossFight, worldBossWeek } from '../../core/life/worldBoss';
 import { awardSparBossIron, refineWeapon } from '../../core/life/weaponRefine';
 import { accrueCourt, courtAction, quote } from '../../core/life/trainingCourt';
 import { creditWeekPacks, type WeekPack } from '../../core/life/weekPacks';
+import { GRADE_POWER } from '../../data/redesign/gateParams';
 import { ART_ROSTER } from '../../data/redesign/artRoster';
 import { rankPowerMult } from '../../core/life/martialRanks';
+import { startGateTry } from '../../core/life/sparGate';
 import { canRebirth, rebirth } from '../../core/life/rebirth';
 import { recomputeCapBonuses, equipGear, combatPowerScore } from '../../core/life/equipment';
 import { GEAR_SLOTS, getGearDef, type GearSlot } from '../../data/equipment/catalog';
@@ -46,7 +48,7 @@ import type { OnlinePlayer } from '../../interfaces/online';
 import { emptyAncestry } from '../../core/life/ancestry';
 import { settleLifeIntoAccount } from '../../core/life/accountSettle';
 import { selectDailyTask, claimDailyTask, claimGrowthGuide, GROWTH_GUIDES } from '../../core/life/accountEconomy';
-import { bannerState, setWish, wishPool, pull, exchangePages, upgradeManual, manualUpgradeCost } from '../../core/life/gacha';
+import { bannerState, setWish, PREMIUM_POOL, pull, exchangePages, upgradeManual, manualUpgradeCost } from '../../core/life/gacha';
 import { studyWithPages } from '../../core/life/pagePractice';
 import { collectionVolumes, ownedVolumes } from '../../core/life/volumes';
 import { martialSlots, setMartialSlot, supportMartialSlots, INTERNAL_ART_SLOT, QINGGONG_ART_SLOT } from '../../core/life/martialLoadout';
@@ -159,7 +161,7 @@ function studyPages(meta: AncestryMeta, s: LifeGameState) {
 /** 揀武學：招式威力 × 冊數 × 熟練 × 升階，高階特色另計少少（同玩家睇戰力換裝相近） */
 function artWorth(s: LifeGameState, id: string): number {
   const c = s.character, move = getSkillDef(id)?.move;
-  const grade = { silver: 1, gold: 1.1, jade: 1.2, diamond: 1.35 }[ART_ROSTER[id]?.grade ?? 'silver'];
+  const grade = GRADE_POWER[ART_ROSTER[id]?.grade ?? 'silver'];
   return Math.max(0.9, (move?.power ?? 0) * (move?.multiHit ?? 1)) * grade * (0.4 + 0.1 * (ownedVolumes(c, id).length - 1)) * rankPowerMult(c.skillRanks?.[id] ?? 0) * (1 + 0.1 * (c.manualStars?.[id] ?? 0));
 }
 
@@ -194,7 +196,12 @@ function spendJadeAndPages(meta: AncestryMeta, s: LifeGameState, stats: { pulls:
     const pool = process.env.POOL === 'zhenben' && simNow - START > Number(process.env.POOL_DAY ?? 7) * 86400000 ? 'zhenben' : 'jianghu';
     if (pool === 'zhenben') {
       const b = bannerState(meta, pool);
-      if (!b.wish || collectionVolumes(meta, b.wish).length >= 7) { const next = wishPool(pool, meta).find((id) => getSkillDef(id)?.kind === 'external' && getSkillDef(id)?.premium && collectionVolumes(meta, id).length < 7); if (next) setWish(meta, pool, next); }
+if (!b.wish || collectionVolumes(meta, b.wish).length >= 7) {
+        // 三派輪住揀：先鑽後玉，未齊冊嘅外功
+        const next = PREMIUM_POOL.filter((id) => getSkillDef(id)?.kind === 'external' && collectionVolumes(meta, id).length < 7)
+          .sort((x, y) => GRADE_POWER[ART_ROSTER[y]!.grade] - GRADE_POWER[ART_ROSTER[x]!.grade] || collectionVolumes(meta, y).length - collectionVolumes(meta, x).length)[0];
+        if (next) setWish(meta, pool, next);
+      }
     }
     if (!pull(meta, pool, n)) break;
     stats.pulls += n;
@@ -251,7 +258,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
   const rows: unknown[] = [];
   let bestStage = 0, lastUp = 1;
   const stall: string[] = [];
-  let losses = 0, court = { silver: 0, xp: 0, pages: 0 };
+  let reforgeSilver = 0, losses = 0, court = { silver: 0, xp: 0, pages: 0 };
   const lives: number[] = [];
   const onlineSec = prof.minutes * 60 / prof.sessions;
   const gapSec = (86400 - prof.minutes * 60) / prof.sessions;
@@ -324,6 +331,18 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       studyPages(meta, s);
       forgeAll(s, stats);
       mergeTables(s);
+      // 有餘錢先重鍊身上戰力最低嗰件；REFORGE=0 關
+      if (process.env.REFORGE !== '0') for (let g = 0; g < 20; g++) {
+        const worn = GEAR_SLOTS.map((sl) => s.character.equipment[sl]).filter((id): id is string => Boolean(id?.startsWith('forged:')) && reforgeCost(s, id!) <= s.character.money * 0.5);
+        const id = worn.sort((a, b) => reforgeCost(s, a) - reforgeCost(s, b))[0];
+        if (!id) break;
+        const before = combatRating(s), m0 = s.character.money;
+        if (!reforgeGear(s, id)) break;
+        reforgeSilver += m0 - s.character.money;
+        const old = structuredClone(s.character.forgedGear);
+        resolveReforge(s, true);
+        if (combatRating(s) < before) { s.character.forgedGear = old!; syncForgedRegistry(s); recomputeCapBonuses(s.character); }
+      }
       // REFINE=1：有淬鐵就淬鍊手上兵器（預設唔計，保持同舊報告可比）
       if (process.env.REFINE === '1') for (let g = 0; g < 30 && s.character.equipment.weapon && refineWeapon(s, s.character.equipment.weapon).ok; g++);
       forgeAll(s, stats);
@@ -340,12 +359,15 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       let budget = onlineSec;
       while (budget > 0 && s.character.alive) {
         const stage = sparSavedStage(s);
+        // 關卡首領：今日次數用完就等聽日（只計打到首領先扣，模擬當每次都打到）
+        if (!startGateTry(s, stage, simNow)) { hitWall = true; break; }
         if (stage > SPAR_CAMPAIGN_END) break; // 終關後唔再推
         const r = sparFight(s, stage);
         budget -= r.sec; stats.sparSec += r.sec; stats.lastFightSec = Math.round(r.sec);
         const used = martialSlots(s.character).filter(Boolean) as string[];
         for (let k = 0; k < r.kills; k++) settleSparTraining(s, used);
         // 真遊戲輸咗會自動重打到離線為止；RETRY=0 先用舊假設（每節只試一次）
+        if (r.won && process.env.GATELOG && stage % 20 === 0) { const c = s.character, cur = currentCultivationTier(s); console.error('GATE', stage, day, cur.level, cur.stage ?? 0, GEAR_SLOTS.map((sl) => FORGE_RARITIES.indexOf(getGearDef(c.equipment[sl] ?? '')?.rarity ?? 'common')).reduce((a, b) => a + b, 0), (martialSlots(c).filter(Boolean) as string[]).map((id) => `${ART_ROSTER[id]?.grade[0]}${ownedVolumes(c, id).length}`).join(',')); }
         if (!r.won) { hitWall = true; if (process.env.RETRY === '0') break; losses++; continue; }
         const c = s.character;
         c.money += sparStageRewardFor(s, stage).silver;
@@ -380,7 +402,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
       martial: c.martial, hp: c.maxHealth, attrs: Object.values(c.attributes).join('/'), months: c.stats.monthsLived, events: stats.events, wins: stats.wins,
       pulls: stats.pulls, arts: c.skills.length, mainVols: ext[0] ? ownedVolumes(c, ext[0]).length : 0,
       equipped: ext.length, pages: meta.pages ?? 0, silver: c.money, wallDays: stats.wallDays, forges: stats.forges, forgeSilver: stats.forgeSilver, mpJade: stats.mpJade, seasonJade: stats.seasonJade, seasonTables: stats.seasonTables, seasonTier: seasonTierIndex(mp.season?.points ?? 0), wb: Math.round(simulateWorldBossFight(s, worldBossWeek(simNow).index, day).ratio * 1000) / 1000, tables: FORGE_RARITIES.map((r) => forgeTableCount(s, r)).join('/'), gear: GEAR_SLOTS.map((sl) => getGearDef(c.equipment[sl] ?? '')?.rarity?.[0] ?? '-').join(''),
-      losses, stall: stall.join('、'), jade: meta.jade?.free, arts7: Object.keys(meta.manuals ?? {}).filter((id) => collectionVolumes(meta, id).length === 7).length, courtSilver: Math.round(court.silver), sparMinPerDay: Math.round(stats.sparSec / 60 / day), distinct: stats.seen.size, lastFightSec: stats.lastFightSec,
+      losses, reforgeSilver, stall: stall.join('、'), jade: meta.jade?.free, arts7: Object.keys(meta.manuals ?? {}).filter((id) => collectionVolumes(meta, id).length === 7).length, courtSilver: Math.round(court.silver), sparMinPerDay: Math.round(stats.sparSec / 60 / day), distinct: stats.seen.size, lastFightSec: stats.lastFightSec,
     });
   }
   out[prof.name] = rows;
