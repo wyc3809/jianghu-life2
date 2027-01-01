@@ -1,3 +1,4 @@
+import { deferAftermath } from '@core/life/aftermath';
 import {courtAction,totalHits} from '@core/life/trainingCourt';
 import type {Strike} from '@interfaces/trainingCourt';
 import { produce } from 'immer';
@@ -142,7 +143,7 @@ export function createEventSlice(
             ? resolveArcVisitLater(draft)
             : [];
         draft.pending = null;
-        feedback = eventId.startsWith('lantern_story_') ? deferLanternStory(draft) : arcDelay[0] ?? '你先走開，讓在場的人自己處理。';
+        feedback = eventId.startsWith('lantern_story_') ? deferLanternStory(draft) : eventId.startsWith('af_') ? deferAftermath(draft) : arcDelay[0] ?? '你先走開，讓在場的人自己處理。';
         pushChronicle(draft, [`「${title}」`, feedback]);
       });
       void save(next);

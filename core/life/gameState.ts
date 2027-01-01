@@ -294,8 +294,8 @@ export function advanceYear(state: LifeGameState): void {
   state.year += 1;
 }
 
-/** 同一事件約略 50 個月內不再重複抽出 */
-export const EVENT_REPEAT_COOLDOWN_MONTHS = 50;
+/** 同一事件約略 120 個月內不再重複抽出（2027-01-01 玩家定，由 50 加長） */
+export const EVENT_REPEAT_COOLDOWN_MONTHS = 120;
 
 export function markEventComplete(state: LifeGameState, eventId: string): void {
   if (!state.completedEvents.includes(eventId)) {
