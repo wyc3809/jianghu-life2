@@ -3,6 +3,7 @@ import { AFTERMATH_THREADS } from '../data/story/aftermath';
 import { AFTERMATH_GAP_MONTHS, buildAftermathEvent, deferAftermath, lookupAftermathEvent, nextAftermathEvent } from '../core/life/aftermath';
 import { applyChoice, passMonths, QUIET_MONTH_RUN, validateEvents } from '../core/life/eventEngine';
 import { createNewLife } from '../core/life/gameState';
+import { aftermathBanner } from '../src/ui/aftermathBanner';
 import { initRng } from '../core/random';
 import { NPC_NAME } from '../scripts/lib/aftermathNames.mts';
 
@@ -37,6 +38,7 @@ describe('雙章餘波連載', () => {
     for (const a of AFTERMATH_THREADS) for (const b of AFTERMATH_THREADS) if (a !== b) expect(`af_${b.id}_`.startsWith(`af_${a.id}_`)).toBe(false);
     for (const t of AFTERMATH_THREADS) {
       expect(t.scenes).toHaveLength(5);
+      expect(aftermathBanner(`af_${t.id}_1`)).toBeTruthy();
       for (const s of t.scenes) for (const c of s.choices) if (c.gain?.bond) expect(NPC_NAME[c.gain.bond[0]]).toBeTruthy();
     }
   });

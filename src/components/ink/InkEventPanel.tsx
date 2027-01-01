@@ -1,3 +1,4 @@
+import { aftermathBanner } from '../../ui/aftermathBanner';
 import { InkBriefStory } from './InkBriefStory';
 import { useState } from 'react';
 import { InkSwipePanel, type Slot } from './InkSwipePanel';
@@ -33,7 +34,7 @@ export function InkEventPanel({
   // 連載事件：故事名放日期行，標題只寫今幕，細機先唔會佔走正文位
   const [series, sceneTitle] = pendingEvent.tags?.includes('aftermath') && pendingEvent.title.includes(' · ')
     ? pendingEvent.title.split(' · ') : ['', pendingEvent.title];
-  const bannerKind = pickAiEventBanner({
+  const bannerKind = aftermathBanner(pendingEvent.id) ?? pickAiEventBanner({
     title: pendingEvent.title,
     body: pendingEvent.body,
     tags: pendingEvent.tags,

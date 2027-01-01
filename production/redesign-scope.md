@@ -2536,3 +2536,4 @@ B 款保留朱砂掃底，名稱、加減符號、滾動中同最後數字統一
 - 開放 5 條連載、25 幕；故事名放日期行，劇情同結果一次過出齊全文；屬性變化寫入結果數值行（全部事件）。
 - 第二批 15 條、75 幕已寫（`data/story/aftermathMore.ts`），未過目，遊戲內不出現。稿見 `production/review/雙章餘波-第二批.md`。
 - 五個伺服器功能已部署（world 19、live 16、world-boss 9、organizations 9、sect 10）。
+- EA0.171.1：連載故事逐條指定插圖；20 幅專圖 prompt 見 `production/prompts/雙章餘波插畫-prompt.md`；第二批稿改正兩處同主線唔夾。
