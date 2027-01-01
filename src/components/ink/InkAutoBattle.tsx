@@ -1,3 +1,4 @@
+import { replayVolumeTotal } from '../../spar/volumeTotal';
 import { martialPoseFor } from '../../fx/art/martialPoses';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -220,7 +221,7 @@ export function InkAutoBattle(props: Props) {
             finishTurn();
           }
         } : undefined;
-        return { dmg: h.damage, crit: h.damage > 0 && h.crit === true, heal: 0, killed, fx, reflect, onBeat, foeCue: h.foeCue, venom: h.venom, heroBleed: h.heroBleed, school: h.school };
+        return { volumeTotal: replayVolumeTotal(hits, number - 1), dmg: h.damage, crit: h.damage > 0 && h.crit === true, heal: 0, killed, fx, reflect, onBeat, foeCue: h.foeCue, venom: h.venom, heroBleed: h.heroBleed, school: h.school };
       },
       foeStrike: () => {
         const h = hits[i];

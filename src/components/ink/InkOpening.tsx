@@ -3,25 +3,27 @@ import { inkArtUrl } from '../../ui/inkAssets';
 import { playOpeningDrop, playOpeningSeal } from '../../audio/inkAudio';
 import './brand-opening.css';
 
-const seenKey = 'weiyang.opening.v1';
+// 每次冷啟動重新播放。只記住本次執行，回到封面時不重播。
 let played = false;
 export function shouldPlayOpening() {
-  if (played || typeof window === 'undefined') return false;
-  try { return window.localStorage.getItem(seenKey) !== '1'; }
-  catch { return true; }
+  return !played && typeof window !== 'undefined';
 }
 
-function markPlayed() {
-  played = true;
-  try { window.localStorage.setItem(seenKey, '1'); }
-  catch { /* Private browsing still gets a session-only guard. */ }
-}
+function markPlayed() { played = true; }
 
 export function InkOpening({ onDone }: { onDone: () => void }) {
   const [title, setTitle] = useState(false);
   const [logo, setLogo] = useState(false);
-  const ready = title && logo;
+  // WebView 可能喺背景預載，等首次可見先開始動畫同計時。
+  const [started, setStarted] = useState(() => !document.hidden);
+  const ready = started && title && logo;
   useEffect(() => {
+    if (!started) {
+      const start = () => { if (!document.hidden) setStarted(true); };
+      document.addEventListener('visibilitychange', start);
+      start();
+      return () => document.removeEventListener('visibilitychange', start);
+    }
     const finish = () => { markPlayed(); onDone(); };
     const hidden = () => { if (document.hidden) finish(); };
     const timer = window.setTimeout(finish, ready ? 4350 : 1800);
@@ -35,7 +37,7 @@ export function InkOpening({ onDone }: { onDone: () => void }) {
       window.clearTimeout(sound);
       document.removeEventListener('visibilitychange', hidden);
     };
-  }, [ready, onDone]);
+  }, [started, ready, onDone]);
 
   return <button type="button" className="wy-opening" data-ready={ready}
     onClick={() => { markPlayed(); onDone(); }} aria-label="略過雲作工作室 Raindrop Studio 及江湖未央片頭">
