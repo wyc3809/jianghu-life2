@@ -523,11 +523,11 @@ function WineBanner({line,feast,now,self,disabled,drink}:{
  line:LiveMessage;feast:NonNullable<LiveMessage['feast']>;now:number;self:boolean;disabled:boolean;drink:()=>void;
 }){
  const closed=!feast.left||Date.parse(line.created_at)+600000<=now;
- if(closed)return <div className="hall-wine-closed">大宴群俠 · 已散席</div>;
+
  const label=self?'已請客':feast.drank?'已飲過':'飲一杯';
  return <div className="hall-wine" data-seq={line.seq}>
   <img src={inkArtUrl('art/sihai/wine.webp')} alt=""/>
-  <div><strong>{line.name}大宴群俠</strong><small>尚餘 <b>{feast.left}</b> 杯</small></div>
-  <button className="hall-red" disabled={disabled||closed||self||feast.drank} onClick={drink}>{label}</button>
+  <div><strong>{line.name}大宴群俠</strong><small>{closed ? '已散席' : <>尚餘 <b>{feast.left}</b> 杯</>}</small></div>
+  {!closed&&<button className="hall-red" disabled={disabled||self||feast.drank} onClick={drink}>{label}</button>}
  </div>;
 }
