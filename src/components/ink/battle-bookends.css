@@ -379,3 +379,10 @@
 .ink-bres-lines [data-roll] { display: none; }
 .ink-bres-lines[data-sweeping] .ink-bres-final { opacity: 0; }
 .ink-bres-lines[data-sweeping] [data-roll] { display: block; position: absolute; inset: 0; }
+
+.ink-vs .is-mythic .ink-vs-portrait {
+  width:clamp(124px,37vw,158px); height:clamp(124px,37vw,158px);
+}
+.ink-vs .is-mythic .ink-vs-figure {
+  width:84%; height:84%; object-fit:cover; object-position:center;
+}

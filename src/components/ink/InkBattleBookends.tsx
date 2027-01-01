@@ -17,6 +17,7 @@ import './battle-bookends.css';
 const fmt = (n: number) => Math.round(n).toLocaleString('zh-Hant');
 
 export interface VsSide {
+  worldBoss?: boolean;
   name: string;
   /** 漫畫頭像（真人角色） */
   appearance?: CharacterAppearance;
@@ -29,7 +30,7 @@ export interface VsSide {
 
 function VsPortrait({ side, foe }: { side: VsSide; foe?: boolean }) {
   return (
-    <div className={`ink-vs-side${foe ? ' is-foe' : ''}`}>
+    <div className={`ink-vs-side${side.worldBoss ? ' is-mythic' : ''}${foe ? ' is-foe' : ''}`}>
       <span className="ink-vs-portrait" aria-hidden="true">
         <img className="ink-vs-frame" src={inkArtUrl('art/badges/slate.webp')} alt="" />
         {side.appearance
