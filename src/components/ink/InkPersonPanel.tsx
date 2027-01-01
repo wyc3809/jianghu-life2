@@ -258,11 +258,11 @@ export function InkPersonPanel({
 
       {(view === 'skills' || view === 'gear') && <div className="ink-preset-select">
         <div className="ink-preset-tabs" role="tablist" aria-label="配搭方案">{(['normal','duel'] as const).map(kind =>
-          <button type="button" key={kind} role="tab" aria-selected={preset === kind} className="ink-btn ink-btn--quiet" onClick={() => { setPreset(kind); setSelectedArt(null); setPickerSlot(null); setPreviewGearId(null); setEquipNotice(''); }}>{kind === 'normal' ? '普通配搭' : '對戰配搭'}</button>)}</div>
+          <button type="button" key={kind} role="tab" aria-selected={preset === kind} className={view==='skills'?'folio-tab':'ink-btn ink-btn--quiet'} onClick={() => { setPreset(kind); setSelectedArt(null); setPickerSlot(null); setPreviewGearId(null); setEquipNotice(''); }}>{kind === 'normal' ? '普通配搭' : '對戰配搭'}</button>)}</div>
         <p className="ink-note">{preset === 'normal' ? '演武台、江湖交手使用。' : '華山、多人挑戰及離線防守使用。'}</p>
       </div>}
 
-      {view === 'skills' && <div className="ink-tap-segments" role="tablist" aria-label="武學內容">
+      {view === 'skills' && (martialView!=='loadout'||PERSON_MARTIAL_LIBRARY_OPEN) && <div className="ink-tap-segments" role="tablist" aria-label="武學內容">
         {([['loadout','配搭'],...(PERSON_MARTIAL_LIBRARY_OPEN?[['library','收藏'] as const]:[]),['rules','規則']] as const).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={martialView===id} className="ink-btn ink-btn--quiet" onClick={()=>{setMartialView(id);setSelectedArt(null);}}>{label}</button>)}
       </div>}
       <div className="ink-person-detail-body" ref={detailBodyRef} key={`${view}:${preset}:${martialView}:${skillSchool}`}>
@@ -385,7 +385,7 @@ export function InkPersonPanel({
       {view === 'skills' && (
         <>
           {equipNotice && <p className="ink-note ink-loadout-notice" role="status">{equipNotice}</p>}
-          {martialView === 'loadout' && <InkMainArts upgrades={upgrades} state={displayState} selected={selectedArt} busy={busy} onCancel={() => setSelectedArt(null)} onChoose={setPickerSlot} />}
+          {martialView === 'loadout' && <InkMainArts onRules={PERSON_MARTIAL_LIBRARY_OPEN?undefined:()=>{setMartialView('rules');setSelectedArt(null);}} upgrades={upgrades} state={displayState} selected={selectedArt} busy={busy} onCancel={() => setSelectedArt(null)} onChoose={setPickerSlot} />}
           {pickerSlot !== null && <InkMartialPicker key={`${preset}:${pickerSlot}`} state={displayState} baseState={state} upgrades={upgrades} collection={collection} slot={pickerSlot} preset={preset} busy={busy} initialSelection={selectedArt}
             onEquip={id => equipArt(pickerSlot, id)} onClose={() => setPickerSlot(null)} />}
           {martialView === 'rules' && <div className="ink-loadout-rules"><h4>出招與內力</h4>

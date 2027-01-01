@@ -15,7 +15,7 @@ def geometry(page):
  for selector in ['.ink-play-body','.ink-martial-screen','.ink-person-detail-body']:
   assert page.locator(selector).evaluate('e=>e.scrollHeight<=e.clientHeight+1'),selector+' scrolls'
  assert page.locator('.ink-martial-slot').count()==7
- for button in page.locator('.ink-martial-slot button,.ink-martial-footer>button').all():
+ for button in page.locator('.ink-martial-slot button,.folio-actions>button,.folio-links>button').all():
   assert button.evaluate(VISIBLE),button.get_attribute('aria-label')
   r=button.bounding_box();assert r['width']>=44 and r['height']>=44,r
   assert button.evaluate('e=>e.scrollHeight<=e.clientHeight+1'),'text overflow '+str(button.text_content())
@@ -28,8 +28,8 @@ def choose(page,art):
  r=card.bounding_box();page.touchscreen.tap(r['x']+r['width']/2,r['y']+r['height']/2);stable(page)
 
 def open_slot(page,slot):
- label='外功欄位'+str(slot+1) if slot<5 else '內功欄位' if slot==5 else '身法欄位'
- tap(page,re.compile('^(選擇|更換)'+label+'$'),False)
+ page.locator(f'[data-martial-slot="{slot}"] button').click()
+ if not page.locator('dialog.ink-martial-sheet[open]').count(): page.locator('.folio-actions button').first.click()
  d=page.locator('dialog.ink-martial-sheet[open]');d.wait_for()
  assert d.evaluate('e=>e.scrollHeight<=e.clientHeight+1')
  assert d.locator('.ink-martial-confirm').evaluate(VISIBLE)
