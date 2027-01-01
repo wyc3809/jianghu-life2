@@ -1,3 +1,4 @@
+import { lookupAftermathEvent, nextAftermathEvent } from './aftermath';
 import { isLegacyEventPaused } from '@data/redesign/legacyFeatures';
 import { REALM_EVENT_MONTH_CHANCE, REALM_PACK_EVENTS } from '@data/events/realmPack';
 import { rollEventForgeDrop } from './forge';
@@ -229,7 +230,7 @@ export function resolvePendingEvent(state: LifeGameState): GameEvent | null {
     if (raw && raw.id !== id) raw = null;
   }
   if (!raw) {
-    raw = lookupEvent(id) ?? getEventById(fullCatalog(), id) ?? lookupArcEvent(state, id);
+    raw = lookupEvent(id) ?? getEventById(fullCatalog(), id) ?? lookupArcEvent(state, id) ?? lookupAftermathEvent(state, id);
   }
   if (!raw) return null;
   raw = adaptLanternStory(state, raw);
@@ -252,12 +253,12 @@ export function listEligibleEvents(catalog: GameEvent[], state: LifeGameState): 
   const retired = new Set(['life_birth', 'childhood_play', 'fatal_illness']);
   const eligible = catalog.filter((e) => !retired.has(e.id) && !isLegacyEventPaused(e.id) && meetsRequirements(state, e.requirements, e.id));
   const fresh = eligible.filter((e) => {
-    // 路遇交手可重複，不受 50 月冷卻限制（另有 7–15 月倒數節奏）
-    if ((e.tags ?? []).includes('road')) return true;
     return !isEventOnRepeatCooldown(state, e.id);
   });
-  // 池子被冷卻抽乾時退回全部合格項，避免卡死無事件
-  return fresh.length ? fresh : eligible;
+  if (fresh.length) return fresh;
+  // 池子被冷卻抽乾：只由最耐冇見過嗰三分一揀，唔會連住兩次撞同一件
+  const seenAt = new Map((state.recentEvents ?? []).map((r) => [r.id, r.at]));
+  return [...eligible].sort((a, b) => (seenAt.get(a.id) ?? -1) - (seenAt.get(b.id) ?? -1)).slice(0, Math.ceil(eligible.length / 3));
 }
 
 /** 高好感 NPC 略抬相關故事／人情事件權重 */
@@ -579,7 +580,7 @@ function shouldTriggerSpecial(state: LifeGameState): boolean {
 function shouldTriggerRoadCombat(state: LifeGameState): boolean {
   const rng = getRng();
   if (!Number.isFinite(state.combatEncounterCountdown)) {
-    state.combatEncounterCountdown = rng.nextInt(6, 12);
+    state.combatEncounterCountdown = rng.nextInt(10, 18);
   }
   state.combatEncounterCountdown = (state.combatEncounterCountdown ?? 9) - 1;
   return (state.combatEncounterCountdown ?? 0) <= 0;
@@ -684,6 +685,12 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     }
   }
 
+  // 雙章餘波連載：夠間隔就出下一幕
+  if (!event) {
+    const aftermath = nextAftermathEvent(state);
+    if (aftermath) { event = aftermath; kind = 'story'; }
+  }
+
   // 首領：優先於路遇；機率適中，配合線性戰鬥難度
   if (!event && shouldTriggerBossCheck(state)) {
     if (rng.chance(0.38)) {
@@ -693,13 +700,13 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     state.bossEncounterCountdown = rng.nextInt(5, 11);
   }
 
-  // 路遇遇敵節奏：約 6–12 月一次（可重複池）
+  // 路遇遇敵節奏：約 10–18 月一次（池細，2027-01-01 由 6–12 放疏減少重複）
   if (!event && shouldTriggerRoadCombat(state)) {
     const roadSource = livePool(ROAD_ENCOUNTER_EVENTS);
     const roadPool = listEligibleEvents(roadSource, state);
     event = weightedPick(state, roadPool.length ? roadPool : roadSource);
     kind = 'ordinary';
-    state.combatEncounterCountdown = rng.nextInt(6, 12);
+    state.combatEncounterCountdown = rng.nextInt(10, 18);
   }
 
   // 月中額外首領機率（倒數未到亦可偶發）；「打聽傳聞」加成已隨功能刪除（2026-10-14）
@@ -741,13 +748,7 @@ function startMonthInner(state: LifeGameState): LifeGameState {
     }
   }
 
-  if (!event) {
-    const wanderPool = listEligibleEvents(livePool(PRACTICE_WANDER_EVENTS), state);
-    if (wanderPool.length && rng.chance(0.16)) {
-      event = weightedPick(state, wanderPool);
-      kind = 'ordinary';
-    }
-  }
+  // 修煉類（打坐、苦練、淬體、鍛造、尋訪）2027-01-01 起唔再入過月池，修煉頁已經做得到；定義保留俾舊存檔解析。
 
   // 先檢定首領、奇遇同境界事件。剩低冇要事嘅月份留一行年譜。
   if (!event && rng.chance(0.4)) {
@@ -826,6 +827,19 @@ export function applyChoice(state: LifeGameState, event: GameEvent, choiceId: st
   // 奇遇首次：機會跌鍛造台（2026-11-28）
   const forgeLine = out.died || !resolvable ? null : rollEventForgeDrop(out.state, event);
   return forgeLine ? { ...out, logs: [...out.logs, forgeLine], deltas: [...out.deltas, forgeLine.replace(/。$/, '')] } : out;
+}
+
+/** 一次過月最多自動連過幾多個平靜月 */
+export const QUIET_MONTH_RUN = 12;
+
+/**
+ * 過月（介面用）：平靜嘅月自動連過，直到有事、要交手、有大事要睇為止。回傳過咗幾多個月。
+ */
+export function passMonths(state: LifeGameState): number {
+  for (let n = 1; ; n++) {
+    startMonth(state);
+    if (state.pending || state.pendingCombat || state.phase !== 'playing' || !state.character.alive || state.moments?.length || n >= QUIET_MONTH_RUN) return n;
+  }
 }
 
 /** 推進一個月；完結時守武學上限 */

@@ -59,7 +59,7 @@ describe('life event catalog', () => {
     expect(result.feedback).toMatch(/蛇|退|命/);
   });
 
-  it('avoids repeating the same event within 50 months', () => {
+  it('avoids repeating the same event within 120 months', () => {
     const state = createNewLife({ seed: 99, name: '測試', birthplace: '千燈鎮' });
     state.character.age = 18;
     state.character.stats.monthsLived = 10;
@@ -67,7 +67,7 @@ describe('life event catalog', () => {
     const pool = listEligibleEvents(JIANGHU_EXTRA_EVENTS, state);
     expect(pool.some((e) => e.id === 'jx_black_inn')).toBe(false);
 
-    state.character.stats.monthsLived = 60;
+    state.character.stats.monthsLived = 130;
     const later = listEligibleEvents(JIANGHU_EXTRA_EVENTS, state);
     expect(later.some((e) => e.id === 'jx_black_inn')).toBe(true);
   });

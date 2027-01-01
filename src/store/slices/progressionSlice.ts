@@ -23,7 +23,7 @@ import { createNewLife, migrateLifeState, syncRngFromState, type CreateLifeOptio
 import {
   clearDanglingPending,
   resolvePendingEvent,
-  startMonth,
+  passMonths,
 } from '@core/life/eventEngine';
 import { claimCloudSlot } from '../../cloud/cloud';
 import { queueCloudSync } from '../../cloud/sync';
@@ -197,7 +197,7 @@ export function createProgressionSlice(
       if (get().lastResult) set({ lastResult: null });
       const next = produce(current, (draft) => {
         if (!draft.character.flags.coach_flipped) draft.character.flags.coach_flipped = true;
-        startMonth(draft);
+        passMonths(draft);
       });
       if (next.phase === 'summary') {
         track('life_death', { cause: String(next.character.flags.death_cause ?? '') });
