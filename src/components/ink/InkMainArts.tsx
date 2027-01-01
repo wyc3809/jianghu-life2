@@ -12,48 +12,78 @@ import { internalQiRegen } from '@core/life/martialTurn';
 import { NATURAL_QI_REGEN_RATIO } from '@data/redesign/martialEconomyParams';
 import { codexCoverUrl } from '../../fx/highlight/codexAppearance';
 import { InkPersonSheet } from './InkPersonSheet';
-import { InkIcon } from './InkIcon';
+import { scrollStyle } from '../../fx/highlight/scrollPlan';
+import { inkArtUrl } from '../../ui/inkAssets';
+import { artVolumeMoves } from '@data/skills/volumes';
+import './martial-collection.css';
+
+const portrait = (id:string|null) => inkArtUrl('art/gacha/reveal/'+(id ? scrollStyle(id) : 'mountains')+'.webp');
 import { rankName } from '@core/life/martialRanks';
 import './martial-screen.css';
 
-type Props = { upgrades: UpgradeHints; state: LifeGameState; selected: string | null; busy: boolean; onCancel: () => void; onChoose: (slot: number) => void };
+type Props = { onRules?: () => void; upgrades: UpgradeHints; state: LifeGameState; selected: string | null; busy: boolean; onCancel: () => void; onChoose: (slot: number) => void };
 
 /** 配搭固定一屏；點欄位先比較確認，長說明與加成放於冊頁。 */
-export function InkMainArts({ upgrades, state, selected, busy, onCancel, onChoose }: Props) {
+export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel, onChoose }: Props) {
   const c=state.character, slots=martialSlots(c), support=supportMartialSlots(c), regen=internalQiRegen(c);
-  const [sheet,setSheet]=useState<'recovery'|'synergy'|null>(null);
+  const [sheet,setSheet]=useState<'recovery'|'synergy'|'details'|null>(null);
   const active=schoolTally(c).filter(t=>t.level!=='none');
   const chosen=selected?getSkillDef(selected):null;
   const amount=(v:number)=>Number(v.toFixed(2)).toLocaleString('zh-Hant');
-  const slotCard=(id:string|null,index:number,label:string,kind:'external'|'internal'|'qinggong')=>{
-    const def=id?getSkillDef(id):null, count=id?ownedVolumes(c,id).length:0;
-    const power=id?powerLabel(upgrades.contributions.get(index)??0):'';
-    const compatible=!chosen||chosen.kind===kind;
-    const choosing = chosen && compatible;
-    const detail = def
-      ? kind === 'external' ? `耗內 ${hpView(def.move?.qiCost ?? 0, c)}` : `${artGist(id!)} · ${rankName(c.skillRanks[id!] ?? 0)}`
-      : kind === 'external' ? '＋' : '點選裝入';
-    return <li key={index} className={`ink-martial-slot${id?'':' is-empty'}`} data-martial-slot={index} data-kind={kind} data-premium={def?.premium?'1':'0'}>
-      <button type="button" data-power-up={(chosen ? upgrades.arts.get(index)?.has(selected!) : upgrades.arts.has(index)) || undefined} disabled={busy||!compatible} aria-label={`${id?'更換':'選擇'}${kind==='external'?`外功欄位${index+1}`:`${label}欄位`}${power}`} onClick={()=>onChoose(index)}>
-        <span className="ink-martial-slot-label">{kind==='external'?`外功${label}${def ? ' · '+count+'/7 卷' : ''}`:label}</span>
-        {def||kind==='external'?<img src={codexCoverUrl(def?.premium===true)} alt="" width="48" height="72"/>:<InkIcon name="scroll" size={48}/>}
-        <strong>{id?skillLabel(id):`選擇${kind==='external'?'外功':label}`}</strong>
-        {choosing ? <span className="ink-martial-target">選此欄位</span> : <small>{id&&<span className="ink-art-power">{power}</span>}{detail}</small>}
+  const ids=[...slots,support.internal,support.qinggong];
+  const [focus,setFocus]=useState(()=>Math.max(0,ids.findIndex(Boolean)));
+  const current=ids[focus]??null, skill=current?getSkillDef(current):null;
+  const external=focus<INTERNAL_ART_SLOT;
+  const learnt=current?ownedVolumes(c,current):[];
+  const kindLabel=external?'外功':focus===INTERNAL_ART_SLOT?'內功':'身法';
+  const slotCard=(id:string|null,index:number)=>{
+    const outer=index<INTERNAL_ART_SLOT;
+    const label=outer?'外功欄位'+(index+1):index===INTERNAL_ART_SLOT?'內功':'身法';
+    const kind=outer?'external':index===INTERNAL_ART_SLOT?'internal':'qinggong';
+    const name=id?skillLabel(id):'未裝備';
+    const volumes=id&&outer?ownedVolumes(c,id):[];
+    const activeSlot=!chosen&&focus===index;
+    return <li key={index} className="ink-martial-slot" data-martial-slot={index}>
+      <button type="button" aria-pressed={activeSlot} aria-label={label+' · '+name+(outer&&id?' · 已得'+volumes.length+'卷':'')}
+        data-power-up={(chosen?upgrades.arts.get(index)?.has(selected!):upgrades.arts.has(index))||undefined}
+        disabled={busy||!!chosen&&chosen.kind!==kind}
+        onClick={()=>{setFocus(index);if(chosen||!id)onChoose(index);}}>
+        {outer ? id ? <>
+          <span className="folio-cover" style={{backgroundImage:'url('+codexCoverUrl(!!getSkillDef(id)?.premium)+')'}}>
+            <img src={portrait(id)} alt=""/><b style={{fontSize:`min(15px,calc(78px / ${Math.max(5,name.length)}))`}}>{name}</b>
+          </span>
+          <span className="folio-pips" aria-hidden>{Array.from({length:7},(_,i)=><i key={i} data-owned={volumes.includes(i+1)}/>)}</span>
+        </> : <span className="folio-empty">＋<small>外功{'一二三四五'[index]}</small></span>
+        : <><span className="folio-medallion" style={{backgroundImage:'url('+portrait(id)+')'}}/><span><small>{label}</small><b>{id?name:'＋ 裝入'}</b></span></>}
       </button>
     </li>;
   };
-  return <section className="ink-martial-loadout ink-loadout" aria-label="武學裝備">
-    {chosen?<div className="ink-martial-selection" role="status"><span>為「{chosen.name}」選擇欄位</span><button type="button" onClick={onCancel}>取消</button></div>:
-      <div className="ink-martial-intro"><strong>五門外功</strong><span>{slots.filter(Boolean).length}／5 已配搭</span></div>}
-    <ol className="ink-martial-external" aria-label="五門外功">{slots.map((id,index)=>slotCard(id,index,['一','二','三','四','五'][index]!,'external'))}</ol>
-    <ul className="ink-martial-support" aria-label="內功與身法獨立欄位">
-      {slotCard(support.internal,INTERNAL_ART_SLOT,'內功','internal')}{slotCard(support.qinggong,QINGGONG_ART_SLOT,'身法','qinggong')}
+  return <section className="folio" aria-label="武學裝備">
+    <div className="folio-art"><img key={current} src={portrait(current)} alt=""/></div>
+    {chosen&&<div className="ink-martial-selection" role="status"><span>為「{chosen.name}」選擇欄位</span><button type="button" onClick={onCancel}>取消</button></div>}
+    <ol className="folio-books" aria-label="五門外功">{slots.map(slotCard)}</ol>
+    {!chosen&&<div className="folio-info" aria-live="polite">
+      <span><b>{current?skillLabel(current):kindLabel+'未裝備'}</b><small>{current?(skill?.premium?'珍品':'江湖')+' · '+(external?'已得 '+learnt.length+' / 7 卷':rankName(c.skillRanks[current]??0)):'選擇武學裝入欄位'}</small></span>
+      {current&&<span><b>{powerLabel(upgrades.contributions.get(focus)??0)}</b><small>{external?'耗內 '+hpView(skill?.move?.qiCost??0,c):artGist(current)}</small></span>}
+    </div>}
+    <ul className="folio-support" aria-label="內功與身法獨立欄位">
+      {slotCard(support.internal,INTERNAL_ART_SLOT)}{slotCard(support.qinggong,QINGGONG_ART_SLOT)}
     </ul>
-    <div className="ink-martial-footer">
-      <button type="button" onClick={()=>setSheet('recovery')} aria-label="查看耗內與回內"><span>每回合回內</span><strong>自然 {amount(NATURAL_QI_REGEN_RATIO*100)}%{regen.flat>0?` ＋ ${amount(hpView(regen.flat, c))}點`:regen.percent>0?` ＋ ${amount(regen.percent*100)}%`:''}</strong><small>耗內與回內 ›</small></button>
-      <button type="button" onClick={()=>setSheet('synergy')}><span>配搭加成</span><strong>{active.length}項生效</strong><small>查看加成 ›</small></button>
+    <div className="folio-links">
+      {onRules&&<button type="button" onClick={onRules}>規則 ›</button>}
+      <button type="button" aria-label="查看耗內與回內" onClick={()=>setSheet('recovery')}>耗內與回內 ›</button>
+      <button type="button" onClick={()=>setSheet('synergy')}>配搭加成 · {active.length+'項'} ›</button>
     </div>
-    {sheet&&<InkPersonSheet title={sheet==='recovery'?'耗內與回內':'配搭加成'} onClose={()=>setSheet(null)} className="ink-martial-info-sheet">
+    {!chosen&&<div className="folio-actions">
+      <button type="button" disabled={busy} onClick={()=>onChoose(focus)}>{current?'更換':'裝入'}</button>
+      <button type="button" disabled={!current||busy} onClick={()=>setSheet('details')}>{external?'查看七卷':'武學詳情'}</button>
+    </div>}
+    {sheet==='details'&&current&&<InkPersonSheet title={skillLabel(current)} onClose={()=>setSheet(null)} className="ink-martial-info-sheet">
+      <div className="ink-martial-info-body"><p>{skill?.flavor}</p>
+        {external&&artVolumeMoves(current).map((move,i)=><div className="folio-volume" key={i}><span>卷{'一二三四五六七'[i]}</span><b>{move.name}</b><span>{learnt.includes(i+1)?'已得':'未得'}</span></div>)}
+      </div>
+    </InkPersonSheet>}
+    {sheet&&sheet!=='details'&&<InkPersonSheet title={sheet==='recovery'?'耗內與回內':'配搭加成'} onClose={()=>setSheet(null)} className="ink-martial-info-sheet">
       <div className="ink-martial-info-body">{sheet==='recovery'?<>
         <h3>整門連招</h3><p>各欄戰力按卸下該門前後的差額計算。戰力持平時，招式效果仍會生效。每回合輪替一門外功，只扣該門一次起手內力，已學卷次依序連出。收齊七卷亦不加耗內；演武台不耗內。</p>
         <h3>每回合回內</h3><p>自然回內 {amount(NATURAL_QI_REGEN_RATIO*100)}%，按本場內力上限計算。</p><p>已配內功另回：{regen.flat>0?`${amount(hpView(regen.flat, c))}點`:regen.percent>0?`${amount(regen.percent*100)}%`:'尚無加成'}。固定回內與百分比回內均按現行內功、熟練及藏本升階計算。</p>
