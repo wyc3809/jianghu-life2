@@ -66,7 +66,7 @@ export function resolveMartialTurn(actor: CombatFighterState, target: CombatFigh
     const def = item.skillId ? getSkillDef(item.skillId) : undefined;
     const weapon = c.equipment.weapon ? getGearDef(c.equipment.weapon) : undefined;
     const synergy = def?.weaponKind ? weaponSynergyForLoadout(weapon?.weaponKind, def.weaponKind, 0) : { power: 1, hit: 0 };
-    lines.push(...resolveStrike(actor, target, item.move, rng, (item.skillId ? rankPowerMult(c.skillRanks[item.skillId] ?? 0) * sectArtMult(c, item.skillId) * artGradePower(item.skillId, true) : 1) * synergy.power, synergy.hit));
+    lines.push(...resolveStrike(actor, target, item.move, rng, (item.skillId ? rankPowerMult(c.skillRanks[item.skillId] ?? 0) * sectArtMult(c, item.skillId) * artGradePower(item.skillId, true, c.artBreaks) : 1) * synergy.power, synergy.hit));
     if (target.hp < before) lines.push(...applyGearSpecialOnHit(actor, target, rng));
     if (actor.hp <= 0) lines.push(...tryGearRevive(actor));
     if (target.hp <= 0) lines.push(...tryGearRevive(target));

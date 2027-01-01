@@ -18,16 +18,20 @@ export const WORLD_BOSS_STAGE_BASE = 10;
 export const WORLD_BOSS_STAGE_PER_TIER = 5;
 /** 首領氣血＝該關首領 × 呢個倍數（九十秒內打唔死；2026-12-27 由 12 升 30，七卷連招後高境界一場就打空） */
 export const WORLD_BOSS_HP_MUL = 30;
+/** 第 9 境之後每境首領氣血再乘呢個數（後期玩家輸出升得快過關數曲線） */
+export const WORLD_BOSS_LATE = { fromTier: 9, perTier: 1.2 } as const;
 /** 首領攻擊＝該關首領 × 呢個倍數 */
 export const WORLD_BOSS_ATK_MUL = 0.9;
 
 /** 傷害段：最高一次傷害佔首領氣血比例 → 每週派嘅鍛造台（模擬：一般玩家單次約 0.05–0.13） */
-export const WORLD_BOSS_TIERS: readonly { minRatio: number; name: string; tables: readonly GearRarity[] }[] = [
+export const WORLD_BOSS_TIERS: readonly { minRatio: number; name: string; tables: readonly GearRarity[]; iron?: number; plans?: number }[] = [
   { minRatio: 0.02, name: '初戰', tables: ['rare'] },
   { minRatio: 0.05, name: '纏鬥', tables: ['epic'] },
   { minRatio: 0.09, name: '重創', tables: ['epic', 'mythic'] },
   { minRatio: 0.14, name: '壓制', tables: ['mythic', 'mythic'] },
   { minRatio: 0.2, name: '擊潰', tables: ['divine'] },
+  { minRatio: 0.3, name: '破陣', tables: ['divine'], iron: 10, plans: 1 },
+  { minRatio: 0.45, name: '伏魔', tables: ['divine', 'mythic'], iron: 20, plans: 2 },
 ];
 
 /**
@@ -45,6 +49,8 @@ export const WORLD_BOSS_POOL_FILL = 0.8;
 export const WORLD_BOSS_POOL_FLOOR = 1_000_000;
 /** 個人分級按全服累計傷害排名：排名百分比（0＝第一）細過呢個數即入該段（由高段到低段）；其餘出過手＝初戰 */
 export const WORLD_BOSS_RANK_TIERS: readonly { tier: number; topShare: number }[] = [
+  { tier: 6, topShare: 0.01 },
+  { tier: 5, topShare: 0.03 },
   { tier: 4, topShare: 0.05 },
   { tier: 3, topShare: 0.15 },
   { tier: 2, topShare: 0.3 },

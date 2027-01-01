@@ -1,3 +1,4 @@
+import { artBreakMap } from './artBreak';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { recomputeCapBonuses } from './equipment';
 import { settleAccountEconomy } from './accountEconomy';
@@ -53,6 +54,9 @@ export function settleLifeIntoAccount(meta: AncestryMeta, state: LifeGameState):
   const have = state.character.manualStars ?? {};
   const starsDiffer = JSON.stringify(want) !== JSON.stringify(have);
   if (starsDiffer) { state.character.manualStars = want; recomputeCapBonuses(state.character); }
+  const wantBreaks = artBreakMap(meta);
+  const breaksDiffer = JSON.stringify(wantBreaks) !== JSON.stringify(state.character.artBreaks ?? {});
+  if (breaksDiffer) state.character.artBreaks = wantBreaks;
   // 秘笈收藏嘅外功卷 → 同步落今世角色已學嘅外功
   const volsChanged = syncCollectionVolumes(state.character, meta);
 
@@ -60,6 +64,6 @@ export function settleLifeIntoAccount(meta: AncestryMeta, state: LifeGameState):
     milestones,
     jade,
     metaChanged: overflowPages > 0 || milestones.length > 0 || fresh.length > 0 || jade > 0 || JSON.stringify(meta.economy ?? null) !== economyBefore,
-    lifeChanged: pending > 0 || starsDiffer || volsChanged || JSON.stringify(state.character.flags) !== flagsBefore,
+    lifeChanged: pending > 0 || starsDiffer || breaksDiffer || volsChanged || JSON.stringify(state.character.flags) !== flagsBefore,
   };
 }

@@ -211,7 +211,7 @@ export function gachaHighlight(
       isPremium: r.isPremium,
       isWish: r.isWish,
       identityLabel: `${r.isPremium ? '珍本' : '江湖'} · ${r.isNew ? '新得' : '重複'}${r.isWish ? ' · 心願' : ''}`,
-      blurb: `${r.isWish ? '【心願】' : ''}${r.isPremium ? '【珍本奇功】' : ''}${blurbOf(r.id) ?? ''}${r.isNew ? '' : r.duplicatePages ? `（重複：已轉為${r.duplicatePages}書頁）` : '（重複藏本）'}`,
+      blurb: `${r.isWish ? '【心願】' : ''}${r.isPremium ? '【珍本奇功】' : ''}${blurbOf(r.id) ?? ''}${r.isNew ? '' : r.forBreak ? '（重複冊已儲起，可作突破）' : r.duplicatePages ? `（重複：已轉為${r.duplicatePages}書頁）` : '（重複藏本）'}`,
     })),
   };
 }

@@ -31,7 +31,7 @@ export interface AncestryMeta {
   };
   /** 家族秘笈收藏：stars＝升階數、copies＝未處理嘅重複本 */
   /** 家族秘笈收藏；外功嘅 vols＝收咗邊幾卷（舊記錄冇 vols＝成套七卷） */
-  manuals?: Record<string, { stars: number; copies: number; vols?: number[] }>;
+  manuals?: Record<string, { stars: number; copies: number; vols?: number[]; /** 突破重數 */ breaks?: number; /** 突破用重複冊 */ extra?: number }>;
   /** 書頁（抽取直接取得，或重複秘笈手動轉成） */
   pages?: number;
   /** 銀兩換書頁：當日日期同已換次數（每日有上限） */
@@ -106,7 +106,7 @@ export const ancestryMetaSchema = z.object({
       ),
     })
     .optional(),
-  manuals: z.record(z.string(), z.object({ stars: z.number().int().min(0), copies: z.number().int().min(0), vols: z.array(z.number().int()).optional() })).optional(),
+  manuals: z.record(z.string(), z.object({ stars: z.number().int().min(0), copies: z.number().int().min(0), vols: z.array(z.number().int()).optional(), breaks: z.number().int().min(0).optional(), extra: z.number().int().min(0).optional() })).optional(),
   pages: z.number().int().min(0).optional(),
   silverPages: z.object({ day: z.string(), count: z.number().int().min(0) }).optional(),
   pageIron: z.object({ day: z.string(), count: z.number().int().min(0) }).optional(),

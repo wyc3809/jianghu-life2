@@ -2,6 +2,7 @@
  * 外功七卷：角色同家族收藏兩邊嘅卷號管理（data/skills/volumes.ts 定義七卷招式）。
  * 新收藏按實際卷次學習；舊無卷記錄保留卷一，抽卡／奇遇收藏同步本代。
  */
+import { canStockBreak } from './artBreak';
 import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { getSkillDef, type CombatMoveDef } from '@data/skills/catalog';
@@ -43,6 +44,8 @@ export function addCollectionVolume(meta: AncestryMeta, skillId: string, vol: nu
   }
   const have = collectionVolumes(meta, skillId);
   if (have.includes(vol)) {
+    // 齊冊嘅玉、鑽外功：重複冊留嚟突破
+    if (canStockBreak(meta, skillId)) { e.extra = (e.extra ?? 0) + 1; return false; }
     meta.pages = (meta.pages ?? 0) + PAGES_PER_DUPLICATE;
     return false;
   }

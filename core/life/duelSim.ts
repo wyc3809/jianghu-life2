@@ -34,6 +34,7 @@ function fakeCharacter(loadout: ContestantBuild): LifeCharacter {
     skills: [...loadout.skills],
     skillRanks: { ...loadout.skillRanks },
     manualStars: { ...loadout.manualStars },
+    artBreaks: { ...loadout.artBreaks },
     volumes: Object.fromEntries((loadout.autoArts ?? (loadout.autoArt ? [{id:loadout.autoArt,vols:loadout.autoVols ?? [1]}] : [])).map(a => [a.id,a.vols])),
     skillProgress: {},
     skillAdvanceNeed: {},
