@@ -1,3 +1,5 @@
+import { gateTriesLeft, isSparGate } from '@core/life/sparGate';
+import { InkGateLoss } from './InkGateLoss';
 import { sparVolumeTotal } from '../../spar/volumeTotal';
 import { SCHOOL_SHORT } from '@core/life/schoolCounter';
 import { inkArtUrl } from '../../ui/inkAssets';
@@ -186,6 +188,10 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   const displayedArt = activeArt ?? (character ? sparArtAt(character, 0) : null);
   const entering = bossBattle && enteredKey !== bossKey;
   const [clearNote, setClearNote] = useState<string | null>(null);
+  /** 關卡首領敗退：寫明仲欠咩 */
+  const [gateLoss, setGateLoss] = useState<{ stage: number; name: string; hpLeft: number } | null>(null);
+  const gate = snap ? isSparGate(snap.stage) : false;
+  const gateLeft = useLifeStore(s => s.state ? gateTriesLeft(s.state, Date.now()) : 0);
   const heroBarRef = useRef<HTMLDivElement | null>(null);
   const heroInnerRef = useRef<HTMLDivElement | null>(null);
   const heroGhostRef = useRef<HTMLSpanElement | null>(null);
@@ -362,6 +368,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           heroRecovered: () => {
             const reason = timedOut ? '時限已到' : '演武敗退';
             timedOut = false;
+            const lostTo = duel.foe;
+            if (lostTo?.boss && isSparGate(duel.stage)) setGateLoss({ stage: duel.stage, name: lostTo.name, hpLeft: duel.foeHp / Math.max(1, lostTo.maxHp) });
             duel.retreat();
             useLifeStore.getState().sparSetStage(duel.stage);
             setClearNote(`${reason}　第 ${duel.stage} 關重新挑戰`);
@@ -742,6 +750,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
 
   return (
     <div ref={slotRef} className="ink-spar-slot">
+      {gateLoss && homeVisible && <InkGateLoss loss={gateLoss} onClose={() => setGateLoss(null)} />}
       {createPortal(<>
       {bossBattle && snap?.foe ? <InkUnifiedBattleFrame
         trait={snap.foe.trait ? <span title={FOE_TRAITS[snap.foe.trait].blurb} aria-label={`${FOE_TRAITS[snap.foe.trait].name}：${FOE_TRAITS[snap.foe.trait].blurb}`}>
@@ -776,16 +785,18 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       {waitingBoss && <InkBossArrival key={foeKey} foe={waitingBoss}
         still={reduceMotion || motionReduced()} fallback={enemies[waitingBoss.look]?.part.src} />}
       {waitingBoss && <button ref={waitingBoss.id === "hanqi" ? trialButton : undefined} type="button" className="ink-spar-challenge"
-        aria-label={`挑戰首領：${waitingBoss.name}${challengeHint ? "，" + challengeHint : ""}`}
+        disabled={gate && gateLeft <= 0}
+        aria-label={`挑戰首領：${waitingBoss.name}${gate ? gateLeft > 0 ? `，今日尚餘 ${gateLeft} 次` : '，今日挑戰次數已盡' : challengeHint ? "，" + challengeHint : ""}`}
         onClick={() => {
           const duel = duelRef.current;
           if (!homeRef.current || !duel?.startBossChallenge(waitingBoss)) return;
+          if (!useLifeStore.getState().sparGateStart(duel.stage)) return;
           useLifeStore.getState().sparSyncHealth(duel.heroHp, duel.progress());
           setSnap(duel.snapshot());
           setChallenged(waitingBoss);
         }}>
-        {waitingBoss.id === "hanqi" ? "接下試刀" : "挑戰首領"}
-        {challengeHint && <small>{challengeHint}</small>}
+        {gate && gateLeft <= 0 ? '今日已盡' : waitingBoss.id === "hanqi" ? "接下試刀" : gate ? '挑戰關主' : "挑戰首領"}
+        {gate ? <small>{gateLeft > 0 ? `今日尚餘 ${gateLeft} 次` : '養精蓄銳，明日再來'}</small> : challengeHint && <small>{challengeHint}</small>}
       </button>}
       {!bossBattle && <div className={waitingBoss ? "ink-spar-info arrival-info" : "ink-spar-info"} ref={infoRef} data-ape={snap?.foe?.id === "qd_snow_ape" || undefined} data-still={reduceMotion || undefined}>
         <p className="ink-spar-caption">{snap && (snap.stage > SPAR_SCENE_SPAN || snap.stage === SNOW_APE_STAGE) ? snap.place : homePlace ?? snap?.place ?? '千燈鎮'}</p>

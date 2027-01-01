@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { InkModal } from './InkModal';
 import { GearPowerPreview } from './InkPowerPreview';
 import { gearShine } from '../../ui/gearShine';
 /**
@@ -36,6 +38,9 @@ import {
   forgeCost,
   forgeTableCount,
   isForgedEquipped,
+  forgeEquipmentLines,
+  pendingReforge,
+  reforgeCost,
   meltRefund,
   type ForgeFailReason,
 } from '@core/life/forge';
@@ -380,9 +385,24 @@ function forgeTableTotalOf(state: LifeGameState): number {
 function ForgeBag({ state, onBack }: { state: LifeGameState; onBack: () => void }) {
   const items = (state.character.forgedGear ?? []).map((g) => getGearDef(g.id)).filter((d): d is GearDef => Boolean(d));
   const [notice, setNotice] = useState('');
+  const next = pendingReforge(state), old = next && getGearDef(next.id), money = state.character.money;
+  const choose = (take: boolean) => { useLifeStore.getState().resolveReforge(take); setNotice(take ? '已換上新詞條。' : '已保留原樣。'); };
   return (
     <div className="ink-forge-bag">
-      <p className="ink-forge-hint">打造所得 {items.length} 件。熔煉退回所付銀兩四成；已裝備者須先卸下。</p>
+      {next && old && createPortal(<InkModal className="ink-modal ink-reforge" aria-label="重鍊結果">
+        <div className="ink-modal-card ink-reforge-card">
+          <h3>重鍊 · {old.name}</h3>
+          <div className="ink-reforge-compare">
+            <section aria-label="原樣"><h4>原樣</h4><ul>{forgeEquipmentLines(old).map((l) => <li key={l}>{l}</li>)}</ul></section>
+            <section aria-label="新詞條"><h4>新詞條</h4><ul>{forgeEquipmentLines(next).map((l) => <li key={l}>{l}</li>)}</ul></section>
+          </div>
+          <footer>
+            <button type="button" className="ink-btn" onClick={() => choose(false)}>保留原樣</button>
+            <button type="button" className="ink-btn ink-btn--primary" data-ink-weight="firm" onClick={() => choose(true)}>換上新詞</button>
+          </footer>
+        </div>
+      </InkModal>, document.body)}
+      <p className="ink-forge-hint">打造所得 {items.length} 件。重鍊重擲全部數值，品階不變，可選擇保留原樣。熔煉退回所付銀兩四成，已裝備者須先卸下。</p>
       {notice && <p className="ink-forge-notice" role="status">{notice}</p>}
       <ul>
         {items.map((d) => {
@@ -394,6 +414,7 @@ function ForgeBag({ state, onBack }: { state: LifeGameState; onBack: () => void 
                 <small>{RARITY_SHORT[d.rarity]}品 · {GEAR_SLOT_META.find((s) => s.id === d.slot)?.label}{equipped ? ' · 已裝備' : ''}</small>
                 <small>{gearLines(d).join('；')}</small>
               </div>
+              <button type="button" disabled={Boolean(next) || money < reforgeCost(state, d.id)} onClick={() => { setNotice(''); useLifeStore.getState().reforge(d.id); }}>重鍊<small>{reforgeCost(state, d.id).toLocaleString('zh-Hant')}兩</small></button>
               <button type="button" disabled={equipped} onClick={() => {
                 const r = useLifeStore.getState().meltForged(d.id);
                 setNotice(r.ok ? `「${d.name}」熔回銀兩 ${r.refund.toLocaleString('zh-Hant')}。` : '未能熔煉。');

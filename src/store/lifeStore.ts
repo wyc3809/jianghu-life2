@@ -149,6 +149,9 @@ export interface LifeStore {
   /** 三張同品鍛造台合成高一品；回傳新品階，唔得就 null */
   forgeMerge: (rarity: import('@data/equipment/catalog').GearRarity) => import('@data/equipment/catalog').GearRarity | null;
   forgeMarkSeen: () => void;
+  /** 裝備重鍊：付銀兩出新詞條，再揀換唔換 */
+  reforge: (id: string) => boolean;
+  resolveReforge: (takeNew: boolean) => void;
   /** 轉世：分配天賦點後重置今世；唔符合條件回傳 false */
   rebirth: (plan: import('@core/life/rebirth').TalentPlan) => boolean;
   /** 熔煉打造品，退回部分銀兩 */
@@ -173,6 +176,8 @@ export interface LifeStore {
   sparStageClear: (clearedStage: number) => { silver: number; xp: number };
   /** 演武台：敗退後記低退返嘅關數 */
   sparSetStage: (stage: number) => void;
+  /** 開始挑戰首領；關卡首領扣今日次數，用完回傳 false */
+  sparGateStart: (stage: number) => boolean;
   /** 演武對練氣血同步；唔會令角色死亡。 */
   sparSyncHealth: (health: number, progress?: import('@core/life/sparDuel').SparProgress) => void;
   /** 突破：修為滿咗先可以觸發 */

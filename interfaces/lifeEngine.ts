@@ -293,6 +293,8 @@ export interface LifeCharacter {
   forgedGear?: ForgedGearRecord[];
   /** 最近一次打造嘅逐敲紀錄（未播完嘅動畫可以重播） */
   forgeLast?: ForgeSessionRecord | null;
+  /** 裝備重鍊：未決定取捨嘅新詞條（同一件裝備 id） */
+  forgeReroll?: ForgedGearRecord | null;
   /** 兵器淬鍊星數（兵器 id → 星；2026-12-22，見 design/gdd/weapon-refine.md） */
   weaponRefine?: Record<string, number>;
   /** 淬鐵存量（淬鍊材料） */
@@ -798,6 +800,7 @@ export const lifeCharacterSchema = z.object({
   }).optional(),
   forgeTables: z.record(z.string(), z.number()).optional(),
   forgedGear: z.array(z.object({ id: z.string(), name: z.string(), slot: z.string(), rarity: z.string() }).passthrough()).optional(),
+  forgeReroll: z.object({ id: z.string(), name: z.string(), slot: z.string(), rarity: z.string() }).passthrough().nullable().optional(),
   forgeLast: z.object({
     itemId: z.string(), tableRarity: z.string(), finalRarity: z.string(), heat: z.string(), cost: z.number(),
     strikes: z.array(z.object({ rarity: z.string(), upgraded: z.boolean(), lines: z.array(z.string()) })),

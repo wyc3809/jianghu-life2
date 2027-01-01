@@ -1,3 +1,4 @@
+import { isSparGate, sparGatePower } from './sparGate';
 import { sparGateFactor, sparStrikeFactor, type SparTraining } from "./sparPhases";
 import { rebirthCount, rebirthFoeMult, rebirthRewardMult } from './rebirth';
 import { EVASION_CAP } from '@data/redesign/growthCaps';
@@ -438,11 +439,12 @@ export function sparStageFoes(stage: number, legacyTrialWon = false): SparFoe[] 
   const reinforced = chapterEnd && s > 10;
   const gateHp = reinforced ? (milestone ? SPAR_GATE.milestoneHp : SPAR_GATE.hp) : 1;
   const gateAttack = reinforced ? (milestone ? SPAR_GATE.milestoneAtk : SPAR_GATE.atk) : 1;
+  const gate = sparGatePower(s);
   const guardian = foeOf(
     boss,
     bossTrait,
-    Math.round(minionHp * SPAR_BOSS_HP_MUL * gateHp * sparGateFactor(s)),
-    Math.round(minionAtk * SPAR_BOSS_ATK_MUL * gateAttack),
+    Math.round(minionHp * SPAR_BOSS_HP_MUL * gateHp * sparGateFactor(s) * gate.hp),
+    Math.round(minionAtk * SPAR_BOSS_ATK_MUL * gateAttack * gate.atk),
   );
   const weakness = s === 40 && legacyTrialWon ? {kind:'multiHit' as const, clue:'他擋得住頭一下，收臂卻總慢半拍。'} : SPAR_BOSS_WEAKNESSES[s];
   foes.push(weakness ? { ...guardian, weakness } : guardian);
@@ -821,7 +823,8 @@ export class SparDuel {
     const foeHp = Math.round(p.foeHp);
     if (!Number.isFinite(foeHp) || foeHp <= 0) return false;
     this.idx = idx;
-    this.foeHp = Math.min(foe.maxHp, foeHp);
+    // 關卡首領唔接住上次殘血，免得中途離開當分期打
+    this.foeHp = foe.boss && isSparGate(this.stage) ? foe.maxHp : Math.min(foe.maxHp, foeHp);
     this.traits = this.traitsFor(foe);
     return true;
   }

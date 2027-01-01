@@ -1,3 +1,4 @@
+import { isSparGate, startGateTry } from '@core/life/sparGate';
 import {accrueCourt,courtGift} from '@core/life/trainingCourt';
 import { pushChronicle } from '@core/life/chronicle';
 import { syncForgedRegistry } from '@core/life/forge';
@@ -96,6 +97,7 @@ export function createProgressionSlice(
   | 'sparFoeDefeated'
   | 'sparStageClear'
   | 'sparSetStage'
+  | 'sparGateStart'
   | 'sparSyncHealth'
   | 'attemptBreakthrough'
   | 'rebirth'
@@ -494,6 +496,19 @@ export function createProgressionSlice(
       });
       save(next, false);
       set({ state: next });
+    },
+
+    sparGateStart: (stage: number) => {
+      const { state } = get();
+      if (!state || state.phase !== 'playing' || !state.character.alive) return false;
+      if (!isSparGate(stage)) return true;
+      let ok = false;
+      const next = produce(state, (draft) => { ok = startGateTry(draft, stage, Date.now()); });
+      if (!ok) return false;
+      // 先存檔先開打，中途離開都計一次
+      save(next, true);
+      set({ state: next });
+      return true;
     },
 
     sparSetStage: (stage: number) => {

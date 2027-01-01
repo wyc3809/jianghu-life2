@@ -76,6 +76,7 @@ export function rebirth(state: LifeGameState, plan: TalentPlan): boolean {
   c.forgedGear = [];
   c.forgeTables = {};
   c.forgeLast = null;
+  c.forgeReroll = null;
   c.quenchIron = 0;
   c.weaponRefine = {};
   state.pendingGearCompare = null;
