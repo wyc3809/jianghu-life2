@@ -10,9 +10,9 @@ function highlightRewards(text: string) {
   });
 }
 
-export function InkBriefStory({paragraphs,event=false}:{paragraphs:string[];event?:boolean}) {
+export function InkBriefStory({paragraphs,event=false,whole=false}:{paragraphs:string[];event?:boolean;/** 連載劇情：唔截短，結尾一句先係重點 */whole?:boolean}) {
   const [expanded,setExpanded]=useState(false);
-  const {full,brief,shortened}=briefStory(paragraphs,event?86:64);
+  const {full,brief,shortened}=briefStory(paragraphs,whole?Infinity:event?86:64);
   return <>
     {(expanded?full:brief).map((text,i)=><p key={i} className={event?'ink-event-body ink-write-in':'ink-event-body'}
       style={{['--i' as string]:i}}>{event ? text : highlightRewards(text)}</p>)}

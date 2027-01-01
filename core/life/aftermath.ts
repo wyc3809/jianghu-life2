@@ -19,7 +19,7 @@ function context(state: LifeGameState, thread: AftermathThread): AftermathContex
 }
 
 /** 數值隨境界放大，同境界事件包一致 */
-function effectsOf(g: AftermathGain | undefined, tier: number): GameEffect[] {
+function effectsOf(g: AftermathGain | undefined, tier: number, nameOf: (npcId: string) => string | undefined): GameEffect[] {
   if (!g) return [];
   const sv = (n: number) => Math.sign(n) * Math.max(1, Math.round(Math.abs(n) * (1 + tier * 0.5)));
   return [
@@ -32,6 +32,7 @@ function effectsOf(g: AftermathGain | undefined, tier: number): GameEffect[] {
     ...(g.attr ? [{ type: 'attr' as const, delta: g.attr }] : []),
     ...(g.nature ? [{ type: 'nature' as const, delta: g.nature }] : []),
     ...(g.bond ? [{ type: 'memory' as const, npcId: g.bond[0], text: g.bond[2], affinity: g.bond[1] }] : []),
+    ...(g.bond && nameOf(g.bond[0]) ? [{ type: 'narrate' as const, text: `${nameOf(g.bond[0])}記住了這件事，待你親近了幾分。` }] : []),
   ];
 }
 
@@ -47,7 +48,7 @@ export function buildAftermathEvent(state: LifeGameState, thread: AftermathThrea
     tags: ['story', 'aftermath'],
     weight: 1,
     choices: scene.choices.map((c, i) => {
-      const effects = effectsOf(c.gain, tier), cost = effects.reduce((sum, e) => sum + (e.type === 'money' ? Math.max(0, -e.amount) : 0), 0);
+      const effects = effectsOf(c.gain, tier, (id) => state.npcs?.[id]?.name), cost = effects.reduce((sum, e) => sum + (e.type === 'money' ? Math.max(0, -e.amount) : 0), 0);
       return {
         id: LETTERS[i]!, text: c.text, ...(cost ? { requirements: { minMoney: cost } } : {}),
         outcomes: [{ effects: [{ type: 'narrate', text: text(c.result) }, ...effects, { type: 'flag', key: pickKey(thread.id), value: x.picks + LETTERS[i]! }, { type: 'flag', key: LAST, value: thread.id }, { type: 'flag', key: NEXT, value: state.character.stats.monthsLived + AFTERMATH_GAP_MONTHS }] }],
@@ -79,3 +80,6 @@ export function deferAftermath(state: LifeGameState): string {
   state.character.flags[NEXT] = state.character.stats.monthsLived + 4;
   return '你記着這件事，過些日子再去看看。';
 }
+
+/** 結果卡標題係咪連載劇情（劇情全文要一次過出齊） */
+export const isAftermathTitle = (title: string) => AFTERMATH_THREADS.some((t) => title.startsWith(`${t.name} · `));

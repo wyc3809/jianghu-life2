@@ -53,6 +53,9 @@ def build(source, license_text):
         text += ''.join(re.findall(r'[一-鿿]', ''.join(re.findall(r'<(?:h[234]|dt)[^>]*>(.*?)</(?:h[234]|dt)>', source_text, re.S))))
     for path in ['data/skills/artTraits.ts', 'data/redesign/artRoster.ts']:
         text += ''.join(re.findall(r'[一-鿿]', ''.join(re.findall(r"'([^'\n]*)'", (ROOT / path).read_text()))))
+    # 連載劇情嘅故事名同幕名
+    for path in ['data/story/aftermath.ts', 'data/story/aftermathMore.ts']:
+        text += ''.join(re.findall(r'[一-鿿]', ''.join(re.findall(r"(?:title: |name: |sc\(|story\('\w+', )'([^'\n]*)'", (ROOT / path).read_text()))))
     text += '卡池詳情特色相剋基礎效果熟練階位'
     chars = ''.join(sorted(set(text) - set('\n\r\t')))
     missing = set(map(ord, chars)) - set(font.getBestCmap())

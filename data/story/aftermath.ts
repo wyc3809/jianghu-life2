@@ -9,6 +9,7 @@
 import type { Ending } from '@data/redesign/qiandengEndings';
 import type { YanmenEnding } from '@data/redesign/yanmenEndings';
 import { QD_NPC } from '@data/redesign/qiandengBonds';
+import { AFTERMATH_MORE } from './aftermathMore';
 
 export type Pick3 = 'a' | 'b' | 'c';
 export interface AftermathContext {
@@ -34,9 +35,9 @@ export interface AftermathThread { id: string; name: string; after: 'qd' | 'ym';
 
 const { zhou, shen, su, han, liu } = QD_NPC;
 
-export const AFTERMATH_THREADS: AftermathThread[] = [
+const FIRST_BATCH: AftermathThread[] = [
   {
-    id: 'empty_yard', name: '院子記得掃', after: 'qd', ready: false,
+    id: 'empty_yard', name: '院子記得掃', after: 'qd', ready: true,
     scenes: [
       {
         title: '三個學徒',
@@ -88,7 +89,7 @@ export const AFTERMATH_THREADS: AftermathThread[] = [
     ],
   },
   {
-    id: 'goose_brocade', name: '半幅蜀錦', after: 'qd', ready: false,
+    id: 'goose_brocade', name: '半幅蜀錦', after: 'qd', ready: true,
     scenes: [
       {
         title: '同一隻雁',
@@ -140,7 +141,7 @@ export const AFTERMATH_THREADS: AftermathThread[] = [
     ],
   },
   {
-    id: 'seven_jars', name: '霍長風請', after: 'ym', ready: false,
+    id: 'seven_jars', name: '霍長風請', after: 'ym', ready: true,
     scenes: [
       {
         title: '賒來的酒',
@@ -164,17 +165,17 @@ export const AFTERMATH_THREADS: AftermathThread[] = [
         title: '那根指頭',
         body: '武館的娃娃問韓七，右手為甚麼少了一根指頭。韓七把手藏進袖子，說是騎馬摔的。夜裡他卻來敲你的門，帶着半壺酒。',
         choices: [
-          { text: '讓他自己說', result: '「關門的閂有兩百斤。霍大哥抬一頭，我抬另一頭。落下來時我沒抽手。」他喝乾了酒。「外頭的人還沒進完，我怎麼抽手。」', gain: { nature: { xia: 2 }, bond: [han, 6, '聽他說了門閂的事'] } },
+          { text: '讓他自己說', result: '「雁門山下那一刀，本來要砍得更深。我伸手擋了一下。」他喝乾了酒，朝周百川睡的那間屋看了一眼。「他到今日都不知道。你也別說。」', gain: { nature: { xia: 2 }, bond: [han, 6, '替他守住了斷指的來歷'] } },
           { text: '替他看看舊傷', result: '斷口早已平了，陰雨天卻還會疼。你用內力替他溫着。他說奇怪，疼的不是斷口，是那根已經沒有了的指頭。', gain: { maxQi: 6, bond: [han, 4, '替他溫過那根斷指'] } },
           { text: '明日替他跟娃娃圓謊', result: '你說那匹馬很高，韓叔叔摔得很響。娃娃們笑了。韓七在牆邊也跟着笑，笑完把酒壺留在了槐樹下。', gain: { attr: { meiLi: 1 }, bond: [han, 4, '替他在娃娃面前圓了謊'] } },
         ],
       },
       {
         title: '認得他的人',
-        body: (x) => `渡口下來一個挑夫，看見韓七便放下擔子，跪了下去。${x.picks[2] === 'a' ? '他伸出手，要去摸韓七那隻缺指的手。' : '韓七往後退了一步，把右手藏到背後。'}「那年我是最後一個進關的。門閂落下來時，我聽見有人叫了一聲。」`,
+        body: (x) => `渡口下來一個挑夫，看見韓七便放下擔子，跪了下去。${x.picks[2] === 'a' ? '韓七看了你一眼，以為是你說出去的。' : '韓七往後退了一步，把右手藏到背後。'}「那年我是最後一個進關的。門邊有個牽馬的，朝我喊了一聲快跑。」`,
         choices: [
           { text: '扶起挑夫，請兩人坐下', result: '兩人坐了一個下午，說的全是那晚的雪有多深。挑夫走時把擔子裡的栗子全留下了，說家裡現在有六口人。', gain: { rep: 5, bond: [han, 5, '陪他見了最後一個進關的人'] } },
-          { text: '推韓七上前認下', result: '韓七說：「你認錯人了。」挑夫搖頭。「聲音我記得。」韓七張了張嘴，喉嚨裡滾出一聲，和二十年前一樣短。', gain: { attr: { danShi: 1 }, bond: [han, 6, '推他認下了那一聲'] } },
+          { text: '推韓七上前認下', result: '韓七說：「你認錯人了。」挑夫搖頭。「聲音我記得。」韓七張了張嘴，半晌才喊出一聲：「快跑。」挑夫跪着應了，像二十年前沒來得及應的那樣。', gain: { attr: { danShi: 1 }, bond: [han, 6, '推他認下了那一聲'] } },
           { text: '替韓七回答：那人已經不在了', result: '挑夫朝北邊磕了三個頭。韓七站在你身後，等人走遠才說：「這樣也好。他謝的是霍大哥。」', gain: { maxQi: 4, bond: [han, 2, '替他擋下了一聲謝'] } },
         ],
       },
@@ -190,7 +191,7 @@ export const AFTERMATH_THREADS: AftermathThread[] = [
     ],
   },
   {
-    id: 'aman_pole', name: '阿滿的渡船', after: 'ym', ready: false,
+    id: 'aman_pole', name: '阿滿的渡船', after: 'ym', ready: true,
     scenes: [
       {
         title: '開春的船',
@@ -240,7 +241,7 @@ export const AFTERMATH_THREADS: AftermathThread[] = [
     ],
   },
   {
-    id: 'iron_mask', name: '摘了鐵面的人', after: 'ym', ready: false,
+    id: 'iron_mask', name: '摘了鐵面的人', after: 'ym', ready: true,
     scenes: [
       {
         title: '渡口的陌生人',
@@ -291,3 +292,6 @@ export const AFTERMATH_THREADS: AftermathThread[] = [
     ],
   },
 ];
+
+/** 全部故事；未開 ready 嘅唔會喺遊戲出現 */
+export const AFTERMATH_THREADS: AftermathThread[] = [...FIRST_BATCH, ...AFTERMATH_MORE];
