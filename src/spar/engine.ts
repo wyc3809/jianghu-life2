@@ -1,3 +1,4 @@
+import { paintVolumeTotal, type VolumeTotal } from './volumeTotal';
 import type { ArtProc } from '@core/life/sparDuel';
 import { giantHeight, paintGiant, type GiantBoss } from './giantBoss';
 import { EnemyFrameBank, fitSprite, pickEnemyFrame } from './enemyFrames';
@@ -401,6 +402,7 @@ export interface SparCombatHooks {
     /** 武學特色觸發（先聲、乘勝、見血、反擊、追擊、引爆） */
     procs?: readonly ArtProc[];
     /** 只用於把已結算嘅戰報傷害逐拍顯示。 */
+    volumeTotal?: VolumeTotal;
     onBeat?: (damage: number, last: boolean) => void;
   };
   /** 敵人撲擊到肉 */
@@ -584,6 +586,7 @@ export class SparStage {
   private slowLeft = 0;
   private artFlash = 0;
   private particles: Particle[] = [];
+  private total: { value: VolumeTotal; age: number } | null = null;
   private floaters: Floater[] = [];
   private splashes: SplashFx[] = [];
   private guardHeroT = 9;
@@ -674,7 +677,7 @@ export class SparStage {
 
   /** 同一Canvas喺主頁同全屏之間換攝影機，唔重開角色／敵人／攻擊。 */
   setPresentation(mode: 'stage' | 'challenge' | 'battle', backdrop: HTMLImageElement | null = null) {
-    if (mode === 'challenge') this.floaters = [];
+    if (mode === 'challenge') { this.floaters = []; this.total = null; }
     this.presentation = mode;
     this.battleBackdrop = backdrop;
   }
@@ -1094,6 +1097,7 @@ export class SparStage {
       p.y += p.vy * dt;
       p.vy += 240 * dt;
     }
+    if (this.total && (this.total.age += dt) >= 1.14) this.total = null;
     this.floaters = age(this.floaters, dt);
     this.splashes = age(this.splashes, dt);
     this.contacts = age(this.contacts, dt);
@@ -1449,6 +1453,7 @@ export class SparStage {
     const guard = info.index === 0 && (r.fx?.some(f => f.kind === 'guard') ?? false);
     const part = this.artDamage[info.index] ?? 0;
     r.onBeat?.(part, info.last);
+    if (info.last && r.volumeTotal) this.total = { value: r.volumeTotal, age: 0 };
     if (info.last) this.applyBossHitCue(target, r);
     if (part > 0 || guard) {
       const anchors = this.artAnchors();
@@ -1647,6 +1652,7 @@ export class SparStage {
       if (target && target.state !== 'dead') {
         const r = this.combat.heroStrike();
         this.poseResult = r;
+        if (r.volumeTotal) this.total = { value: r.volumeTotal, age: 0 };
         if (!this.quiet && (r.procs?.includes('detonate') || r.procs?.includes('chase'))) this.hitStop = Math.max(this.hitStop, 0.06);
         this.identityImpact(this.martialId, r.dmg, r.crit, r.killed);
         const guard = r.fx?.some(f => f.kind === 'guard') ?? false;
@@ -1854,6 +1860,7 @@ export class SparStage {
     }
     this.drawCoins();
     this.drawFloaters();
+    if (this.total) paintVolumeTotal(ctx, this.total.value, this.total.age, this.cssW, this.cssH, this.uiFontFamily, this.presentation === 'battle');
 
     // 外功白光（驚雷劈落、聽雨刺破）
     if (this.artFlash > 0.01 && !this.reviewEffectsOff) {

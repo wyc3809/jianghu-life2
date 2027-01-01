@@ -1,3 +1,4 @@
+import { sparVolumeTotal } from '../../spar/volumeTotal';
 import { SCHOOL_SHORT } from '@core/life/schoolCounter';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { sparEncounter, QD_AFTER_BATTLE, SNOW_APE_STAGE, SNOW_APE_READY } from '@data/foes/qiandengSpar';
@@ -298,7 +299,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
             sync();
             // 回血同反震打落自己身上嘅數，用氣血顯示倍率（hpView）
             const hs = hpScaleRef.current;
-            return { ...r, heal: hpBy(r.heal, hs), reflect: r.reflect ? hpBy(r.reflect, hs) : r.reflect };
+            return { ...r, volumeTotal: sparVolumeTotal(duel.rounds, move, r.dmg, r.killed), heal: hpBy(r.heal, hs), reflect: r.reflect ? hpBy(r.reflect, hs) : r.reflect };
           },
           foeStrike: () => {
             if (duel.foeHp <= 0) return { dmg: 0, heroDown: false, fx: [] };

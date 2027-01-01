@@ -43,6 +43,9 @@ export class SparRounds {
   /** 已排定的當前招式；結算後清空，重送同一次命中不會再推游標。 */
   get activeMove(): SparRoundMove | null { return this.active; }
 
+  /** 本次外功已結算卷數，換對手或新一回合由零開始。 */
+  get committedVolumes(): number { return this.cursor; }
+
   /** 受控只跳過一次完整行動，唔逐卷扣暈眩次數。 */
   skipHeroAction(): void { this.active = null; this.plan = null; this.cursor = 0; this.phase = 'foe'; }
 
