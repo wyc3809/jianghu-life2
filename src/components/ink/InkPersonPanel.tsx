@@ -1,9 +1,10 @@
+import { hpView } from '@core/life/hpView';
 import { gearRating } from '@core/life/loadoutPreview';
 import { InkPowerPreview, useUpgradeHints } from './InkPowerPreview';
 import { InkGrade } from './InkGrade';
 import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { PERSON_MARTIAL_LIBRARY_OPEN } from '@data/redesign/launchFlags';
-import { hpBy } from '@core/life/hpView';
+import { PersonLedger, ledgerTitle } from './PersonLedger';
 import { InkTitleCollection } from './InkTitleCollection';
 import { InkPersonOverview } from './InkPersonOverview';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
@@ -11,9 +12,7 @@ import { inkArtUrl } from '../../ui/inkAssets';
 import { InkPersonNativeContext } from './InkPersonSheet';
 import { InkTapCard } from './InkTapCard';
 import { characterForPreset, type PresetKind } from '@core/life/loadoutPresets';
-import { combatRating, combatRatingTier } from '@core/life/combatRating';
-import { jianghuRank, JIANGHU_RANK_START } from '@core/life/jianghuRank';
-import { jianghuPrestige } from '@core/life/jianghuPrestige';
+import { combatRating } from '@core/life/combatRating';
 import { InkMainArts } from './InkMainArts';
 import { InkMartialPicker } from './InkMartialPicker';
 import { InkMartialVolumes } from './InkMartialDetails';
@@ -51,25 +50,8 @@ import { getMasterName } from '@core/life/bonds';
 import { listChildNames } from '@core/life/family';
 import { achievementProgress, listAchievementStatus } from '@core/life/achievements';
 import { allTitles } from '@core/life/titles';
-import { calculateProgress } from '@core/life/progression';
-import { MANUAL_STAR_BONUS, TEST_BREAKTHROUGH_FAIL_XP_LOSS } from '@data/redesign/testParams';
-import { SPAR_TIER_SCALE, sparHeroBreakdown, sparSavedStage } from '@core/life/sparDuel';
+import { MANUAL_STAR_BONUS } from '@data/redesign/testParams';
 import { InkStatsPanel } from './InkStatsPanel';
-import { InkInjuryCard } from './InkInjuryCard';
-import {
-  calculateCultivationRate,
-  effectiveCultivationRate,
-  MAX_TIER_FILL_SECONDS,
-  canAttemptBreakthrough,
-  cultivationProgressPercent,
-  currentCultivationTier,
-  isCultivationCapped,
-  cultivationReserve,
-  cultivationReserveCap,
-  breakthroughChance,
- nextCultivationLevel, isMinorBreakthrough,
-} from '@core/life/cultivation';
-
 export type PersonView =
   | 'main'
   | 'overview'
@@ -100,8 +82,6 @@ type Props = {
   onSetMartialSlot: (slot: number, id: string | null, preset?: PresetKind) => boolean;
 };
 
-const pctText = (v: number) => `${(v * 100).toFixed(1).replace(/\.0$/, '')}%`;
-const numText = (v: number) => Math.round(v).toLocaleString('en-US');
 
 export function InkPersonPanel({
   state,
@@ -122,7 +102,7 @@ export function InkPersonPanel({
   const [preset, setPreset] = useState<PresetKind>(initialPreset ?? 'normal');
   const collection = useAncestryStore(s => s.meta);
   const upgrades = useUpgradeHints(state, collection, preset);
-  const displayState = preset === 'duel' && (view === 'main' || view === 'skills' || view === 'gear') ? { ...state, character: characterForPreset(state.character, 'duel') } : state;
+  const displayState = preset === 'duel' && (view === 'main' || view === 'combat' || view === 'skills' || view === 'gear') ? { ...state, character: characterForPreset(state.character, 'duel') } : state;
   const [previewGearId, setPreviewGearId] = useState<string | null>(null);
   const [showStatsScroll, setShowStatsScroll] = useState(false);
   const [skillSchool, setSkillSchool] = useState<SchoolId | 'all'>('all');
@@ -183,69 +163,23 @@ export function InkPersonPanel({
   const gearFxTotals = sumGearCombatBonuses(c);
   const achProgress = achievementProgress(state);
   const nicknames = allTitles(state).map((t) => t.label);
-  const progress = calculateProgress(state);
-  const spar = sparHeroBreakdown(state);
-
-  const overviewContent = <>
-        <div className="ink-vitals-meters ink-progress-overview">
-          {progress.bars.map((bar) => (
-            <div className="ink-meter" key={bar.key}>
-              <div className="ink-vitals-label">
-                <span>{bar.label}</span>
-                <span>{bar.raw}</span>
-              </div>
-              <div
-                className="ink-bar"
-                role="meter"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={bar.percent}
-                aria-label={bar.label}
-              >
-                <div className="ink-bar-fill ink-bar-fill--enter" style={{ width: `${bar.percent}%` }} />
-              </div>
-            </div>
-          ))}
-          {progress.sect && (
-            <div className="ink-meter">
-              <div className="ink-vitals-label">
-                <span>門派地位</span>
-                <span>
-                  {progress.sect.label}
-                  {progress.sect.nextLabel ? ` → ${progress.sect.nextLabel}` : ''}
-                </span>
-              </div>
-              <div
-                className="ink-bar"
-                role="meter"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progress.sect.percent}
-                aria-label="門派地位"
-              >
-                <div
-                  className="ink-bar-fill ink-bar-fill--enter"
-                  style={{ width: `${progress.sect.percent}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-        <InkInjuryCard character={c} />
-  </>;
+  const title=ledgerTitle(view);
   if (view === 'main') {
     return <InkPersonNativeContext.Provider value={true}>
       <InkPersonOverview baseState={state} upgrades={upgrades} state={displayState} preset={preset} busy={busy} onPreset={setPreset}
         onEquip={id => {onEquip(id,preset);const next=useLifeStore.getState().state;const def=getGearDef(id);return Boolean(next && def && characterForPreset(next.character,preset).equipment[def.slot]===id);}} onView={onView} onBack={onBack}
-        onStats={() => setShowStatsScroll(true)} onBest={() => onEquipBest(preset)} onOpenBoard={onOpenBoard} />
-      {showStatsScroll && <InkStatsPanel state={displayState} onClose={() => setShowStatsScroll(false)} />}
+        onOpenBoard={onOpenBoard} />
+
     </InkPersonNativeContext.Provider>;
   }
 
   return (
     <InkPersonNativeContext.Provider value={true}>
     <section className={`ink-panel ink-attrs ink-tab-pane ink-tap-screen${view === 'skills' ? ' ink-martial-screen' : ''}`} data-martial-view={martialView} aria-label="人物詳情" ref={paneRef}>
-      {view === 'skills' ? <header className="ink-martial-page-title"><button type="button" aria-label="返回人物" onClick={() => onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="32" height="32"/>返回人物</button><h2>武學</h2><span className="ink-martial-rating">戰力<b>{combatRating(displayState).toLocaleString('zh-Hant')}</b></span></header> : <button
+      {title ? <header className="ledger-top">
+        <button type="button" onClick={()=>onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="28" height="28"/>返回人物</button>
+        <h2>{title}</h2>
+      </header> : view === 'skills' ? <header className="ink-martial-page-title"><button type="button" aria-label="返回人物" onClick={() => onView('main')}><img src={inkArtUrl('art/parchment-ui/icon-back.webp')} alt="" width="32" height="32"/>返回人物</button><h2>武學</h2><span className="ink-martial-rating">戰力<b>{combatRating(displayState).toLocaleString('zh-Hant')}</b></span></header> : <button
         type="button"
         className="ink-btn ink-btn--quiet ink-person-back"
         onClick={() => {
@@ -267,109 +201,8 @@ export function InkPersonPanel({
       </div>}
       <div className="ink-person-detail-body" ref={detailBodyRef} key={`${view}:${preset}:${martialView}:${skillSchool}`}>
       {view === 'titles' && <InkTitleCollection state={state} busy={busy} />}
-      {view === 'overview' && overviewContent}
-      {view === 'cultivation' &&
-        (() => {
-          const tier = currentCultivationTier(state);
-          const rate = calculateCultivationRate(state);
-          const effective = effectiveCultivationRate(state);
-          const pct = cultivationProgressPercent(state);
-          const capped = isCultivationCapped(state);
-          const canBreak = canAttemptBreakthrough(state);
-          const nextTier = nextCultivationLevel(state);
-          const minor = isMinorBreakthrough(state);
-          return (
-            <>
-              <h3>修為</h3>
-              <p className="ink-note">
-                現時境界：{tier.name}
-                {nextTier ? ` · 下一級：${nextTier.name}` : ' · 已至巔峰'}
-              </p>
-              <div className="ink-meter">
-                <div className="ink-vitals-label">
-                  <span>修為</span>
-                  <span>
-                    {Math.floor(c.cultivation.xp).toLocaleString('zh-Hant')}
-                    {Number.isFinite(tier.cap) ? ` / ${tier.cap.toLocaleString('zh-Hant')}` : ''}
-                  </span>
-                </div>
-                <div
-                  className={`ink-bar${capped ? ' ink-bar--capped' : ''}`}
-                  role="meter"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={pct}
-                  aria-label="修為進度"
-                >
-                  <div className="ink-bar-fill ink-bar-fill--enter" style={{ width: `${pct}%` }} />
-                </div>
-                {Number.isFinite(tier.cap) && (
-                  <div className="ink-vitals-label ink-reserve-label">
-                    <span>儲備</span>
-                    <span>
-                      {Math.floor(cultivationReserve(state)).toLocaleString('zh-Hant')} /{' '}
-                      {cultivationReserveCap(state).toLocaleString('zh-Hant')}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <h3 className="ink-subhead">速率拆解（修為/秒）</h3>
-              <ul className="ink-delta-board" aria-label="修為速率拆解">
-                <li className="ink-delta-row ink-delta-row--flat">
-                  <span className="ink-delta-row-text">基礎吐納 ＋{rate.base.toFixed(2)}</span>
-                </li>
-                <li className="ink-delta-row ink-delta-row--flat">
-                  <span className="ink-delta-row-text">武學根基 ＋{rate.fromMartial.toFixed(2)}</span>
-                </li>
-                <li className="ink-delta-row ink-delta-row--flat">
-                  <span className="ink-delta-row-text">已學功法 ＋{rate.fromSkills.toFixed(2)}</span>
-                </li>
-                {rate.fromSect > 0 && (
-                  <li className="ink-delta-row ink-delta-row--up">
-                    <span className="ink-delta-row-text">門派加成 ＋{rate.fromSect.toFixed(2)}</span>
-                  </li>
-                )}
-                {rate.fromGear > 0 && (
-                  <li className="ink-delta-row ink-delta-row--up">
-                    <span className="ink-delta-row-text">裝備詞條 ＋{rate.fromGear.toFixed(2)}</span>
-                  </li>
-                )}
-                {effective > rate.total && (
-                  <li className="ink-delta-row ink-delta-row--up">
-                    <span className="ink-delta-row-text">
-                      閉關保底 ＋{(effective - rate.total).toFixed(2)}（{Math.round((tier.floorSeconds ?? MAX_TIER_FILL_SECONDS) / 3600)} 小時內必滿）
-                    </span>
-                  </li>
-                )}
-                <li className="ink-delta-row ink-delta-row--flat">
-                  <strong className="ink-delta-row-text">總計 ＋{effective.toFixed(2)}／秒</strong>
-                </li>
-              </ul>
-
-              {capped && nextTier && (
-                <>
-                  <p className="ink-note">
-                    {minor ? <>修為已滿，運功即可踏入「{nextTier.name}」，必定成功。</> : <>
-                    修為已滿，需突破方可入「{nextTier.name}」之境。成功率約{' '}
-                    <strong>{Math.round(breakthroughChance(state) * 100)}%</strong>
-                    （根骨、悟性越高越易）。失敗會扣 {Math.round(TEST_BREAKTHROUGH_FAIL_XP_LOSS * 100)}% 修為及少量氣血、內力，修為儲滿可再試。</>}
-                  </p>
-                  <button
-                    type="button"
-                    className="ink-btn ink-btn--primary ink-btn--pulse"
-                    disabled={busy || !canBreak}
-                    onClick={() => onBreakthrough()}
-                  >
-                    閉關突破
-                  </button>
-                </>
-              )}
-
-            </>
-          );
-        })()}
-
+      {title && <PersonLedger view={view} state={displayState} upgrades={upgrades} preset={preset} busy={busy} onBreakthrough={onBreakthrough} onView={onView} onStats={()=>setShowStatsScroll(true)}/>}
+      {showStatsScroll && <InkStatsPanel state={displayState} onClose={()=>setShowStatsScroll(false)}/>}
       {view === 'attrs' && (
         <>
           <h3>身世與身法</h3>
@@ -431,7 +264,7 @@ export function InkPersonPanel({
                       <p className="ink-skill-move">
                         戰招「{def.move.name}」
                         {stance ? ` · ${MOVE_STANCE_LABEL[stance]}` : ''}
-                        {def.move.qiCost > 0 ? ` · 整套耗內${hpBy(def.move.qiCost, spar.scale)}` : ' · 無耗'}
+                        {def.move.qiCost > 0 ? ` · 整套耗內${hpView(def.move.qiCost, c)}` : ' · 無耗'}
                         {def.move.power > 0 ? ` · 威×${def.move.power.toFixed(1)}` : ''}
                       </p>
                     ) : null}
@@ -627,130 +460,8 @@ export function InkPersonPanel({
 
           </p>
 
-          {c.loverId && (c.childrenCount ?? 0) === 0 && (
-            <p className="ink-note">已有眷屬——可至修行「求子添丁」。</p>
-          )}
 
-        </>
-      )}
 
-      {view === 'combat' && (
-        <>
-          <h3>戰力 {combatRating(state).toLocaleString('zh-Hant')} · {combatRatingTier(combatRating(state))}</h3>
-          <p className="ink-note">江湖排名：{jianghuRank(state) >= JIANGHU_RANK_START ? '未列名' : `第${jianghuRank(state)}位`} · 威望 {jianghuPrestige(state)}</p>
-          <p className="ink-note">
-            演武進度 · 第 {sparSavedStage(state)} 關
-          </p>
-
-          <h3 className="ink-subhead">總覽</h3>
-          <dl className="ink-combat-grid" aria-label="戰力總覽">
-            <div>
-              <dt>演武氣血</dt>
-              <dd data-count={hpBy(spar.stats.maxHp, spar.scale)} data-fmt="num">
-                {numText(hpBy(spar.stats.maxHp, spar.scale))}
-              </dd>
-            </div>
-            <div>
-              <dt>攻擊</dt>
-              <dd data-count={spar.stats.atk} data-fmt="num">
-                {numText(spar.stats.atk)}
-              </dd>
-            </div>
-            <div>
-              <dt>暴擊率</dt>
-              <dd data-count={spar.stats.critRate} data-fmt="pct">
-                {pctText(spar.stats.critRate)}
-              </dd>
-            </div>
-            <div>
-              <dt>暴擊傷害</dt>
-              <dd>×{spar.stats.critMul}</dd>
-            </div>
-            <div>
-              <dt>吸血</dt>
-              <dd data-count={spar.stats.lifesteal} data-fmt="pct">
-                {pctText(spar.stats.lifesteal)}
-              </dd>
-            </div>
-            <div>
-              <dt>減傷</dt>
-              <dd data-count={spar.stats.guard} data-fmt="pct">
-                {pctText(spar.stats.guard)}
-              </dd>
-            </div>
-          </dl>
-
-          <h3 className="ink-subhead">境界倍率</h3>
-          <ul className="ink-delta-board" aria-label="境界倍率">
-            <li className="ink-delta-row ink-delta-row--up">
-              <span className="ink-delta-row-text">
-                {currentCultivationTier(state).name} · 氣血、攻擊 ×{spar.scale.toFixed(2)}（每升一境 ×{SPAR_TIER_SCALE}）
-              </span>
-            </li>
-          </ul>
-
-          <h3 className="ink-subhead">攻擊拆解</h3>
-          <ul className="ink-delta-board" aria-label="攻擊拆解">
-            <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">基礎 ＋{numText(spar.atk.base)}</span>
-            </li>
-            <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">武學 {numText(spar.martial)} × 1.6 ＋{numText(spar.atk.fromMartial)}</span>
-            </li>
-            <li className={`ink-delta-row ${spar.atk.fromWeapon > 0 ? 'ink-delta-row--up' : 'ink-delta-row--flat'}`}>
-              <span className="ink-delta-row-text">兵器攻擊 {numText(spar.gearAttack)} × 3 ＋{numText(spar.atk.fromWeapon)}</span>
-            </li>
-            <li className="ink-delta-row ink-delta-row--flat">
-              <strong className="ink-delta-row-text">
-                小計 {numText(spar.atk.base + spar.atk.fromMartial + spar.atk.fromWeapon)} × 境界 {spar.scale.toFixed(2)} ＝ {numText(spar.stats.atk)}
-              </strong>
-            </li>
-          </ul>
-
-          <h3 className="ink-subhead">氣血拆解</h3>
-          <ul className="ink-delta-board" aria-label="演武氣血拆解">
-            <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">根基氣血 {numText(spar.stats.maxHp)}</span>
-            </li>
-            <li className="ink-delta-row ink-delta-row--flat">
-              <strong className="ink-delta-row-text">根基 {numText(spar.stats.maxHp)} × 境界 {spar.scale.toFixed(2)} ＝ {numText(hpBy(spar.stats.maxHp, spar.scale))}</strong>
-            </li>
-            <li className="ink-delta-row ink-delta-row--flat">
-              <strong className="ink-delta-row-text">
-                戰力綜合攻擊、暴擊、氣血、減傷、內力及回復能力，不計威望或排名
-              </strong>
-            </li>
-          </ul>
-
-          <h3 className="ink-subhead">暴擊・吸血・減傷</h3>
-          <ul className="ink-delta-board" aria-label="暴擊吸血減傷拆解">
-            <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">
-                暴擊率：基礎 {pctText(spar.crit.base)} ＋ 膽識 {pctText(spar.crit.fromDanShi)} ＋ 悟性 {pctText(spar.crit.fromWuXing)}
-              </span>
-            </li>
-            <li className={`ink-delta-row ${spar.stats.lifesteal > 0 ? 'ink-delta-row--up' : 'ink-delta-row--flat'}`}>
-              <span className="ink-delta-row-text">
-                吸血：
-                {spar.stats.lifesteal > 0
-                  ? `武學 ${pctText(spar.lifesteal.fromSkills)}${spar.lifesteal.skillNames.length ? `（${spar.lifesteal.skillNames.join('、')}）` : ''} ＋ 裝備 ${pctText(spar.lifesteal.fromGear)}`
-                  : '未裝備吸血武學或吸血詞條，不會產生吸血效果'}
-              </span>
-            </li>
-            <li className={`ink-delta-row ${spar.stats.killHeal > 0 ? 'ink-delta-row--up' : 'ink-delta-row--flat'}`}>
-              <span className="ink-delta-row-text">
-                擊倒回血：
-                {spar.stats.killHeal > 0
-                  ? `每擊倒一名敵人回復 ${pctText(spar.stats.killHeal)}（${spar.heal.skillNames.join('、')}）；過關一律回滿`
-                  : '未裝備回血武學，關內不會回復氣血；過關時回滿氣血'}
-              </span>
-            </li>
-            <li className="ink-delta-row ink-delta-row--flat">
-              <span className="ink-delta-row-text">
-                減傷：裝備防禦 {numText(spar.gearDefense)} × 1.2% ＝ {pctText(spar.guard.fromArmor)}
-              </span>
-            </li>
-          </ul>
         </>
       )}
 

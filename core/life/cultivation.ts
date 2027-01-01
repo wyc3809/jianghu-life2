@@ -96,7 +96,10 @@ export function isMinorBreakthrough(state: LifeGameState): boolean {
 
 /** 武學值上限：每境 ×（境界＋1）＋每段（2026-11-28 節奏檢視 P5） */
 export function martialCap(state: LifeGameState): number {
-  const cur = currentCultivationTier(state);
+  return martialCapForLevel(currentCultivationTier(state));
+}
+
+export function martialCapForLevel(cur: CultivationTier): number {
   return MARTIAL_CAP_PER_REALM * (cur.level + 1) + MARTIAL_CAP_PER_STAGE * (cur.stage ?? 0);
 }
 

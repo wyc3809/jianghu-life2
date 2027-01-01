@@ -1,0 +1,47 @@
+html body dialog.ink-person-sheet.person-index {height:auto;max-height:85dvh;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+html body .person-index .ink-person-more.ink-person-tiles {grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 0}
+.person-index .ink-person-tiles button {grid-column:span 2}
+.person-index .ink-person-tiles button:nth-child(4) {grid-column:2/span 2}
+.ledger-top {display:flex;flex:none;align-items:center;justify-content:center;position:relative;min-height:54px}
+.ledger-top button,.person-ledger button {color:#244e44;font:700 15px var(--game-ui-font);border:0;background:none;min-height:44px;position:relative;padding:2px 5px}
+.ledger-top button {position:absolute;left:0;display:flex;align-items:center;gap:3px;padding:0;color:#352f28;font-size:14px}
+html body .ledger-top h2 {margin:0;padding:0 6px 7px;background:var(--ui-underline) center bottom/100% 3px no-repeat;font:700 clamp(23px,6.8vw,31px)/1.3 var(--ui-title)}
+.person-ledger {padding:0 5px 20px;color:#2c2924;font:16px/1.55 var(--game-ui-font);font-variant-numeric:tabular-nums;--brush-h:10px}
+.ledger-banner {display:flex;flex-direction:column;justify-content:center;position:relative;isolation:isolate;min-height:clamp(116px,18dvh,165px);padding-left:3px;margin-bottom:8px;gap:4px}
+.ledger-banner img {position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;object-position:center 28%;mask-image:linear-gradient(to right,transparent 12%,#000 86%),linear-gradient(transparent,#000 12% 76%,transparent);mask-composite:intersect}
+.ledger-banner small,.ledger-banner span {color:#44382d;font-size:14px;font-weight:600;text-shadow:0 0 3px #fffaf0,0 0 6px #fffaf0,1px 1px 1px #fffaf0}
+.ledger-banner strong {font:700 clamp(23px,6.6vw,32px)/1.45 var(--ui-title);color:#812f22;text-shadow:0 0 4px #fff8e9,0 1px 2px #fff8e9}
+.ledger-row,.person-ledger summary,.ledger-nav {display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:41px}
+.ledger-row {border-bottom:1px solid #85664332}
+.ledger-row span,.ledger-share span {color:#554736;font-size:14px}
+.ledger-row b,.ledger-share b {font-size:16px;color:#232921}
+.ledger-meter .ledger-row {border:0;min-height:34px}
+.ledger-meter {margin:10px 0}
+.ledger-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%}
+.person-ledger .ledger-go {display:block;width:min(90%,300px);margin:16px auto;color:#fff9e9;font:20px var(--ui-title);background:var(--ui-brush) center/100% 100% no-repeat;min-height:50px}
+.person-ledger details {margin-top:12px}
+.person-ledger summary,.ledger-sub {font:19px var(--ui-title);color:#80342a;cursor:pointer;min-height:44px}
+.person-ledger summary::-webkit-details-marker {display:none}
+.person-ledger summary:after {content:'⌄';font:20px var(--game-ui-font)}
+.person-ledger details[open] summary:after {transform:rotate(180deg)}
+.person-ledger summary b {font:600 15px var(--game-ui-font);color:#225346}
+.ledger-nav {margin:10px 0}
+.ledger-nav button {flex:1;isolation:isolate}
+.ledger-nav button:before {content:'';position:absolute;inset:0;z-index:-1;background:#cee0d29c;mask:var(--ui-brush) center/100% 100%}
+.ledger-share {display:grid;grid-template-columns:40px 1fr 65px;align-items:center;min-height:34px;gap:6px}
+.ledger-share b {text-align:right}
+.person-ledger p,.ledger-hint {font-size:14px;line-height:1.7;color:#554736;margin:10px 0}
+.ledger-hint {color:#244e44}
+@media(max-width:360px){
+ .ledger-top button {font-size:13px;gap:0}
+ .ledger-top img {width:22px;height:22px}
+ .person-ledger {padding-inline:1px}
+ .ledger-row b,.ledger-nav button {font-size:14px}
+ .ledger-facts {column-gap:3%}
+ .ledger-row span {font-size:13px}
+}
+.ledger-banner strong.ledger-number {font:700 30px/1.35 var(--game-ui-font);letter-spacing:.03em}
+.ledger-row b {text-align:right}
+.ledger-sub {display:flex;align-items:center;margin-top:8px;cursor:default}
+.ledger-sub:after {content:'';flex:1;height:1px;margin-left:10px;background:linear-gradient(90deg,#a065385e,transparent)}
+.ledger-hint {text-wrap:balance}
