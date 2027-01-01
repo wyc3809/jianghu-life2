@@ -2107,7 +2107,7 @@ EA0.148.4 補齊〈試刀〉、〈真相〉、〈燈下〉。390×844 [第十一
 
 封面核對存檔後先開放操作，總結頁改通往設定。建立角色前再讀本機及雲端，雲端只接受新增或填補空卷。設定要輸入「刪除帳戶」並確認，雲端刪帳失敗保留本機進度。
 
-[本機測試帳戶流程](qa/evidence/redesign/save-slot/board.webp) · 390 × 844 Chromium。雲端流程以模擬回應及隔離 PostgreSQL 驗證，正式雲端刪帳需部署 `supabase/migrations/20261219000000_delete_own_account.sql`。GitHub Pages 發布不會自動套用資料庫變更。
+[本機測試帳戶流程](qa/evidence/redesign/save-slot/board.webp) · 390 × 844 Chromium。雲端流程以模擬回應及隔離 PostgreSQL 驗證，正式雲端刪帳需部署 `supabase/migrations/20270101120000_delete_own_account.sql`。GitHub Pages 發布不會自動套用資料庫變更。
 
 ## EA0.134.9　演武台四季原景（玩家已確認，EA0.134.9 上線）
 
