@@ -192,7 +192,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
   const sharedReady = shared && shared !== 'loading' ? shared : null;
   const meritTier = sharedReady ? sharedReady.me.rankTier ?? -1 : status.tierIndex;
   const rankShare = (index: number) => WORLD_BOSS_RANK_TIERS.find((t) => t.tier === index)?.topShare;
-  const bossFigureSrc = boss.skin ? inkArtUrl(`spar/sil/enemy-${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name);
+  const bossFigureSrc = boss.skin ? inkArtUrl(`art/guide/${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name);
   // 同場俠客：全服模式用本週出過手嘅真實玩家名；唔夠（或單機）補 NPC，名牌寫明江湖俠客
   const allyNames = [
     ...(sharedReady?.top ?? []).map((t) => t.name).filter((n) => n && n !== state.character.name),
@@ -206,7 +206,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
           vs={{
             title: '世界首領',
             left: { name: state.character.name, appearance: appearanceOf(state.character), rating: combatRating(state) },
-            right: { name: replay.replay.foeName, imageSrc: bossFigureSrc, caption: boss.entry.title },
+            right: { name: replay.replay.foeName, imageSrc: bossFigureSrc, worldBoss: !!boss.skin, caption: (boss.skin ?? boss.entry).title },
           }}
           renderBattle={(finish) => (
             <InkAutoBattleView replay={scaleReplay(replay.replay, hpScale(state.character), 1)} onDone={finish} allies={allyNames}
@@ -226,7 +226,7 @@ export function InkWorldBossPanel({ state }: { state: LifeGameState }) {
       <div className="ink-world-boss-stage" data-portrait={Boolean(boss.skin)} style={{ backgroundImage: `url(${backdrop.src})` }}>
         <div className="ink-world-boss-veil" aria-hidden="true" />
         <img ref={bossRef} className={`ink-world-boss-figure${boss.skin ? ' ink-world-boss-figure--mythic' : ''}`}
-          src={boss.skin ? inkArtUrl(`art/guide/${boss.skin.id}.webp`) : bossSilhouetteUrl(boss.entry.name)} alt="" draggable={false} />
+          src={bossFigureSrc} alt="" draggable={false} />
         <div className="ink-world-boss-pops" aria-hidden="true">
           {pops.map((p) => <span key={`${p.id}-${p.n}`} style={{ left: `${28 + ((p.id * 37) % 44)}%`, top: `${22 + ((p.id * 53) % 38)}%` }}>{fmt(p.n)}</span>)}
         </div>
