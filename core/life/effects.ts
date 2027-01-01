@@ -1,5 +1,5 @@
 import type { GameEffect, LifeGameState, WuxiaAttribute, WorldAttr } from '@interfaces/lifeEngine';
-import { wuxiaAttributeKeys, worldAttrLabels } from '@interfaces/lifeEngine';
+import { wuxiaAttributeKeys, wuxiaAttributeLabels, worldAttrLabels } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { randomChineseName } from '@core/ids';
 import { artForStanding } from '@data/content/packs';
@@ -40,7 +40,8 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
         for (const [k, v] of Object.entries(eff.delta)) {
           const key = k as WuxiaAttribute;
           if (!wuxiaAttributeKeys.includes(key) || v === undefined) continue;
-          changeAttribute(c, key, v);
+          const gained = changeAttribute(c, key, v);
+          if (gained) deltas.push(`${wuxiaAttributeLabels[key]}${gained > 0 ? '＋' : '－'}${Math.abs(gained)}`);
         }
         break;
       case 'nature': {

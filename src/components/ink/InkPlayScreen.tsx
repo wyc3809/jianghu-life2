@@ -1,3 +1,4 @@
+import { isAftermathTitle } from '@core/life/aftermath';
 import { InkBriefStory } from './InkBriefStory';
 import { useUpgradeHints } from './InkPowerPreview';
 import { bestSparStage } from '@core/life/rebirth';
@@ -959,7 +960,7 @@ export function InkPlayScreen({ state }: Props) {
             onClose={clearResult}
             story={<>
               {lastResult.choiceText && <p className="ink-result-choice">{lastResult.choiceText}</p>}
-              <InkBriefStory key={resultKey} paragraphs={resultStory.paras} />
+              <InkBriefStory key={resultKey} whole={isAftermathTitle(lastResult.title)} paragraphs={resultStory.paras} />
               {resultNotices.length > 0 && (
                 <ul className="ink-result-notices" aria-label="江湖記事">
                   {resultNotices.map((n, i) => (

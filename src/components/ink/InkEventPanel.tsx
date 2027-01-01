@@ -1,3 +1,4 @@
+import { aftermathBanner } from '../../ui/aftermathBanner';
 import { InkBriefStory } from './InkBriefStory';
 import { useState } from 'react';
 import { InkSwipePanel, type Slot } from './InkSwipePanel';
@@ -30,7 +31,10 @@ export function InkEventPanel({
   onDismiss,
 }: Props) {
   const month = state.month ?? 1;
-  const bannerKind = pickAiEventBanner({
+  // 連載事件：故事名放日期行，標題只寫今幕，細機先唔會佔走正文位
+  const [series, sceneTitle] = pendingEvent.tags?.includes('aftermath') && pendingEvent.title.includes(' · ')
+    ? pendingEvent.title.split(' · ') : ['', pendingEvent.title];
+  const bannerKind = aftermathBanner(pendingEvent.id) ?? pickAiEventBanner({
     title: pendingEvent.title,
     body: pendingEvent.body,
     tags: pendingEvent.tags,
@@ -86,11 +90,11 @@ export function InkEventPanel({
       <div className="ink-event-scroll">
         {eventBannerSrc && <InkEventBanner src={eventBannerSrc} />}
         <p className="ink-event-year">
-          {state.year}年{month}月
+          {state.year}年{month}月{series && ` · ${series}`}
           {state.pending?.kind === 'special' ? ' · 奇遇' : pendingEvent.tags?.includes('town_lantern') ? ' · 千燈鎮' : ''}
         </p>
-        <h3>{pendingEvent.title}</h3>
-        <InkBriefStory key={pendingEvent.id} event paragraphs={eventBodyParas}/>
+        <h3>{sceneTitle}</h3>
+        <InkBriefStory key={pendingEvent.id} event whole={Boolean(series)} paragraphs={eventBodyParas}/>
       </div>
     </InkSwipePanel>
   );

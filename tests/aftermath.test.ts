@@ -3,7 +3,9 @@ import { AFTERMATH_THREADS } from '../data/story/aftermath';
 import { AFTERMATH_GAP_MONTHS, buildAftermathEvent, deferAftermath, lookupAftermathEvent, nextAftermathEvent } from '../core/life/aftermath';
 import { applyChoice, passMonths, QUIET_MONTH_RUN, validateEvents } from '../core/life/eventEngine';
 import { createNewLife } from '../core/life/gameState';
+import { aftermathBanner } from '../src/ui/aftermathBanner';
 import { initRng } from '../core/random';
+import { NPC_NAME } from '../scripts/lib/aftermathNames.mts';
 
 const original = AFTERMATH_THREADS.map((t) => t.ready);
 const openAll = () => AFTERMATH_THREADS.forEach((t) => { t.ready = true; });
@@ -27,6 +29,17 @@ describe('雙章餘波連載', () => {
         expect(() => validateEvents([e])).not.toThrow();
         expect(JSON.stringify(e)).not.toMatch(/undefined|\[object/);
       });
+    }
+  });
+
+  it('test_threads_have_unique_ids_titles_and_real_people', () => {
+    expect(new Set(AFTERMATH_THREADS.map((t) => t.id)).size).toBe(AFTERMATH_THREADS.length);
+    // 編號唔可以互為前綴，否則讀檔會認錯故事
+    for (const a of AFTERMATH_THREADS) for (const b of AFTERMATH_THREADS) if (a !== b) expect(`af_${b.id}_`.startsWith(`af_${a.id}_`)).toBe(false);
+    for (const t of AFTERMATH_THREADS) {
+      expect(t.scenes).toHaveLength(5);
+      expect(aftermathBanner(`af_${t.id}_1`)).toBeTruthy();
+      for (const s of t.scenes) for (const c of s.choices) if (c.gain?.bond) expect(NPC_NAME[c.gain.bond[0]]).toBeTruthy();
     }
   });
 
