@@ -301,6 +301,8 @@ export interface LifeCharacter {
   quenchIron?: number;
   /** 秘笈升階（帳戶家族收藏嘅鏡像，畀戰鬥計威力用；見 core/life/gacha.ts） */
   manualStars?: Record<string, number>;
+  /** 武學突破重數（帳戶收藏嘅鏡像；見 core/life/artBreak.ts） */
+  artBreaks?: Record<string, number>;
   /** 外功七卷：已得嘅卷號（1–7）；冇記錄＝只有卷一 */
   volumes?: Record<string, number[]>;
   sectId: string | null;
@@ -371,6 +373,8 @@ export interface ContestantBuild {
   /** 每回合輪一門：輪替次序同各自已得卷（冇就淨用 autoArt） */
   autoArts?: { id: string; vols: number[] }[];
   manualStars?: Record<string, number>;
+  /** 武學突破重數（帳戶收藏嘅鏡像；見 core/life/artBreak.ts） */
+  artBreaks?: Record<string, number>;
 }
 
 export interface HuashanBracketMatch {
@@ -809,6 +813,7 @@ export const lifeCharacterSchema = z.object({
   weaponRefine: z.record(z.string(), z.number()).optional(),
   quenchIron: z.number().optional(),
   manualStars: z.record(z.string(), z.number()).optional(),
+  artBreaks: z.record(z.string(), z.number()).optional(),
   volumes: z.record(z.string(), z.array(z.number())).optional(),
   sectId: z.string().nullable(),
   sectStanding: z.number().default(0),

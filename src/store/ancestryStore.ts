@@ -1,3 +1,4 @@
+import { breakArt } from '@core/life/artBreak';
 import { studyWithPages } from '@core/life/pagePractice';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import { selectDailyTask, claimDailyTask, claimGrowthGuide, receiveOnlineJade, receiveOnlinePaidJade } from '@core/life/accountEconomy';
@@ -83,6 +84,8 @@ interface AncestryStore {
   upgradeManual: (artId: string) => void;
   pulpManual: (artId: string) => void;
   exchangePages: (artId: string, volume?: number) => void;
+  /** 武學突破一重 */
+  breakArt: (artId: string) => void;
   /** 書頁研習：加今世熟練；唔得就 null */
   studyManual: (artId: string) => string[] | null;
   /** 今世銀兩換帳戶書頁（每日有上限） */
@@ -230,6 +233,7 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
     schedulePersist(next, { immediate: true });
     queueCloudSync(next);
   },
+  breakArt: (id) => { mutate(get, set, (m) => breakArt(m, id)); get().checkMilestones(); },
   pulpManual: (id) => mutate(get, set, (m) => pulpManual(m, id)),
   exchangePages: (id, volume) => { mutate(get, set, (m) => exchangePages(m, id, volume)); get().checkMilestones(); },
   grantTestJade: () => mutate(get, set, (m) => grantTestPaidJade(m, Date.now()) > 0),

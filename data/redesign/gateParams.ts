@@ -30,3 +30,7 @@ export const SPAR_GATE_ADVICE: readonly { tier: number; stage: number; volumes: 
   { tier: 13, stage: 0, volumes: 30, gear: 4 }, { tier: 13, stage: 2, volumes: 31, gear: 4 }, { tier: 13, stage: 3, volumes: 32, gear: 4 },
   { tier: 14, stage: 0, volumes: 32, gear: 4 },
 ];
+
+/** 武學突破（玉、鑽外功齊冊後）：每重要幾多重複冊、每重威力加幾成 */
+export const ART_BREAK_COSTS = [1, 1, 2, 2, 3] as const;
+export const ART_BREAK_BONUS = 0.06;

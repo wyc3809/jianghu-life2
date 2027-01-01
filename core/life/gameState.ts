@@ -19,7 +19,7 @@ import { SECT_CONTENT } from '@data/content/packs';
 import { rollLifetimeChildrenMax } from './family';
 import { defaultNature, applyNatureDelta } from './nature';
 import { makeStoryState, makeWorldState } from './monthly';
-import { baseHpCap, recomputeCapBonuses } from './equipment';
+import { baseHpCap, baseQiCap, recomputeCapBonuses } from './equipment';
 import { applyLegacyToCharacter, type LegacyCarry } from './legacy';
 import { ensureStarterNpcs } from './npcCatalog';
 import { ensureLifeTheme, scheduleLegacyScripts, themeHintLine } from './lifeVariance';
@@ -432,6 +432,7 @@ export function migrateLifeState(raw: LifeGameState): LifeGameState {
   migrateLadderV2(c);
   // 基礎氣血收束（2026-12-27 玩家定：超出者直接降到呢個境界嘅頂）
   c.flags.baseMaxHp = Math.min(Number(c.flags.baseMaxHp), baseHpCap(c));
+  c.flags.baseMaxQi = Math.min(Number(c.flags.baseMaxQi), baseQiCap(c));
   c.flags.economy_baseline_tier ??= c.cultivation.tier;
   if (raw.month === undefined) raw.month = 1;
   if (!raw.world) raw.world = makeWorldState();

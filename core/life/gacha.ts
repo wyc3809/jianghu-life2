@@ -113,6 +113,8 @@ export interface ArtPullResult {
   isPremium: boolean;
   /** 重複結果已自動入帳的書頁，僅作展示。 */
   duplicatePages?: number;
+  /** 重複冊已儲起作突破 */
+  forBreak?: boolean;
 }
 
 export interface PagesPullResult {
@@ -189,8 +191,10 @@ export function pull(meta: AncestryMeta, banner: BannerId, n: number): PullResul
       // 心願命中必出未有嘅冊（2026-12-27）；齊冊先會重複
       const missing = isWish ? ALL_VOLUMES.filter(v => !collectionVolumes(meta, id).includes(v)) : [];
       const vol = missing.length ? rng.pick(missing) : rng.nextInt(1, VOLUME_COUNT);
+      const pagesBefore = m.pages;
       const isNew = addCollectionVolume(meta, id, vol);
-      out.push({ kind: 'art', id, vol, isNew, isWish, isPremium: isPremiumArt(id), ...(!isNew ? { duplicatePages: PAGES_PER_DUPLICATE } : {}) });
+      const forBreak = !isNew && (meta.pages ?? 0) === pagesBefore;
+      out.push({ kind: 'art', id, vol, isNew, isWish, isPremium: isPremiumArt(id), ...(forBreak ? { forBreak } : !isNew ? { duplicatePages: PAGES_PER_DUPLICATE } : {}) });
       continue;
     }
     const owned = m.manuals[id];

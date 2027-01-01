@@ -139,6 +139,7 @@ export function snapshotContestantFromLife(state: LifeGameState): ContestantBuil
     skills: equippedMartialArts(c),
     skillRanks: { ...(c.skillRanks ?? {}) },
     manualStars: { ...c.manualStars },
+    artBreaks: { ...c.artBreaks },
     gear: [...(c.gear ?? [])],
     equipment: { ...c.equipment },
     isPlayer: true,

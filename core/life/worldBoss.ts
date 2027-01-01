@@ -7,6 +7,7 @@
  * - 全服共鬥由伺服器用同一函數計傷害（core/online/worldBoss.ts），結果亦記入本週最高。
  * 亂數由種子衍生；同一存檔、同一週、同一次數結果一致。
  */
+import { newCourt } from './trainingCourt';
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_REGIONS, type FoeEntry } from '@data/foes/roster';
 import { worldBossSkinForId, type WorldBossSkin } from '@data/foes/worldBossSkins';
@@ -19,6 +20,7 @@ import {
   WORLD_BOSS_FOE_MOVE_SEC,
   WORLD_BOSS_HERO_MOVE_SEC,
   WORLD_BOSS_HP_MUL,
+  WORLD_BOSS_LATE,
   WORLD_BOSS_REPLAY_MOVES,
   WORLD_BOSS_SHARED_BONUS,
   WORLD_BOSS_STAGE_BASE,
@@ -71,7 +73,7 @@ export function worldBossFoe(state: LifeGameState, weekIndex: number): SparFoe {
   const tier = state.character.cultivation?.tier ?? 0;
   const stage = WORLD_BOSS_STAGE_BASE + WORLD_BOSS_STAGE_PER_TIER * tier;
   const ref = sparStageFoes(stage).at(-1)!;
-  return foeOf(def.entry, def.trait, Math.round(ref.maxHp * WORLD_BOSS_HP_MUL), Math.round(ref.atk * WORLD_BOSS_ATK_MUL));
+  return foeOf(def.entry, def.trait, Math.round(ref.maxHp * WORLD_BOSS_HP_MUL * WORLD_BOSS_LATE.perTier ** Math.max(0, tier - WORLD_BOSS_LATE.fromTier)), Math.round(ref.atk * WORLD_BOSS_ATK_MUL));
 }
 
 export interface WorldBossFightResult {
@@ -246,10 +248,15 @@ export function worldBossStatus(state: LifeGameState, now = Date.now()): WorldBo
   return { week, boss: worldBossFor(week.index), triesLeft: Math.max(0, WORLD_BOSS_DAILY_TRIES - used), bestRatio: best, tierIndex: worldBossTierIndex(best) };
 }
 
+/** 高段額外物資 */
+export function worldBossExtras(t: { iron?: number; plans?: number }): string[] {
+  return [...(t.iron ? [`淬鐵×${t.iron}`] : []), ...(t.plans ? [`天工圖譜×${t.plans}`] : [])];
+}
+
 /** 本週獎勵預覽文字 */
 export function worldBossRewardText(tierIndex: number): string {
   const t = WORLD_BOSS_TIERS[tierIndex];
-  return t ? t.tables.map((r) => `${FORGE_RARITY_NAME[r]}鍛造台`).join('、') : '未入段';
+  return t ? [...t.tables.map((r) => `${FORGE_RARITY_NAME[r]}鍛造台`), ...worldBossExtras(t)].join('、') : '未入段';
 }
 
 export interface WorldBossClaim {
@@ -279,8 +286,11 @@ export function claimWorldBossReward(
   const c = state.character;
   c.forgeTables ??= {};
   for (const r of tables) c.forgeTables[r] = Math.max(0, Math.floor(c.forgeTables[r] ?? 0)) + 1;
-  const tierName = WORLD_BOSS_TIERS[idx]?.name ?? '';
-  return { tables, lines: [`上週世界首領${tierName ? `「${tierName}」` : ''}論功：獲得${tables.map((r) => `${FORGE_RARITY_NAME[r]}鍛造台`).join('、')}。`] };
+  const top = WORLD_BOSS_TIERS[idx];
+  if (top?.iron) c.quenchIron = Math.max(0, Math.floor(c.quenchIron ?? 0)) + top.iron;
+  if (top?.plans) (state.court ??= newCourt(now)).plans += top.plans;
+  const tierName = top?.name ?? '';
+  return { tables, lines: [`上週世界首領${tierName ? `「${tierName}」` : ''}論功：獲得${[...tables.map((r) => `${FORGE_RARITY_NAME[r]}鍛造台`), ...worldBossExtras(top ?? {})].join('、')}。`] };
 }
 
 export type WorldBossFailReason = 'no_tries' | 'not_playing';
