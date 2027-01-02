@@ -92,7 +92,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
   if(seasonOpen && !reduced && summitRef.current) return inkSeasonMist(summitRef.current);
  },[seasonOpen,reduced]);
  const me=snapshot?.me,joined=Boolean(me?.live?.joined);
- const {friends,load:loadFriends,has:hasFriend}=useFriends(joined);
+ const {friends,load:loadFriends,wake:wakeFriends,has:hasFriend}=useFriends(joined);
  const [friendsOpen,setFriendsOpen]=useState(false),[unfriend,setUnfriend]=useState<LiveFriend|null>(null);
  const myRoom=liveRoom(me?.live?.room??LIVE_SAFE_ROOM);
  const mySect=me?.character.sectId??null;
@@ -173,12 +173,12 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  useEffect(()=>{
   if(!joined)return;
   let disposed=false,stop=()=>{};
-  void watchLiveUpdates(()=>void refresh()).then(clean=>{if(disposed)clean();else stop=clean;}).catch(()=>{});
+  void watchLiveUpdates(()=>{void refresh();wakeFriends();}).then(clean=>{if(disposed)clean();else stop=clean;}).catch(()=>{});
   const heartbeat=()=>{if(!document.hidden)void refresh(true);};
   const timer=setInterval(heartbeat,5000),visibility=()=>{if(!document.hidden)heartbeat();};
   document.addEventListener('visibilitychange',visibility);window.addEventListener('online',heartbeat);
   return()=>{disposed=true;stop();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('online',heartbeat);void liveRequest('leave').catch(()=>{});};
- },[joined,refresh]);
+ },[joined,refresh,wakeFriends]);
  useLayoutEffect(()=>{
   epoch.current++;setChat({messages:[],blocked:[]});setQuote(null);setDraft('');setActor(null);
   if(joined)void refresh();
@@ -226,6 +226,8 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const nameById=(id:string)=>peerOf(id)?.name??'俠客';
  // 傳聞：此地正在進行嘅交鋒
  const fights=(snapshot?.liveBattles??[]).filter(b=>[b.attacker,b.defender].some(id=>roomOf(peerOf(id))===myRoom.id||id===me?.id));
+ /** 結交掣：名帖同名冊共用；已是好友就唔顯示。 */
+ const askFriend=(p:OnlinePeer)=>friends&&!hasFriend('friends',p.id)&&<button type="button" className="online-frame" disabled={pending||hasFriend('outgoing',p.id)||chat.blocked.includes(p.id)} onClick={()=>friendDo('friendAsk',{target:p.id},friend=>friend?'已與'+p.name+'結為好友。':'已向'+p.name+'提出結交。')}>{hasFriend('incoming',p.id)?'答應結交':hasFriend('outgoing',p.id)?'等候答覆':'結為好友'}</button>;
  const openPm=(id:string)=>{setPm(id);setTab('pm');setActor(null);setPeersOpen(false);focusInput();};
  // 幫會分頁（2026-12-20）：讀一次幫會名冊，有幫先開
 
@@ -457,11 +459,11 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
      </button>;})}
    </section>)}</div>
   </InkPersonSheet>}
-  {peersOpen&&me&&<InkPersonSheet className="chat-sheet" title={`${tavern?'四海樓':myRoom.name} · ${tavern?hallCount:hereOnline} 人在線`} onClose={()=>setPeersOpen(false)}>
+  {peersOpen&&me&&<InkPersonSheet className="chat-sheet" title={`${tavern?'四海樓':myRoom.name} · ${tavern?hallCount:hereOnline} 人`} onClose={()=>setPeersOpen(false)}>
    <p className="live-room-note">{me.character.name} · 第 {me.rank} 名{protection?' · 戰敗保護 '+countdown:me.busy?' · 交手中':''} · 原有修行每分鐘銀兩 +{rate}</p>
    {blockedList}
    <div className="live-peer-list">{roster.map(p=><article key={p.id} className="live-peer"><AppearanceBadge character={p} size={44} seasonTier={p.seasonTier}/><div><strong>{sectMark(p.sectId)&&<i className="live-sect">{sectMark(p.sectId)}</i>}{p.name}</strong><InkOnlineTitles titles={p.titles}/><small>{tierName(p.tier)}{p.power!==undefined?` · 戰力 ${p.power.toLocaleString('zh-Hant')}`:''} · 第 {p.rank} 名 · {p.online?'在線':myRoom.wild?'離線 · 影子':'離線'}{p.protectedUntil>now?` · 保護 ${Math.ceil((p.protectedUntil-now)/1000)} 秒`:p.busy?' · 交手中':''}</small></div>
-    <div className="live-peer-actions"><button type="button" className="online-frame" onClick={()=>openPm(p.id)}>私訊</button>{myRoom.wild&&roomOf(p)===myRoom.id&&<button type="button" className="online-frame is-hot" disabled={pending||!canFight(p)} onClick={()=>setConfirm(p)}>挑戰</button>}</div></article>)}
+    <div className="live-peer-actions"><button type="button" className="online-frame" onClick={()=>openPm(p.id)}>私訊</button>{askFriend(p)}{myRoom.wild&&roomOf(p)===myRoom.id&&<button type="button" className="online-frame is-hot" disabled={pending||!canFight(p)} onClick={()=>setConfirm(p)}>挑戰</button>}</div></article>)}
     {!roster.length&&<p className="live-chat-empty">此地暫無其他俠客。</p>}</div>
   </InkPersonSheet>}
   {actor&&me&&<InkPersonSheet className="chat-sheet" title={actor.menu?'對話 · '+actor.peer.name:actor.peer.name} onClose={()=>setActor(null)}>
@@ -482,7 +484,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     {actor.peer.id!==me.id&&<>
      <button className="online-frame" onClick={()=>{mention(actor.peer.name);setActor(null);}}>@ 提及</button>
      <button className="online-frame" onClick={()=>openPm(actor.peer.id)}>私訊</button>
-     {friends&&!hasFriend('friends',actor.peer.id)&&<button className="online-frame" disabled={pending||hasFriend('outgoing',actor.peer.id)||chat.blocked.includes(actor.peer.id)} onClick={()=>friendDo('friendAsk',{target:actor.peer.id},friend=>friend?'已與'+actor.peer.name+'結為好友。':'已向'+actor.peer.name+'提出結交。')}>{hasFriend('incoming',actor.peer.id)?'答應結交':hasFriend('outgoing',actor.peer.id)?'等候答覆':'結為好友'}</button>}
+     {askFriend(actor.peer)}
      <button className="online-frame is-hot" disabled={pending||!canFight(actor.peer)} onClick={()=>{setConfirm(actor.peer);setActor(null);}}>挑戰</button>
      <button className="online-frame" disabled={pending} onClick={()=>block(actor.peer.id,!chat.blocked.includes(actor.peer.id))}>{chat.blocked.includes(actor.peer.id)?'解除屏蔽':'屏蔽對話'}</button>
      {actor.message.id&&<button className="online-frame" disabled={pending} onClick={()=>void run(async()=>{
