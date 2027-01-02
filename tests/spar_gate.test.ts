@@ -1,3 +1,6 @@
+import { loadoutArtValue } from '../core/life/artRating';
+import { ART_ROSTER } from '../data/redesign/artRoster';
+import { getSkillDef } from '../data/skills/catalog';
 import { describe, expect, it } from 'vitest';
 import { createNewLife, migrateLifeState } from '../core/life/gameState';
 import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparStageFoes } from '../core/life/sparDuel';
@@ -61,6 +64,15 @@ describe('關卡首領、品階威力、裝備重鍊', () => {
     expect(gateNeeds(s, 41)).toEqual([]);
   });
 
+  it('test_same_grade_arts_rate_differently_and_grades_step_up', () => {
+    const s = life(), c = s.character;
+    const rate = (id: string) => { c.skills = [id]; c.skillRanks = { [id]: 0 }; c.volumes = { [id]: [1, 2, 3, 4, 5, 6, 7] }; c.equippedArts = [id, null, null, null, null]; return loadoutArtValue(c); };
+    const of = (g: string) => Object.entries(ART_ROSTER).filter(([id, e]) => e.grade === g && getSkillDef(id)!.kind === 'external').map(([id]) => rate(id));
+    for (const g of ['silver', 'gold', 'jade', 'diamond']) expect(new Set(of(g)).size, g).toBe(of(g).length);
+    const avg = (g: string) => of(g).reduce((a, b) => a + b, 0) / of(g).length;
+    expect(avg('silver')).toBeLessThan(avg('gold')); expect(avg('gold')).toBeLessThan(avg('jade')); expect(avg('jade')).toBeLessThan(avg('diamond'));
+  });
+
   it('test_higher_grade_arts_hit_harder_and_pvp_halves_the_gap', () => {
     const order = ['art_river_fist', 'td_wind_slash', 'pr_blood_lotus'].map((id) => artGradePower(id));
     expect(order[0]).toBeLessThanOrEqual(order[1]!);
@@ -68,7 +80,7 @@ describe('關卡首領、品階威力、裝備重鍊', () => {
     expect(artGradePower('pr_blood_lotus', true) - 1).toBeCloseTo((artGradePower('pr_blood_lotus') - 1) / 2);
     const s = life(), c = s.character;
     const power = (id: string) => { c.skills = [id]; c.skillRanks = { [id]: 0 }; c.volumes = { [id]: [1, 2, 3, 4, 5, 6, 7] }; c.equippedArts = [id, null, null, null, null]; return sparRoundMoves(c, 0).reduce((n, m) => n + m.power, 0); };
-    expect(power('pr_blood_lotus') / power('art_river_fist')).toBeGreaterThan(1.9);
+    expect(power('pr_star_fall') * 4 / power('art_rain_sword') / 5).toBeGreaterThan(1.9);
     expect(martialTurnPlan(c, 999, 1, 999).kind).toBe('art');
   });
 

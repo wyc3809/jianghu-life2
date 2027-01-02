@@ -24,7 +24,7 @@ export const ART_ROSTER: Readonly<Record<string, RosterEntry>> = {
   art_river_fist: s('xueren', 'silver'),
   art_thunder_blade: s('xueren', 'silver'),
   art_spear_cloud: s('xueren', 'silver'),
-  qg_swallow_turn: s('xueren', 'silver', { use: '搶先：開場第一擊更重，亦較難被打中。' }),
+  qg_swallow_turn: s('xueren', 'silver', { use: '搶先：趁對手未受重傷時出手更重，亦較難被打中。' }),
   td_wind_slash: s('xueren', 'gold'),
   hs_split_peak: s('xueren', 'gold'),
   mj_devil_breath: s('xueren', 'gold', { use: '催勁：出手更重，受擊時反震對手。' }),
@@ -51,14 +51,14 @@ export const ART_ROSTER: Readonly<Record<string, RosterEntry>> = {
   art_bow_star: s('qingling', 'silver'),
   art_void_breath: s('qingling', 'silver', { use: '養內力：內力深厚，恢復也快。' }),
   qg_snow_track: s('qingling', 'silver', { use: '閃避：對手更容易打空。' }),
-  tm_shadow_step: s('qingling', 'gold', { use: '搶攻：開場第一擊更重，出手更準。' }),
+  tm_shadow_step: s('qingling', 'gold', { use: '搶攻：趁對手未受重傷時出手更重，出手更準、更易中要害。' }),
   th_flute_sword: s('qingling', 'gold'),
   wg_silent_step: s('qingling', 'gold', { use: '反擊：閃過一招即回內力，下一擊更重。' }),
   wd_wuji_sword: s('qingling', 'jade'),
   qy_sky_intent: s('qingling', 'jade'),
   th_qimen_array: s('qingling', 'jade', { use: '靈動：閃得開、打得準，內力源源不絕。' }),
   pr_star_fall: s('qingling', 'diamond', { ultimate: '流星趕月' }),
-  pr_cloud_step: s('qingling', 'diamond', { use: '來去無蹤：開場兩擊必定閃開，閃過即反擊。', ultimate: '踏雲無跡' }),
+  pr_cloud_step: s('qingling', 'diamond', { use: '來去無蹤：開場四擊必定閃開，閃過即反擊。', ultimate: '踏雲無跡' }),
 };
 
 /** 收起嘅武學 → 保留武學（同類：外功對外功、內功對內功、輕功對輕功） */

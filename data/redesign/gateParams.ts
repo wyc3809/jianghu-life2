@@ -11,13 +11,13 @@ export const SPAR_GATE_DAILY_TRIES = 5;
  * 十三個關卡首領（第 20、40……260 關）相對原本章末首領嘅氣血倍率；攻擊只加當中一部分。
  * 由 scripts/balance/gateSolve.mts 校準：免費一般玩家喺 SPAR_GATE_TARGET_DAYS 嗰日，每次挑戰約一成半至兩成勝率。
  */
-export const SPAR_GATE_HP = [2.6, 2.2, 3, 2.2, 2.5, 3, 2.6, 2.1, 2.3, 1.85, 1.95, 2.6, 2.6] as const;
+export const SPAR_GATE_HP = [2.6, 2.2, 3, 2.4, 2.5, 2.9, 2.4, 1.97, 2.4, 1.9, 2, 2.6, 2.6] as const;
 export const SPAR_GATE_ATK_SHARE = 0.3;
 /** 目標過關日（一般玩家每日 60 分鐘、唔課金） */
 export const SPAR_GATE_TARGET_DAYS = [1, 4, 8, 14, 20, 25, 30, 35, 40, 45, 50, 55, 60] as const;
 
-/** 品階威力：連埋招式本身差距，齊冊合計約 銀 1、金 1.3、玉 1.7、鑽 2.3 */
-export const GRADE_POWER: Record<Grade, number> = { silver: 1, gold: 1.25, jade: 1.5, diamond: 1.95 };
+/** 品階威力：連埋招式本身差距，齊冊合計銀 1、金 1.5、玉 2.4、鑽 4（玩家 2027-01-02 定） */
+export const GRADE_POWER: Record<Grade, number> = { silver: 1, gold: 1.45, jade: 2.2, diamond: 3.4 };
 /** 玩家之間（論劍、同遊、會武）只計品階差距幾多成，免得碾壓 */
 export const GRADE_POWER_PVP_SHARE = 0.5;
 
@@ -44,3 +44,13 @@ export const SPAR_GATE_ADVICE: readonly { tier: number; stage: number; volumes: 
 /** 武學突破（玉、鑽外功齊冊後）：每重要幾多重複冊、每重威力加幾成 */
 export const ART_BREAK_COSTS = [1, 1, 2, 2, 3] as const;
 export const ART_BREAK_BONUS = 0.06;
+
+/**
+ * 真人對戰每招傷害比例：整門七冊一回合連出，以前一兩回合就完，先出手嗰個贏，武學特色派唔上場。
+ * 調低到一場平均約四回合（scripts/balance/artDuel.mts 量度）。
+ */
+export const DUEL_DAMAGE_SHARE = 0.18;
+/** 真人對戰護體同回春比例（同傷害一齊收細，唔會變成打唔死） */
+export const DUEL_SUSTAIN_SHARE = 0.4;
+/** 真人對戰流血加成：場次短，傷口未疊夠就完 */
+export const DUEL_BLEED_MUL = 2;

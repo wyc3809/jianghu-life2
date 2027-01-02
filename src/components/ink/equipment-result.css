@@ -32,9 +32,6 @@
   gap: 9px;
   align-items: center;
 }
-.ink-equipment-stat-row[data-tone='red']:first-child {
-  background: linear-gradient(90deg, #a847331b, #b65a3809 74%, transparent);
-}
 .ink-equipment-stat-stamp {
   display: block;
   height: 32px;

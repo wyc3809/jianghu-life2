@@ -49,7 +49,8 @@ describe('combat difficulty', () => {
     expect(foe.maxHp).toBeGreaterThan(player.maxHp);
     // 2026-12-24：強敵武學跟玩家八成，氣血略升
     // 2026-12-27：一冊武學加強，強敵照舊捱三回合，氣血下限跟住升
-    expect(foe.maxHp).toBeLessThan(player.maxHp * 2);
+    // 2027-01-02：武學特色放大，玩家每回合打得更重，照舊三回合就要更厚
+    expect(foe.maxHp).toBeLessThan(player.maxHp * 2.4);
     expect(foe.actionHits).toBe(2);
     // 一擊唔可以打走四分一以上氣血
     expect(foe.attack).toBeLessThan(player.maxHp * 0.25);

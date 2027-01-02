@@ -11,14 +11,14 @@
         "id": "mv_pr_blood_lotus",
         "name": "千刃血蓮",
         "qiCost": 58,
-        "power": 2.15,
-        "bleedChance": 0.65,
+        "power": 0.58,
+        "bleedChance": 0.8,
         "bleedDamage": 10,
         "bleedTurns": 3,
-        "bleedRatio": 0.28,
-        "lifesteal": 0.16,
-        "lowHpPower": 0.4,
-        "detonate": 0.5,
+        "bleedRatio": 0.9,
+        "lifesteal": 0.5,
+        "lowHpPower": 1.4,
+        "detonate": 1.2,
         "description": "刀如蓮開，血痕層疊。"
       }
     },
@@ -141,11 +141,11 @@
         "id": "mv_pr_vajra_palm",
         "name": "金剛護體掌",
         "qiCost": 58,
-        "power": 2.1,
-        "healRatio": 0.005,
+        "power": 0.58,
+        "healRatio": 0.007,
         "stunChance": 0.1,
-        "ward": 0.01,
-        "wardPower": 0.25,
+        "ward": 0.015,
+        "wardPower": 0.6,
         "description": "掌勁回流，護體療傷。"
       }
     },
@@ -174,12 +174,13 @@
         "id": "mv_pr_star_fall",
         "name": "流星墜月",
         "qiCost": 58,
-        "power": 0.62,
+        "power": 0.38,
         "multiHit": 4,
-        "hitBonus": 0.1,
-        "openerPower": 0.4,
-        "chase": 0.35,
-        "description": "星落如雨，避無可避。"
+        "hitBonus": 0.25,
+        "openerPower": 1,
+        "chase": 0.9,
+        "description": "星落如雨，避無可避。",
+        "critBonus": 0.3
       }
     },
     {
@@ -188,10 +189,10 @@
       "kind": "internal",
       "flavor": "以殺意養內息，攻勢愈戰愈烈。",
       "passive": {
-        "attackPct": 0.1,
-        "lifesteal": 0.05,
-        "lowHpAttack": 0.25,
-        "rally": 0.2
+        "attackPct": 0.3,
+        "lifesteal": 0.1,
+        "lowHpAttack": 1,
+        "rally": 0.5
       }
     },
     {
@@ -211,11 +212,11 @@
       "kind": "internal",
       "flavor": "傳說中的護體神功，刀槍難入。",
       "passive": {
-        "defense": 18,
+        "defense": 60,
         "maxHp": 80,
-        "reflect": 0.14,
-        "hpRegen": 0.015,
-        "startWard": 0.12
+        "reflect": 0.35,
+        "hpRegen": 0.06,
+        "startWard": 0.4
       }
     },
     {
@@ -246,11 +247,11 @@
       "kind": "qinggong",
       "flavor": "足踏雲端九霄，凡人目力難以追及。",
       "passive": {
-        "evasionBonus": 0.12,
-        "opener": 0.4,
-        "dodgeQi": 0.04,
-        "counter": 0.3,
-        "phantom": 2
+        "evasionBonus": 0.16,
+        "opener": 0.9,
+        "dodgeQi": 0.15,
+        "counter": 1.5,
+        "phantom": 4
       }
     },
     {

@@ -164,3 +164,15 @@ export const MARTIAL_LOADOUT_LIMIT = 5;
 export const SPAR_CRIT = { base: 0.24, cap: 0.45 } as const;
 /** 連擊機率保險上限（兵器＋鞋具） */
 export const SPAR_COMBO_CAP = 0.3;
+
+/**
+ * 戰力計入外功（2027-01-02 玩家定：換武學要睇到戰力變）。
+ * 外功估值＝每回合整門七冊威力 × 特色；以初學銀品為 1，開方收細，免得戰力數字暴漲。
+ * 各係數係「呢個特色平均有幾多成時間生效」，對返 scripts/balance/artStrength.mts 量度。
+ */
+export const ART_RATING = {
+  reference: 11, exponent: 0.5,
+  pierce: 0.15, lowHp: 0.35, execute: 0.33, opener: 0.3, bleedBonus: 0.6, wardPower: 0.85, sunder: 0.95, crit: 0.7, qiPower: 0.8, counter: 0.06,
+  bleed: 0.75, detonate: 0.35, weaken: 1.3, blind: 1.8, stun: 3.5, ward: 40, heal: 40, lifesteal: 0.4, chaseShare: 1,
+  startWard: 0.6, hpRegen: 4, rally: 0.7, reflect: 0.8, phantom: 0.08, controlResist: 0.05,
+} as const;

@@ -14,14 +14,25 @@ export const SCHOOL_COUNTER_REASON: Readonly<Record<RosterSchool, string>> = {
 };
 
 /** 護體最多疊到氣血上限幾成 */
-export const WARD_CAP_RATIO = 0.15;
+export const WARD_CAP_RATIO = 0.4;
 /** 乘勝：對手氣血低過呢個比例 */
 export const EXECUTE_HP_RATIO = 0.3;
+/** 先聲、搶先：對手氣血高過呢個比例 */
+export const OPENER_HP_RATIO = 0.7;
+/** 流血可以疊幾多層；每層＝自己攻擊 × 招式 bleedRatio × 招式威力倍率 */
+export const BLEED_STACK_CAP = 6;
+/** 破綻維持幾多回合 */
+export const SUNDER_TURNS = 2;
+/** 精準：暴擊率總上限；回合制交手暴擊倍率 */
+export const ART_CRIT_CAP = 0.8;
+export const ART_CRIT_MUL = 1.85;
+/** 演武台反震至少＝自己攻擊 × 反震率 × 呢個數（敵人攻擊遠低於佢自己氣血，按受傷反彈等於冇） */
+export const SPAR_REFLECT_ATK = 6;
 /** 翻身：自身氣血低過呢個比例 */
 export const RALLY_HP_RATIO = 0.3;
 
 /** 內功輕功場上特色總和上限 */
 export const ART_PASSIVE_CAPS = {
-  attackPct: 0.3, lifesteal: 0.12, lowHpAttack: 0.6, hpRegen: 0.04, startWard: 0.3, controlResist: 0.6,
-  rally: 0.4, opener: 1, dodgeQi: 0.1, counter: 0.6, phantom: 3,
+  attackPct: 0.8, lifesteal: 0.2, lowHpAttack: 2, hpRegen: 0.15, startWard: 0.8, controlResist: 0.9,
+  rally: 0.8, opener: 2, dodgeQi: 0.25, counter: 3, phantom: 6, qiPower: 0.6, critBonus: 0.5,
 } as const;

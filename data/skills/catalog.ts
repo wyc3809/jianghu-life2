@@ -62,6 +62,10 @@ export interface CombatMoveDef {
   ramp?: number;
   /** 引爆對手餘下流血（餘血總量 × 呢個數） */
   detonate?: number;
+  /** 破綻：命中後對手兩回合內受傷多幾成 */
+  sunder?: number;
+  /** 暴擊率額外加幾多 */
+  critBonus?: number;
   /** 打完最後一段，有機率追加一擊 */
   chase?: number;
   /** 武學流派：三派相剋用（由名冊填，唔寫喺 JSON） */
@@ -96,6 +100,10 @@ export interface InternalPassive {
   rally?: number;
   /** 對手氣血全滿時，出手加幾成 */
   opener?: number;
+  /** 內力五成以上時出手加幾成 */
+  qiPower?: number;
+  /** 暴擊率額外加幾多 */
+  critBonus?: number;
   /** 閃過一招回復內力上限比例 */
   dodgeQi?: number;
   /** 閃過一招後，下一擊加幾成 */
@@ -280,27 +288,20 @@ export function isCombatActionMove(moveId: string): boolean {
  * 等所有特效算出一個總分，分數愈高代表招式愈強，理應等愈耐先可再用。
  */
 function moveWeightScore(m: CombatMoveDef): number {
-  const power = m.power ?? 0;
-  const multiHit = m.multiHit ?? 1;
-  const pierce = m.pierce ?? 0;
-  const defenseBreak = m.defenseBreak ?? 0;
-  const stunChance = m.stunChance ?? 0;
-  const bleedChance = m.bleedChance ?? 0;
-  const bleedDamage = m.bleedDamage ?? 0;
-  const bleedTurns = m.bleedTurns ?? 1;
-  const qiDrain = m.qiDrain ?? 0;
-  const lifesteal = m.lifesteal ?? 0;
-  const applyBlind = m.applyBlind ?? 0;
+  const hits = Math.max(1, m.multiHit ?? 1), n = (v: number | undefined) => v ?? 0;
   return (
-    power * 10 +
-    (multiHit - 1) * 6 +
-    pierce * 12 +
-    defenseBreak * 1.2 +
-    stunChance * 14 +
-    bleedChance * bleedDamage * bleedTurns * 0.35 +
-    qiDrain * 0.3 +
-    lifesteal * 8 +
-    applyBlind * 6
+    n(m.power) * hits * 10 +
+    n(m.pierce) * 3 +
+    n(m.defenseBreak) * 0.1 +
+    n(m.sunder) * 10 +
+    n(m.stunChance) * 50 +
+    n(m.applyBlind) * 14 +
+    n(m.weaken) * 14 +
+    n(m.bleedChance) * n(m.bleedRatio) * 4 +
+    n(m.lifesteal) * 5 +
+    n(m.healRatio) * 300 +
+    n(m.ward) * 300 +
+    n(m.executePower) * 1.5 + n(m.lowHpPower) * 1.5 + n(m.openerPower) * 1.5 + n(m.bleedBonus) * 3 + n(m.wardPower) * 3 + n(m.detonate) * 5 + n(m.chase) * 5
   );
 }
 

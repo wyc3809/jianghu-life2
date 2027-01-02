@@ -3,7 +3,8 @@ import type { LifeGameState } from '@interfaces/lifeEngine';
 import type { AncestryMeta } from '@interfaces/ancestry';
 import { characterForPreset, type PresetKind } from '@core/life/loadoutPresets';
 import { equippedMartialState, gearRating, presetRating } from '@core/life/loadoutPreview';
-import { QINGGONG_ART_SLOT } from '@core/life/martialLoadout';
+import { INTERNAL_ART_SLOT, QINGGONG_ART_SLOT, martialSlots } from '@core/life/martialLoadout';
+import { artPowerShare } from '@core/life/artRating';
 import { getGearDef, type GearSlot } from '@data/equipment/catalog';
 import { martialCandidates } from '../../ui/martialView';
 
@@ -46,8 +47,10 @@ export function useUpgradeHints(state: LifeGameState, meta: AncestryMeta, preset
     const contributions = new Map<number,number>();
     const changes = new Map<number,Map<string,number>>();
     for (let slot=0; slot<=QINGGONG_ART_SLOT; slot++) {
-      const without = equippedMartialState(state,meta,slot,null,preset);
-      contributions.set(slot,rating-presetRating(without,preset));
+      // 外功輪替出手，按各門實際出力分攤總戰力；內功身法全程生效，計卸下前後差額
+      const worn = slot < INTERNAL_ART_SLOT ? martialSlots(view)[slot] : null;
+      contributions.set(slot, slot < INTERNAL_ART_SLOT ? worn ? Math.round(rating*artPowerShare(view,worn)) : 0
+        : rating-presetRating(equippedMartialState(state,meta,slot,null,preset),preset));
       const deltas = new Map<string,number>();
       changes.set(slot,deltas);
       for (const art of martialCandidates(view,meta,slot)) {

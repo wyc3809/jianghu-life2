@@ -513,16 +513,16 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; 
   white-space: nowrap;
 }
 .ink-stat-change[data-direction='up'] { color: var(--ui-feedback-jade); }
-.ink-stat-change[data-direction='down'] { color: var(--ui-feedback-red); background: #8a2f2817; }
+.ink-stat-change[data-direction='down'] { color: var(--ui-feedback-red); }
 
 /* 乾筆淡掃：宣紙紋理和文字在原位，筆刷只做底色。 */
-:is(.ink-stat-change[data-direction='up'], .ink-world-boss-tiers [aria-current='step'],
+:is(.ink-world-boss-tiers [aria-current='step'],
     .ink-practice-links > button, .ink-settings-dialog .ink-settings-toggle.is-on,
     .ink-result .ink-delta-chip, .ink-result-notice b, .live-tag:not(.is-wild), .live-sect) {
   position: relative;
   isolation: isolate;
 }
-:is(.ink-stat-change[data-direction='up'], .ink-world-boss-tiers [aria-current='step'],
+:is(.ink-world-boss-tiers [aria-current='step'],
     .ink-practice-links > button, .ink-settings-dialog .ink-settings-toggle.is-on,
     .ink-result .ink-delta-chip, .ink-result-notice b, .live-tag:not(.is-wild), .live-sect)::before {
   content: '';
@@ -534,8 +534,7 @@ body .ink-settings-dialog .ink-settings-toggle.is-on { background: transparent; 
   -webkit-mask: var(--ui-caption) center/100% 100% no-repeat;
   mask: var(--ui-caption) center/100% 100% no-repeat;
 }
-.ink-stat-change[data-direction='up']::before { inset-inline: -3px; }
-:is(.ink-stat-change[data-direction='up'], .live-tag:not(.is-wild), .live-sect) { --ui-dry-ink: #54826762; }
+:is(.live-tag:not(.is-wild), .live-sect) { --ui-dry-ink: #54826762; }
 .ink-result :is(.ink-delta-chip--down, .ink-delta-chip--learn, .ink-result-notice b) { --ui-dry-ink: #a953413a; }
 .ink-result :is(.ink-delta-chip--flat, .ink-delta-chip--note) { --ui-dry-ink: #aa8c5050; }
 .ink-result .ink-delta-chip:is(.ink-delta-chip--note, .ink-delta-chip--learn)::before {

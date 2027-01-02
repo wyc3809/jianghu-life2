@@ -85,9 +85,9 @@ describe('整門連招與對戰配搭',()=>{
     const action=resolveMartialTurn(a,b,c,1,createRng(42));expect(action.hits.map(h=>h.moveName)).toEqual(['調息']);expect(a.qi).toBeCloseTo(62);expect(action.hits[0].damage).toBe(0);
   });
   it('test_turn_每回合自然1%_內功固定回內生效',()=>{
-    const s=life(),a=buildPlayerFighter(s);expect(internalQiRegen(s.character).flat).toBe(5);
+    const s=life(),a=buildPlayerFighter(s);expect(internalQiRegen(s.character).flat).toBe(8);
     s.character.skills.push('th_qimen_array');s.character.supportArts={internal:'th_qimen_array',qinggong:null};
-    expect(internalQiRegen(s.character)).toEqual({flat:8,percent:0});expect(a.qi).toBe(a.maxQi);
+    expect(internalQiRegen(s.character)).toEqual({flat:12,percent:0});expect(a.qi).toBe(a.maxQi);
   });
   it('test_presets_獨立武學裝備及共享收藏_舊檔兩套保持原配搭',()=>{
     const s=life(),before=normalPreset(s.character);s.character.skills.push('sl_luohan_fist');s.character.gear.push('iron-blade');

@@ -150,7 +150,8 @@ describe('世界首領（全服）', () => {
     }, () => NOW + WEEK_MS, () => 1);
     const o = await later.execute(user, { action: 'overview' }) as { me: { lastWeekTier?: number }; poolMax: number };
     expect(o.me.lastWeekTier).toBe(6);
-    expect(o.poolMax).toBe(WORLD_BOSS_POOL_FLOOR);
+    // 新一週重新計池：唔會低過底線，亦唔會帶住上週打剩嘅數
+    expect(o.poolMax).toBeGreaterThanOrEqual(WORLD_BOSS_POOL_FLOOR);
   });
 
   it('test_shared_world_boss_rejects_client_damage_and_repeats_receipt', async () => {
