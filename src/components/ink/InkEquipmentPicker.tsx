@@ -13,17 +13,16 @@ import { inkArtUrl } from '../../ui/inkAssets';
 import { inkPopIn } from '../../ui/inkMotion';
 import { InkPersonSheet } from './InkPersonSheet';
 import { InkWeaponDetail } from './InkWeaponDetail';
-import { newbieGuide } from '@core/life/newbieGuide';
+import { starterStep } from '@core/life/starterGuide';
 import { NEWBIE_TRIAL } from '@data/redesign/newbie';
-import { InkNewbieGuide } from './InkNewbieGuide';
-import { useOnceCoach } from '../../ui/useOnceCoach';
+import { InkStarterGuide } from './InkStarterGuide';
 
 /** 揀選只預覽；確認才交回既有換裝指令，不派獎、不消耗或改動另一套配搭。 */
 export function InkEquipmentPicker({ baseState, upgrades, state, slot, preset, busy, onEquip, onClose }: {
   baseState: LifeGameState; upgrades: UpgradeHints; state: LifeGameState; slot: GearSlot; preset: 'normal' | 'duel'; busy: boolean; onEquip: (id: string) => boolean; onClose: () => void;
 }) {
   const c = state.character, currentId = c.equipment?.[slot];
-  const guiding = useOnceCoach(state, preset === 'normal' && slot === 'weapon' && newbieGuide(state)?.step === 'equip' ? 'equip_picker' : null);
+  const guiding = preset === 'normal' && slot === 'weapon' && starterStep(state) === 'equip';
   const [selectedId, setSelectedId] = useState<string | null>(currentId ?? null);
   const [rarity, setRarity] = useState<Grade | 'all'>('all');
   const [sort, setSort] = useState<EquipmentSort>('power');
@@ -66,7 +65,10 @@ export function InkEquipmentPicker({ baseState, upgrades, state, slot, preset, b
     </div>
   </div>;
   return <InkPersonSheet title={`更換${EQUIPMENT_LABEL[slot]}`} onClose={onClose} className="ink-equipment-picker">
-    {guiding && <InkNewbieGuide title="先比較，再換上">{selectedId === NEWBIE_TRIAL.rewardGearId ? '下方顯示目前與選中兵器的差異。確認後點「換上」。' : '點選標示「試煉所得」的兵器，查看下方攻擊變化。'}</InkNewbieGuide>}
+    <InkStarterGuide state={state} hint={guiding ? 'equip_picker' : null}
+      target={selectedId === NEWBIE_TRIAL.rewardGearId ? '.ink-equipment-picker [data-guide="equip"]' : `.ink-equipment-picker [data-gear-id="${NEWBIE_TRIAL.rewardGearId}"]`}>
+      {selectedId === NEWBIE_TRIAL.rewardGearId ? '攻擊比舊劍高，按「換上」。' : '選這把刀。'}
+    </InkStarterGuide>
     <p className="ink-equipment-context ink-visually-hidden">{preset === 'normal' ? '普通配搭' : '對戰配搭'}，符合條件 {candidates.length} 件。點選下方裝備名稱可檢視完整屬性與詞綴。</p>
     <div className="ink-equipment-filters">
       <button type="button" aria-expanded={chooser === 'rarity'} onClick={() => {setDetails(false);setChooser(chooser === 'rarity' ? null : 'rarity');}}>{rarity === 'all' ? '全部品階' : `${GRADE_LABEL[rarity]}品`}<img src={inkArtUrl('art/parchment-ui/icon-caret.webp')} alt="" width="12" height="8" /></button>
@@ -111,7 +113,7 @@ export function InkEquipmentPicker({ baseState, upgrades, state, slot, preset, b
       <InkWeaponDetail state={state} def={weaponDef} busy={busy} />
     </InkPersonSheet>}
     {error && <p className="ink-equipment-error" role="alert">{error}</p>}
-    <button type="button" className="ink-equipment-confirm" disabled={busy || !changed} onClick={() => {
+    <button type="button" className="ink-equipment-confirm" data-guide="equip" disabled={busy || !changed} onClick={() => {
       if (gate.current || busy || !changed || !selectedId || !c.gear.includes(selectedId) || getGearDef(selectedId)?.slot !== slot) return;
       gate.current = true;
       if(onEquip(selectedId))onClose();else {gate.current=false;setError('未能更換裝備，請於交手結束後重試。');}

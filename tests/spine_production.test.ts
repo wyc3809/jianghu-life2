@@ -11,6 +11,8 @@ import type { AppearanceAssets } from '../src/appearance/assets';
 
 const original = JSON.parse(readFileSync('design/art/spine-character/runtime/character.json','utf8'));
 const production = JSON.parse(readFileSync('design/art/spine-character/production/character.json','utf8'));
+/** 後備圖打包時先拆出（vite.config.ts splitSpineFallback），來源仍喺同一檔 */
+const spare = JSON.parse(readFileSync('src/appearance/spine/catalog.json','utf8')).skins;
 const skins = JSON.parse(readFileSync('design/art/spine-character/production/skins.json','utf8'));
 const hash=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
 
@@ -21,7 +23,7 @@ describe('正式連續蒙皮輸出',()=>{
       const key=spineSkinKey({head,outfit,tone:'ink'}),skin=SPINE_CATALOG.skins[key];
       expect(skin).toBeDefined();expect(hash('public/'+skin.src)).toBe(skin.sha256);seen.add(skin.sha256);
       expect(hash('public/'+skin.idle)).toHaveLength(64);expect(hash('public/'+skin.seated)).toHaveLength(64);
-      expect(skin.fallbackSeated).toMatch(/^data:image\/webp;base64,/);
+      expect(spare[key].fallbackSeated).toMatch(/^data:image\/webp;base64,/);
       expect(skins.skins.find((s:{head:string;outfit:string})=>s.head===head&&s.outfit===outfit).minNeckAlpha).toBeGreaterThanOrEqual(200);
     }
     expect(seen.size).toBe(24);

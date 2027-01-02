@@ -3,22 +3,16 @@ import "./title-services.css";
 import { inkArtUrl } from '../../ui/inkAssets';
 import { notice, post, type Letter } from '../../cloud/mail';
 import { APP_VERSION } from '../../version';
+import { TITLE_TOOLS, TitleTools, type TitleTool } from './TitleTools';
+import { InkPrivacyNote } from './InkPrivacyNote';
 import { InkCloudSection } from './InkCloudSection';
-import './title-services.css';
 
 const noticeVersion = 'EA0.165.1';
-const services = [
-  ['公告', 'scroll', '江湖告示'],
-  ['帳戶', 'hat', '帳戶與存檔'],
-  ['客服', 'fan', '百曉堂 · 自助'],
-  ['修復', 'tablet', '修復畫面'],
-] as const;
-type Tab = typeof services[number];
 
 const resources = [
   'theme/raindrop', 'theme/town-manhua', 'theme/weiyang-gold',
   'fx/mist', 'gacha/reveal/mountains', 'fx/ink-bloom',
-  ...services.map(([,icon]) => 'icons/ui-' + icon + '-128'),
+  ...TITLE_TOOLS.map(([,icon]) => 'icons/ui-' + icon + '-128'),
 ].map(path => inkArtUrl('art/' + path + '.webp'));
 
 async function refreshImage(url: string, signal: AbortSignal) {
@@ -71,6 +65,7 @@ function Help() {
     <details><summary>畫面缺圖或讀不到存檔？</summary>
       <p>缺圖可用「修復」。若存檔讀取失敗，請先檢查網絡並重新讀取，保留原裝置上的資料。</p>
     </details>
+    <details><summary>遊戲會收集甚麼資料？</summary><InkPrivacyNote /></details>
     <p>如問題仍未解決，可先記下版本、裝置型號及出錯前的操作。</p>
     <button className="wy-action" onClick={async () => {
       try { await navigator.clipboard.writeText('江湖未央 ' + APP_VERSION); setMessage('已複製版本資料'); }
@@ -81,7 +76,7 @@ function Help() {
 }
 
 export function TitleServices() {
-  const [tab, setTab] = useState<Tab | null>(null);
+  const [tab, setTab] = useState<TitleTool | null>(null);
   const [bulletins,setBulletins] = useState<Letter[]>([]);
   useEffect(() => {
     let active = true;
@@ -95,23 +90,16 @@ export function TitleServices() {
     try { return localStorage.getItem('wy.notice') !== noticeVersion; } catch { return true; }
   });
   return <>
-    <nav className="wy-tools" aria-label="開卷選單">
-      {services.map(item => <button key={item[0]} type="button" aria-haspopup="dialog"
-        onClick={() => {
-          setTab(item);
-          modal.current?.showModal();
-          modal.current?.querySelector(".wy-panel-body")?.scrollTo(0, 0);
-          if (item[0] === '公告') {
-            setUnread(false);
-            for (const l of bulletins) if (!l.read) void post('read',l.id).catch(()=>{});
-            try { localStorage.setItem('wy.notice', noticeVersion); } catch { /* Session only. */ }
-          }
-        }}>
-        <img src={inkArtUrl('art/icons/ui-' + item[1] + '-128.webp')} alt="" />
-        {item[0]}{item[0] === '公告' && (unread || bulletins.some(l=>!l.read)) && <i aria-label="未讀" />}
-      </button>)}
-    </nav>
-    <small className="wy-version">雲作工作室 · Raindrop Studio　{APP_VERSION}</small>
+    <TitleTools unread={unread || bulletins.some(l => !l.read)} onOpen={item => {
+      setTab(item);
+      modal.current?.showModal();
+      modal.current?.querySelector(".wy-panel-body")?.scrollTo(0, 0);
+      if (item[0] === '公告') {
+        setUnread(false);
+        for (const l of bulletins) if (!l.read) void post('read',l.id).catch(()=>{});
+        try { localStorage.setItem('wy.notice', noticeVersion); } catch { /* Session only. */ }
+      }
+    }} />
     <dialog ref={modal} className="wy-panel" aria-labelledby="wy-panel-title" onClose={() => setTab(null)}>
       <header><h2 id="wy-panel-title">{tab?.[2]}</h2><button type="button" onClick={() => modal.current?.close()}>收起</button></header>
       <div className="wy-panel-body">

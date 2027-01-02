@@ -1,7 +1,6 @@
 import { IndependentTextures } from './independent/assets';
 import { prepareCombatAppearance } from './combat';
 import mapping from './asset-map.json';
-import fallback from './asset-fallback.json';
 import type { BodyFrame } from './pose';
 import type { CharacterAppearance } from '@interfaces/appearance';
 import { createSpineTextures, type SpineTextures } from './spine/assets';
@@ -30,7 +29,7 @@ export function loadAppearanceAssets(): Promise<AppearanceAssets> {
     });
     const load = async(path:string):Promise<HTMLImageElement> => {
       try { return await image(window.__jianghuAppearanceAssets?.[path] ?? `${import.meta.env.BASE_URL}${path}`); }
-      catch { const embedded=(fallback as Record<string,string>)[path];if(!embedded)throw new Error('造型素材未能載入');simplified=true;return image(embedded); }
+      catch { const fallback=(await import('./asset-fallback.json')).default as Record<string,string>,embedded=fallback[path];if(!embedded)throw new Error('造型素材未能載入');simplified=true;return image(embedded); }
     };
     const heads=Object.fromEntries(await Promise.all(Object.entries(mapping.heads).map(async([key,path])=>[key,await load(path)]))) as AppearanceAssets['heads'];
     const bodies=Object.fromEntries(await Promise.all(Object.entries(mapping.bodies).map(async([key,parts])=>[

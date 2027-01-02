@@ -10,6 +10,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { liveBoardEntry, lifeScoreEntry } from '@core/life/leaderboardScore';
 import { APP_VERSION } from '../version';
+import { clearCloudEmpty, markCloudEmpty } from './offlineStart';
 import { authErrorCopy } from '../ui/serviceErrorCopy';
 
 const URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
@@ -82,6 +83,7 @@ export function ensureIdentity(): Promise<CloudIdentity | null> {
       if (data.session?.user) return toIdentity(data.session.user);
       const { data: anon, error } = await sb.auth.signInAnonymously();
       if (error || !anon.user) throw error ?? new Error('anonymous sign-in failed');
+      markCloudEmpty(anon.user.id);
       return toIdentity(anon.user);
     })().catch((e) => {
       identityPromise = null;
@@ -169,6 +171,7 @@ export async function uploadSave(payload: CloudSavePayload): Promise<boolean> {
       saved_at: new Date(payload.savedAt).toISOString(),
     });
     if (error) throw error;
+    clearCloudEmpty();
     return true;
   } catch (e) {
     noteError(e);
@@ -189,6 +192,7 @@ export async function downloadSave(strict = false): Promise<CloudSaveRow | null>
       .maybeSingle();
     if (error) throw error;
     if (strict && data && (!data.payload || !('life' in data.payload))) throw new Error('雲端存檔無法辨認');
+    if (data) clearCloudEmpty(); else markCloudEmpty(id.userId);
     return (data as CloudSaveRow | null) ?? null;
   } catch (e) {
     if (strict) throw e;
@@ -296,10 +300,11 @@ export async function claimCloudSlot(life: LifeGameState, ancestry: string | nul
     payload: { version: 1, savedAt, life, ancestry },
   };
   const { error } = await sb.from('saves').insert(row);
-  if (!error) return true;
+  if (!error) { clearCloudEmpty(); return true; }
   if (error.code !== '23505') throw error;
   const result = await sb.from('saves').update(row).eq('user_id', id.userId)
     .contains('payload', { life: null }).select('user_id').maybeSingle();
   if (result.error) throw result.error;
+  clearCloudEmpty();
   return Boolean(result.data);
 }

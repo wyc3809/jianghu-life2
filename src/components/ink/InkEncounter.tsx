@@ -1,3 +1,4 @@
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { useState } from 'react';
 import { EncounterPortrait, InkEncounterShow } from './InkEncounterShow';
 import { InkModal } from './InkModal';
@@ -46,7 +47,7 @@ export function InkEncounterModal({ onLearn }: { onLearn: (id: string) => void }
             「{meta.encounter?.last?.vol ? volumeLabel(reward, meta.encounter.last.vol) : skillLabel(reward)}」
           </h3>
           <p className="ink-enc-meta">
-            珍本奇功 · {def ? skillKindLabel(def.kind) : ''}
+            {def ? `${GRADE_LABEL[artGrade(def.id)]}品武學 · ` : ''}{def ? skillKindLabel(def.kind) : ''}
           </p>
           <p className="ink-enc-story">{def?.flavor}</p>
           <p className="ink-note">已收入秘笈收藏，可到秘笈閣查看。</p>

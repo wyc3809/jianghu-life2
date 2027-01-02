@@ -5,6 +5,8 @@ import { APP_VERSION_LABEL } from '../../version';
 import { haptic, hapticsSupported, isHapticsEnabled, setHapticsEnabled } from '../../ui/haptics';
 import { InkCloudSection } from './InkCloudSection';
 import { getAudioMix, setAudioMix, playInkTap, type AudioMix } from '../../audio/inkAudio';
+import { InkPrivacyNote } from './InkPrivacyNote';
+import { setStepsEnabled, stepsEnabled } from '../../telemetry/collector';
 import { showModalStable } from '../../ui/stableModal';
 import { BGM_CREDITS } from '@data/redesign/bgmParams';
 
@@ -82,6 +84,8 @@ export function InkSettingsPanel({
   const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled);
   const [mix, setMix] = useState<AudioMix>(getAudioMix);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [stepsOn, setStepsOn] = useState(stepsEnabled);
   const update = (patch: Partial<AudioMix>, ch: Channel) => {
     const next = setAudioMix(patch);
     setMix(next);
@@ -175,6 +179,18 @@ export function InkSettingsPanel({
           {onReviewGuide && <button type="button" className="ink-btn ink-btn--quiet" onClick={onReviewGuide}>顯示目前提示</button>}
         </section>
         {(import.meta.env.DEV || import.meta.env.VITE_CHARACTER_RIG_LAB === '1') && <section className="ink-settings-block" aria-label="動畫內測"><button className="ink-btn ink-btn--quiet" onClick={()=>location.assign(`${import.meta.env.BASE_URL}?spine-lab=1`)}>角色動畫驗收</button></section>}
+        <section className="ink-settings-block" aria-label="私隱">
+          <p className="ink-settings-label">私隱</p>
+          <button
+            type="button"
+            className={`ink-settings-toggle${stepsOn ? ' is-on' : ''}`}
+            aria-pressed={stepsOn}
+            onClick={() => { setStepsEnabled(!stepsOn); setStepsOn(!stepsOn); }}
+          >
+            {stepsOn ? '傳送遊玩步驟與錯誤 · 點此關閉' : '不傳送遊玩步驟與錯誤 · 點此開啟'}
+          </button>
+          <button type="button" className="ink-btn ink-btn--quiet ink-settings-credits-open" onClick={() => setPrivacyOpen(true)}>私隱說明 ›</button>
+        </section>
         <InkCloudSection />
         </div>
 
@@ -184,6 +200,17 @@ export function InkSettingsPanel({
           </p>
           <p className="ink-settings-note">江湖未央 · Early Access</p>
         </footer>
+        {privacyOpen && (
+          <section className="ink-settings-credits-sheet" role="dialog" aria-label="私隱說明">
+            <header className="ink-settings-head">
+              <h3>私隱說明</h3>
+              <button type="button" className="ink-icon-btn" onClick={() => setPrivacyOpen(false)} aria-label="收起私隱說明">
+                <img src={`${import.meta.env.BASE_URL}ink/art/parchment-ui/icon-close.webp`} alt="" width="22" height="22" />收起
+              </button>
+            </header>
+            <InkPrivacyNote />
+          </section>
+        )}
         {creditsOpen && (
           <section className="ink-settings-credits-sheet" role="dialog" aria-label="音樂鳴謝">
             <header className="ink-settings-head">

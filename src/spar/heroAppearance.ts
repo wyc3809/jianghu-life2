@@ -1,5 +1,5 @@
 /** 主角全狀態細節人物：只選畫面幀，唔讀寫戰鬥、裝備或核心RNG。 */
-import { MARTIAL_FALLBACK } from '../fx/art/martialFallback';
+import { loadMartialFallback } from '../fx/art/martialFallback';
 import { collapseSample, gaitFrame } from './presentation';
 import heroStanceScale from '../fx/art/heroStanceScale.json';
 
@@ -34,7 +34,7 @@ export function loadHeroAppearance(): Promise<HeroAppearance> {
   const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
     const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('主角人物圖載入失敗')); im.src = src;
   });
-  const fallback = () => load(MARTIAL_FALLBACK.fist).then(image => ({ image, guard: true }));
+  const fallback = () => loadMartialFallback('fist').then(load).then(image => ({ image, guard: true }));
   pending = Promise.all([
     load(`${import.meta.env.BASE_URL}ink/spar/hero-detail/lifecycle.webp`).then(image => ({ image, guard: false })).catch(fallback),
     load(`${import.meta.env.BASE_URL}ink/art/martial/art_river_fist.webp`).then(image => ({ image, guard: false })).catch(fallback),

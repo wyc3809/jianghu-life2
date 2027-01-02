@@ -6,7 +6,7 @@ import { stopPersistence } from './persistSchedule';
 const DELETED = 'jianghu:account-deleted';
 const ACCOUNT_KEYS = [
   'jianghu_ancestry_v1', 'jianghu_ancestry_saved_at_v1', 'jianghu-world-joined',
-  'jianghu:guide-day', 'jianghu:guide-muted',
+  'jianghu:guide-day', 'jianghu:guide-muted', 'jianghu:cloud-empty', 'jianghu:cloud-claim', 'jianghu:steps',
 ];
 
 function stopWrites() {

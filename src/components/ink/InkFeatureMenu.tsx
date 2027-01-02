@@ -28,6 +28,6 @@ export function InkFeatureMenu<Id extends string>({ label, entries, onOpen }: {
 export type JianghuView = 'main' | 'online' | 'gacha' | 'huashan' | 'sect' | 'sectWar' | 'worldBoss' | 'board';
 
 /** 地圖直接承接江湖分頁，功能沿用原有內容頁。 */
-export function InkJianghuHub({ online, onOpen, onBack }: { online: boolean; onOpen: (view: JianghuView) => void; onBack: () => void }) {
-  return <InkJianghuMap online={online} onOpen={onOpen} onBack={onBack} />;
+export function InkJianghuHub({ online, lock, onOpen, onBack }: { online: boolean; lock?: (view: JianghuView) => string | null; onOpen: (view: JianghuView) => void; onBack: () => void }) {
+  return <InkJianghuMap online={online} lock={lock} onOpen={onOpen} onBack={onBack} />;
 }

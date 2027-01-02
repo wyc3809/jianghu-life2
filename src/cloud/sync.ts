@@ -7,6 +7,7 @@
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { lifeKey } from '@core/life/leaderboardScore';
 import {
+  claimCloudSlot,
   cloudConfigured,
   downloadSave,
   ensureIdentity,
@@ -15,6 +16,7 @@ import {
   uploadSave,
   type CloudSavePayload,
 } from './cloud';
+import { cloudClaim, setCloudClaim } from './offlineStart';
 
 const ANCESTRY_KEY = 'jianghu_ancestry_v1';
 const UPLOAD_INTERVAL_MS = 45_000;
@@ -29,7 +31,7 @@ function readAncestryRaw(): string | null {
   }
 }
 
-export type CloudSyncStatus = 'idle' | 'pending' | 'uploading' | 'synced' | 'retrying';
+export type CloudSyncStatus = 'idle' | 'pending' | 'uploading' | 'synced' | 'retrying' | 'conflict';
 let syncStatus: CloudSyncStatus = 'idle';
 const statusListeners = new Set<() => void>();
 
@@ -75,7 +77,18 @@ function scheduleUpload(delay: number): void {
   }, delay);
 }
 
+/** 離線開局嘅角色先認領雲端空位；帳戶已有另一個角色就唔上傳，兩邊都保留。 */
+async function settleClaim(payload: CloudSavePayload): Promise<void> {
+  if (cloudClaim() !== 'waiting' || !payload.life) return;
+  if (await claimCloudSlot(payload.life, payload.ancestry)) { setCloudClaim('done'); return; }
+  const row = await downloadSave(true);
+  // 上次認領其實已寫入，只係收唔到回覆
+  const same = Boolean(row?.payload.life && lifeKey(row.payload.life) === lifeKey(payload.life));
+  setCloudClaim(same ? 'done' : 'conflict');
+}
+
 async function uploadNow(): Promise<void> {
+  if (cloudClaim() === 'conflict') { setCloudSyncStatus('conflict'); return; }
   if (stopped || inFlight || restoring || !pending) return;
   const payload = pending;
   pending = null;
@@ -84,6 +97,8 @@ async function uploadNow(): Promise<void> {
   let succeeded = false;
   inFlight = (async () => {
     try {
+      await settleClaim(payload);
+      if (cloudClaim() !== 'done') return;
       succeeded = await uploadSave(payload);
       if (!succeeded) return;
       const state = payload.life;
@@ -110,6 +125,7 @@ async function uploadNow(): Promise<void> {
     lastSyncedPayloadAt = payload.savedAt;
     for (const listener of statusListeners) listener();
   }
+  if (cloudClaim() === 'conflict') { setCloudSyncStatus('conflict'); return; }
   setCloudSyncStatus(!succeeded ? 'retrying' : pending ? 'pending' : 'synced');
   if (pending) scheduleUpload(flushRequested ? 0 : succeeded ? UPLOAD_INTERVAL_MS : 5_000);
   flushRequested = false;
@@ -118,6 +134,7 @@ async function uploadNow(): Promise<void> {
 /** Snapshot 喺排隊時固定，失敗保留，單一上傳避免舊進度最後蓋過新進度。 */
 export function queueCloudSync(state: LifeGameState | null): void {
   if (stopped || !cloudConfigured()) return;
+  if (cloudClaim() === 'conflict') { setCloudSyncStatus('conflict'); return; }
   lastQueuedAt = Math.max(Date.now(), lastQueuedAt + 1);
   pending = { version: 1, savedAt: lastQueuedAt, life: state, ancestry: readAncestryRaw() };
   if (inFlight) return;
@@ -135,7 +152,7 @@ export function flushCloudSync(): void {
 
 /** 配對前等候已選配搭真正存妥；唔用本機請求內容當服務端戰力。 */
 export async function saveProfileForOnline(state:LifeGameState):Promise<boolean> {
-  if(!cloudConfigured())return false;
+  if(!cloudConfigured()||cloudClaim()==='conflict')return false;
   queueCloudSync(state);
   const target=pending?.savedAt??0;
   for(let attempt=0;attempt<2;attempt++) {
@@ -160,7 +177,8 @@ export async function bootCloud(
   writeLocal: (life: LifeGameState | null, ancestry: string | null) => Promise<void>,
   timeoutMs = 2500,
 ): Promise<BootResult> {
-  if (!cloudConfigured()) return { restored: false };
+  // 離線開局嘅角色未認領，唔可以畀雲端蓋過
+  if (!cloudConfigured() || cloudClaim() !== 'done') return { restored: false };
   let expired = false;
   let writing = false;
   let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
@@ -202,6 +220,7 @@ export async function restoreFromCloud(
     const row = await downloadSave();
     if (!row?.payload?.life) return false;
     await writeLocal(row.payload.life, row.payload.ancestry);
+    setCloudClaim('done');
     pending = null;
     return true;
   } finally {

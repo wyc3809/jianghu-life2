@@ -32,7 +32,7 @@ describe('gachaHighlight（抽卡秘笈啟封，只呈現已結算結果）', ()
   it('test_一般心願命中_保留江湖身份唔冒充珍本', () => {
     const cfg = gachaHighlight([r('a', { isWish: true })], id => id, () => '', jade)!;
     expect(cfg.targetGrade).toBe(5);
-    expect(cfg.rewards[0].identityLabel).toBe('江湖 · 重複 · 心願');
+    expect(cfg.rewards[0].identityLabel).toBe('銀品 · 重複 · 心願');
     expect(cfg.rewards[0].isPremium).toBe(false);
   });
 
@@ -43,7 +43,7 @@ describe('gachaHighlight（抽卡秘笈啟封，只呈現已結算結果）', ()
     expect(cfg.rewards).toHaveLength(10);
     expect(cfg.rewards[0].name).toBe('長河拳·卷一');
     expect(cfg.rewards[7].name).toBe('長河拳·卷一');
-    expect(cfg.rewards[4].identityLabel).toBe('珍本 · 新得');
+    expect(cfg.rewards[4].identityLabel).toBe('銀品 · 新得');
     expect(cfg.rewards.every(card => card.flyTo === undefined && card.amount === undefined)).toBe(true);
     expect({ results, jade }).toEqual(before);
   });
@@ -73,7 +73,7 @@ describe('書頁及混合結果演出只讀入帳資料', () => {
     expect(cfg.revealTitle).toBe('心願得償'); expect(cfg.targetGrade).toBe(5);
     expect(cfg.revealSub).toContain('書頁＋10'); expect(cfg.rewards.map(c => c.rewardKind)).toEqual(['pages', 'art', 'pages']);
     expect(cfg.rewards[1].name).toBe('長河拳·卷六'); expect(cfg.rewards[1].isPremium).toBe(false);
-    expect(cfg.rewards[1].identityLabel).toBe('江湖 · 新得 · 心願');
+    expect(cfg.rewards[1].identityLabel).toBe('銀品 · 新得 · 心願');
     expect({ results, jade }).toEqual(before);
   });
 });

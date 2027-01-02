@@ -47,7 +47,7 @@ const LANDMARKS = [
 ] as const;
 
 /** 淡彩地圖入口：建築與題字共用按鈕，點擊只切換既有功能頁。 */
-export function InkJianghuMap({ online, onOpen, onBack }: { online: boolean; onOpen: (view: JianghuView) => void; onBack: () => void }) {
+export function InkJianghuMap({ online, lock, onOpen, onBack }: { online: boolean; lock?: (view: JianghuView) => string | null; onOpen: (view: JianghuView) => void; onBack: () => void }) {
   const skin = worldBossFor(worldBossWeek().index).skin;
   const [imageFailed, setImageFailed] = useState(false);
   const mapRef = useRef<HTMLElement>(null);
@@ -76,7 +76,8 @@ export function InkJianghuMap({ online, onOpen, onBack }: { online: boolean; onO
         {LANDMARKS.filter(place => place.id !== 'online' || online).map(place => {
           const style = { left: `${place.x}%`, top: `${place.y}%`, width: `${place.w}%`, height: `${place.h}%`, '--landmark-clip': place.clip } as CSSProperties;
           const fragmentStyle = { left: `${-place.x / place.w * 100}%`, top: `${-place.y / place.h * 100}%`, width: `${100 / place.w * 100}%`, height: `${100 / place.h * 100}%` };
-          return <button type="button" key={place.id} className={`ink-map-destination ink-map-destination--${place.id}`} style={style} aria-label={place.title} onClick={() => onOpen(place.id)}>
+          const closed = lock?.(place.id);
+          return <button type="button" key={place.id} data-closed={closed ? '' : undefined} className={`ink-map-destination ink-map-destination--${place.id}`} style={style} aria-label={closed ? `${place.title}，${closed}` : place.title} onClick={() => onOpen(place.id)}>
             {!imageFailed && <span className="ink-map-destination-light" style={fragmentStyle} aria-hidden="true"><span style={{ backgroundImage: `url("${MAP_SRC}")` }} /></span>}
             {place.id === "worldBoss" && skin && !imageFailed && <span className="ink-map-mythic" aria-hidden="true">
               <img src={inkArtUrl("art/badges/slate.webp")} alt="" draggable={false} />

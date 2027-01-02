@@ -1,5 +1,6 @@
 import { loadLifeSave } from '@core/life/saveIndexedDb';
 import { cloudConfigured, downloadSave } from '../cloud/cloud';
+import { mayStartOffline, withinReach } from '../cloud/offlineStart';
 import { writeLocal } from '../cloud/localBridge';
 import { loadAncestry } from './ancestryMeta';
 import { useAncestryStore } from './ancestryStore';
@@ -8,7 +9,12 @@ import { useAncestryStore } from './ancestryStore';
 export async function inspectSlot() {
   const local = await loadLifeSave(true);
   if (local || !cloudConfigured()) return local;
-  const row = await downloadSave(true);
+  let row: Awaited<ReturnType<typeof downloadSave>>;
+  if (mayStartOffline()) {
+    // 呢部機未有過雲端角色：連唔到都可以開卷
+    try { row = await withinReach(downloadSave(true)); }
+    catch (error) { if (!mayStartOffline()) throw error; return loadLifeSave(true); }
+  } else row = await downloadSave(true);
   const updated = await loadLifeSave(true);
   if (updated || !row || row.payload.life === null) return updated;
   await writeLocal(row.payload.life, row.payload.ancestry);

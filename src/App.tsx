@@ -1,86 +1,26 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { useLifeStore } from './store/lifeStore';
-import { InkPlayScreen } from './components/ink/InkPlayScreen';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { InkStartScreen } from './components/ink/InkStartScreen';
-import { InkCreateScreen } from './components/ink/InkCreateScreen';
-import './components/ink/tap-ink.css';
-import { loadEventOverrides } from '@core/life/eventOverrides';
 
-/** 事件編輯器只限開發版（正式版唔打包，#editor 亦唔生效） */
-const InkEventEditor = import.meta.env.DEV
-  ? lazy(() => import('./components/ink/InkEventEditor').then((m) => ({ default: m.InkEventEditor })))
-  : null;
+export type Game = typeof import('./game');
 
-function readHashRoute(): 'editor' | 'home' {
-  if (!import.meta.env.DEV) return 'home';
-  const h = window.location.hash.replace(/^#/, '');
-  return h === 'editor' || h.startsWith('editor/') ? 'editor' : 'home';
+let loading: Promise<Game> | null = null;
+/** 遊戲本體只載入、預備一次 */
+export function loadGame(): Promise<Game> {
+  return loading ??= import('./game').then(async game => { await game.prepareGame(); return game; });
 }
 
+const noWatch = () => () => {};
+const title = () => 'title' as const;
+
+/** 封面即時顯示，遊戲本體喺背景載入，片頭播完多數已經就緒。 */
 export default function App() {
-  const state = useLifeStore((s) => s.state);
-  const creating = useLifeStore((s) => s.creating);
-  const newLife = useLifeStore((s) => s.newLife);
-  const beginCreate = useLifeStore((s) => s.beginCreate);
-  const continueLife = useLifeStore((s) => s.continueLife);
-  const bootstrap = useLifeStore((s) => s.bootstrap);
-  const [route, setRoute] = useState<'editor' | 'home'>(() =>
-    typeof window !== 'undefined' ? readHashRoute() : 'home',
-  );
-
+  const [game, setGame] = useState<Game | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    loadEventOverrides();
-    void bootstrap();
-  }, [bootstrap]);
-
-  useEffect(() => {
-    const onHash = () => setRoute(readHashRoute());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    let active = true;
+    loadGame().then(g => { if (active) setGame(g); }, error => { console.error(error); if (active) setFailed(true); });
+    return () => { active = false; };
   }, []);
-
-  const closeEditor = useCallback(() => {
-    if (window.location.hash) {
-      window.location.hash = '';
-    } else {
-      setRoute('home');
-    }
-  }, []);
-
-  if (InkEventEditor && route === 'editor' && !state && !creating) {
-    return (
-      <Suspense fallback={null}>
-        <InkEventEditor onClose={closeEditor} />
-      </Suspense>
-    );
-  }
-
-  if (state) {
-    return <InkPlayScreen state={state} />;
-  }
-
-  if (creating) {
-    return <InkCreateScreen />;
-  }
-
-  return (
-    <InkStartScreen
-      onStart={beginCreate}
-      onContinue={continueLife}
-      onSeedDebug={import.meta.env.DEV ? async () => {
-        beginCreate();
-        try {
-          if (await newLife({ seed: 42, birthplace: '千燈鎮', name: '沈雲舟' })) return;
-        } catch { /* 返回封面重新核對 */ }
-        useLifeStore.getState().cancelCreate();
-      } : undefined}
-      onOpenEditor={
-        import.meta.env.DEV
-          ? () => {
-              window.location.hash = 'editor';
-            }
-          : undefined
-      }
-    />
-  );
+  const screen = useSyncExternalStore(game?.watchScreen ?? noWatch, game?.currentScreen ?? title);
+  return game && screen !== 'title' ? <game.GameScreens /> : <InkStartScreen game={game} failed={failed} />;
 }

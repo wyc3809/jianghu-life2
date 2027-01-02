@@ -21,6 +21,9 @@
 .ink-map-destination--gacha .ink-map-destination-light { animation-delay: -.9s; }
 .ink-map-destination--huashan .ink-map-destination-light { animation-delay: -2s; }
 .ink-map-destination--sect .ink-map-destination-light { animation-delay: -3.1s; }
+/* 未開放：題字轉淡，按下會寫條件 */
+.ink-map-destination[data-closed] :is(.ink-map-destination-name,.ink-map-mythic) { opacity:.5; filter:grayscale(1); }
+.ink-map-destination[data-closed] .ink-map-destination-light { display:none; }
 .ink-map-destination-name { position: absolute; z-index: 1; top: 100%; left: 50%; transform: translateX(-50%); display: grid; min-height: 44px; color: #302b25; }
 .ink-map-destination-face { display: inline-flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none; padding: 3px 12px; white-space: nowrap; font: 700 18px / 1.45 var(--game-ui-font); letter-spacing: .08em; color: inherit; background: radial-gradient(ellipse, #fff9ede8 28%, #fff9edbb 58%, #fff9ed00 74%); text-shadow: 0 1px 0 #fff9ed, 1px 0 0 #fff9ed, -1px 0 0 #fff9ed; transition: text-shadow 140ms ease; }
 .ink-map-destination-dot { width: 6px; height: 6px; flex: none; transform: rotate(45deg); background: #aa7f3e; box-shadow: 0 0 5px #fff4cd; }

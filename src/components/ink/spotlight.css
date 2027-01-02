@@ -1,0 +1,12 @@
+/* 新手指引圖層：固定全屏，唔佔位 */
+.ink-spot { position:fixed; inset:0; width:auto; height:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; background:none; color:#fff8e9; overflow:hidden; pointer-events:none; z-index:60; animation:ink-spot-in .22s ease-out both; }
+.ink-spot-shade { position:absolute; inset:0; background:#17211fd4; }
+.ink-spot-edge { position:absolute; pointer-events:auto; }
+.ink-spot-ring { position:absolute; translate:-50% -50%; filter:sepia(1) saturate(4) hue-rotate(-28deg) brightness(.95); animation:ink-spot-ring 1.5s ease-in-out infinite; }
+.ink-spot-copy { position:absolute; left:20px; right:20px; display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; pointer-events:none; }
+.ink-spot-copy[data-above] { flex-direction:column-reverse; }
+.ink-spot-copy p { margin:0; max-width:300px; font:700 20px/1.5 'Jianghu Wuxia Titles',var(--game-ui-font); color:#fff8e9; text-shadow:0 1px 3px #17201f,0 0 12px #17201f; text-wrap:balance; }
+.ink-spot-copy button { pointer-events:auto; min-height:44px; padding:0 16px; border:0; background:none; color:#e9dcc2; font:14px var(--game-ui-font); text-shadow:0 1px 3px #17201f; cursor:pointer; }
+@keyframes ink-spot-in { from { opacity:0; } }
+@keyframes ink-spot-ring { 50% { scale:1.06; } }
+:root[data-ink-motion='reduce'] .ink-spot-ring { animation:none; }

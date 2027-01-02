@@ -90,6 +90,7 @@ export function InkCloudSection({ atTitle = false }: { atTitle?: boolean } = {})
           pending: '有新進度等待上傳',
           uploading: '同步中……',
           synced: `已同步 · ${formatSaveTime(lastSyncedAt)}`,
+          conflict: '此帳戶另有角色，本機進度未有上傳。如要取回該角色，請按「由雲端載入」',
           retrying: '同步失敗，正在重試；本機進度照常保存',
         }[syncStatus];
 
@@ -107,7 +108,7 @@ export function InkCloudSection({ atTitle = false }: { atTitle?: boolean } = {})
         </div>
         <div className="ink-account-row" role="status">
           <dt>同步結果</dt>
-          <dd className={syncStatus === 'retrying' && configured && id ? 'is-warn' : undefined}>{syncText}</dd>
+          <dd className={(syncStatus === 'retrying' || syncStatus === 'conflict') && configured && id ? 'is-warn' : undefined}>{syncText}</dd>
         </div>
       </dl>
       {configured && !atTitle && (

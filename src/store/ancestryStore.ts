@@ -1,3 +1,4 @@
+import { encountersHeld } from '@core/life/starterGuide';
 import { breakArt } from '@core/life/artBreak';
 import { studyWithPages } from '@core/life/pagePractice';
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
@@ -243,6 +244,7 @@ export const useAncestryStore = create<AncestryStore>()((set, get) => ({
   clearEncounterReward: () => set({ encounterReward: null }),
   encounterTick: (now, arrival) => {
     const life = useLifeStore.getState().state;
+    if (encountersHeld(life)) return;
     const next = structuredClone(get().meta);
     const before = JSON.stringify(next.encounter ?? null);
     const r = tickEncounter(next, life, now, arrival);

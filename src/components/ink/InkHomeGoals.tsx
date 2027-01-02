@@ -10,10 +10,7 @@ import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { nearGoals } from '@core/life/nearGoals';
 import { currentGoal, type GoalAction } from '@core/life/goals';
-import { newbieGuide } from '@core/life/newbieGuide';
 import { useLifeStore } from '../../store/lifeStore';
-import { InkNewbieGuide } from './InkNewbieGuide';
-import { useOnceCoach } from '../../ui/useOnceCoach';
 import { effectiveCultivationRate } from '@core/life/cultivation';
 import { formatSparNumber, sparSavedStage, sparStageClearXp, sparStageRewardFor } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
@@ -46,9 +43,7 @@ export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, 
   const act = (a: GoalAction) => { setDetailOpen(false); if (a === 'story') { schedule(); setStory(true); } else if (a === 'rebirth') setRebirthOpen(true); else onAction(a); };
   const check=useAncestryStore(s=>s.checkMilestones);
   const goal = currentGoal(state);
-  const guide = newbieGuide(state);
-  const showGuide = useOnceCoach(state, section === 'task' && !story && !guideBlocked && guide ? guide.step === 'trial' ? 'trial' : guide.step === 'equip' ? 'equip_home' : 'ready' : null);
-  const due = section === 'task' && !busy && !story && !tasksOpen && !rebirthOpen && !detailOpen && !guideBlocked && !showGuide && (chapterDue(state) || yanmenDue(state));
+  const due = section === 'task' && !busy && !story && !tasksOpen && !rebirthOpen && !detailOpen && !guideBlocked && (chapterDue(state) || yanmenDue(state));
   useEffect(() => {
     if (!due) return;
     const timer = window.setInterval(() => {
@@ -58,7 +53,6 @@ export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, 
     }, 650);
     return () => window.clearInterval(timer);
   }, [due, schedule, state.seed]);
-  const dismiss = useLifeStore(s => s.dismissCoach);
   const rate = effectiveCultivationRate(state);
   const stage = sparSavedStage(state);
   const reward = sparStageRewardFor(state, stage);
@@ -68,8 +62,6 @@ export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, 
   const pct = goal.progress ? Math.min(100, (goal.progress.cur / Math.max(1, goal.progress.max)) * 100) : 0;
   const content = (
     <section className="ink-home-goals" aria-label="當前目標與掛機收益">
-      {section === 'task' && showGuide && guide && <InkNewbieGuide key={guide.step} scene={guide.step} home title={guide.title} onDismiss={dismiss}
-        action={goal.action && guide.step !== 'ready' ? <button type="button" aria-label={goal.action === 'equip' ? '指引：前往人物' : '指引：應戰'} onClick={() => act(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button> : undefined}>{guide.body}</InkNewbieGuide>}
       {section !== 'harvest' && <div className="ink-goal ink-task-bar" aria-label="任務欄">
         <button type="button" className="qd-open" aria-label={Number(state.character.flags.qd_page ?? 0) >= 19 ? '主線 · 雁門雪' : '主線 · 一柄不值錢的刀'} disabled={busy} onClick={() => {schedule();setStory(true);}}>
           <InkIcon name="scroll" size={44} label="主線" className="ink-task-icon" />
@@ -91,7 +83,7 @@ export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, 
         </div>
         <button type="button" className="ink-goal-btn wy-daily-trigger" data-gift={week?.available || undefined} disabled={busy} onClick={()=>{check();setTasksOpen(true);}}>日常</button>
         {goal.action && (
-          <button type="button" className="ink-goal-btn" disabled={busy}
+          <button type="button" className="ink-goal-btn" data-guide="goal" disabled={busy}
             onClick={() => act(goal.action!)}>
             {goal.action === 'equip' ? '前往人物' : goal.actionLabel}
           </button>

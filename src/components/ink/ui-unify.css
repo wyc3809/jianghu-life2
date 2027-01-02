@@ -884,3 +884,7 @@ html body :is(.ink-battle-result .ink-bres-close,.ink-live .hall-wine .hall-red,
   50%,100% { background-position:-20% 0; }
 }
 html body .ink-battle-result .ink-bres-close::before { display:none; }
+
+/* 私隱說明（EA0.177.0） */
+body .ink-privacy h4 { margin:14px 0 4px; color:#a33a32; font:700 17px/1.4 'Jianghu Wuxia Titles',var(--game-ui-font); }
+body .ink-privacy p { margin:0; font-size:14px; line-height:1.7; }

@@ -1,7 +1,7 @@
 /**
  * 六級品階色（水墨版）：低飽和礦物顏料，喺宣紙上唔會刺眼。
  * 每升一級換主色（顏料）、光效色（金／暈）、背景墨暈。
- * 同遊戲裝備品階一一對應：凡品墨灰 < 良品竹青 < 珍品靛藍 < 絕品紫檀 < 曠品泥金 < 神兵朱砂。
+ * 色階仍分六級；顯示名跟全遊戲四級品階（銀、銀、金、玉、鑽、鑽），同 data/redesign/grades.ts 一致。
  */
 import type { Grade } from './types';
 
@@ -27,7 +27,7 @@ export const PAPER = '#F3EBDC';
 
 export const GRADES: Readonly<Record<Grade, GradeStyle>> = {
   0: {
-    name: '凡品',
+    name: '銀品',
     main: '#8A857C',
     glow: '#E9E2D2',
     bgInner: '#F6F0E3',
@@ -36,7 +36,7 @@ export const GRADES: Readonly<Record<Grade, GradeStyle>> = {
     inlay: 'plain',
   },
   1: {
-    name: '良品',
+    name: '銀品',
     main: '#5E8A6E',
     glow: '#D9E6C9',
     bgInner: '#F4F1E2',
@@ -45,7 +45,7 @@ export const GRADES: Readonly<Record<Grade, GradeStyle>> = {
     inlay: 'plain',
   },
   2: {
-    name: '珍品',
+    name: '金品',
     main: '#3F6283',
     glow: '#D3E0EA',
     bgInner: '#F2EFE6',
@@ -54,7 +54,7 @@ export const GRADES: Readonly<Record<Grade, GradeStyle>> = {
     inlay: 'brocade',
   },
   3: {
-    name: '絕品',
+    name: '玉品',
     main: '#6E4A6B',
     glow: '#E6D5E0',
     bgInner: '#F4EEE6',
@@ -63,7 +63,7 @@ export const GRADES: Readonly<Record<Grade, GradeStyle>> = {
     inlay: 'brocade',
   },
   4: {
-    name: '曠品',
+    name: '鑽品',
     main: '#B08A3E',
     glow: '#F1DFA8',
     bgInner: '#F7EFDC',
@@ -72,7 +72,7 @@ export const GRADES: Readonly<Record<Grade, GradeStyle>> = {
     inlay: 'gold',
   },
   5: {
-    name: '神兵',
+    name: '鑽品',
     main: '#A33A32',
     glow: '#F0CFA0',
     bgInner: '#F8EEDF',

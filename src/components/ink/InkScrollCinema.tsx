@@ -1,4 +1,4 @@
-import { artGrade, gradeRank } from '@data/redesign/grades';
+import { artGrade, gradeRank, GRADE_LABEL } from '@data/redesign/grades';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSkillDef } from '@data/skills/catalog';
@@ -76,7 +76,7 @@ function ScrollPicture({card, playing, first, onFinish}: {
     <div className="scroll-caption">
       <div className="scroll-name"><h2 style={{fontSize:Math.min(10,64/card.name.split('·')[0]!.length)+'cqw'}}>{card.name.split('·')[0]}</h2>
         <span>{card.name.split('·')[1]}</span>
-        <b>{Array.from(card.isWish?'心願得償':rare?'珍本現世':card.isNew?'秘笈入藏':'藏本增益', (ch,i)=><span key={i}>{ch}</span>)}</b>
+        <b>{Array.from(card.isWish?'心願得償':rare?'奇功現世':card.isNew?'秘笈入藏':'藏本增益', (ch,i)=><span key={i}>{ch}</span>)}</b>
       </div>
       <p>{card.identityLabel}</p>
       <div>{card.blurb?.replace(/^(【[^】]+】)+/,'')}</div>
@@ -122,13 +122,13 @@ export function InkScrollCinema({queue,config,onDone,renderAction}:Props) {
               <img src={item.skillId?portrait(item):gachaRewardImageUrl(item)} alt=""/>
               {item.isNew && <i>新</i>}
               <span>{item.name}{item.amount?' ×'+item.amount:''}</span>
-              <small>{item.isPremium?'珍本':item.skillId?'江湖':'碎片'}{item.isWish?' · 心願':''}</small>
+              <small>{item.skillId?GRADE_LABEL[artGrade(item.skillId)]+'品':'碎片'}{item.isWish?' · 心願':''}</small>
             </button>)}
           </div>
           <section aria-live="polite"><strong>{card.name}</strong>　{card.identityLabel}<p>{card.blurb?.replace(/^(【[^】]+】)+/,'')}</p></section>
         </div>}
       {playing ? <nav className="scroll-skip">
-        <span aria-live="polite">{card.isPremium?'珍本奇功':'江湖秘笈'}{queue.length>1?'　'+(pos+1)+' / '+queue.length:''}</span>
+        <span aria-live="polite">{card.skillId?GRADE_LABEL[artGrade(card.skillId)]+'品武學':'秘笈碎片'}{queue.length>1?'　'+(pos+1)+' / '+queue.length:''}</span>
         {next && <button type="button" onClick={advance}>略過本段</button>}
         <button type="button" onClick={complete}>{multi?'查看結果':'跳過'} ›</button>
       </nav> : <div className="scroll-actions">
