@@ -1,7 +1,7 @@
 /**
  * 雙章餘波第二批：15 條故事、75 幕（2027-01-01）。規則同 aftermath.ts。
  * 第一章後、第二章未完時周百川唔喺千燈（x.ym 未定），相關幕要分兩個版本寫。
- * ready 未開＝未經玩家過目，遊戲內唔會出現。
+ * 2027-01-02 玩家過目認可，全部開放。
  */
 import { QD_NPC } from '@data/redesign/qiandengBonds';
 import type { AftermathChoice, AftermathContext, AftermathGain, AftermathScene, AftermathThread } from './aftermath';
@@ -13,7 +13,7 @@ type Text = string | ((x: AftermathContext) => string);
 type Row = [text: string, result: Text, gain?: AftermathGain];
 const toChoice = ([text, result, gain]: Row): AftermathChoice => ({ text, result, gain });
 const sc = (title: string, body: Text, a: Row, b: Row, c: Row): AftermathScene => ({ title, body, choices: [toChoice(a), toChoice(b), toChoice(c)] });
-const story = (id: string, name: string, after: 'qd' | 'ym', scenes: AftermathScene[]): AftermathThread => ({ id, name, after, ready: false, scenes });
+const story = (id: string, name: string, after: 'qd' | 'ym', scenes: AftermathScene[]): AftermathThread => ({ id, name, after, ready: true, scenes });
 
 export const AFTERMATH_MORE: AftermathThread[] = [
   story('ash_iron', '爐灰裡的鐵', 'qd', [
