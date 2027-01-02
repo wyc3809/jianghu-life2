@@ -1,0 +1,52 @@
+/**
+ * 全部共用樣式一次過載入，次序固定（後面覆蓋前面，ui-unify 近尾）。
+ * 遊戲本體分開載入之後，如果由各組件自己帶樣式，次序會跟載入先後變，所以統一喺度排。
+ * 組件內嘅 import 可以保留；新增樣式檔要加入呢度。
+ */
+import './components/ink/rank-tags.css';
+import './components/ink/unifiedBattle.css';
+import './components/ink/person-screen.css';
+import './components/ink/appearance.css';
+import './components/ink/battle-bookends.css';
+import './components/ink/world-boss.css';
+import './components/ink/fatigue.css';
+import './components/ink/mailbox.css';
+import './components/ink/equipment-result.css';
+import './components/ink/newbie-guide.css';
+import './components/ink/spotlight.css';
+import './components/ink/jianghu-comic-scenes.css';
+import './components/ink/training-court.css';
+import './components/ink/person-ledger.css';
+import './components/ink/title-collection.css';
+import './components/ink/forge-screen.css';
+import './components/ink/scroll-cinema.css';
+import './components/ink/martial-collection.css';
+import './components/ink/martial-screen.css';
+import './components/ink/InkStatsPanel.module.css';
+import './components/ink/first-week.css';
+import './components/ink/rebirth.css';
+import './components/ink/chapter.css';
+import './components/ink/spar-home.css';
+import './components/ink/gachaCodex.css';
+import './components/ink/gacha-ux.css';
+import './components/ink/jianghu.css';
+import './components/ink/jianghu-art.css';
+import './components/ink/jianghu-map.css';
+import './components/ink/encounter-show.css';
+import './components/ink/InkBreakthroughModal.module.css';
+import './components/ink/boss-arrival.css';
+import './components/ink/news-scroll.css';
+import './components/ink/title-services.css';
+import './components/ink/brand-opening.css';
+import './assets/fonts/names/names.css';
+import './components/ink/opening.css';
+import './components/ink/tap-ink.css';
+import './styles.css';
+import './components/ink/parchment-ui.css';
+import './components/ink/art-theme.css';
+import './components/ink/ink-lettering.css';
+import './components/ink/ink-depth.css';
+import './components/ink/ui-unify.css';
+import './components/ink/type-depth.css';
+// 同名字體後宣告優先：封面字用子集，其他字先載入整套
+import './assets/fonts/title-fonts.css';

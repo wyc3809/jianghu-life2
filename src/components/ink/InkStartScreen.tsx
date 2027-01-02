@@ -1,24 +1,20 @@
-import { TitleServices } from "./TitleServices";
+import { TitleTools } from "./TitleTools";
 import { useEffect, useState, useCallback } from 'react';
 import { InkOpening, shouldPlayOpening } from './InkOpening';
 import { prepareOpeningAudio } from "../../audio/inkAudio";
-import { inspectSlot } from '../../store/saveSlot';
+import type { Game } from '../../App';
 import { inkArtUrl } from '../../ui/inkAssets';
 
-type Props = {
-  onStart: () => void;
-  onContinue: () => Promise<boolean>;
-  onSeedDebug?: () => void;
-  onOpenEditor?: () => void;
-};
-
 /** 已確認青綠暖金漫畫晨景作開卷封面；不放人物立繪，黑金題字保留語義標題。 */
-export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor }: Props) {
+export function InkStartScreen({ game, failed }: { game: Game | null; failed?: boolean }) {
   const [slot, setSlot] = useState<'checking' | 'empty' | 'saved' | 'error'>('checking');
   const [hint, setHint] = useState('');
   const [opening, setOpening] = useState(shouldPlayOpening);
   const closeOpening = useCallback(() => setOpening(false), []);
+  useEffect(() => { if (failed) setSlot('error'); }, [failed]);
   useEffect(() => {
+    if (!game) return;
+    const { inspectSlot } = game;
     let active = true;
     let check = 0;
     async function refresh() {
@@ -36,19 +32,19 @@ export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor 
     void refresh();
     window.addEventListener('focus', refresh);
     return () => { active = false; window.removeEventListener('focus', refresh); };
-  }, []);
+  }, [game]);
 
   const proceed = async () => {
     if (slot === 'error') return window.location.reload();
-    if (slot === 'checking') return;
+    if (slot === 'checking' || !game) return;
     setSlot('checking');
     try {
       if (slot === 'saved') {
-        if (!await onContinue()) setSlot('error');
+        if (!await game.continueLife()) setSlot('error');
         return;
       }
-      const save = await inspectSlot();
-      if (!save) return onStart();
+      const save = await game.inspectSlot();
+      if (!save) return game.beginLife();
       setHint(save.state.character.name);
       setSlot('saved');
     } catch { setSlot('error'); }
@@ -77,34 +73,34 @@ export function InkStartScreen({ onStart, onContinue, onSeedDebug, onOpenEditor 
       <div className="ink-cta-stack">
         <button type="button" className="ink-btn ink-btn--primary"
           disabled={slot === 'checking'} onClick={() => void proceed()}>
-          {slot === 'checking' ? '查閱存檔中…' : slot === 'saved' ? '續寫前緣' : slot === 'error' ? '重新讀取' : '開卷'}
+          {slot === 'checking' ? (game ? '查閱存檔中…' : '正在展卷…') : slot === 'saved' ? '續寫前緣' : slot === 'error' ? '重新讀取' : '開卷'}
           {slot === 'saved' && hint && <span className="ink-btn-sub">{hint}</span>}
-          {slot === 'error' && <span className="ink-btn-sub">未能確認存檔，請稍後再試</span>}
+          {slot === 'error' && <span className="ink-btn-sub">{failed ? '未能載入遊戲，請檢查網絡' : '未能確認存檔，請稍後再試'}</span>}
         </button>
-        <TitleServices />
+        {game ? <game.TitleServices /> : <TitleTools />}
         {/* 開發工具：事件一覽／編輯器／定種子只喺開發版顯示 */}
         {import.meta.env.DEV && (
           <a className="ink-btn ink-btn--quiet" href={`${import.meta.env.BASE_URL}events.html`}>
             事件一覽 · 可分享下載
           </a>
         )}
-        {import.meta.env.DEV && onOpenEditor && (
+        {import.meta.env.DEV && (
           <button
             type="button"
             className="ink-btn ink-btn--quiet"
             onClick={() => {
-              onOpenEditor();
+              window.location.hash = 'editor';
             }}
           >
             手機改內容 · 事件／裝備／結果
           </button>
         )}
-        {import.meta.env.DEV && slot === 'empty' && onSeedDebug && (
+        {import.meta.env.DEV && slot === 'empty' && game && (
           <button
             type="button"
             className="ink-btn ink-btn--quiet"
             onClick={() => {
-              onSeedDebug();
+              void game.seedLife();
             }}
           >
             定種子 · 除錯

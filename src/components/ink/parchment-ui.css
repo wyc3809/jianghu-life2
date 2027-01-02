@@ -4,6 +4,7 @@
   font-style:normal;
   font-weight:400;
   font-display:swap;
+  unicode-range: U+0-1F,U+30-39,U+7F-B6,U+B8-2025,U+2027-2039,U+203B-2FFF,U+3001-4F53,U+4F55-5166,U+5168-555E,U+5560-55B9,U+55BB-6235,U+6237-67E4,U+67E6-6A93,U+6A95-95B0,U+95B2-FF19,U+FF1C-10FFFF;
 }
 :root {
   --ui-paper:#f8f1e3;

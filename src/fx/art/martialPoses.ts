@@ -5,7 +5,7 @@ import expansion from './martialExpansion.json';
 import type { IdentityTextures } from './identityFx';
 import type { ArtSpriteKey } from './choreo';
 import { canonicalSkillId } from '@data/skills/catalog';
-import { MARTIAL_FALLBACK, MARTIAL_FALLBACK_ART } from './martialFallback';
+import { loadMartialFallback, MARTIAL_FALLBACK_ART } from './martialFallback';
 export type MartialFamily = 'fist' | 'palm' | 'kick' | 'needle' | 'sword' | 'blade' | 'spear' | 'internal' | 'step' | 'weiqi' | 'finger' | 'staff' | 'whip' | 'bow' | 'hook' | 'halberd' | 'flute' | 'mechanism' | 'dart';
 export interface MartialPoseDef {
   id: string;
@@ -112,7 +112,7 @@ export async function loadMartialAssets(ids: readonly string[],options:{actor?:b
         // 手機只解碼一套人物。新圖缺失或比例不符，先退回該門舊圖。
         const sheet = volumes ? await image(`${base()}volumes/${id}.webp`).catch(() => null) : null;
         const volumeSheet = sheet?.naturalWidth === 8 * CELL_W && sheet.naturalHeight === 7 * CELL_H;
-        const fallback = () => image(MARTIAL_FALLBACK[art.family])
+        const fallback = () => loadMartialFallback(art.family).then(image)
           .then(atlas => ({ atlas, guard: true, scaleId: MARTIAL_FALLBACK_ART[art.family] })).catch(() => null);
         const actor = volumeSheet ? { atlas: sheet, guard: false, scaleId: id }
           : options.actor === false ? await fallback()

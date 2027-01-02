@@ -1,3 +1,4 @@
+import type { Entrance } from '@data/redesign/entrances';
 import { creditWeekPacks, type WeekPack } from '@core/life/weekPacks';
 import type {CourtAction,Strike} from '@interfaces/trainingCourt';
 import type { ForgeFailReason, ForgeRequest } from '@core/life/forge';
@@ -89,6 +90,7 @@ export interface LifeStore {
   markCoachSeen: (hint: CoachHint) => void;
   /** 只重開提示，不重設實際進度或已領獎勵。 */
   resumeCoach: () => void;
+  openEntrance: (id: Entrance) => void;
   /** 比較前修復舊版遺失的已得試煉兵器，不代玩家換裝。 */
   prepareNewbieEquipment: () => void;
   /** 免費保存純外觀，不改裝備、配搭、能力或獎勵。 */

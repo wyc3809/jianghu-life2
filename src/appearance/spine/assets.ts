@@ -26,7 +26,10 @@ export function createSpineTextures(): SpineTextures {
       const a = readAppearance(value), skin = SPINE_CATALOG.skins[spineSkinKey(a)];
       const src = kind === 'atlas' ? skin.src : skin[kind]; let im: HTMLImageElement;
       try { im = await image(window.__jianghuAppearanceAssets?.[src] ?? `${import.meta.env.BASE_URL}${src}`); }
-      catch { im = await image(kind === 'seated' ? skin.fallbackSeated : skin.fallback); degraded = true; }
+      catch {
+        const spare = (await import('virtual:spine-fallback')).default[spineSkinKey(a)]!;
+        im = await image(kind === 'seated' ? spare.fallbackSeated : spare.fallback); degraded = true;
+      }
       const canvas = document.createElement('canvas'); canvas.width = im.naturalWidth; canvas.height = im.naturalHeight;
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!; ctx.drawImage(im, 0, 0);
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), d = pixels.data, colour = APPEARANCE_COLOURS[a.tone];

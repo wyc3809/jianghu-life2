@@ -1,3 +1,4 @@
+import type { AncestryMeta } from '@interfaces/ancestry';
 import { isSparGate, recordGateLoss, startGateTry } from '@core/life/sparGate';
 import {accrueCourt,courtGift} from '@core/life/trainingCourt';
 import { pushChronicle } from '@core/life/chronicle';
@@ -25,6 +26,8 @@ import {
   resolvePendingEvent,
   passMonths,
 } from '@core/life/eventEngine';
+import { entranceNew, markEntrance, settleStarterGuide } from '@core/life/starterGuide';
+import { mayStartOffline, setCloudClaim, withinReach } from '../../cloud/offlineStart';
 import { claimCloudSlot } from '../../cloud/cloud';
 import { queueCloudSync } from '../../cloud/sync';
 import { loadLifeSave, persistLife } from '@core/life/saveIndexedDb';
@@ -60,6 +63,11 @@ import { wildXpMultiplier } from '../../cloud/liveBoost';
 /** 由新一世開局年譜抽出接班相關嘅句（前世、承祧／血脈、銀庫、裝備庫、祖蔭） */
 export function successionLines(lifeLog: string[]): string[] {
   return lifeLog.filter((l) => /^前世「|承祧|血脈未斷|家族銀庫|家族裝備庫|^祖蔭：/.test(l));
+}
+
+/** 呢個帳戶抽過卡：再開新局唔使重新開放入口 */
+function playedBefore(ancestry: string): boolean {
+  try { return Number((JSON.parse(ancestry) as AncestryMeta).gacha?.pulls ?? 0) > 0; } catch { return false; }
 }
 
 export function createProgressionSlice(
@@ -100,6 +108,7 @@ export function createProgressionSlice(
   | 'sparGateStart'
   | 'sparGateLost'
   | 'sparSyncHealth'
+  | 'openEntrance'
   | 'attemptBreakthrough'
   | 'rebirth'
   | 'clearBreakthroughResult'
@@ -124,7 +133,12 @@ export function createProgressionSlice(
       const state = createNewLife({ ...base, ancestry: LEGACY_FEATURES_ENABLED ? (base.ancestry ?? loadAncestry()) : undefined });
       let ancestry: string | null = null;
       try { ancestry = localStorage.getItem('jianghu_ancestry_v1'); } catch { /* 可能只有 IndexedDB 可用 */ }
-      if (!await claimCloudSlot(state, ancestry)) return false;
+      if (ancestry && playedBefore(ancestry)) delete state.character.flags.starter_guide;
+      if (mayStartOffline()) {
+        // 連唔到雲端照樣開卷，恢復連線後先認領
+        try { if (!await withinReach(claimCloudSlot(state, ancestry))) return false; }
+        catch (error) { if (!mayStartOffline() || !setCloudClaim('waiting')) throw error; }
+      } else if (!await claimCloudSlot(state, ancestry)) return false;
       await persistLife(state);
       queueCloudSync(state);
       track('life_create', {
@@ -252,6 +266,14 @@ export function createProgressionSlice(
       if (!state || !COACH_HINTS.includes(hint) || state.character.flags.coach_done || state.character.flags[coachHintFlag(hint)]) return;
       const next = produce(state, draft => { draft.character.flags[coachHintFlag(hint)] = true; });
       void save(next, true);
+      set({ state: next });
+    },
+
+    openEntrance: (id) => {
+      const { state } = get();
+      if (!state || !entranceNew(state, id)) return;
+      const next = produce(state, draft => { markEntrance(draft, id); });
+      void save(next);
       set({ state: next });
     },
 
@@ -566,6 +588,7 @@ export function createProgressionSlice(
       let result: BreakthroughResult = { success: false, lines: [], oldTierName: '' };
       const next = produce(state, (draft) => {
         result = attemptCultivationBreakthrough(draft);
+        if (result.success) settleStarterGuide(draft);
       });
       void save(next);
       track('cultivation_breakthrough', { success: result.success });

@@ -1,7 +1,5 @@
 import atlas from './asset-map.json';
-import embedded from './asset-fallback.json';
 import heads from '../../appearance/asset-map.json';
-import headFallback from '../../appearance/asset-fallback.json';
 import { APPEARANCE_COLOURS } from '@data/appearances';
 import type { CharacterAppearance } from '@interfaces/appearance';
 import { neckSkinOpacity } from '../../appearance/neck';
@@ -16,7 +14,7 @@ let pending:Promise<ActorAssets>|null=null;
 export function loadActorAssets():Promise<ActorAssets>{return pending??=(async()=>{
  let simplified=false;
  const image=(url:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image(),timer=setTimeout(()=>{im.onload=null;im.onerror=null;reject(new Error('角色素材載入逾時'));},6000);im.onload=()=>{clearTimeout(timer);resolve(im);};im.onerror=()=>{clearTimeout(timer);reject(new Error('角色素材未能載入'));};im.src=url;});
- const load=async(src:string)=>{try{return await image(window.__jianghuActorAssets?.[src]??`${import.meta.env.BASE_URL}${src}`);}catch{const data=(embedded as Record<string,string>)[src]??(headFallback as Record<string,string>)[src];if(!data)throw new Error('角色素材未能載入');simplified=true;return image(data);}};
+ const load=async(src:string)=>{try{return await image(window.__jianghuActorAssets?.[src]??`${import.meta.env.BASE_URL}${src}`);}catch{const [embedded,headFallback]=await Promise.all([import('./asset-fallback.json'),import('../../appearance/asset-fallback.json')]),data=(embedded.default as Record<string,string>)[src]??(headFallback.default as Record<string,string>)[src];if(!data)throw new Error('角色素材未能載入');simplified=true;return image(data);}};
  const [parts,headImages,weapons]=await Promise.all([
   Promise.all(Object.entries(atlas).map(async([outfit,entries])=>[outfit,Object.fromEntries(await Promise.all(Object.entries(entries).map(async([part,def])=>[part,await load(def.src)])))])),
   Promise.all(Object.entries(heads.heads).map(async([id,src])=>[id,await load(src)])),

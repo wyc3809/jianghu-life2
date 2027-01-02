@@ -1,3 +1,4 @@
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { schoolSignature, topSchool, type SchoolSignature } from '@core/life/signature';
 import { schoolName } from '@core/life/schoolCounter';
 import { SCHOOLS } from '@data/redesign/schools';
@@ -71,7 +72,7 @@ export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel
     {chosen&&<div className="ink-martial-selection" role="status"><span>為「{chosen.name}」選擇欄位</span><button type="button" onClick={onCancel}>取消</button></div>}
     <ol className="folio-books" aria-label="五門外功">{slots.map(slotCard)}</ol>
     {!chosen&&<div className="folio-info" aria-live="polite">
-      <span><b>{current?skillLabel(current):kindLabel+'未裝備'}</b><small>{current?(skill?.premium?'珍品':'江湖')+' · '+(external?'已得 '+learnt.length+' / 7 卷':rankName(c.skillRanks[current]??0)):'選擇武學裝入欄位'}</small></span>
+      <span><b>{current?skillLabel(current):kindLabel+'未裝備'}</b><small>{current?GRADE_LABEL[artGrade(current)]+'品 · '+(external?'已得 '+learnt.length+' / 7 卷':rankName(c.skillRanks[current]??0)):'選擇武學裝入欄位'}</small></span>
       {current&&<span><b>{powerLabel(upgrades.contributions.get(focus)??0)}</b><small>{external?'耗內 '+hpView(skill?.move?.qiCost??0,c):artGist(current)}</small></span>}
     </div>}
     <ul className="folio-support" aria-label="內功與身法獨立欄位">

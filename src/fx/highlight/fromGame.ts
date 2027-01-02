@@ -188,7 +188,7 @@ export function gachaHighlight(
   return {
     subject: 'codex',
     targetGrade: clampGrade(top),
-    revealTitle: wish ? '心願得償' : premium ? '珍本現世' : fresh ? '秘笈入藏' : arts.length ? '藏本增益' : '書頁入帳',
+    revealTitle: wish ? '心願得償' : premium ? '奇功現世' : fresh ? '秘笈入藏' : arts.length ? '藏本增益' : '書頁入帳',
     claimLabel: pages ? '完成' : '完成入藏',
     seal: arts.length ? '武' : undefined,
     revealSub: wish
@@ -200,7 +200,7 @@ export function gachaHighlight(
       icon: 'scroll' as const, pattern: 'art' as const, name: '書頁', grade: 0 as Grade,
       amount: r.pages, isNew: false, isPremium: false, isWish: false,
       identityLabel: `秘笈碎片 · 已入帳${r.pages}頁`,
-      blurb: `書頁＋${r.pages}，已加入帳戶。累積${PAGES_PER_EXCHANGE}頁可到家族收藏兌換一般江湖武功，不能兌換珍本。`,
+      blurb: `書頁＋${r.pages}，已加入帳戶。累積${PAGES_PER_EXCHANGE}頁可到家族收藏兌換銀品、金品武學。`,
     } : ({
       id: `gacha-${r.id}-${i}`, skillId: r.id, rewardKind: 'art' as const,
       icon: 'scroll' as const,
@@ -210,8 +210,8 @@ export function gachaHighlight(
       isNew: r.isNew,
       isPremium: r.isPremium,
       isWish: r.isWish,
-      identityLabel: `${r.isPremium ? '珍本' : '江湖'} · ${r.isNew ? '新得' : '重複'}${r.isWish ? ' · 心願' : ''}`,
-      blurb: `${r.isWish ? '【心願】' : ''}${r.isPremium ? '【珍本奇功】' : ''}${blurbOf(r.id) ?? ''}${r.isNew ? '' : r.forBreak ? '（重複冊已儲起，可作突破）' : r.duplicatePages ? `（重複：已轉為${r.duplicatePages}書頁）` : '（重複藏本）'}`,
+      identityLabel: `${GRADE_LABEL[artGrade(r.id)]}品 · ${r.isNew ? '新得' : '重複'}${r.isWish ? ' · 心願' : ''}`,
+      blurb: `${r.isWish ? '【心願】' : ''}${blurbOf(r.id) ?? ''}${r.isNew ? '' : r.forBreak ? '（重複冊已儲起，可作突破）' : r.duplicatePages ? `（重複：已轉為${r.duplicatePages}書頁）` : '（重複藏本）'}`,
     })),
   };
 }

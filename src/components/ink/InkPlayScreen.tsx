@@ -55,8 +55,11 @@ import {
   LEARN_SKILL_MARKER,
   RANK_UP_MARKER,
 } from '@core/life/playerText';
-import { coachCopy, nextCoachStep } from '@core/life/tutorial';
-import { useOnceCoach } from '../../ui/useOnceCoach';
+import { encountersHeld, entranceLock, starterCopy, starterStep } from '@core/life/starterGuide';
+import type { Entrance } from '@data/redesign/entrances';
+import { chapterDue } from '@core/life/qiandeng';
+import { yanmenDue } from '@core/life/yanmen';
+import { InkStarterGuide, starterHintOpen } from './InkStarterGuide';
 import { track } from '../../telemetry/events';
 import { InkAmbientFx } from './InkAmbientFx';
 import { seasonToInk, placeToInk, isInkNight } from './sceneVariants';
@@ -121,7 +124,7 @@ export function InkPlayScreen({ state }: Props) {
   useBgmScene('home');
   const choose = useLifeStore((s) => s.choose);
   const dismissEvent = useLifeStore((s) => s.dismissEvent);
-  const dismissCoach = useLifeStore((s) => s.dismissCoach);
+  const openEntrance = useLifeStore((s) => s.openEntrance);
   const resumeCoach = useLifeStore((s) => s.resumeCoach);
   const advanceMonth = useLifeStore((s) => s.advanceMonth);
   const practice = useLifeStore((s) => s.practice);
@@ -404,8 +407,25 @@ export function InkPlayScreen({ state }: Props) {
   const claimEncounter = useAncestryStore((s) => s.claimEncounter);
   /** 主頁捷徑直接開指定內容頁，唔再捲向舊長頁區塊。 */
   const goTo = (t: 'jianghu' | 'person') => setTab(t);
+  const mapEntrance = (view: JianghuView) => (view === 'online' ? 'live' : view) as Entrance;
   const openGachaTab = () => { setJianghuView('gacha'); goTo('jianghu'); };
+  /** 短提示，幾秒後自己收 */
+  const showHint = (hint: string) => {
+    useLifeStore.setState({ flashLines: [hint] });
+    window.setTimeout(() => {
+      const now = useLifeStore.getState().flashLines;
+      if (now.length === 1 && now[0] === hint) useLifeStore.setState({ flashLines: [] });
+    }, 3500);
+  };
+  /** 新角色逐步開放入口：未開放就寫條件 */
+  const enter = (id: Entrance): boolean => {
+    const lock = entranceLock(state, id);
+    if (lock) { showHint(`${lock}。`); return false; }
+    openEntrance(id);
+    return true;
+  };
   const openQuick = (q: QuickTarget) => {
+    if (!enter(q)) return;
     if (q !== 'encounter' && useLifeStore.getState().flashLines.length) useLifeStore.setState({ flashLines: [] });
     if (q === 'gacha') openGachaTab();
     else if (q === 'huashan') { setJianghuView('huashan'); goTo('jianghu'); }
@@ -420,12 +440,7 @@ export function InkPlayScreen({ state }: Props) {
         if (!claimEncounter()) document.querySelector('.ink-enc-strip')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } else {
         // 冇奇遇時唔好靜雞雞冇反應（2026-11-16 連動檢視）；提示幾秒後自己收，唔好跟去其他頁
-        const hint = '此刻尚無奇遇。遊戲開啟期間，奇遇會不定時出現。';
-        useLifeStore.setState({ flashLines: [hint] });
-        window.setTimeout(() => {
-          const now = useLifeStore.getState().flashLines;
-          if (now.length === 1 && now[0] === hint) useLifeStore.setState({ flashLines: [] });
-        }, 3500);
+        showHint('此刻尚無奇遇。遊戲開啟期間，奇遇會不定時出現。');
       }
     }
   };
@@ -483,17 +498,10 @@ export function InkPlayScreen({ state }: Props) {
   ));
   const encounterBlocked = Boolean(restOpen || offlineGain || state.pendingGearCompare || combatReplay || hasResult || headMoment || breakthroughResult || combat || eventFocus);
   const guideBlocked = pausedEvent || encounterBlocked || encounterOpen;
-  const coachStep = nextCoachStep(c.flags);
-  const coach = coachCopy(coachStep);
-  const showCoach =
-    onHomeTab &&
-    !combat &&
-    !eventFocus &&
-    state.phase === 'playing' &&
-    !guideBlocked && Boolean(coach) &&
-    !c.flags.coach_done &&
-    !newbieActive(state);
-  const showOnceCoach = useOnceCoach(state, showCoach && coachStep !== 'done' ? `legacy_${coachStep}` : null);
+  // 主線到咗就先開主線，指引等讀完再出
+  const starter = onHomeTab && !guideBlocked && !sealText && !jadeToast && !milestoneToast.length && !(chapterDue(state) || yanmenDue(state)) ? starterStep(state) : null;
+  const starterHint = starter === 'equip' ? 'equip_home' : starter;
+  const starterOpen = starterHintOpen(state, starterHint);
 
   const inkSeason = seasonToInk(month);
   const inkPlace = placeToInk(c.location);
@@ -511,7 +519,7 @@ export function InkPlayScreen({ state }: Props) {
   );
   const hasTask = onHomeTab && state.phase === 'playing' && c.alive && !combat && !eventFocus;
 
-  const dailyGuide = useDailyGuide(state.seed, hasTask, guideBlocked || newbieActive(state) || showOnceCoach);
+  const dailyGuide = useDailyGuide(state.seed, hasTask, guideBlocked || newbieActive(state) || Boolean(starter));
   const [dailyTasks,setDailyTasks] = useState(false);
 
   // Portal 固定欄用實際高度預留位置；字體／安全區改變都唔遮住主頁。
@@ -619,7 +627,7 @@ export function InkPlayScreen({ state }: Props) {
       )}
 
 
-      {encounterOpen && !encounterBlocked && <InkEncounterModal onLearn={learnManual} />}
+      {encounterOpen && !encounterBlocked && !encountersHeld(state) && <InkEncounterModal onLearn={learnManual} />}
 
       {offlineGain !== null && (
         <InkOfflineGainModal gain={offlineGain} onClose={clearOfflineGain} />
@@ -746,7 +754,7 @@ export function InkPlayScreen({ state }: Props) {
       <InkSettingsPanel
         mailCount={mail.count}
         onMail={()=>{setSettingsOpen(false);setMailOpen(true);}}
-        onReviewGuide={newbieActive(state) || nextCoachStep({ ...c.flags, coach_done: false }) !== 'done'
+        onReviewGuide={starterStep({ ...state, character: { ...c, flags: { ...c.flags, coach_done: false } } })
           ? () => { resumeCoach(); setSettingsOpen(false); setTab('home'); } : undefined}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -809,7 +817,7 @@ export function InkPlayScreen({ state }: Props) {
 
           {hasTask && (
             <InkHomeGoals
-              week={week} section="task" guideBlocked={guideBlocked || showOnceCoach || dailyGuide.open || dailyTasks || Boolean(sealText)}
+              week={week} section="task" guideBlocked={guideBlocked || starterOpen || dailyGuide.open || dailyTasks || Boolean(sealText)}
               state={state}
               busy={Boolean(combat)}
               onHarvest={() => {
@@ -836,30 +844,32 @@ export function InkPlayScreen({ state }: Props) {
 
           {/* 翻頁效果只套喺下面嘅提示，唔影響演武台 */}
           <div ref={flipRef}>
-          {showOnceCoach && coach && (
-            <InkNewbieGuide home key={coachStep} scene="ready" title={coach.title} onDismiss={dismissCoach}>{coach.body}</InkNewbieGuide>
-          )}
+          {starter && starterHint && <InkStarterGuide state={state} hint={starterHint}
+            target={starter === 'trial' || starter === 'equip' ? '.ink-task-dock [data-guide="goal"]' : starter === 'practice' ? '.ink-bottom-dock [data-guide="practice"]' : '.ink-bottom-dock .ink-nav-center'}>
+            {starterCopy(starter)}
+          </InkStarterGuide>}
           {dailyGuide.open && <InkNewbieGuide home scene="daily" title="今日江湖" onClose={dailyGuide.close} onDismiss={dailyGuide.mute}
             action={<button type="button" onClick={() => {checkMilestones(); setDailyTasks(true);}}>查看日常</button>}>
             鎮上又貼了新榜。今日可選三件差事，辦妥後到「日常」領取玉石。
           </InkNewbieGuide>}
           {dailyTasks && <InkAccountTasks week={week} state={state} onClose={() => setDailyTasks(false)}/>}
 
-          {/* 短提示用 portal 掛喺 body：唔喺翻頁層入面佔位，唔推郁演武台同入口 */}
-          {flashLines.length > 0 && state.phase === 'playing' && !hasResult && createPortal(
-            <section className="ink-flash" aria-live="polite" role="status" onClick={() => useLifeStore.setState({ flashLines: [] })}>
-              {flashLines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </section>,
-            document.body,
-          )}
           </div>
         </div>
       )}
 
+      {/* 短提示用 portal 掛喺 body：唔喺翻頁層入面佔位，唔推郁演武台同入口 */}
+      {flashLines.length > 0 && state.phase === 'playing' && !hasResult && (tab === 'home' || (tab === 'jianghu' && jianghuView === 'main')) && !combat && !eventFocus && createPortal(
+        <section className="ink-flash" aria-live="polite" role="status" onClick={() => useLifeStore.setState({ flashLines: [] })}>
+          {flashLines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </section>,
+        document.body,
+      )}
+
       {tab === 'jianghu' && !combat && !eventFocus && <div className="ink-jianghu-view" ref={jianghuRef} data-jianghu-entry={jianghuEntry}>
-        {jianghuView === 'main' ? <InkJianghuHub online={Boolean(InkOnlinePanel)} onOpen={view=>{if(view==='board'){setBoardOpen(true);return;}setOnlineFromHome(false);setJianghuView(view);}} onBack={() => setTab('home')} />
+        {jianghuView === 'main' ? <InkJianghuHub online={Boolean(InkOnlinePanel)} lock={view => entranceLock(state, mapEntrance(view))} onOpen={view=>{if(!enter(mapEntrance(view)))return;if(view==='board'){setBoardOpen(true);return;}setOnlineFromHome(false);setJianghuView(view);}} onBack={() => setTab('home')} />
           : jianghuView === 'online' && InkOnlinePanel ? <Suspense fallback={<p role="status">正在翻開江湖名冊……</p>}>
             <InkOnlinePanel key={onlineFromHome?'home-live':'map-online'} initialView="live" homeEntry={onlineFromHome} onOpenBoard={() => setBoardOpen(true)} onFocusChange={setOnlineFocused} onBack={() => onlineFromHome?setTab('home'):setJianghuView('main')} onPrepare={()=>{setPersonPreset('duel');setRequestedArt(null);setTab('person');setPersonView('skills');}} />
           </Suspense> : jianghuView === 'sectWar' && InkSectWar ? <Suspense fallback={<p role="status">正在翻開會武名冊……</p>}>
@@ -1050,6 +1060,7 @@ export function InkPlayScreen({ state }: Props) {
           ).map(([id, label]) => (
             <button
               key={id}
+              data-guide={id}
               data-power-up={id === 'practice' && practiceUsedToday(state, 'training') === 0 && !practiceBlockReason(state,'train_martial') || undefined}
               type="button"
               className={tab === id ? 'ink-tab ink-tab--active' : 'ink-tab'}

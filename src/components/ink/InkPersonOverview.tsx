@@ -20,10 +20,10 @@ import type { InkIconKey } from '../../ui/inkIcons';
 import { InkNatureMark } from './InkNatureMark';
 import { InkEquipmentPicker } from './InkEquipmentPicker';
 import { InkPersonSheet } from './InkPersonSheet';
-import { newbieGuide } from '@core/life/newbieGuide';
+import { starterStep } from '@core/life/starterGuide';
+import { newbieActive } from '@core/life/goals';
 import { useLifeStore } from '../../store/lifeStore';
-import { InkNewbieGuide } from './InkNewbieGuide';
-import { useOnceCoach } from '../../ui/useOnceCoach';
+import { InkStarterGuide } from './InkStarterGuide';
 import type { PersonView } from './InkPersonPanel';
 import { useRatingGain } from '../../hooks/useRatingGain';
 import './person-screen.css';
@@ -54,9 +54,7 @@ export function InkPersonOverview({ baseState, upgrades, state, preset, busy, on
   const rating=combatRating(state);
   const gain=useRatingGain(`${state.seed}:${preset}:${c.name}`,rating,!slot&&!forgeOpen&&!appearanceOpen&&!more);
   const setAppearance=useLifeStore(s=>s.setAppearance);
-  const guide = preset === 'normal' ? newbieGuide(state) : null;
-  const showGuide = useOnceCoach(state, guide && guide.step !== 'trial' ? guide.step === 'equip' ? 'equip_person' : 'ready' : null);
-  const dismiss = useLifeStore(s => s.dismissCoach);
+  const step = preset === 'normal' ? starterStep(state) : null, newbie = newbieActive(state);
   useEffect(() => {if(!notice)return;const timer=window.setTimeout(()=>setNotice(''),2400);return()=>window.clearTimeout(timer);},[notice]);
   const entries: { view: PersonView; label: string; icon: InkIconKey }[] = [
     {view:'overview',label:'修行詳情',icon:'censer'},
@@ -68,18 +66,18 @@ export function InkPersonOverview({ baseState, upgrades, state, preset, busy, on
   return <section className="ink-person-overview" aria-label="人物與裝備">
     <header className="ink-person-top"><button type="button" aria-label="返回鎮居" onClick={onBack}>返回鎮居</button><h2>人物</h2><span /></header>
     <div className="ink-person-identity"><div><div className="ink-person-name"><h3>{c.name}</h3><span {...tapTarget(() => onView('attrs'), '心性，查看身世與身法')}><InkNatureMark character={c}/></span></div><p {...tapTarget(() => onView('cultivation'), `境界 ${currentCultivationTier(state).name}，查看境界修行`)}>{currentCultivationTier(state).name}</p></div></div>
-    <div className="ink-person-summary"><div {...tapTarget(() => onView('combat'), `總戰力 ${rating.toLocaleString('zh-Hant')}，查看戰力詳解`)}><span>總戰力</span><strong key={gain?.id}>{rating.toLocaleString('zh-Hant')}</strong>{gain && <em key={gain.id} className="ink-person-gain" role="status"><span className="ink-visually-hidden">戰力增加</span>＋{gain.amount.toLocaleString('zh-Hant')}</em>}</div><div {...(onOpenBoard ? tapTarget(onOpenBoard, '江湖排名，查看江湖榜') : {})}><span>江湖排名</span><strong>{rank >= JIANGHU_RANK_START ? '未列名' : rank.toLocaleString('zh-Hant')}</strong></div></div>
-    {showGuide && guide && guide.step !== 'trial' && <InkNewbieGuide key={guide.step} scene={guide.step} title={guide.title} onDismiss={dismiss}
-      action={guide.step === 'ready' ? <button type="button" onClick={onBack}>返回鎮居</button> : undefined}>
-      {guide.step === 'equip' ? '點左側武器欄，選擇兵器查看比較。' : guide.body}
-    </InkNewbieGuide>}
+    <div className="ink-person-summary"><div {...tapTarget(() => onView('combat'), `總戰力 ${rating.toLocaleString('zh-Hant')}，查看戰力詳解`)}><span>總戰力</span><strong key={`rating-${gain?.id ?? 0}`}>{rating.toLocaleString('zh-Hant')}</strong>{gain && <em key={gain.id} className="ink-person-gain" role="status"><span className="ink-visually-hidden">戰力增加</span>＋{gain.amount.toLocaleString('zh-Hant')}</em>}</div><div {...(onOpenBoard ? tapTarget(onOpenBoard, '江湖排名，查看江湖榜') : {})}><span>江湖排名</span><strong>{rank >= JIANGHU_RANK_START ? '未列名' : rank.toLocaleString('zh-Hant')}</strong></div></div>
+    {!slot && !more && <InkStarterGuide state={state} hint={step === 'equip' ? 'equip_person' : step === 'month' && newbie ? 'ready' : null}
+      target={step === 'equip' ? '.ink-person-gear-slot--weapon' : '.ink-person-top button'}>
+      {step === 'equip' ? '按武器欄，選周百川送的刀。' : '刀已換上，返回鎮居。'}
+    </InkStarterGuide>}
     <div className="ink-person-stage">
       <CourtyardLeaves />
       <AppearanceCanvas className="ink-person-figure" appearance={appearanceOf(c)} pose="idle" label="自然站姿的人物造型"/>
       <CourtyardLeaves near />
       {EQUIPMENT_SLOTS.map(kind => {
         const id = c.equipment?.[kind], def = id ? getGearDef(id) : null;
-        return <button type="button" key={kind} data-power-up={upgrades.gear.has(kind) || undefined} data-guide-target={showGuide && guide?.step === 'equip' && kind === 'weapon'} className={`ink-person-gear-slot ink-person-gear-slot--${kind}${def ? '' : ' is-empty'}`} aria-label={`更換${EQUIPMENT_LABEL[kind]}`} aria-describedby={`person-gear-${kind}`} onClick={() => setSlot(kind)}>
+        return <button type="button" key={kind} data-power-up={upgrades.gear.has(kind) || undefined} className={`ink-person-gear-slot ink-person-gear-slot--${kind}${def ? '' : ' is-empty'}`} aria-label={`更換${EQUIPMENT_LABEL[kind]}`} aria-describedby={`person-gear-${kind}`} onClick={() => setSlot(kind)}>
           <InkBadge gearRarity={def?.rarity} src={equipmentArtUrl(def, kind)} size={66} tone="brown" /><strong>{EQUIPMENT_LABEL[kind]}</strong><small id={`person-gear-${kind}`} title={def ? displayGearName(def) : '空置'}>{def ? displayGearName(def) : '空置'}</small>
         </button>;
       })}

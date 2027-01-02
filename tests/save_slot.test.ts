@@ -7,14 +7,16 @@ import { inspectSlot } from '../src/store/saveSlot';
 import { deleteGameAccount } from '../src/store/accountDeletion';
 import { writeLocal } from '../src/cloud/localBridge';
 
-const cloud = vi.hoisted(() => ({ enabled: false, download: vi.fn(), remove: vi.fn() }));
+const cloud = vi.hoisted(() => ({ enabled: false, download: vi.fn(), remove: vi.fn(), claim: vi.fn() }));
 vi.mock('../src/cloud/cloud', () => ({
   cloudConfigured: () => cloud.enabled,
-  claimCloudSlot: async () => !cloud.enabled,
+  claimCloudSlot: cloud.claim,
   downloadSave: cloud.download,
   deleteCloudAccount: cloud.remove,
 }));
 vi.mock('../src/cloud/sync', () => ({ queueCloudSync: vi.fn(), stopCloudSync: vi.fn() }));
+
+function signedIn(id: string) { localStorage.setItem('sb-demo-auth-token', JSON.stringify({ user: { id } })); }
 
 describe('每個帳戶只可立一卷', () => {
   beforeEach(() => {
@@ -24,9 +26,12 @@ describe('每個帳戶只可立一卷', () => {
       getItem: (key: string) => data.get(key) ?? null,
       setItem: (key: string, value: string) => data.set(key, value),
       removeItem: (key: string) => data.delete(key),
+      key: (i: number) => [...data.keys()][i] ?? null,
+      get length() { return data.size; },
     });
     useLifeStore.setState({ state: null, creating: false });
     cloud.enabled = false;
+    cloud.claim.mockImplementation(async () => !cloud.enabled);
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.resetAllMocks(); });
 
@@ -68,6 +73,7 @@ describe('每個帳戶只可立一卷', () => {
 
   it('雲端逾時不可當成空卷，恢復後只可續寫', async () => {
     cloud.enabled = true;
+    signedIn('owner');
     cloud.download.mockRejectedValueOnce(new Error('timeout'));
     await expect(inspectSlot()).rejects.toThrow('timeout');
     cloud.download.mockResolvedValueOnce({ payload: { life: createNewLife({ seed: 77 }), ancestry: null } });
@@ -91,5 +97,30 @@ describe('每個帳戶只可立一卷', () => {
     expect(await loadLifeSave()).toBeNull();
     expect(localStorage.getItem('jianghu_ancestry_v1')).toBeNull();
     expect(localStorage.getItem('audio')).toBe('1');
+  });
+
+  it('從未登入的新裝置離線亦可開卷，並記下未認領', async () => {
+    cloud.enabled = true;
+    cloud.download.mockRejectedValue(new Error('offline'));
+    cloud.claim.mockRejectedValue(new Error('offline'));
+    expect(await inspectSlot()).toBeNull();
+    const store = useLifeStore.getState();
+    store.beginCreate();
+    expect(await store.newLife(42)).toBe(true);
+    expect((await loadLifeSave())?.state.seed).toBe(42);
+    expect(localStorage.getItem('jianghu:cloud-claim')).toBe('waiting');
+  });
+
+  it('有登入記錄而未確認空白，離線不可開新卷；確認過空白則可以', async () => {
+    cloud.enabled = true;
+    cloud.download.mockRejectedValue(new Error('offline'));
+    signedIn('owner');
+    await expect(inspectSlot()).rejects.toThrow('offline');
+    localStorage.setItem('jianghu:cloud-empty', 'someone');
+    await expect(inspectSlot()).rejects.toThrow('offline');
+    localStorage.setItem('jianghu:cloud-empty', 'owner');
+    expect(await inspectSlot()).toBeNull();
+    localStorage.setItem('sb-demo-auth-token', 'broken');
+    await expect(inspectSlot()).rejects.toThrow('offline');
   });
 });

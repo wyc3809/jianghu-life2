@@ -4,6 +4,7 @@
  * 呢個檔案負責 DOM 圖層、HUD、標題、獎勵卡、資訊面板同領取飛幣；3D 同粒子交畀 Director。
  * 以 React.lazy 按需載入（Three.js／GSAP 唔入首屏）。
  */
+import { artGrade, GRADE_LABEL } from '@data/redesign/grades';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
@@ -547,7 +548,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
                 <CardArt card={panelCard} size={78} />
                 <div className={styles.panelBody}>
                   <p className={styles.panelName}>{panelCard.name}</p>
-                  <p className={styles.panelGrade}>{panelCard.identityLabel ?? GRADES[panelCard.grade].name}</p>
+                  <p className={styles.panelGrade}>{panelCard.identityLabel ?? (panelCard.pattern === 'elixir' ? '境界' : GRADES[panelCard.grade].name)}</p>
                   {panelCard.equipmentResult && <InkEquipmentResultStats result={panelCard.equipmentResult} revealed={statsFinal} />}
                   {panelCard.blurb && <p className={styles.blurb}>{panelCard.blurb}</p>}
                   {panelCard.stats?.map((s) => (
@@ -588,7 +589,7 @@ export default function HighlightFx({ config, onDone, onUnavailable, renderRewar
                   )}
                   <CardArt card={card} size={64} />
                   <span className={styles.cardName}>{card.name}</span>
-                  {card.identityLabel && <small className={styles.codexIdentity}>{card.rewardKind === 'pages' ? '秘笈碎片' : card.isPremium ? '珍本' : '江湖'}{card.isWish ? ' · 心願' : ''}</small>}
+                  {card.identityLabel && <small className={styles.codexIdentity}>{card.rewardKind === 'pages' ? '秘笈碎片' : card.skillId ? `${GRADE_LABEL[artGrade(card.skillId)]}品` : ''}{card.isWish ? ' · 心願' : ''}</small>}
                   {card.amount ? (
                     <span className={styles.amount} data-amount={card.amount}>
                       ×{statsFinal ? card.amount : 0}

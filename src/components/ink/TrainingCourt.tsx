@@ -9,6 +9,8 @@ import {jadePending} from '@core/life/jadePending';
 import {useAncestryStore} from '../../store/ancestryStore';
 import {useLifeStore} from '../../store/lifeStore';
 import {inkArtUrl} from '../../ui/inkAssets';
+import {starterStep} from '@core/life/starterGuide';
+import {InkStarterGuide} from './InkStarterGuide';
 import './training-court.css';
 
 const ore=(n:number)=>inkArtUrl('art/court/ore-'+n+'.webp');
@@ -117,6 +119,7 @@ export function TrainingCourt({state,classic,busy}:{state:LifeGameState;classic:
       <b>精力 {c.energy}/{cap}</b><span><i style={{width:Math.min(100,100*c.energy/cap)+'%'}}/></span>
       <button onClick={()=>open(1)}>{fury?'狂熱 '+Math.ceil((c.fury-now)/1000)+' 秒':c.energy>cap?'超額保留':c.energy===cap?'精力已滿':Math.max(0,remain)+' 秒 +1'}</button>
     </div>
+    <InkStarterGuide state={state} hint={pane<0&&starterStep(state)==='practice'?'practice_court':null} target=".mine-rock">點這塊礦石，每下都有修為和銀兩。</InkStarterGuide>
     <div className="tc-site">
       <button onClick={classic}>原有修煉 ›</button>
       <button className="tc-stats" onClick={()=>open(3)}>第 {fmt(floor)} 層 · {region}</button>

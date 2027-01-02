@@ -2187,7 +2187,8 @@ export function resolveArcVisitLater(state: LifeGameState): string[] {
   const arc = state.lifeArc;
   if (!arc) return [];
   const rng = getRng();
-  arc.monthsLeft = rng.nextInt(1, 2);
+  // 推後半年至一年：舊制一、兩個月就再嚟，幾個月內同一件事重複四次（EA0.177.0）
+  arc.monthsLeft = rng.nextInt(6, 12);
   return [`你把會面的日子推後 ${arc.monthsLeft} 個月。`];
 }
 

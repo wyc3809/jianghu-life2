@@ -3,7 +3,7 @@ import { readAppearance } from '@interfaces/appearance';
 import type { AppearancePose } from '../pose';
 import { hitEvents, type ArtChoreo } from '../../fx/art/choreo';
 
-export interface SpineSkin { src: string; idle: string; seated: string; fallback: string; fallbackSeated: string; grips: number[][]; bounds: number[][]; rects: number[][]; sha256: string }
+export interface SpineSkin { src: string; idle: string; seated: string; grips: number[][]; bounds: number[][]; rects: number[][]; sha256: string }
 export interface SpineClip { start: number; frames: number; duration: number; loop: boolean }
 export const SPINE_CATALOG = raw as unknown as {
   rig: string; skeletonSha256: string; frameWidth: number; frameHeight: number; columns: number;
