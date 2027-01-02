@@ -1,3 +1,5 @@
+import { SIGNATURES } from '@data/redesign/signatureParams';
+import type { RosterSchool } from '@data/redesign/artRoster';
 import { battleShake, FINISHER, finisherZoom, FOE_LOW } from './impactTiers';
 import { paintVolumeTotal, type VolumeTotal } from './volumeTotal';
 import type { ArtProc } from '@core/life/sparDuel';
@@ -403,6 +405,8 @@ export interface SparCombatHooks {
     /** 武學特色觸發（先聲、乘勝、見血、反擊、追擊、引爆） */
     procs?: readonly ArtProc[];
     /** 只用於把已結算嘅戰報傷害逐拍顯示。 */
+    /** 合勢打出 */
+    signature?: { school: RosterSchool; dmg: number; heal: number };
     volumeTotal?: VolumeTotal;
     onBeat?: (damage: number, last: boolean) => void;
   };
@@ -1223,6 +1227,28 @@ export class SparStage {
     }
   }
 
+  /** 合勢打出：派色圓印一字、追加傷害大字、停一停；逍遙分兩下彈數。 */
+  private showSignature(target: EnemyInst, sig: NonNullable<ReturnType<SparCombatHooks['heroStrike']>['signature']>): void {
+    const def = SIGNATURES[sig.school], g = this.geom();
+    const y = g.groundY - this.enemyVisualHeight(target) * 0.62;
+    this.floaters.push({ x: target.x - 8, y: y - 46, text: def.glyph, gain: 0, age: 0, dur: 1.25, kind: 'trait', rgb: def.rgb });
+    for (let i = 0; i < def.hits; i++) {
+      const part = i === def.hits - 1 ? sig.dmg - Math.floor(sig.dmg / def.hits) * i : Math.floor(sig.dmg / def.hits);
+      if (part > 0) this.pushHitNumber({ x: target.x + (i - (def.hits - 1) / 2) * 44, y: y - 14 - i * 16, text: formatSparNumber(part), gain: part, age: 0, dur: 1.25, kind: 'crit' });
+    }
+    if (sig.heal > 0) this.pushHitNumber({ x: g.heroX - 14, y: g.groundY - this.heroVisualHeight() * 0.78, text: `+${formatSparNumber(sig.heal)}`, gain: sig.heal, age: 0, dur: 1, kind: 'heal' });
+    if (this.quiet) return;
+    playInkCrit();
+    target.rig.kick(620);
+    this.shake = Math.max(this.shake, 8);
+    this.hitStop = Math.max(this.hitStop, 0.12);
+    this.splashes.push({ x: target.x, y, rot: this.visualRng() * Math.PI * 2, age: 0, dur: 0.6 });
+    for (let i = 0; i < 18; i++) {
+      const a = this.visualRng() * Math.PI * 2, sp = 60 + this.visualRng() * 170;
+      this.particles.push({ x: target.x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, r: 1 + this.visualRng() * 2.6, age: 0, dur: 0.6 + this.visualRng() * 0.3, rgb: def.rgb });
+    }
+  }
+
   /** 首領第一次跌到殘血：一下慢鏡同天色轉暗，叫人望住收尾 */
   private checkFoeLow(target: EnemyInst): void {
     if (!target.boss || this.lowShown.has(target) || (this.combat?.foeHpRatio?.() ?? 1) > FOE_LOW.ratio) return;
@@ -1533,6 +1559,7 @@ export class SparStage {
       }
       if (ev.heavy) this.shake = Math.max(this.shake, 6);
     }
+    if (info.last && r.signature) this.showSignature(target, r.signature);
     if (info.last && !r.killed) this.checkFoeLow(target);
     if (info.last && r.killed) {
       this.finisher(target);
@@ -1756,6 +1783,7 @@ export class SparStage {
           this.hitStop = 0.13;
         }
         if (r.fx?.length) this.showTraitFx(r.fx, target, r.reflect ?? 0, 0);
+        if (r.signature) this.showSignature(target, r.signature);
         if (r.killed) this.finisher(target);
         else this.checkFoeLow(target);
       }

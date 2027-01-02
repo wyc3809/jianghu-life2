@@ -105,3 +105,7 @@ body:has(.ink-unified-battle) .ink-task-dock { visibility: hidden; }
 /* 弱點提示：唔用左邊條同底框，直接用宣紙色光暈 */
 .ink-unified-scene .ink-spar-boss-clue { border: 0; background: none; box-shadow: none; color: #3a2c20; text-shadow: 0 0 2px #fffaf0, 0 0 6px #fffaf0, 0 0 10px #fffaf0; }
 .ink-gate-name + .ink-spar-boss-clue { visibility: hidden; }
+/* 合勢儲勢點 */
+.ink-unified-sig { float: right; color: #a33a32; font-weight: 700; }
+.ink-unified-sig i { font-style: normal; font-size: 10px; margin-left: 3px; color: #cfc4b2; }
+.ink-unified-sig i.is-on { color: #a33a32; }

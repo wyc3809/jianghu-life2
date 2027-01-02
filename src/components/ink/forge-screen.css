@@ -134,7 +134,7 @@
 .ink-forge-reveal-art {
   filter: drop-shadow(0 2px 2px #3f2d1c55);
 }
-.ink-forge-reveal.is-ready .ink-forge-reveal-art { animation: ink-forge-product 1080ms ease-out both; }
+.ink-forge-reveal.is-ready .ink-forge-reveal-art { animation: ink-forge-product var(--forge-reveal-ms, 1080ms) ease-out both; }
 .ink-forge-reveal-halo {
   position: absolute;
   inset: -20%;
@@ -144,14 +144,14 @@
   opacity: var(--forge-halo-alpha);
   visibility: hidden;
 }
-.ink-forge-reveal.is-ready .ink-forge-reveal-halo { visibility: visible; animation: ink-forge-product-halo 1080ms ease-out both; }
+.ink-forge-reveal.is-ready .ink-forge-reveal-halo { visibility: visible; animation: ink-forge-product-halo var(--forge-reveal-ms, 1080ms) ease-out both; }
 .ink-forge-reveal-gold {
   pointer-events: none;
   mask: var(--forge-piece) center / contain no-repeat;
   background: linear-gradient(var(--forge-light-angle), transparent 42%, #e1a43e 48%, #ffedba 50%, #e1a43e 53%, transparent 59%) 0 100% / 240% 240% no-repeat;
   opacity: 0;
 }
-.ink-forge-reveal.is-ready .ink-forge-reveal-gold { animation: ink-forge-product-light 1080ms linear both; }
+.ink-forge-reveal.is-ready .ink-forge-reveal-gold { animation: ink-forge-product-light var(--forge-reveal-ms, 1080ms) linear both; }
 @keyframes ink-forge-product {
   0% { opacity: 0; filter: brightness(.22) saturate(.6); }
   18%, 27% { opacity: 1; filter: brightness(.22) saturate(.6); }
@@ -243,3 +243,8 @@
 .ink-reforge-compare ul { list-style: none; margin: 0; padding: 0; }
 .ink-reforge-compare li { padding: 6px 0; border-bottom: 1px solid rgba(70, 52, 34, .18); font-size: 14px; line-height: 1.4; }
 .ink-reforge-card footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+
+/* 高品裝備：先見品階同剪影，器物轉亮先出名 */
+.ink-forge-result[data-reveal] > h3 { animation: ink-forge-name-late var(--forge-reveal-ms, 1080ms) linear both; }
+@keyframes ink-forge-name-late { 0%, 34% { opacity: 0; } 48%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ink-forge-result[data-reveal] > h3 { animation: none; } }
