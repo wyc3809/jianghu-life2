@@ -12,7 +12,7 @@ import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
 import { NATURAL_QI_REGEN_RATIO } from '@data/redesign/martialEconomyParams';
 
 import { schoolDamageMult, schoolEdge } from './schoolCounter';
-import { EXECUTE_HP_RATIO, RALLY_HP_RATIO, WARD_CAP_RATIO } from '@data/redesign/schoolCounterParams';
+import { ART_CRIT_CAP, ART_CRIT_MUL, BLEED_STACK_CAP, EXECUTE_HP_RATIO, OPENER_HP_RATIO, RALLY_HP_RATIO, SUNDER_TURNS, WARD_CAP_RATIO } from '@data/redesign/schoolCounterParams';
 
 export type CombatFighter = CombatFighterState;
 
@@ -25,14 +25,15 @@ export function strikeSchool(attacker: CombatFighter, move: CombatMoveDef) {
 export function artStrikeMult(
   move: Pick<CombatMoveDef, 'lowHpPower' | 'executePower' | 'openerPower' | 'bleedBonus' | 'wardPower' | 'ramp'>,
   arts: CombatFighter['arts'],
-  s: { selfHp: number; foeHp: number; bleeding: boolean; warded: boolean; hitIndex: number },
+  s: { selfHp: number; foeHp: number; bleeding: boolean; warded: boolean; hitIndex: number; selfQi?: number; sunder?: number },
 ): number {
   let bonus = ((move.lowHpPower ?? 0) + (arts?.lowHpAttack ?? 0)) * (1 - clamp(s.selfHp, 0, 1));
-  if (s.foeHp >= 1) bonus += (move.openerPower ?? 0) + (arts?.opener ?? 0);
+  if (s.foeHp >= OPENER_HP_RATIO) bonus += (move.openerPower ?? 0) + (arts?.opener ?? 0);
   if (s.foeHp <= EXECUTE_HP_RATIO) bonus += move.executePower ?? 0;
   if (s.bleeding) bonus += move.bleedBonus ?? 0;
   if (s.warded) bonus += move.wardPower ?? 0;
-  return (1 + bonus) * (1 + (move.ramp ?? 0) * s.hitIndex);
+  if ((s.selfQi ?? 1) >= 0.5) bonus += arts?.qiPower ?? 0;
+  return (1 + bonus) * (1 + (s.sunder ?? 0)) * (1 + (move.ramp ?? 0) * s.hitIndex);
 }
 
 /** 加護體，封頂 WARD_CAP_RATIO（開場護體可以更高，唔會被扣返） */
@@ -101,6 +102,7 @@ export function tickStatus(f: CombatFighter): string[] {
   if (f.defenseMod < 0) {
     f.defenseMod = Math.min(0, f.defenseMod + 1);
   }
+  if (f.sunderTurns && --f.sunderTurns <= 0) f.sunder = 0;
   return lines;
 }
 
@@ -179,8 +181,11 @@ export function resolveOneHit(
   const special = artStrikeMult(move, attacker.arts, {
     selfHp: attacker.hp / Math.max(1, attacker.maxHp), foeHp: defender.hp / Math.max(1, defender.maxHp),
     bleeding: defender.bleedTurns > 0, warded: (attacker.ward ?? 0) > 0, hitIndex,
+    selfQi: attacker.qi / Math.max(1, attacker.maxQi), sunder: defender.sunder,
   }) * schoolDamageMult(strikeSchool(attacker, move), defender.school) * (1 - (attacker.weakened ?? 0));
-  const raw = attacker.attack * move.power * powerMult * (1 + levelBonus) * jitter * special;
+  const keen = Math.min(ART_CRIT_CAP, (move.critBonus ?? 0) + (attacker.arts?.critBonus ?? 0));
+  const vital = keen > 0 && rng.chance(keen);
+  const raw = attacker.attack * move.power * powerMult * (1 + levelBonus) * jitter * special * (vital ? ART_CRIT_MUL : 1);
   const mitigated = Math.max(3, Math.round(raw * (1 - defenseMitigation)));
   const absorbed = Math.min(defender.ward ?? 0, mitigated);
   if (absorbed > 0) {
@@ -188,7 +193,7 @@ export function resolveOneHit(
     lines.push(`${defender.name}護體氣勁擋下 ${Math.round(absorbed)}。`);
   }
   defender.hp = clamp(defender.hp - Math.round(mitigated - absorbed), 0, defender.maxHp);
-  const hitLabel = mitigated >= 22 ? '重創' : '命中';
+  const hitLabel = vital ? '正中要害' : mitigated >= 22 ? '重創' : '命中';
   lines.push(
     totalHits > 1
       ? `${attacker.name}一式「${move.name}」第${hitIndex + 1}擊——${hitLabel}。${defender.name}氣血 −${mitigated}。`
@@ -286,8 +291,16 @@ export function applyOnHitEffects(
     defender.defenseMod -= brk;
     lines.push(`${defender.name}架勢散亂，防禦暫降。`);
   }
+  if (move.sunder) {
+    defender.sunder = Math.max(defender.sunder ?? 0, move.sunder);
+    defender.sunderTurns = SUNDER_TURNS;
+    lines.push(`${defender.name}露出破綻。`);
+  }
   if (move.bleedChance && rng.chance(move.bleedChance)) {
-    const dmg = Math.round(Math.max((move.bleedDamage ?? 5) * powerMult, attacker.attack * (move.bleedRatio ?? 0)));
+    // 傷口逐層加深：每層按自己攻擊同招式威力計，照受對手防禦減免
+    const layer = attacker.attack * (move.bleedRatio ?? 0) * powerMult * (100 / (100 + effectiveDefense(defender)));
+    const stacked = Math.min(layer * BLEED_STACK_CAP, (defender.bleedTurns > 0 ? defender.bleedDamage : 0) + layer);
+    const dmg = Math.round(Math.max((move.bleedDamage ?? 5) * powerMult, stacked));
     const turns = move.bleedTurns ?? 2;
     defender.bleedDamage = Math.max(defender.bleedDamage, dmg);
     defender.bleedTurns = Math.max(defender.bleedTurns, turns);

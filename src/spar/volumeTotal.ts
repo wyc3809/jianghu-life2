@@ -30,31 +30,50 @@ export function sparVolumeTotal(rounds: SparRounds, move: SparRoundMove, damage:
   return { art: skillLabel(move.artId), damage: sum };
 }
 
-/** 跟最後一拍落墨，先放大、再收定，留白邊方便喺深淺背景睇清。 */
+/** 過百萬改用「萬」，唔好成串數字霸住演武台 */
+export function volumeTotalText(damage: number): string {
+  const n = Math.max(0, Math.round(damage));
+  if (n < 1_000_000) return n.toLocaleString('en-US');
+  const wan = n / 10_000;
+  return wan < 10_000 ? `${Math.round(wan).toLocaleString('en-US')}萬` : `${(wan / 10_000).toFixed(2)}億`;
+}
+
+let stroke: HTMLImageElement | undefined;
+/** 朱紅筆劃（點陣圖），未載好就唔畫 */
+function underline(): HTMLImageElement | undefined {
+  if (!stroke && typeof Image !== 'undefined') {
+    stroke = new Image();
+    stroke.src = `${import.meta.env.BASE_URL}ink/art/ui/slash-stroke.webp`;
+  }
+  return stroke?.complete && stroke.naturalWidth ? stroke : undefined;
+}
+
+/** 跟最後一拍落墨：細字招名、毛筆數字、底下一劃；只用淡宣紙光暈，唔用粗白邊。 */
 export function paintVolumeTotal(ctx: CanvasRenderingContext2D, total: VolumeTotal, age: number,
   width: number, height: number, font: string, battle: boolean) {
-  const size = Math.min(52, width * .132, height * .19);
-  const pop = age < .09 ? .65 + age * 5 : Math.max(1, 1.10 - (age - .09) * .95);
+  const size = Math.max(22, Math.min(32, width * .082, height * .12));
+  const pop = age < .08 ? .8 + age * 3.75 : Math.max(1, 1.10 - (age - .08) * 1.1);
   ctx.save();
-  ctx.translate(width / 2, height * (battle ? .43 : .35) - size * .28 * age);
-  ctx.scale(pop, pop);
-  ctx.globalAlpha = Math.min(1, age * 24, Math.max(0, (1.14 - age) / .32));
+  ctx.translate(width / 2, height * (battle ? .43 : .35) - size * .45 * age);
+  ctx.globalAlpha = Math.min(1, age * 20, Math.max(0, (1.14 - age) / .32));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  const line = (text: string, y: number, px: number, color: string) => {
-    ctx.font = '900 ' + Math.round(px) + 'px ' + font;
-    ctx.lineWidth = Math.max(3, px * .13);
-    ctx.strokeStyle = '#fff6df';
-    ctx.shadowColor = '#321e18aa';
-    ctx.shadowOffsetY = 2;
-    ctx.shadowBlur = 5;
-    ctx.strokeText(text, 0, y, width * .83);
-    ctx.shadowColor = 'transparent';
+  ctx.shadowColor = '#fffaf0';
+  const text = (s: string, y: number, px: number, color: string, weight: number) => {
+    ctx.font = `${weight} ${Math.round(px)}px ${font}`;
     ctx.fillStyle = color;
-    ctx.fillText(text, 0, y, width * .83);
+    // 疊幾層光暈先夠襯住深色背景
+    for (const blur of [9, 6, 4, 2, 2]) { ctx.shadowBlur = blur; ctx.fillText(s, 0, y, width * .7); }
   };
-  line(total.art + ' · 總傷害', -size * .66, Math.max(13, size * .38), '#291f1a');
-  line(Math.round(total.damage).toLocaleString('zh-Hant'), size * .12, size, '#a02c20');
+  text(`${total.art}　總傷害`, -size * .82, Math.max(11, size * .38), '#3a281c', 700);
+  ctx.scale(pop, pop);
+  const value = volumeTotalText(total.damage);
+  text(value, 0, size, '#a3241a', 800);
+  const ink = underline();
+  if (ink) {
+    ctx.shadowBlur = 0;
+    const w = (ctx.measureText(value).width + size * .9) * Math.min(1, age / .16), h = size * .3;
+    ctx.drawImage(ink, 0, 0, ink.naturalWidth, ink.naturalHeight, -(ctx.measureText(value).width + size * .9) / 2, size * .48, w, h);
+  }
   ctx.restore();
 }

@@ -28,6 +28,7 @@ import { addCondition } from './monthly';
 import { applyCombatInjuries } from './injuries';
 import { armAttackFactor, legEvasionPenalty } from './injuryMath';
 import { rankPowerMult } from './martialRanks';
+import { moveTraitValue } from './artRating';
 import { BASE_DEFENSE, BASE_EVASION, BASE_FLEE, BASE_HIT_BONUS } from '@data/redesign/baseStats';
 import { talentBonus } from './talents';
 import { gearPvpCut, grantGear, ensureGear, gearTotals, sumGearCombatBonuses, equippedDefs } from './equipment';
@@ -258,7 +259,7 @@ export function eventFoeScaleFor(
   };
 }
 
-/** 玩家一回合預計傷害：輪替外功平均（卷數、熟練、升階、同門、連擊都計），未計暴擊同特色 */
+/** 玩家一回合預計傷害：輪替外功平均（卷數、熟練、升階、同門、連擊、特色都計），未計暴擊 */
 export function playerRoundDamage(state: LifeGameState, player: CombatFighter, foeDefense: number): number {
   const c = state.character;
   const rotation = autoBattleRotation(c);
@@ -268,7 +269,7 @@ export function playerRoundDamage(state: LifeGameState, player: CombatFighter, f
   const total = rotation.reduce((sum, id) => {
     const mult = rankPowerMult(c.skillRanks[id] ?? 0) * sectArtMult(c, id) * artGradePower(id, false, c.artBreaks) * (1 + MANUAL_STAR_BONUS * (c.manualStars?.[id] ?? 0));
     const owned = ownedVolumes(c, id);
-    return sum + mult * volumeSetMult(owned) * owned.reduce((n, vol) => { const m = volumeMove(id, vol)!; return n + m.power * (m.multiHit ?? 1); }, 0);
+    return sum + mult * volumeSetMult(owned) * owned.reduce((n, vol) => { const m = volumeMove(id, vol)!; const v = moveTraitValue(m, player.arts); return n + m.power * v.offense * v.defense; }, 0);
   }, 0);
   return player.attack * mitigation * hit * total / rotation.length;
 }

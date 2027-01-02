@@ -1018,3 +1018,6 @@
   text-align: center;
 }
 .root[data-equipment] .panel .art { margin: 0 auto; }
+
+/* 矮屏：裝備名已寫喺卡上，唔好疊住箱蓋 */
+@media (max-height: 640px) { .root[data-equipment] .sub { display: none; } }

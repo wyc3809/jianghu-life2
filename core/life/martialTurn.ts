@@ -1,4 +1,5 @@
 /** 交手、論劍及多人共用的整門連招、換門、調息及回內規則。 */
+import { DUEL_BLEED_MUL, DUEL_DAMAGE_SHARE, DUEL_SUSTAIN_SHARE } from '@data/redesign/gateParams';
 import { artGradePower } from './artGradePower';
 import { schoolEdge, type SchoolEdge } from './schoolCounter';
 import { sectArtMult } from './sectArtBonus';
@@ -43,6 +44,11 @@ export function martialTurnPlan(c: LifeCharacter, qi: number, round: number, max
   return { kind: 'meditate', cost: 0, moves: [{ move: { ...REST_QI_MOVE, name: '調息', qiCost: 0, qiSelf: maxQi * MEDITATE_QI_RATIO } }] };
 }
 
+/** 對戰傷害收細，護體同回春都要跟住收細 */
+function duelMove(m: CombatMoveDef): CombatMoveDef {
+  return m.ward || m.healRatio || m.bleedRatio ? { ...m, bleedRatio: (m.bleedRatio ?? 0) * DUEL_BLEED_MUL, ward: (m.ward ?? 0) * DUEL_SUSTAIN_SHARE, healRatio: (m.healRatio ?? 0) * DUEL_SUSTAIN_SHARE } : m;
+}
+
 /** 一次正常行動；快照已決定，演出／跳過不得再呼叫發獎。 */
 export function resolveMartialTurn(actor: CombatFighterState, target: CombatFighterState, c: LifeCharacter, round: number, rng: SeededRng) {
   const lines = tickStatus(actor);
@@ -59,14 +65,17 @@ export function resolveMartialTurn(actor: CombatFighterState, target: CombatFigh
   }
   const plan = martialTurnPlan(c, actor.qi, round, actor.maxQi);
   actor.qi = clamp(actor.qi - plan.cost, 0, actor.maxQi);
+  // 卸勁、迷目蓋住對手成個回合，唔會畀第一冊招式用盡
+  const weakened = actor.weakened ?? 0, blind = actor.blind;
   for (const item of plan.moves) {
+    actor.weakened = weakened; actor.blind = blind;
     if (actor.hp <= 0 || target.hp <= 0) break;
     const before = target.hp;
     const edge = schoolEdge(item.move.school, target.school);
     const def = item.skillId ? getSkillDef(item.skillId) : undefined;
     const weapon = c.equipment.weapon ? getGearDef(c.equipment.weapon) : undefined;
     const synergy = def?.weaponKind ? weaponSynergyForLoadout(weapon?.weaponKind, def.weaponKind, 0) : { power: 1, hit: 0 };
-    lines.push(...resolveStrike(actor, target, item.move, rng, (item.skillId ? rankPowerMult(c.skillRanks[item.skillId] ?? 0) * sectArtMult(c, item.skillId) * artGradePower(item.skillId, true, c.artBreaks) : 1) * synergy.power, synergy.hit));
+    lines.push(...resolveStrike(actor, target, duelMove(item.move), rng, (item.skillId ? rankPowerMult(c.skillRanks[item.skillId] ?? 0) * sectArtMult(c, item.skillId) * artGradePower(item.skillId, true, c.artBreaks) : 1) * synergy.power * (item.move.power > 0 ? DUEL_DAMAGE_SHARE : 1), synergy.hit));
     if (target.hp < before) lines.push(...applyGearSpecialOnHit(actor, target, rng));
     if (actor.hp <= 0) lines.push(...tryGearRevive(actor));
     if (target.hp <= 0) lines.push(...tryGearRevive(target));

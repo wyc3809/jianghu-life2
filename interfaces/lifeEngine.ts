@@ -613,6 +613,8 @@ export interface ArtPassives {
   rally?: number;
   opener?: number;
   dodgeQi?: number;
+  qiPower?: number;
+  critBonus?: number;
   counter?: number;
   phantom?: number;
 }
@@ -641,6 +643,9 @@ export interface CombatFighterState {
   controlResistance?: number;
   bleedDamage: number;
   bleedTurns: number;
+  /** 破綻：受傷多幾成、仲有幾多回合 */
+  sunder?: number;
+  sunderTurns?: number;
   defenseMod: number;
   reflect: number;
   /** 蓄勢：下一擊威力倍率加成 */

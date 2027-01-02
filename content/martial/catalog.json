@@ -8,7 +8,8 @@
       "flavor": "凡人皆可習的吐納法門，穩固丹田，徐徐生息。",
       "passive": {
         "maxQi": 15,
-        "qiRegen": 5
+        "qiRegen": 8,
+        "qiPower": 0.1
       }
     },
     {
@@ -20,8 +21,8 @@
         "id": "mv_river_fist",
         "name": "長河崩拳",
         "qiCost": 38,
-        "power": 1.8,
-        "pierce": 0.18,
+        "power": 1.9,
+        "pierce": 0.7,
         "description": "拳勢如河，一往無前。"
       }
     },
@@ -95,8 +96,8 @@
         "id": "mv_rain_sword",
         "name": "聽雨連刺",
         "qiCost": 40,
-        "power": 0.64,
-        "multiHit": 3,
+        "power": 0.48,
+        "multiHit": 5,
         "description": "劍如細雨，連點不絕。"
       },
       "weaponKind": "sword"
@@ -125,8 +126,8 @@
         "id": "mv_cold_palm",
         "name": "寒霜掌",
         "qiCost": 38,
-        "power": 1.75,
-        "weaken": 0.2,
+        "power": 1.04,
+        "weaken": 0.5,
         "description": "掌風帶寒，勁透筋骨。"
       }
     },
@@ -163,8 +164,9 @@
       "kind": "internal",
       "flavor": "空冥之息，氣海悠長，攻守皆得增益。",
       "passive": {
-        "maxQi": 40,
-        "qiRegen": 11
+        "maxQi": 60,
+        "qiRegen": 18,
+        "qiPower": 0.18
       }
     },
     {
@@ -194,10 +196,10 @@
         "name": "驚雷一刀",
         "qiCost": 40,
         "power": 1.75,
-        "bleedChance": 0.45,
+        "bleedChance": 0.8,
         "bleedDamage": 6,
         "bleedTurns": 2,
-        "bleedRatio": 0.15,
+        "bleedRatio": 0.8,
         "description": "刀出如雷，勢不可擋。"
       },
       "weaponKind": "blade"
@@ -295,7 +297,7 @@
       "kind": "qinggong",
       "flavor": "足尖點地，不留痕跡，身法輕靈。",
       "passive": {
-        "evasionBonus": 0.1
+        "evasionBonus": 0.2
       }
     },
     {
@@ -305,7 +307,7 @@
       "flavor": "身如燕返，危機中往往能錯開半寸致命一擊。",
       "passive": {
         "evasionBonus": 0.06,
-        "opener": 0.2
+        "opener": 0.6
       }
     },
     {
@@ -379,7 +381,7 @@
         "name": "穿雲一刺",
         "qiCost": 38,
         "power": 1.8,
-        "executePower": 0.35,
+        "executePower": 1.6,
         "description": "槍出如電，專取中宮。"
       }
     },
@@ -426,8 +428,9 @@
         "name": "逐星一矢",
         "qiCost": 36,
         "power": 1.65,
-        "hitBonus": 0.16,
-        "description": "箭意貫中，遠點取敵。"
+        "hitBonus": 0.3,
+        "description": "箭意貫中，遠點取敵。",
+        "critBonus": 0.45
       }
     },
     {
@@ -448,7 +451,7 @@
       "flavor": "貼壁如蠅，危牆亦可借力。",
       "passive": {
         "evasionBonus": 0.06,
-        "startWard": 0.05
+        "startWard": 0.25
       }
     },
     {
@@ -584,10 +587,10 @@
         "id": "mv_qy_sky",
         "name": "青冥三刺",
         "qiCost": 52,
-        "power": 0.78,
+        "power": 0.65,
         "multiHit": 3,
-        "pierce": 0.25,
-        "openerPower": 0.4,
+        "pierce": 0.6,
+        "openerPower": 1.2,
         "description": "三刺連綿，如青冥覆頂。"
       },
       "weaponKind": "sword"
@@ -619,12 +622,12 @@
         "id": "mv_td_wind",
         "name": "裂風斬",
         "qiCost": 44,
-        "power": 1.85,
-        "bleedChance": 0.55,
+        "power": 1.29,
+        "bleedChance": 0.7,
         "bleedDamage": 7,
         "bleedTurns": 3,
-        "bleedRatio": 0.18,
-        "bleedBonus": 0.18,
+        "bleedRatio": 0.7,
+        "bleedBonus": 0.6,
         "description": "刀風過處，血線難止。"
       },
       "weaponKind": "blade"
@@ -659,10 +662,10 @@
         "id": "mv_td_noreturn",
         "name": "無回一刀",
         "qiCost": 58,
-        "power": 2.25,
-        "pierce": 0.2,
-        "lowHpPower": 0.4,
-        "executePower": 0.4,
+        "power": 1.26,
+        "pierce": 0.5,
+        "lowHpPower": 1.6,
+        "executePower": 1.4,
         "description": "全力一刀，勢無回頭。"
       },
       "weaponKind": "blade"
@@ -696,10 +699,11 @@
         "id": "mv_em_silk",
         "name": "繞指鎖脈",
         "qiCost": 42,
-        "power": 1.85,
-        "applyBlind": 0.18,
-        "defenseBreak": 5,
-        "description": "纏絲鎖脈，敵招滯澀。"
+        "power": 0.87,
+        "applyBlind": 0.45,
+        "defenseBreak": 15,
+        "description": "纏絲鎖脈，敵招滯澀。",
+        "sunder": 0.25
       },
       "weaponKind": "whip"
     },
@@ -714,10 +718,10 @@
         "id": "mv_em_golden",
         "name": "金頂綿掌",
         "qiCost": 52,
-        "power": 1.95,
-        "lifesteal": 0.18,
+        "power": 1.13,
+        "lifesteal": 0.4,
         "healRatio": 0.008,
-        "ward": 0.01,
+        "ward": 0.012,
         "description": "綿掌入骨，化傷為養。"
       }
     },
@@ -746,8 +750,8 @@
         "id": "mv_sl_luohan",
         "name": "羅漢崩拳",
         "qiCost": 36,
-        "power": 1.7,
-        "ward": 0.012,
+        "power": 1.0,
+        "ward": 0.02,
         "description": "架勢沉穩，拳拳到肉。"
       }
     },
@@ -762,9 +766,9 @@
         "id": "mv_sl_weituo",
         "name": "韋陀點穴",
         "qiCost": 42,
-        "power": 1.75,
-        "stunChance": 0.1,
-        "ward": 0.007,
+        "power": 1.0,
+        "stunChance": 0.13,
+        "ward": 0.01,
         "description": "杖意點穴，敵身一滯。"
       },
       "weaponKind": "staff"
@@ -777,10 +781,10 @@
       "unlockStanding": 3,
       "flavor": "真傳硬功：皮肉如鐵，反震來招。",
       "passive": {
-        "defense": 14,
+        "defense": 45,
         "maxHp": 60,
-        "reflect": 0.12,
-        "controlResist": 0.25
+        "reflect": 0.3,
+        "controlResist": 0.7
       }
     },
     {
@@ -791,11 +795,12 @@
       "unlockStanding": 5,
       "flavor": "護法吐納：筋骨重塑，攻防氣海皆厚。",
       "passive": {
-        "attackPct": 0.05,
-        "defense": 10,
+        "attackPct": 0.18,
+        "defense": 30,
         "maxHp": 30,
-        "maxQi": 35,
-        "qiRegen": 8
+        "maxQi": 60,
+        "qiRegen": 15,
+        "qiPower": 0.1
       }
     },
     {
@@ -827,10 +832,11 @@
         "id": "mv_wd_push",
         "name": "太極推手",
         "qiCost": 40,
-        "power": 1.7,
+        "power": 1.33,
         "healRatio": 0.01,
-        "defenseBreak": 5,
-        "description": "卸力推手，敵勢自潰。"
+        "defenseBreak": 15,
+        "description": "卸力推手，敵勢自潰。",
+        "sunder": 0.25
       }
     },
     {
@@ -857,11 +863,12 @@
         "id": "mv_wd_wuji",
         "name": "無極連刺",
         "qiCost": 52,
-        "power": 0.7,
+        "power": 0.39,
         "multiHit": 3,
-        "ramp": 0.12,
-        "qiDrain": 6,
-        "description": "劍意無極，連刺耗脈。"
+        "ramp": 0.4,
+        "qiDrain": 25,
+        "description": "劍意無極，連刺耗脈。",
+        "weaken": 0.3
       },
       "weaponKind": "sword"
     },
@@ -960,8 +967,9 @@
       "flavor": "內門身法：步入陰影，閃避與準頭俱增。",
       "passive": {
         "evasionBonus": 0.08,
-        "hitBonus": 0.06,
-        "opener": 0.3
+        "hitBonus": 0.1,
+        "opener": 0.6,
+        "critBonus": 0.15
       }
     },
     {
@@ -976,13 +984,13 @@
         "id": "mv_tm_poison",
         "name": "淬毒一鏢",
         "qiCost": 52,
-        "power": 2.0,
-        "bleedChance": 0.6,
+        "power": 1.05,
+        "bleedChance": 0.85,
         "bleedDamage": 8,
         "bleedTurns": 3,
-        "bleedRatio": 0.22,
-        "pierce": 0.28,
-        "weaken": 0.16,
+        "bleedRatio": 1,
+        "pierce": 0.6,
+        "weaken": 0.35,
         "description": "毒鏢破空，中者乏力。"
       }
     },
@@ -1033,8 +1041,8 @@
       "unlockStanding": 2,
       "flavor": "內門吐納：魔息入體，攻勢更烈，亦能反震。",
       "passive": {
-        "attackPct": 0.06,
-        "reflect": 0.08
+        "attackPct": 0.22,
+        "reflect": 0.2
       }
     },
     {
@@ -1067,13 +1075,13 @@
         "id": "mv_mj_asura",
         "name": "修羅一斬",
         "qiCost": 54,
-        "power": 1.95,
-        "bleedChance": 0.55,
+        "power": 1.03,
+        "bleedChance": 0.7,
         "bleedDamage": 9,
         "bleedTurns": 3,
-        "bleedRatio": 0.22,
-        "lifesteal": 0.2,
-        "bleedBonus": 0.22,
+        "bleedRatio": 0.8,
+        "lifesteal": 0.6,
+        "bleedBonus": 0.6,
         "description": "修羅刀意，血火齊吞。"
       }
     },
@@ -1126,10 +1134,11 @@
         "id": "mv_hs_peak",
         "name": "劈岳一劍",
         "qiCost": 44,
-        "power": 2.0,
-        "pierce": 0.25,
-        "defenseBreak": 5,
-        "description": "劍勢如岳，敵防一潰。"
+        "power": 1.42,
+        "pierce": 0.6,
+        "defenseBreak": 20,
+        "description": "劍勢如岳，敵防一潰。",
+        "sunder": 0.35
       }
     },
     {
@@ -1190,10 +1199,11 @@
         "id": "mv_th_flute",
         "name": "玉簫三疊",
         "qiCost": 44,
-        "power": 0.98,
+        "power": 0.87,
         "multiHit": 2,
-        "hitBonus": 0.1,
-        "description": "簫聲三疊，劍隨聲轉，連刺不絕。"
+        "hitBonus": 0.25,
+        "description": "簫聲三疊，劍隨聲轉，連刺不絕。",
+        "critBonus": 0.35
       }
     },
     {
@@ -1221,10 +1231,12 @@
       "unlockStanding": 5,
       "flavor": "護法心法：奇門五行融入吐納，進退如踏八卦，敵難測方位。",
       "passive": {
-        "evasionBonus": 0.1,
-        "hitBonus": 0.06,
-        "maxQi": 20,
-        "qiRegen": 8
+        "evasionBonus": 0.14,
+        "hitBonus": 0.1,
+        "maxQi": 40,
+        "qiRegen": 12,
+        "critBonus": 0.18,
+        "qiPower": 0.18
       }
     },
     {
@@ -1253,9 +1265,9 @@
       "unlockStanding": 2,
       "flavor": "內門輕功：來去不聞聲響，門中人稱「影子」。",
       "passive": {
-        "evasionBonus": 0.08,
-        "dodgeQi": 0.03,
-        "counter": 0.2
+        "evasionBonus": 0.14,
+        "dodgeQi": 0.12,
+        "counter": 1.2
       }
     },
     {

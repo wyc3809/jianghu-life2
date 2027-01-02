@@ -8,7 +8,7 @@ import { schoolSignature, type SchoolSignature } from './signature';
 import type { SignatureDef } from '@data/redesign/signatureParams';
 import { dominantSchool, foeSchool, schoolDamageMult, schoolEdge, type SchoolEdge } from './schoolCounter';
 import type { SchoolId } from '@data/redesign/schools';
-import { EXECUTE_HP_RATIO, RALLY_HP_RATIO } from '@data/redesign/schoolCounterParams';
+import { EXECUTE_HP_RATIO, RALLY_HP_RATIO, ART_CRIT_CAP, OPENER_HP_RATIO, SPAR_REFLECT_ATK } from '@data/redesign/schoolCounterParams';
 import type { ArtPassives } from '@interfaces/lifeEngine';
 import { weaponCombat } from './weaponStats';
 import { lifestealHeal } from './lifesteal';
@@ -385,7 +385,7 @@ export function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number
  */
 const SPAR_GROWTH_ANCHORS = [
   // 第 40 關後隨高品裝備加強（EA0.179.0，production/balance/gear-gap-ea0179.md）
-  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22, 24], [40, 31, 31], [60, 41.5, 50], [80, 46.5, 67], [100, 49.3, 76], [140, 51.3, 83], [180, 53.4, 91], [220, 54.6, 97], [SPAR_CAMPAIGN_END, 57, 106],
+  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22.6, 24], [40, 32.4, 31], [60, 43.6, 51.5], [80, 49, 71], [100, 51.9, 80], [140, 54.1, 87], [180, 56.3, 96], [220, 57.9, 103], [SPAR_CAMPAIGN_END, 60.6, 113],
 ] as const;
 
 function sparGrowth(stage: number): { hp: number; attack: number } {
@@ -673,7 +673,7 @@ export class SparDuel {
     let total=0,heal=0,reflect=0,crit=false;const fx:TraitFx[]=[];
     let combo=false,chased=false;
     const procs:ArtProc[]=[];
-    if(move?.openerPower||this.hero.arts?.opener)if(this.foeHp>=foe.maxHp)procs.push('opener');
+    if(move?.openerPower||this.hero.arts?.opener)if(this.foeHp>=foe.maxHp*OPENER_HP_RATIO)procs.push('opener');
     if(move?.executePower&&this.foeHp/foe.maxHp<=EXECUTE_HP_RATIO)procs.push('execute');
     if(move?.bleedBonus&&this.foeEffects.bleedTurns>0)procs.push('bleedBonus');
     if(this.art.counter>0)procs.push('counter');
@@ -683,9 +683,9 @@ export class SparDuel {
     for(let hit=0;hit<hits+(chased?1:0)+(combo?1:0)&&this.foeHp>0;hit++) {
       const extra=hit>=hits+(chased?1:0);
       const special=artStrikeMult(move??{},this.hero.arts,{selfHp:this.heroHp/Math.max(1,this.hero.maxHp),foeHp:this.foeHp/Math.max(1,foe.maxHp),
-        bleeding:this.foeEffects.bleedTurns>0,warded:this.art.ward>0,hitIndex:Math.min(hit,hits-1)})*schoolMult*(1+this.art.counter);
+        bleeding:this.foeEffects.bleedTurns>0,warded:this.art.ward>0,hitIndex:Math.min(hit,hits-1),sunder:this.foeEffects.sunder})*schoolMult*(1+this.art.counter);
       this.art.counter=0;
-      const critical=this.rand()<this.hero.critRate;crit ||= critical;
+      const critical=this.rand()<Math.max(this.hero.critRate,Math.min(ART_CRIT_CAP,this.hero.critRate+(move?.critBonus??0)+(this.hero.arts?.critBonus??0)));crit ||= critical;
       const roll=this.rand(),spread=.9+roll*.2;
       // 兵器部分按種類浮動（同一擲，唔多耗隨機數）
       const w=this.hero.weaponSpread??0,weaponAtk=Math.min(this.hero.atk,this.hero.weaponAtk??0);
@@ -794,7 +794,7 @@ export class SparDuel {
       this.art.rallied = true;
       this.heroHp = Math.min(this.hero.maxHp, this.heroHp + Math.round(this.hero.maxHp * this.hero.arts.rally));
     }
-    const reflected=Math.round(dmg*(this.hero.reflect??0));
+    const reflected=Math.round(Math.max(dmg,this.hero.atk*SPAR_REFLECT_ATK)*(this.hero.reflect??0));
     this.foeHp=Math.max(0,this.foeHp-reflected);
     const foeHeal = Math.min(after.heal, foe.maxHp - this.foeHp);
     this.foeHp += foeHeal;

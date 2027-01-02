@@ -455,7 +455,7 @@ describe('life event engine', () => {
       foePower: 'weak',
       rewardOnWin: { martial: 1 },
     });
-    expect(state.pendingCombat!.player.qiRegen).toBe(5);
+    expect(state.pendingCombat!.player.qiRegen).toBe(8);
     state.pendingCombat!.foe.hp = 500;
     state.pendingCombat!.foe.maxHp = 500;
     const before = state.pendingCombat!.player.qi;
@@ -716,7 +716,7 @@ describe('life event engine', () => {
     const { effectiveMoveCooldown, BASIC_STRIKE } = await import('../data/skills/catalog');
     const river = moves.find((m) => m.id === 'mv_river_fist')!;
     expect(effectiveMoveCooldown(BASIC_STRIKE)).toBe(0);
-    // 長河崩拳（威1.75＋穿防18%）按份量分屬 CD3
+    // 長河崩拳（威1.8＋穿防70%）按份量分屬 CD3
     expect(effectiveMoveCooldown(river)).toBe(3);
     expect(state.pendingCombat!.player.attack).toBeGreaterThan(0);
     playerCombatTurn(state, 'mv_river_fist');
@@ -839,6 +839,8 @@ describe('life event engine', () => {
             (m.applyBlind ?? 0) > 0 ||
             (m.defenseBreak ?? 0) > 0 ||
             (m.hitBonus ?? 0) > 0 ||
+            (m.weaken ?? 0) > 0 ||
+            (m.ward ?? 0) > 0 ||
             m.power >= 1.3;
           expect(hasFx, art.skillId).toBe(true);
         } else {

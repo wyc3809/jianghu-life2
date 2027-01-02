@@ -4,7 +4,7 @@ import { schoolName } from '@core/life/schoolCounter';
 import { SCHOOLS } from '@data/redesign/schools';
 import { SIGNATURES, SIGNATURE_FULL, SIGNATURE_MIN } from '@data/redesign/signatureParams';
 import { powerLabel, type UpgradeHints } from './InkPowerPreview';
-import { artGist } from './InkArtTraits';
+import { InkArtTraits, artGist } from './InkArtTraits';
 import { useState } from 'react';
 import { hpView } from '@core/life/hpView';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -73,7 +73,7 @@ export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel
     <ol className="folio-books" aria-label="五門外功">{slots.map(slotCard)}</ol>
     {!chosen&&<div className="folio-info" aria-live="polite">
       <span><b>{current?skillLabel(current):kindLabel+'未裝備'}</b><small>{current?GRADE_LABEL[artGrade(current)]+'品 · '+(external?'已得 '+learnt.length+' / 7 卷':rankName(c.skillRanks[current]??0)):'選擇武學裝入欄位'}</small></span>
-      {current&&<span><b>{powerLabel(upgrades.contributions.get(focus)??0)}</b><small>{external?'耗內 '+hpView(skill?.move?.qiCost??0,c):artGist(current)}</small></span>}
+      {current&&<span><b>{powerLabel(upgrades.contributions.get(focus)??0)}</b><small>{artGist(current)}</small></span>}
     </div>}
     <ul className="folio-support" aria-label="內功與身法獨立欄位">
       {slotCard(support.internal,INTERNAL_ART_SLOT)}{slotCard(support.qinggong,QINGGONG_ART_SLOT)}
@@ -89,12 +89,12 @@ export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel
     </div>}
     {sheet==='details'&&current&&<InkPersonSheet title={skillLabel(current)} onClose={()=>setSheet(null)} className="ink-martial-info-sheet">
       <div className="ink-martial-info-body"><p>{skill?.flavor}</p>
-        {external&&artVolumeMoves(current).map((move,i)=><div className="folio-volume" key={i}><span>卷{'一二三四五六七'[i]}</span><b>{move.name}</b><span>{learnt.includes(i+1)?'已得':'未得'}</span></div>)}
+        <InkArtTraits id={current} character={c}/>{external&&<p>每次起手耗內 {hpView(skill?.move?.qiCost??0,c)}</p>}{external&&artVolumeMoves(current).map((move,i)=><div className="folio-volume" key={i}><span>卷{'一二三四五六七'[i]}</span><b>{move.name}</b><span>{learnt.includes(i+1)?'已得':'未得'}</span></div>)}
       </div>
     </InkPersonSheet>}
     {sheet&&sheet!=='details'&&<InkPersonSheet title={sheet==='recovery'?'耗內與回內':'配搭加成'} onClose={()=>setSheet(null)} className="ink-martial-info-sheet">
       <div className="ink-martial-info-body">{sheet==='recovery'?<>
-        <h3>整門連招</h3><p>各欄戰力按卸下該門前後的差額計算。戰力持平時，招式效果仍會生效。每回合輪替一門外功，只扣該門一次起手內力，已學卷次依序連出。收齊七卷亦不加耗內；演武台不耗內。</p>
+        <h3>整門連招</h3><p>外功各欄戰力按該門出力佔全套多少計算，內功與身法按卸下前後的差額計算。每回合輪替一門外功，只扣該門一次起手內力，已學卷次依序連出。收齊七卷亦不加耗內；演武台不耗內。</p>
         <h3>每回合回內</h3><p>自然回內 {amount(NATURAL_QI_REGEN_RATIO*100)}%，按本場內力上限計算。</p><p>已配內功另回：{regen.flat>0?`${amount(hpView(regen.flat, c))}點`:regen.percent>0?`${amount(regen.percent*100)}%`:'尚無加成'}。固定回內與百分比回內均按現行內功、熟練及藏本升階計算。</p>
         <p>所有外功均無法使出時，調息回復30%內力。開戰後更改配搭，於下一場生效。</p>
       </>:<><h3>合勢{signature?` · ${schoolName(signature.school)}${signature.count}門`:''}</h3>

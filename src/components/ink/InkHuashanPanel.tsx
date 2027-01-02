@@ -223,7 +223,11 @@ export function InkHuashanPanel({ state, onClaim, onSijue }: Props) {
               <BracketView last={last} me={me} />
               <div className="ink-hs-actions">
               {myMatches.map((m) => (
-                <button key={m.id} type="button" className="ink-btn ink-btn--quiet" onClick={() => setWatching(m)}>
+                <button key={m.id} type="button" className="ink-btn ink-btn--quiet" onClick={() => {
+                  // 武學改過之後，上一屆照新招重打未必同當日勝負一樣；對唔上就唔播，只講勝負
+                  const honest = last && (replayMatch(last, me, m).outcome === 'won') === (m.winnerId === me);
+                  if (honest) setWatching(m); else setError(`這一場沒有留下畫面，只記得${m.winnerId === me ? '你勝出' : '對手勝出'}。`);
+                }}>
                   觀看{matchLabel(m)}·對{last.group.contestants[m.aId === me ? m.bId : m.aId]?.name}
                 </button>
               ))}

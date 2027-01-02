@@ -144,7 +144,7 @@ describe('出手與宜用', () => {
 
   it('test_weapon_spread_keeps_damage_within_range', () => {
     const s = fresh(43);
-    const hero = { ...sparHeroStats(s), critRate: 0, comboChance: 0 };
+    const hero = { ...sparHeroStats(s), critRate: 0, comboChance: 0, arts: undefined };
     const w = hero.weaponSpread ?? 0;
     for (let seed = 1; seed < 40; seed++) {
       const duel = new SparDuel({ ...hero, maxHp: 1e9 }, 1, sparRand(seed, 1));
