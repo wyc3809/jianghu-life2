@@ -16,7 +16,7 @@ export function simulateOnlineBattle(a: LifeCharacter, b: LifeCharacter, seed: n
     state.character.qi = state.character.maxQi;
     return state;
   });
-  const fighters = states.map(state => buildPlayerFighter(state));
+  const fighters = states.map(state => buildPlayerFighter(state, true));
   const first = fighters[0]!, second = fighters[1]!;
   const rng = createRng(seed);
   const replay: CombatReplay = {

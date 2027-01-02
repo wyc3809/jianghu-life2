@@ -235,7 +235,7 @@ it('test_caps_論劍與多人對戰快照_內功及裝備上限只加一次',asy
  const {GEAR_CATALOG}=await import('@data/equipment/catalog');
  const s=life(),c=s.character,gear=Object.values(GEAR_CATALOG).find(d=>(d.maxHpBonus??0)>0)!;
  c.skills.push('sl_iron_shirt');c.gear.push(gear.id);setPresetMartialSlot(s,5,'sl_iron_shirt','duel');setDuelGear(c,gear.id);
- const expected=buildPlayerFighter({...s,character:characterForPreset(c,'duel')}),contest=buildContestantFighter(snapshotContestantFromLife(s));
+ const expected=buildPlayerFighter({...s,character:characterForPreset(c,'duel')},true),contest=buildContestantFighter(snapshotContestantFromLife(s));
  expect(contest.maxHp).toBe(expected.maxHp);expect(contest.maxQi).toBe(expected.maxQi);
 });
 

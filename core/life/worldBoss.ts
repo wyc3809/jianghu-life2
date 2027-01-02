@@ -7,6 +7,7 @@
  * - 全服共鬥由伺服器用同一函數計傷害（core/online/worldBoss.ts），結果亦記入本週最高。
  * 亂數由種子衍生；同一存檔、同一週、同一次數結果一致。
  */
+import { sparGatePower } from './sparGate';
 import { newCourt } from './trainingCourt';
 import type { CombatReplay, LifeGameState } from '@interfaces/lifeEngine';
 import { FOE_REGIONS, type FoeEntry } from '@data/foes/roster';
@@ -72,7 +73,9 @@ export function worldBossFoe(state: LifeGameState, weekIndex: number): SparFoe {
   const def = worldBossFor(weekIndex);
   const tier = state.character.cultivation?.tier ?? 0;
   const stage = WORLD_BOSS_STAGE_BASE + WORLD_BOSS_STAGE_PER_TIER * tier;
-  const ref = sparStageFoes(stage).at(-1)!;
+  // 對應關數啱好係關主時，唔好連關主倍率一齊計入
+  const top = sparStageFoes(stage).at(-1)!, gate = sparGatePower(stage);
+  const ref = { maxHp: top.maxHp / gate.hp, atk: top.atk / gate.atk };
   return foeOf(def.entry, def.trait, Math.round(ref.maxHp * WORLD_BOSS_HP_MUL * WORLD_BOSS_LATE.perTier ** Math.max(0, tier - WORLD_BOSS_LATE.fromTier)), Math.round(ref.atk * WORLD_BOSS_ATK_MUL));
 }
 

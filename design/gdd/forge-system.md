@@ -195,3 +195,6 @@
   - 第 60 日演武關數唔高過 EA0.122.0 超過兩成（一般玩家 74 關，即 ≤ 89 關）。
 - 文案全部書面語，通過 audit:copy 同 audit:narrate。
 - 正式構建 390×844 截圖：裝備欄六格、揀鍛造台、敲擊中、飆升、完成。
+
+## 品階差距（EA0.179.0）
+六級台嘅攻擊同氣血分別乘 `GEAR_ATTACK_POWER`、`GEAR_HP_POWER`（`data/redesign/gearPower.ts`）；全身神品約為全身凡品六倍實力，玩家之間對戰放大部分減半。數據見 `production/balance/gear-gap-ea0179.md`。

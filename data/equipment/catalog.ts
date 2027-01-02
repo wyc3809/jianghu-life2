@@ -1,3 +1,4 @@
+import { withGearPower } from '@data/redesign/gearPower';
 import { applyGearPatch, getGearPatch } from './overrides';
 
 export type GearSlot = 'weapon' | 'armor' | 'accessory' | 'head' | 'feet' | 'cloak';
@@ -75,6 +76,8 @@ export interface GearDef {
   combat?: GearCombatBonus;
   /** 紫（epic）／橙（mythic）／紅（divine）裝備嘅獨特效果 */
   special?: GearSpecialEffect;
+  /** 攻擊同氣血已按品階放大；冇呢欄＝EA0.179.0 之前嘅舊打造品 */
+  powered?: boolean;
   description: string;
 }
 
@@ -88,7 +91,7 @@ export const WEAPON_KIND_LABEL: Record<WeaponKind, string> = {
   hidden: '暗器',
 };
 
-export const GEAR_CATALOG: GearDef[] = [
+const BASE_GEAR: GearDef[] = [
   {
     id: 'old-sword',
     name: '舊鐵劍',
@@ -450,6 +453,8 @@ export const GEAR_CATALOG: GearDef[] = [
   { id: 'shadowless-knives', name: '無影飛刀', slot: 'weapon', rarity: 'rare', weaponKind: 'hidden', attack: 14, martialBonus: 5, combat: { hitBonus: 0.08 }, description: '刀小無影，出手無聲。' },
   { id: 'thousandworks-box', name: '千機暴雨匣', slot: 'weapon', rarity: 'epic', weaponKind: 'hidden', attack: 24, martialBonus: 10, combat: { hitBonus: 0.06, bleedChance: 0.1 }, special: { kind: 'burst', name: '暴雨千機', description: '機括一響暗器如雨，偶有追加一輪攢射', chance: 0.26, power: 0.5 }, description: '匣藏千機，開時如暴雨傾盆。' },
 ];
+/** 裝備目錄：攻擊同氣血已按品階放大（data/redesign/gearPower.ts） */
+export const GEAR_CATALOG: GearDef[] = BASE_GEAR.map(withGearPower);
 
 /** 2026-12-26 四級品階（data/redesign/grades.ts）：凡良→銀、稀有→金、史詩→玉、神話神器→鑽；數值不變 */
 export const rarityLabel: Record<GearRarity, string> = {

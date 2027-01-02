@@ -40,7 +40,7 @@ function makeUnits(roster: readonly SectBattleEntrant[]): Unit[] {
   return [...roster].sort((a, b) => a.side - b.side || a.rank - b.rank).map(input => {
     const state = structuredClone(input.state);
     state.character = characterForPreset(state.character, 'duel');
-    const c = state.character, f = input.fighter ? structuredClone(input.fighter) : buildPlayerFighter(state);
+    const c = state.character, f = input.fighter ? structuredClone(input.fighter) : buildPlayerFighter(state, true);
     const art = martialTurnPlan(c, f.qi, 1, f.maxQi).moves[0]?.skillId ?? 'art_river_fist';
     return { id: input.id, side: input.side, rank: input.rank, c, f,
       x: input.side === 0 ? 56 + (10-input.rank)*38 : 944 - (10-input.rank)*38,

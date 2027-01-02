@@ -1,3 +1,4 @@
+import { GEAR_POWER_PVP_SHARE, gearAttackPower, gearHpPower } from '@data/redesign/gearPower';
 import { HP_CAP_BASE, HP_CAP_PER_REALM, HP_OVERFLOW_SILVER, QI_CAP_BASE, QI_CAP_PER_REALM } from '@data/redesign/growthCaps';
 import { equippedMartialArts } from './martialLoadout';
 import { sumInternalPassives } from '@data/skills/catalog';
@@ -114,6 +115,20 @@ export function gearTotals(c: LifeCharacter): {
     }),
     { attack: 0, defense: 0, maxHpBonus: 0, maxQiBonus: 0, martialBonus: 0 },
   );
+}
+
+/** 玩家之間交手要扣返幾多裝備攻擊、氣血；keep＝保留放大部分幾多成（0＝未放大嘅原數） */
+export function gearPvpCut(c: LifeCharacter, keep = GEAR_POWER_PVP_SHARE): { attack: number; hp: number } {
+  let attack = 0, hp = 0;
+  for (const d of equippedDefs(c)) {
+    if (!d.powered) continue;
+    const atk = d.slot === 'weapon' ? refinedAttack(c, d) : (d.attack ?? 0);
+    attack += atk * (1 - 1 / gearAttackPower(d.rarity)) * (1 - keep);
+    hp += (d.maxHpBonus ?? 0) * (1 - 1 / gearHpPower(d.rarity)) * (1 - keep);
+  }
+  // 未重新計過上限嘅舊存檔，最多扣到基礎氣血
+  const base = Number(c.flags.baseMaxHp ?? 0);
+  return { attack: Math.round(attack), hp: Math.round(base ? Math.min(hp, Math.max(0, c.maxHealth - base)) : hp) };
 }
 
 export type AggregatedGearCombat = Required<{

@@ -50,6 +50,7 @@ import {
   type ForgeHeat,
   type ForgeStatKey,
 } from '@data/redesign/forgeParams';
+import { withGearPower } from '@data/redesign/gearPower';
 import { REFORGE_COST } from '@data/redesign/gateParams';
 import { FORGE_MERGE_COUNT } from '@data/redesign/growthCaps';
 import { createRng, type SeededRng } from '../random';
@@ -285,7 +286,16 @@ function applySpecs(def: GearDef, specs: readonly LineSpec[], rarity: GearRarity
     if (PCT_KEYS.includes(s.key)) (combat as Record<string, number>)[s.key] = ((combat as Record<string, number>)[s.key] ?? 0) + v;
     else (def as unknown as Record<string, number>)[s.key] = ((def as unknown as Record<string, number>)[s.key] ?? 0) + v;
   }
+  def.powered = true;
   if (Object.keys(combat).length) def.combat = combat;
+}
+
+/** EA0.179.0 之前打造嘅裝備：攻擊同氣血按品階補到新數值，每件只做一次。 */
+export function convertGearPower(state: LifeGameState): void {
+  const c = state.character;
+  const up = <T>(g: T): T => ((g as unknown as GearDef).powered ? g : withGearPower(g as unknown as GearDef) as unknown as T);
+  if (c.forgedGear) c.forgedGear = c.forgedGear.map(up);
+  if (c.forgeReroll) c.forgeReroll = up(c.forgeReroll);
 }
 
 /** 披風絕技：閃避後反擊（2026-12-27，取代同護甲重複嘅護心） */

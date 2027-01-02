@@ -17,9 +17,9 @@ describe('人物換裝清單與比較',()=>{
   it('test_personEquipment_預覽升降_顯示真實差額且不修改定義',()=>{
     const sword=getGearDef('old-sword')!,blade=getGearDef('iron-blade')!;
     const before=structuredClone(blade);
-    // 2026-12-20：攻擊顯示實際效果＝基礎×3×境界倍率（倍率 1 時 4→12、10→30）
-    expect(equipmentStatRows(sword,blade)).toContainEqual({label:'攻擊',before:12,after:30,delta:18});
-    expect(equipmentStatRows(sword,blade,2)).toContainEqual({label:'攻擊',before:24,after:60,delta:36});
+    // 2026-12-20：攻擊顯示實際效果＝基礎×3×境界倍率（倍率 1 時 4→12、13→39）
+    expect(equipmentStatRows(sword,blade)).toContainEqual({label:'攻擊',before:12,after:39,delta:27});
+    expect(equipmentStatRows(sword,blade,2)).toContainEqual({label:'攻擊',before:24,after:78,delta:54});
     expect(equipmentStatRows(blade,sword)).toContainEqual({label:'武學',before:2,after:0,delta:-2});
     expect(equipmentStatRows(null,null)).toEqual([]);
     expect(blade).toEqual(before);
@@ -29,7 +29,7 @@ describe('人物換裝清單與比較',()=>{
     c.gear=['old-sword','iron-blade','pine-armor','cloud-boots'];
     c.equipment={weapon:'old-sword',armor:'pine-armor',accessory:'cloud-boots'};
     const before=structuredClone(c);
-    expect(equipmentPiecePower(c,getGearDef('iron-blade')!)).toBe(25);
+    expect(equipmentPiecePower(c,getGearDef('iron-blade')!)).toBe(31);
     expect(equipmentPiecePower(c,getGearDef('old-sword')!)).toBe(10);
     expect(c).toEqual(before);
   });

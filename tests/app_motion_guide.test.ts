@@ -139,10 +139,10 @@ describe('試煉至真確認換裝引導', () => {
     let current={state:won()} as LifeStore;const save=vi.fn();
     const actions=createCharacterSlice(patch=>{current={...current,...patch};},()=>current,save);
     const money=current.state!.character.money, practice=current.state!.practiceActionsLeft;
-    actions.equipOwned('iron-blade');expect(newbieGuide(current.state!)?.body).toContain('4 → 10');
+    actions.equipOwned('iron-blade');expect(newbieGuide(current.state!)?.body).toContain('4 → 13');
     expect(current.state!.character.equipment.weapon).toBe('iron-blade');expect(current.state!.character.money).toBe(money);expect(current.state!.practiceActionsLeft).toBe(practice);
     actions.equipOwned('iron-blade');expect(current.state!.character.flags.newbie_weapon_attack_before).toBe(4);
-    const loaded=lifeGameStateSchema.parse(JSON.parse(JSON.stringify(current.state)));expect(newbieGuide(loaded)?.body).toContain('4 → 10');
+    const loaded=lifeGameStateSchema.parse(JSON.parse(JSON.stringify(current.state)));expect(newbieGuide(loaded)?.body).toContain('4 → 13');
   });
   it('test_guide_對戰配搭不完成普通換裝引導', () => {
     let current={state:won()} as LifeStore;const actions=createCharacterSlice(patch=>{current={...current,...patch};},()=>current,vi.fn());

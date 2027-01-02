@@ -5,7 +5,7 @@ import { appearanceOf } from '@interfaces/appearance';
 import { sumInternalPassives, sumEvasionBonus } from '@data/skills/catalog';
 import { artPassives } from './artPassives';
 import { dominantSchool } from './schoolCounter';
-import { gearTotals, ensureGear, sumGearCombatBonuses, equippedDefs } from './equipment';
+import { gearPvpCut, gearTotals, ensureGear, sumGearCombatBonuses, equippedDefs } from './equipment';
 import type { CombatFighterState, LifeCharacter, CombatReplay, CombatReplayHit, ContestantBuild } from '@interfaces/lifeEngine';
 import { normalizeVolumes } from '@data/skills/volumes';
 import { internalQiRegen, resolveMartialTurn } from './martialTurn';
@@ -72,7 +72,9 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
   const old = loadout.attributes ?? LEGACY_ATTRIBUTES;
   const talent = loadout.talent ?? { attack: 0, defense: 0, critRate: 0 };
   const evasion = sumEvasionBonus(c.skills, c.skillRanks ?? {}, c.manualStars) + old.danShi / 500;
-  const maxHp = c.maxHealth + (loadout.capsIncludeGear ? 0 : gear.maxHpBonus) + (passive.maxHp ?? 0);
+  // 舊快照（冇 gearPower）嘅氣血未計放大，用返原數重播
+  const cut = gearPvpCut(c, loadout.gearPower ? undefined : 0);
+  const maxHp = c.maxHealth + (loadout.capsIncludeGear ? (loadout.gearPower ? -cut.hp : 0) : gear.maxHpBonus - cut.hp) + (passive.maxHp ?? 0);
   const maxQi = c.maxQi + (loadout.capsIncludeGear ? 0 : gear.maxQiBonus) + (passive.maxQi ?? 0);
   const arts = artPassives(c, c.skills);
   return {
@@ -82,7 +84,7 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
     maxHp,
     qi: maxQi,
     maxQi,
-    attack: Math.round((12 + talent.attack + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0)) * (1 + (arts.attackPct ?? 0))),
+    attack: Math.round((12 + talent.attack + Math.floor(c.martial / 4) + gear.attack - cut.attack + gear.martialBonus + (passive.attack ?? 0)) * (1 + (arts.attackPct ?? 0))),
     defense: 6 + Math.floor(old.genGu / 12) + talent.defense + gear.defense + (passive.defense ?? 0),
     hitBonus: 0.05 + old.danShi / 400 + talent.critRate + (passive.hitBonus ?? 0) + gearCombat.hitBonus,
     evasion: Math.min(EVASION_CAP, evasion + gearCombat.evasion),

@@ -354,6 +354,8 @@ export interface ContestantBuild {
   age?: number;
   /** 新人物快照已包含裝備上限；舊快照保持原有加法語義。 */
   capsIncludeGear?: boolean;
+  /** 裝備品階威力已計入（EA0.179.0）；舊快照冇，重播用原數 */
+  gearPower?: boolean;
   maxHealth: number;
   maxQi: number;
   /** 只有移除屬性之前嘅舊快照先有；重播舊賽果要用返佢 */

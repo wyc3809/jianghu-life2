@@ -384,8 +384,8 @@ export function foeOf(f: FoeEntry, trait: FoeTraitId, maxHp: number, atk: number
  * 目標：一般玩家（每日 60 分鐘）約 60 日打到最後一章，同修為節奏一致；校準見 production/balance/spar-ea0151.md。
  */
 const SPAR_GROWTH_ANCHORS = [
-  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22, 24], [40, 30.8, 30], [60, 38.8, 39], [80, 41.8, 47], [100, 43.6, 53.5],
-  [140, 45.5, 58.5], [180, 47, 63.5], [220, 48, 67.5], [SPAR_CAMPAIGN_END, 50.2, 74.5],
+  // 第 40 關後隨高品裝備加強（EA0.179.0，production/balance/gear-gap-ea0179.md）
+  [1, 0, 0], [SPAR_FOE_HP_LATE_START, 9, 9], [30, 22, 24], [40, 31, 31], [60, 41.5, 50], [80, 46.5, 67], [100, 49.3, 76], [140, 51.3, 83], [180, 53.4, 91], [220, 54.6, 97], [SPAR_CAMPAIGN_END, 57, 106],
 ] as const;
 
 function sparGrowth(stage: number): { hp: number; attack: number } {

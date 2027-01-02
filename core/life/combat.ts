@@ -30,7 +30,7 @@ import { armAttackFactor, legEvasionPenalty } from './injuryMath';
 import { rankPowerMult } from './martialRanks';
 import { BASE_DEFENSE, BASE_EVASION, BASE_FLEE, BASE_HIT_BONUS } from '@data/redesign/baseStats';
 import { talentBonus } from './talents';
-import { grantGear, ensureGear, gearTotals, sumGearCombatBonuses, equippedDefs } from './equipment';
+import { gearPvpCut, grantGear, ensureGear, gearTotals, sumGearCombatBonuses, equippedDefs } from './equipment';
 import { applyGearSpecialOnHit, tryGearRevive } from './gearSpecialEffects';
 import { titleBonusTotals } from './titles';
 import { applyLearnMartialArt, tryAdvanceSkill } from './flavor';
@@ -102,7 +102,8 @@ export type CombatFighter = CombatFighterState;
 export type PendingCombat = PendingCombatState;
 
 
-export function buildPlayerFighter(state: LifeGameState): CombatFighter {
+/** pvp＝對手係玩家：裝備品階放大部分減半 */
+export function buildPlayerFighter(state: LifeGameState, pvp = false): CombatFighter {
   const c = state.character;
   ensureGear(c);
   const gear = gearTotals(c);
@@ -115,7 +116,8 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
   const talent = talentBonus(c);
   const evasion = sumEvasionBonus(equippedMartialArts(c), c.skillRanks ?? {}, c.manualStars) + BASE_EVASION;
   // 每場滿氣血／滿內力；舊檔未鏡像內功上限時才補一次。
-  const maxHp = c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0);
+  const cut = pvp ? gearPvpCut(c) : { attack: 0, hp: 0 };
+  const maxHp = Math.max(1, c.maxHealth - cut.hp + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0));
   // 流派協同（主修＋裝備；只用喺回合制交手，唔影響演武台）
   const sb = schoolBonusTotal(c);
   const arts = artPassives(c);
@@ -131,7 +133,7 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
     maxQi: c.maxQi + (c.flags.caps_include_internal ? 0 : passive.maxQi ?? 0),
     // 手臂傷：出手按比例扣
     attack: Math.round(
-      (12 + talent.attack + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0) + titleBonus.attack) *
+      (12 + talent.attack + Math.floor(c.martial / 4) + gear.attack - cut.attack + gear.martialBonus + (passive.attack ?? 0) + titleBonus.attack) *
         armAttackFactor(c) *
         (1 + sb.attackPct + (arts.attackPct ?? 0)),
     ),
