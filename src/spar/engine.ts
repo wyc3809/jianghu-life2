@@ -1,3 +1,4 @@
+import { battleShake, FINISHER, finisherZoom, FOE_LOW } from './impactTiers';
 import { paintVolumeTotal, type VolumeTotal } from './volumeTotal';
 import type { ArtProc } from '@core/life/sparDuel';
 import { giantHeight, paintGiant, type GiantBoss } from './giantBoss';
@@ -416,6 +417,10 @@ export interface SparCombatHooks {
   foeCharging?(): boolean;
   /** 當前敵人狂怒中（墨紅火焰） */
   foeEnraged?(): boolean;
+  /** 當前敵人剩幾多成氣血；首領跌到殘血會有一下慢鏡 */
+  foeHpRatio?(): number;
+  /** 首領第一次跌到殘血 */
+  foeLow?(): void;
   /** 敵人倒地動畫完：換下一個（或過關）；回傳要彈幾多個銅錢 */
   foeDefeated(): { coins: number };
   /** 敗退倒地動畫完：退一關、回血 */
@@ -585,6 +590,9 @@ export class SparStage {
   private slowAmt = 1;
   private slowLeft = 0;
   private artFlash = 0;
+  /** 擊倒首領鏡頭：已播幾耐、推近邊個位 */
+  private finish: { age: number; x: number; y: number } | null = null;
+  private lowShown = new WeakSet<EnemyInst>();
   private particles: Particle[] = [];
   private total: { value: VolumeTotal; age: number } | null = null;
   private floaters: Floater[] = [];
@@ -892,6 +900,7 @@ export class SparStage {
   update(rawDt: number) {
     if (this.presentation === 'challenge') return;
     let dt = Math.min(rawDt, 0.05);
+    if (this.finish && (this.finish.age += dt) >= FINISHER.camera) this.finish = null;
     // 外功慢鏡（穿雲槍貫穿嗰刻）
     if (this.slowLeft > 0) {
       this.slowLeft -= dt;
@@ -1194,11 +1203,43 @@ export class SparStage {
     if (foe.boss) foe.bossCue = { kind, age: 0 };
   }
 
+  /** 擊倒首領：停格、大震、慢鏡推近；小兵只停一停。 */
+  private finisher(target: EnemyInst): void {
+    if (this.quiet) return;
+    if (!target.boss) { if (target.tier === 'elite') this.hitStop = Math.max(this.hitStop, 0.07); return; }
+    const g = this.geom();
+    const y = g.groundY - this.enemyVisualHeight(target) * 0.5;
+    this.slowAmt = FINISHER.slow;
+    this.slowLeft = FINISHER.slowFor;
+    // 停格期間都行緊慢鏡，所以按慢鏡倍率換算返現實秒
+    this.hitStop = FINISHER.freeze * FINISHER.slow;
+    this.shake = Math.max(this.shake, FINISHER.shake);
+    this.artFlash = Math.max(this.artFlash, 1);
+    this.finish = { age: 0, x: (g.heroX + target.x) / 2, y };
+    for (const size of [0.9, 0.7]) this.splashes.push({ x: target.x, y, rot: this.visualRng() * Math.PI * 2, age: 0, dur: size });
+    for (let i = 0; i < 26; i++) {
+      const a = this.visualRng() * Math.PI * 2, sp = 70 + this.visualRng() * 210;
+      this.particles.push({ x: target.x, y, vx: Math.cos(a) * sp + 50, vy: Math.sin(a) * sp - 50, r: 1.2 + this.visualRng() * 3, age: 0, dur: 0.6 + this.visualRng() * 0.4 });
+    }
+  }
+
+  /** 首領第一次跌到殘血：一下慢鏡同天色轉暗，叫人望住收尾 */
+  private checkFoeLow(target: EnemyInst): void {
+    if (!target.boss || this.lowShown.has(target) || (this.combat?.foeHpRatio?.() ?? 1) > FOE_LOW.ratio) return;
+    this.lowShown.add(target);
+    this.combat?.foeLow?.();
+    if (this.quiet) return;
+    this.slowAmt = FOE_LOW.slow;
+    this.slowLeft = Math.max(this.slowLeft, FOE_LOW.slowFor);
+    this.darken = Math.max(this.darken, FOE_LOW.darken);
+    this.darkenHold = Math.max(this.darkenHold, FOE_LOW.slowFor);
+  }
+
   /** 狀態傷害擊倒，沿用現有死亡及換人流程，不額外出招。 */
   foeFellFromStatus(): void {
     const enemy=this.enemies.find(e=>e.state!=='dead');
     if(!enemy)return;
-    enemy.state='dead';enemy.t=0;enemy.lungeT=null;this.pendingDefeat=true;
+    enemy.state='dead';enemy.t=0;enemy.lungeT=null;this.pendingDefeat=true;this.finisher(enemy);
   }
 
   /** 敵人一擊到肉：主角退縮、彈紅字；血見底就敗退 */
@@ -1208,7 +1249,7 @@ export class SparStage {
     if (r.foeCue) this.mark(e, r.foeCue);
     if (r.foeHeal && r.foeHeal > 0) this.mark(e, 'drain');
     if (e.boss && r.foeCue && !r.foeKilled) e.bossCue = { kind: r.foeCue, age: 0 };
-    if(r.foeKilled){e.state='dead';e.t=0;e.lungeT=null;this.pendingDefeat=true;this.attackT=null;}
+    if(r.foeKilled){e.state='dead';e.t=0;e.lungeT=null;this.pendingDefeat=true;this.attackT=null;this.finisher(e);}
     // 只跟真正受擊／落空做運氣或閃步，唔製造護盾、閃避或新攻擊。
     const support = this.supportIds.find(id => martialPoseFor(id)?.family === (r.dmg > 0 ? 'internal' : 'step'));
     if (support && !r.heroDown) {
@@ -1492,7 +1533,9 @@ export class SparStage {
       }
       if (ev.heavy) this.shake = Math.max(this.shake, 6);
     }
+    if (info.last && !r.killed) this.checkFoeLow(target);
     if (info.last && r.killed) {
+      this.finisher(target);
       target.state = 'dead';
       target.t = 0;
       target.lungeT = null;
@@ -1713,6 +1756,8 @@ export class SparStage {
           this.hitStop = 0.13;
         }
         if (r.fx?.length) this.showTraitFx(r.fx, target, r.reflect ?? 0, 0);
+        if (r.killed) this.finisher(target);
+        else this.checkFoeLow(target);
       }
     } else if (target && target.state !== 'dead') {
       target.state = 'dead';
@@ -1791,13 +1836,20 @@ export class SparStage {
       return;
     }
     let shakeX = 0, shakeY = 0;
-    if (this.presentation !== 'battle' && this.shake > 0 && !this.reviewEffectsOff) {
-      shakeX = (this.visualRng() - 0.5) * this.shake;
-      shakeY = (this.visualRng() - 0.5) * this.shake;
+    const shake = this.presentation === 'battle' ? battleShake(this.shake) : this.shake;
+    if (shake > 0 && !this.reviewEffectsOff) {
+      shakeX = (this.visualRng() - 0.5) * shake;
+      shakeY = (this.visualRng() - 0.5) * shake;
       ctx.translate(shakeX, shakeY);
     }
+    const zoom = this.finish ? finisherZoom(this.finish.age) : 1;
+    if (this.finish && zoom > 1) {
+      ctx.translate(this.finish.x, this.finish.y);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-this.finish.x, -this.finish.y);
+    }
 
-    this.renderBackgroundLayer(shakeX, shakeY);
+    this.renderBackgroundLayer(shakeX, shakeY, zoom);
     if (!this.art && !this.quiet) this.ambience.draw(ctx, 'back');
     // 外功：天色轉暗（聽雨、驚雷、棋局）
     if (this.darken > 0.01 && !this.reviewEffectsOff) {
@@ -1895,9 +1947,10 @@ export class SparStage {
   }
 
   /** 背景有變先重畫（換季、淡入淡出、鏡頭呼吸／漂移移動過半像素）；震動用 CSS 位移跟主畫布同步 */
-  private renderBackgroundLayer(shakeX: number, shakeY: number) {
+  private renderBackgroundLayer(shakeX: number, shakeY: number, zoom = 1) {
     if (!this.bgCanvas || !this.bgCtx) { this.drawBackground(this.ctx); return; }
-    this.bgCanvas.style.transform = shakeX || shakeY ? `translate(${shakeX.toFixed(1)}px, ${shakeY.toFixed(1)}px)` : '';
+    if (this.finish && zoom > 1) this.bgCanvas.style.transformOrigin = `${this.finish.x.toFixed(1)}px ${this.finish.y.toFixed(1)}px`;
+    this.bgCanvas.style.transform = (shakeX || shakeY ? `translate(${shakeX.toFixed(1)}px, ${shakeY.toFixed(1)}px)` : '') + (zoom > 1 ? ` scale(${zoom.toFixed(4)})` : '');
     const r = (v: number, q: number) => Math.round(v / q);
     const sig = this.art
       ? [

@@ -23,6 +23,16 @@ export function gateTriesLeft(state: LifeGameState, now: number): number {
   return f.spar_gate_day === economyDay(now) ? Math.max(0, SPAR_GATE_DAILY_TRIES - Number(f.spar_gate_used ?? 0)) : SPAR_GATE_DAILY_TRIES;
 }
 
+/** 記低今關最接近過關嗰次（首領剩幾多成）；回傳之前最好成績，未打過＝null */
+export function recordGateLoss(state: LifeGameState, stage: number, hpLeft: number): number | null {
+  const f = state.character.flags;
+  const before = f.spar_gate_low_stage === stage ? Number(f.spar_gate_low) : null;
+  const left = Math.min(1, Math.max(0, hpLeft));
+  f.spar_gate_low_stage = stage;
+  f.spar_gate_low = before === null ? left : Math.min(before, left);
+  return before;
+}
+
 /** 開始挑戰：關卡首領扣一次；用完就回傳 false，唔改存檔 */
 export function startGateTry(state: LifeGameState, stage: number, now: number): boolean {
   if (!isSparGate(stage)) return true;

@@ -1,4 +1,4 @@
-import { isSparGate, startGateTry } from '@core/life/sparGate';
+import { isSparGate, recordGateLoss, startGateTry } from '@core/life/sparGate';
 import {accrueCourt,courtGift} from '@core/life/trainingCourt';
 import { pushChronicle } from '@core/life/chronicle';
 import { syncForgedRegistry } from '@core/life/forge';
@@ -98,6 +98,7 @@ export function createProgressionSlice(
   | 'sparStageClear'
   | 'sparSetStage'
   | 'sparGateStart'
+  | 'sparGateLost'
   | 'sparSyncHealth'
   | 'attemptBreakthrough'
   | 'rebirth'
@@ -446,9 +447,9 @@ export function createProgressionSlice(
 
     sparStageClear: (clearedStage: number) => {
       const { state } = get();
-      if (!state || state.phase !== 'playing' || !state.character.alive) return { silver: 0, xp: 0 };
+      if (!state || state.phase !== 'playing' || !state.character.alive) return { silver: 0, xp: 0, jade: 0, iron: 0, table: null };
       const reward = sparStageRewardFor(state, clearedStage);
-      let xp = 0;
+      let xp = 0, jade = 0, iron = 0, table: string | null = null;
       const next = produce(state, (draft) => {
         const c = draft.character;
         c.money += reward.silver;
@@ -458,6 +459,7 @@ export function createProgressionSlice(
         if (clearedStage % 10 === 0 && Number(c.flags.spar_jade_stage ?? 0) < clearedStage) {
           c.flags.spar_jade_stage = clearedStage;
           addJadePending(draft, JADE_PER_SPAR_SCENE);
+          jade = JADE_PER_SPAR_SCENE;
         }
         c.flags.spar_stage = clearedStage + 1;
         if (clearedStage === 40 && !c.flags.qd_duel_won) {
@@ -468,14 +470,14 @@ export function createProgressionSlice(
           }
         }
         // 演武每 10 關首領首次擊破必跌鍛造台（2026-11-28）
-        awardSparStageForgeTable(draft, clearedStage);
+        table = awardSparStageForgeTable(draft, clearedStage);
         // 演武每 10 關首領首次擊破得淬鐵（2026-12-22 兵器淬鍊）
-        awardSparBossIron(draft, clearedStage);
+        iron = awardSparBossIron(draft, clearedStage);
       });
       save(next, false);
       set({ state: next });
       track('spar_stage_clear', { stage: clearedStage });
-      return { silver: reward.silver, xp };
+      return { silver: reward.silver, xp, jade, iron, table };
     },
 
     sparSyncHealth: (health: number, progress?: SparProgress) => {
@@ -509,6 +511,16 @@ export function createProgressionSlice(
       save(next, true);
       set({ state: next });
       return true;
+    },
+
+    sparGateLost: (stage: number, hpLeft: number) => {
+      const { state } = get();
+      if (!state || !state.character.alive || !isSparGate(stage)) return null;
+      let before: number | null = null;
+      const next = produce(state, (draft) => { before = recordGateLoss(draft, stage, hpLeft); });
+      save(next, false);
+      set({ state: next });
+      return before;
     },
 
     sparSetStage: (stage: number) => {

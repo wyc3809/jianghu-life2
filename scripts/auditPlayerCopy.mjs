@@ -9,6 +9,8 @@ const dialect = /[唔嘅咗喺佢揀畀俾嚟咁冇啲嗰乜咩睇攞拎撳啱�
 const emptyPhrases = /留白即命運|改寫一寸|失敗寫得很具體|這一局輸了細節|你把恨意與教訓一起嚥進肚裡|人沒救下，物沒留下，只多了一道記得疼的疤/;
 // 2026-12-20 玩家規則：介面唔寫重置／換日時間同時區說明
 const resetCopy = /香港(?:時間)?|凌晨四時|0?4[:：]00|四時(?:更新|補滿|重置|換)|時區/;
+// 2027-01-02 玩家規則：唔准 AI 腔（.claude/rules/no-ai-copy.md）
+const aiCopy = /有始有終|今日戰果|開啟(?:你|您)的|見證.{0,6}成長|專屬體驗|沉浸|賦能|盡情(?:探索|享受|體驗)|無限可能|不僅僅是|煥然一新|一站式/;
 const hits = [];
 let scanned = 0;
 function scan(file) {
@@ -21,7 +23,7 @@ function scan(file) {
     const aliasKey = file === 'src/ui/serviceErrorCopy.ts' && node.parent && ts.isPropertyAssignment(node.parent) && node.parent.name === node;
     if (isText && !aliasKey && /[\u3400-\u9fff]/.test(node.text)) {
       scanned += 1;
-      if (dialect.test(node.text) || emptyPhrases.test(node.text) || resetCopy.test(node.text)) hits.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1, text: node.text.trim().slice(0, 100) });
+      if (dialect.test(node.text) || emptyPhrases.test(node.text) || resetCopy.test(node.text) || aiCopy.test(node.text)) hits.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1, text: node.text.trim().slice(0, 100) });
     }
     ts.forEachChild(node, visit);
   }
