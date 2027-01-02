@@ -11,7 +11,7 @@ export const SPAR_GATE_DAILY_TRIES = 5;
  * 十三個關卡首領（第 20、40……260 關）相對原本章末首領嘅氣血倍率；攻擊只加當中一部分。
  * 由 scripts/balance/gateSolve.mts 校準：免費一般玩家喺 SPAR_GATE_TARGET_DAYS 嗰日，每次挑戰約一成半至兩成勝率。
  */
-export const SPAR_GATE_HP = [2.6, 2.2, 3, 2.2, 2.5, 3, 2.6, 2.1, 3, 2.4, 2.55, 3, 2.6] as const;
+export const SPAR_GATE_HP = [2.6, 2.2, 3, 2.2, 2.5, 3, 2.6, 2.1, 2.3, 1.85, 1.95, 2.6, 2.6] as const;
 export const SPAR_GATE_ATK_SHARE = 0.3;
 /** 目標過關日（一般玩家每日 60 分鐘、唔課金） */
 export const SPAR_GATE_TARGET_DAYS = [1, 4, 8, 14, 20, 25, 30, 35, 40, 45, 50, 55, 60] as const;

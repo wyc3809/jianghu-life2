@@ -142,7 +142,6 @@ export function applyPracticeOutcome(
     case 'train_martial': {
       const gain = rng.nextInt(1, 3);
       c.health = clamp(c.health - rng.nextInt(0, 6), 1, c.maxHealth);
-      c.actionPoints = clamp(c.actionPoints - rng.nextInt(4, 10), 0, 100);
       c.martial += gain;
       logs.push('你在樁前拆了幾遍招，練到手心按在木樁上都會打滑。');
       logs.push(`武學＋${gain}`);
@@ -193,7 +192,6 @@ export function applyPracticeOutcome(
     case 'temper_body': {
       const up = rng.nextInt(8, 20);
       const hp = raiseBaseMaxHp(c, up);
-      c.actionPoints = clamp(c.actionPoints - rng.nextInt(6, 14), 0, 100);
       logs.push('藥浴之後，你在院裡站足一炷香。收勢時，膝頭比早上穩。');
       logs.push(...hpGainLines(hp));
       break;
@@ -275,7 +273,6 @@ export function applyPracticeOutcome(
         logs.push('你尚未拜入門派。');
         break;
       }
-      c.actionPoints = clamp(c.actionPoints - 3, 0, 100);
       logs.push('長老只點了三處破綻，餘下要你自己悟。');
       const standing = c.sectStanding ?? 0;
       const teach = teachSectArtForStanding(state, standing);
@@ -310,7 +307,6 @@ export function applyPracticeOutcome(
         logs.push('你尚未拜入門派。');
         break;
       }
-      c.actionPoints = clamp(c.actionPoints - rng.nextInt(4, 10), 0, 100);
       logs.push('你守了一夜山門，風聲鶴唳中心膽更定。');
       if (rng.chance(0.15)) {
         logs.push('遇著探子，你與師兄合力驅離。');
@@ -430,7 +426,6 @@ export function applyPracticeOutcome(
       break;
     }
     case 'seek_master': {
-      c.actionPoints = clamp(c.actionPoints - 5, 0, 100);
       if (rng.chance(0.22)) {
         const arts = [
           { id: 'art_river_fist', name: '長河拳' },

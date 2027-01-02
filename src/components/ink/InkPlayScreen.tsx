@@ -19,7 +19,7 @@ import { useLifeStore } from '../../store/lifeStore';
 import { resolvePendingEvent } from '@core/life/eventEngine';
 import { pillsLeft } from '@core/life/recoveryPill';
 import './fatigue.css';
-import { hasEnoughActionPoints } from '@core/life/actionPoints';
+import { hasEnoughActionPoints, minutesToNextMonth } from '@core/life/actionPoints';
 import { meetsRequirements } from '@core/life/requirements';
 import {
   playInkSeal,
@@ -770,6 +770,7 @@ export function InkPlayScreen({ state }: Props) {
         <section className="ink-modal-card ink-rest-card">
           <h2>回元丹</h2>
           <p>疲勞度 {fatigue}／100　·　今日餘 {remaining} 顆</p>
+          {!enoughActionPoints && <p>再歇 {minutesToNextMonth(state)} 分鐘，可再過一個月。</p>}
           <p>服一顆，消盡疲勞。每日兩顆。</p>
           <div className="ink-ap-rest"><div>
             <button type="button" onClick={() => setRestOpen(false)}>收起</button>
@@ -784,8 +785,6 @@ export function InkPlayScreen({ state }: Props) {
           key={`${pendingEvent.id}-${state.year}-${month}`}
           state={state}
           pendingEvent={pendingEvent}
-          onHome={() => { setDeferred(eventKey); setTab('home'); }}
-          onPill={takePill}
           choicesReady={choicesReady}
           eligibleChoices={eligibleChoices}
           onChoose={choose}

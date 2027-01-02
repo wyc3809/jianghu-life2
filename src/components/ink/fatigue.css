@@ -19,7 +19,6 @@ body .ink-ap-rest button:disabled { background:#eee7d9; color:#696050; cursor:de
 body .ink-rest-card { width:min(92vw,370px); padding:20px 15px; text-align:center; }
 .ink-rest-card p { font-size:15px; line-height:1.65; margin:10px 0; }
 @media(max-height:640px) {
-  .ink-event--focus:has(.ink-ap-rest) .ink-event-banner { height:48px; }
   .ink-ap-rest p { font-size:12px; }
   body .ink-ap-rest button { font-size:14px; }
 }

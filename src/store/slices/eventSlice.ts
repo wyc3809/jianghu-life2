@@ -25,7 +25,7 @@ import {
 import { newlyLearnedMoments } from '@core/life/moments';
 import { pushChronicle } from '@core/life/chronicle';
 import { resolveArcVisitLater } from '@core/life/arcs';
-import { EVENT_ACTION_POINT_COST, hasEnoughActionPoints, spendActionPoints } from '@core/life/actionPoints';
+import { EVENT_ACTION_POINT_COST, spendActionPoints } from '@core/life/actionPoints';
 import { deferLanternStory } from '@core/life/lanternStory';
 import { isPaidPractice, practiceQuotaFor } from '@core/life/practiceQuota';
 import { track } from '../../telemetry/events';
@@ -79,7 +79,7 @@ export function createEventSlice(
     choose: (choiceId: string) => {
       const { state } = get();
       if (!state?.pending || state.pendingCombat) return;
-      if (!hasEnoughActionPoints(state, EVENT_ACTION_POINT_COST)) return;
+      // 氣力只喺過月嗰下把關；已經打開嘅事件一定揀得到
       const event = resolvePendingEvent(state) ?? lookupEvent(state.pending.eventId);
       if (!event) {
         const next = produce(state, (draft) => {
