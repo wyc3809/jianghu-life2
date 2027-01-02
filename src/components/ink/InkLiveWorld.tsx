@@ -95,6 +95,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
  const me=snapshot?.me,joined=Boolean(me?.live?.joined);
  const {friends,load:loadFriends,wake:wakeFriends,has:hasFriend,gift:friendGift}=useFriends(joined)
  const giftWaiting=friends?.gifts&&friends.gifts.claimed<friends.gifts.cap?friends.gifts.waiting.length:0;
+ const friendNews=friends?.incoming.length?friends.incoming.length+' 人想結交':giftWaiting?'有禮可收':'';
  const [friendsOpen,setFriendsOpen]=useState(false),[unfriend,setUnfriend]=useState<LiveFriend|null>(null);
  const myRoom=liveRoom(me?.live?.room??LIVE_SAFE_ROOM);
  const mySect=me?.character.sectId??null;
@@ -315,7 +316,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    <h2>四海樓</h2>
    {joined&&<><button className="hall-count" onClick={()=>setPeersOpen(true)}>同場 {hallCount} 人</button>
     <button className="hall-red" disabled={pending||!connected||legacy} onClick={()=>setPanel('treat')}>請客</button>
-    <button className="live-more" aria-label={'同遊活動'+(friends?.incoming.length?'，'+friends.incoming.length+' 人想結交':'')} onClick={()=>setPanel('activities')}>⋯{!!friends?.incoming.length&&<sup>{friends.incoming.length}</sup>}</button></>}
+    <button className="live-more" aria-label={'同遊活動'+(friendNews?'，'+friendNews:'')} onClick={()=>setPanel('activities')}>⋯{!!friendNews&&<sup>{(friends?.incoming.length??0)+giftWaiting}</sup>}</button></>}
   </header>:<header className="live-heading ridge-head">
    <button className="live-back" onClick={onBack} aria-label={backLabel}>‹</button>
    <div><h2>同遊江湖</h2>
@@ -323,10 +324,10 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <button aria-label={'畫面模式 · 野外實景'} onClick={()=>setSheet('mode')}>野外實景 ▾</button></div>}</div>
    {joined&&<><button onClick={()=>setSheet('targets')}>對手 <b>{targets.length}</b></button>
     <button className="ridge-red" disabled={!connected||pending||!!me?.busy} onClick={()=>setSheet('red')}>{me?.live?.red?'開紅中':'開紅'}</button>
-    <button className="live-more" aria-label={'同遊活動'+(friends?.incoming.length?'，'+friends.incoming.length+' 人想結交':'')} onClick={()=>setPanel('activities')}>⋯{!!friends?.incoming.length&&<sup>{friends.incoming.length}</sup>}</button></>}
+    <button className="live-more" aria-label={'同遊活動'+(friendNews?'，'+friendNews:'')} onClick={()=>setPanel('activities')}>⋯{!!friendNews&&<sup>{(friends?.incoming.length??0)+giftWaiting}</sup>}</button></>}
   </header>}
   {(error||networkError)&&<div role="alert" className="live-toast is-alert">{error||networkError} <button onClick={()=>{setError('');void refresh();}}>重試</button><button onClick={()=>{setError('');setNetworkError('');}}>收起</button></div>}
-  {notice&&<div role="status" className="live-toast">{notice}</div>}
+  {notice&&!friendsOpen&&<div role="status" className="live-toast">{notice}</div>}
   {!joined?<div className="live-intro" role="status">正在走入同遊江湖……</div>:<>
    {mode==='江湖'&&<div className="ridge-wrap">
     {!!protection&&!activeFight&&<small className="ridge-protection">戰敗保護　{countdown}</small>}
@@ -424,7 +425,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
      <button className="online-frame" onClick={()=>{setPanel(null);setSheet('income');}}>野外收益</button>
     </>}
     <button className="online-frame" onClick={()=>{setPanel(null);setPeersOpen(true);}}>同場 {tavern?hallCount:hereOnline} 人</button>
-    {friends&&<button className="online-frame" onClick={()=>{setPanel(null);void loadFriends();setFriendsOpen(true);}}>好友 {friends.friends.length}{friends.incoming.length?' · '+friends.incoming.length+' 人想結交':giftWaiting?' · 有禮可收':''}</button>}
+    {friends&&<button className="online-frame" onClick={()=>{setPanel(null);void loadFriends();setFriendsOpen(true);}}>好友 {friends.friends.length}{friendNews&&' · '+friendNews}</button>}
     <button className="online-frame" onClick={()=>{setPanel(null);setSeasonOpen(true);}}>{SEASON_TIERS[seasonTier]!.name} · {season?.points??0} 分</button>
     <button className="online-frame" onClick={()=>{setPanel(null);setEnemiesOpen(true);}}>仇敵 {enemies.length}</button>
     {bandit&&<button className="online-frame" onClick={()=>setPanel('bandit')}>{bandit.name}</button>}
