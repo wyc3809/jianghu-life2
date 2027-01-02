@@ -7550,7 +7550,8 @@ html .scroll-shell--event .ink-event h3::after {
 .ink-spar-clear-note {
   position: absolute;
   left: 50%;
-  top: 38%;
+  /* 地面空位：唔同飄字傷害、招名重疊 */
+  bottom: 8px;
   z-index: 4;
   margin: 0;
   transform: translate(-50%, -50%);
@@ -7560,30 +7561,45 @@ html .scroll-shell--event .ink-event h3::after {
   max-width: calc(100% - 24px);
   padding: 7px 16px 6px;
   white-space: nowrap;
+  /* 首領遺言較長，窄屏換行，唔好衝出畫面 */
+  width: max-content;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
   font-family: var(--game-ui-font);
   font-size: 0.8rem;
   letter-spacing: 0.04em;
   color: #3a3027;
-  /* 宣紙紙條：紙紋＋淡墨邊，同主頁卡片一致（2026-11-29 取代黑底白字） */
-  background: url('/ink/art/ui/paper-grain.webp') repeat, rgba(250, 246, 238, 0.95);
-  background-blend-mode: soft-light;
-  border: 1px solid rgba(70, 52, 34, 0.32);
-  border-radius: 3px;
-  box-shadow:
-    inset 0 0 0 3px rgba(250, 246, 238, 0.95),
-    inset 0 0 0 4px rgba(158, 52, 40, 0.28),
-    0 6px 14px rgba(46, 34, 22, 0.16);
+  /* 2027-01-02：唔准淺色底框，改宣紙光暈 */
+  text-shadow: 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 4px #fffaf0, 0 0 5px #fffaf0, 0 0 8px #fffaf0, 0 0 12px #fffaf0;
   pointer-events: none;
   animation: inkSparNote 2.4s ease both;
 }
 
 .ink-spar-clear-note .ink-spar-clear-title {
+  white-space: normal;
   font-family: var(--ui-title) !important;
   font-size: 1.02rem;
   font-weight: 400;
   letter-spacing: 0.08em;
   color: #241d16;
 }
+
+.ink-spar-clear-extra {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  z-index: 4;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 700 14px/1.3 var(--game-ui-font);
+  color: #3a3027;
+  text-shadow: 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 4px #fffaf0, 0 0 5px #fffaf0, 0 0 8px #fffaf0, 0 0 12px #fffaf0;
+  pointer-events: none;
+  animation: inkSparNote 2.4s ease both;
+}
+.ink-spar-clear-extra.is-drop { font: 400 21px/1.3 'Jianghu Wuxia Titles', var(--game-ui-font); animation-duration: 3.4s; }
 
 .ink-spar-clear-item {
   color: #5a4c3e;
@@ -9861,6 +9877,7 @@ dialog.ink-task-modal { position: fixed; inset: 0; margin: auto; width: min(calc
 dialog.ink-task-modal::backdrop { background: #1f241f80; }
 body dialog.ink-task-modal .ink-task-popover { position: relative; padding: 18px 18px 14px; text-align: start; }
 .ink-task-popover .ink-goal-detail { font-size: 15px; line-height: 1.7; margin: 0 0 12px; }
+.ink-near-goals { list-style: none; margin: 0 0 14px; padding: 8px 0 0; border-top: 1px solid rgba(70, 52, 34, .18); font-size: 14px; line-height: 1.7; color: var(--ink); }
 .ink-task-popover footer { display: flex; justify-content: flex-end; gap: 10px; }
 .ink-task-full-title { font-weight: 700; font-size: 14px; line-height: 1.5; margin: 0 0 5px; }
 .ink-task-bar .ink-goal-progress { margin: 0 0 0 51px; gap: 6px; font-size: 10px; line-height: 1.2; }

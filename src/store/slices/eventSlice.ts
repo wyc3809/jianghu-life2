@@ -130,7 +130,7 @@ export function createEventSlice(
       });
     },
 
-    dismissEvent: (label?: string) => {
+    dismissEvent: () => {
       const { state } = get();
       if (!state?.pending || state.pendingCombat) return;
       let feedback = '';
@@ -149,13 +149,9 @@ export function createEventSlice(
       void save(next);
       set({
         state: next,
-        sealText: '定',
-        lastResult: {
-          title,
-          choiceText: label ?? '暫避鋒芒',
-          feedback,
-          deltas: [],
-        },
+        // 冇得失嘅暫避只浮一句，唔再彈結果卡（2027-01-02 少啲彈窗）
+        lastResult: null,
+        flashLines: [feedback],
       });
     },
 

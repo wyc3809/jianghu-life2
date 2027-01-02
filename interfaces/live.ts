@@ -8,3 +8,7 @@ export interface LiveWatch {id:string;startedAt:number;endsAt:number;serverNow:n
 
 /** 同一已驗身份請求，一併補讀名冊與目前頻道。 */
 export interface LiveView {snapshot:OnlineSnapshot;chat:LiveMessages}
+
+/** 好友（2027-01-02）：只有對方答應後先入 friends；被婉拒嘅申請唔再列出。 */
+export interface LiveFriend {id:string;name:string}
+export interface LiveFriends {friends:LiveFriend[];incoming:LiveFriend[];outgoing:LiveFriend[]}

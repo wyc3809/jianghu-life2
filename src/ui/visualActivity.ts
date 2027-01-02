@@ -8,7 +8,7 @@ export function watchVisualActivity(onChange: (active: boolean) => void, options
   const update = () => {
     if (disposed) return;
     const active = !document.hidden && intersecting && !(options.covered && highlightCoversPage())
-      && !(options.dialogs && document.querySelector('dialog[open]'));
+      && !(options.dialogs && document.querySelector('dialog[open], .ink-moment'));
     if (active !== previous) { previous = active; onChange(active); }
   };
   const io = options.element && typeof IntersectionObserver !== 'undefined'

@@ -20,6 +20,9 @@ import { organizationRequest } from '../../cloud/organizations';
 import { actions, conversation, mentioned, quotePrefix, splitQuote, type ChatTab as Tab, type ChatLine } from './liveChat';
 import { chatKey, useLiveScroll, useLiveUnread } from './useLiveChat';
 import { LiveBubble } from './LiveBubble';
+import { useFriends } from './useFriends';
+import { LiveFriendsSheet } from './LiveFriendsSheet';
+import type { LiveFriend } from '@interfaces/live';
 import type { GuildSnapshot } from '@interfaces/guild';
 import { useBgmScene } from '../../audio/bgm';
 import { InkBattleFlow } from './InkBattleFlow';
@@ -89,6 +92,8 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
   if(seasonOpen && !reduced && summitRef.current) return inkSeasonMist(summitRef.current);
  },[seasonOpen,reduced]);
  const me=snapshot?.me,joined=Boolean(me?.live?.joined);
+ const {friends,load:loadFriends,has:hasFriend}=useFriends(joined);
+ const [friendsOpen,setFriendsOpen]=useState(false),[unfriend,setUnfriend]=useState<LiveFriend|null>(null);
  const myRoom=liveRoom(me?.live?.room??LIVE_SAFE_ROOM);
  const mySect=me?.character.sectId??null;
  // 背景音樂：野外頻道換肅殺曲
@@ -268,6 +273,10 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    setActor(null);setNotice(blocked?'已屏蔽對話。':'已解除屏蔽。');
   });
  }
+ /** 好友指令：成功後重讀名冊，提示寫明結果 */
+ function friendDo(action:'friendAsk'|'friendAnswer'|'friendRemove',data:{target:string;accept?:boolean},done:(friend:boolean)=>string){
+  void run(async()=>{const r=await liveRequest<{friend:boolean}>(action,data);await loadFriends();setActor(null);setUnfriend(null);setNotice(done(r.friend));});
+ }
  const blockedList=!!chat.blocked.length&&<InkPopupDetails title="已屏蔽對話" label={<>已屏蔽對話 · {chat.blocked.length} 人</>}>{chat.blocked.map(id=><button key={id} className="online-frame" disabled={pending} onClick={()=>block(id,false)}>解除屏蔽 · {chat.blockedNames?.[id]??nameById(id)}</button>)}</InkPopupDetails>;
  const seated=useRef('');
  useEffect(()=>{
@@ -302,7 +311,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    <h2>四海樓</h2>
    {joined&&<><button className="hall-count" onClick={()=>setPeersOpen(true)}>同場 {hallCount} 人</button>
     <button className="hall-red" disabled={pending||!connected||legacy} onClick={()=>setPanel('treat')}>請客</button>
-    <button aria-label="同遊活動" onClick={()=>setPanel('activities')}>⋯</button></>}
+    <button className="live-more" aria-label={'同遊活動'+(friends?.incoming.length?'，'+friends.incoming.length+' 人想結交':'')} onClick={()=>setPanel('activities')}>⋯{!!friends?.incoming.length&&<sup>{friends.incoming.length}</sup>}</button></>}
   </header>:<header className="live-heading ridge-head">
    <button className="live-back" onClick={onBack} aria-label={backLabel}>‹</button>
    <div><h2>同遊江湖</h2>
@@ -310,7 +319,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <button aria-label={'畫面模式 · 野外實景'} onClick={()=>setSheet('mode')}>野外實景 ▾</button></div>}</div>
    {joined&&<><button onClick={()=>setSheet('targets')}>對手 <b>{targets.length}</b></button>
     <button className="ridge-red" disabled={!connected||pending||!!me?.busy} onClick={()=>setSheet('red')}>{me?.live?.red?'開紅中':'開紅'}</button>
-    <button aria-label="同遊活動" onClick={()=>setPanel('activities')}>⋯</button></>}
+    <button className="live-more" aria-label={'同遊活動'+(friends?.incoming.length?'，'+friends.incoming.length+' 人想結交':'')} onClick={()=>setPanel('activities')}>⋯{!!friends?.incoming.length&&<sup>{friends.incoming.length}</sup>}</button></>}
   </header>}
   {(error||networkError)&&<div role="alert" className="live-toast is-alert">{error||networkError} <button onClick={()=>{setError('');void refresh();}}>重試</button><button onClick={()=>{setError('');setNetworkError('');}}>收起</button></div>}
   {notice&&<div role="status" className="live-toast">{notice}</div>}
@@ -332,7 +341,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     <div ref={log} onScroll={scroll} className="live-chat" role="log" aria-label="對話紀錄" aria-relevant="additions">
      {tab==='here'&&(!tavern||legacy)&&<div className="live-sys"><i>入</i>{legacy?'頻道尚待更新，暫用江湖公頻。':'你已抵達'+myRoom.name+'，掛機練功中。'}</div>}
      {group&&<button className="live-sys" onClick={()=>setPanel('guild')}><i>令</i>{guild?.name} · {guild?.notice||'幫主公告'}</button>}
-     {tab==='pm'&&(pm?<button className="live-sys" onClick={()=>setPm('')}>與{nameById(pm)}傳書 · 更換收信人</button>:<div className="live-pm-pick">{snapshot?.peers.filter(p=>p.id!==me!.id).map(p=><button key={p.id} className="online-frame" onClick={()=>openPm(p.id)}>{p.name}{privateCount(p.id)?' · '+privateCount(p.id)+' 封':''}</button>)}{!options.peers.length&&'暫無其他俠客入席。'}</div>)}
+     {tab==='pm'&&(pm?<button className="live-sys" onClick={()=>setPm('')}>與{nameById(pm)}傳書 · 更換收信人</button>:<div className="live-pm-pick">{snapshot?.peers.filter(p=>p.id!==me!.id).sort((a,b)=>Number(hasFriend('friends',b.id))-Number(hasFriend('friends',a.id))).map(p=><button key={p.id} className="online-frame" onClick={()=>openPm(p.id)}>{p.name}{privateCount(p.id)?' · '+privateCount(p.id)+' 封':''}</button>)}{!options.peers.length&&'暫無其他俠客入席。'}</div>)}
      {rows.map(row=>{
       if(row.kind==='event')return <button className="live-sys" key={row.key} onClick={()=>row.watch?void run(async()=>{const value=await liveRequest<LiveWatch>('watch',{id:row.watch});setWatch(value);}):setPanel('news')}><i>{row.seal}</i>{row.text}</button>;
       const m=row.messages[0],self=m.sender===me!.id,p=peerOf(m.sender);
@@ -411,6 +420,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
      <button className="online-frame" onClick={()=>{setPanel(null);setSheet('income');}}>野外收益</button>
     </>}
     <button className="online-frame" onClick={()=>{setPanel(null);setPeersOpen(true);}}>同場 {tavern?hallCount:hereOnline} 人</button>
+    {friends&&<button className="online-frame" onClick={()=>{setPanel(null);void loadFriends();setFriendsOpen(true);}}>好友 {friends.friends.length}{friends.incoming.length?' · '+friends.incoming.length+' 人想結交':''}</button>}
     <button className="online-frame" onClick={()=>{setPanel(null);setSeasonOpen(true);}}>{SEASON_TIERS[seasonTier]!.name} · {season?.points??0} 分</button>
     <button className="online-frame" onClick={()=>{setPanel(null);setEnemiesOpen(true);}}>仇敵 {enemies.length}</button>
     {bandit&&<button className="online-frame" onClick={()=>setPanel('bandit')}>{bandit.name}</button>}
@@ -472,6 +482,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
     {actor.peer.id!==me.id&&<>
      <button className="online-frame" onClick={()=>{mention(actor.peer.name);setActor(null);}}>@ 提及</button>
      <button className="online-frame" onClick={()=>openPm(actor.peer.id)}>私訊</button>
+     {friends&&!hasFriend('friends',actor.peer.id)&&<button className="online-frame" disabled={pending||hasFriend('outgoing',actor.peer.id)||chat.blocked.includes(actor.peer.id)} onClick={()=>friendDo('friendAsk',{target:actor.peer.id},friend=>friend?'已與'+actor.peer.name+'結為好友。':'已向'+actor.peer.name+'提出結交。')}>{hasFriend('incoming',actor.peer.id)?'答應結交':hasFriend('outgoing',actor.peer.id)?'等候答覆':'結為好友'}</button>}
      <button className="online-frame is-hot" disabled={pending||!canFight(actor.peer)} onClick={()=>{setConfirm(actor.peer);setActor(null);}}>挑戰</button>
      <button className="online-frame" disabled={pending} onClick={()=>block(actor.peer.id,!chat.blocked.includes(actor.peer.id))}>{chat.blocked.includes(actor.peer.id)?'解除屏蔽':'屏蔽對話'}</button>
      {actor.message.id&&<button className="online-frame" disabled={pending} onClick={()=>void run(async()=>{
@@ -484,6 +495,10 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
    {!myRoom.wild&&actor.peer.id!==me.id&&<p className="live-room-note">同在野外方可切磋。</p>}
    {myRoom.wild&&!canFight(actor.peer)&&<p className="live-room-note">{roomOf(actor.peer)!==myRoom.id?'對方不在此地。':actor.peer.protectedUntil>now?'對方正受戰敗保護。':actor.peer.busy||me.busy?'其中一方仍在交手。':!me.live?.red?'先在右上角開紅。':!actor.peer.live?.red?'對方尚未開紅。':protection?'戰敗保護 '+countdown:''}</p>}
   </InkPersonSheet>}
+  {friendsOpen&&friends&&<LiveFriendsSheet friends={friends} peerOf={peerOf} power={power} pending={pending} letters={privateCount} onClose={()=>setFriendsOpen(false)}
+   onPm={id=>{setFriendsOpen(false);openPm(id);}} onAnswer={(id,accept)=>friendDo('friendAnswer',{target:id,accept},friend=>friend?'已結為好友。':'已婉拒。')}
+   onRemove={f=>hasFriend('friends',f.id)?setUnfriend(f):friendDo('friendRemove',{target:f.id},()=>'已撤回申請。')}/>}
+  {unfriend&&<InkModal className="ink-modal ink-live-confirm" aria-label="解除好友" onDismiss={()=>setUnfriend(null)}><div className="ink-modal-card"><h3>與{unfriend.name}解除好友？</h3><p>往來書信會保留。</p><button className="ink-btn ink-btn--primary" disabled={pending} onClick={()=>friendDo('friendRemove',{target:unfriend.id},()=>'已解除好友。')}>確認解除</button><button className="ink-btn" onClick={()=>setUnfriend(null)}>取消</button></div></InkModal>}
   {seasonOpen&&me&&<InkPersonSheet className="chat-sheet" title="賽季段位" onClose={()=>setSeasonOpen(false)}>
    <div ref={summitRef} className="season-ascent">
     <span className="season-haze is-far" aria-hidden="true"><span className="season-mist" /></span>

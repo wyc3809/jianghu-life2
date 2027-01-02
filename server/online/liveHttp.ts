@@ -9,7 +9,9 @@ type Config={url:string;anonKey:string;serviceKey:string};
 const uuid=z.string().uuid();
 /** 頻道：地點 id 或 sect:<門派>（第 105 項）；歸屬由資料庫按世界狀態再驗 */
 const room=z.string().regex(/^(sect:[A-Za-z0-9_-]{1,40}|[a-z]{1,20})$/);
-const request=z.object({action:z.enum(['send','messages','block','report','watch','view']),data:z.unknown(),clientId:uuid}).strict();
+const friendActions=['friends','friendAsk','friendAnswer','friendRemove'] as const;
+const actions=['send','messages','block','report','watch','view',...friendActions] as const;
+const request=z.object({action:z.enum(actions),data:z.unknown(),clientId:uuid}).strict();
 const schemas={
  send:z.object({requestId:uuid,body:z.string().trim().min(1).max(300),target:uuid.optional(),room:room.optional()}).strict().refine(d=>!(d.target&&d.room),'私訊不屬任何頻道。'),
  messages:z.object({target:uuid.optional(),room:room.optional(),after:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()}).strict(),
@@ -17,13 +19,17 @@ const schemas={
  report:z.object({requestId:uuid,messageId:uuid,reason:z.string().trim().min(1).max(200)}).strict(),
  view:z.object({target:uuid.optional(),room:room.optional(),renew:z.boolean().optional()}).strict(),
  watch:z.object({id:uuid}).strict(),
+ friends:z.object({}).strict(),
+ friendAsk:z.object({target:uuid}).strict(),
+ friendAnswer:z.object({target:uuid,accept:z.boolean()}).strict(),
+ friendRemove:z.object({target:uuid}).strict(),
 };
 export function createLiveHandler(config:Config,fetcher:typeof fetch=fetch){
  const repo=sharedRepository(config,fetcher);
  const world=new SharedWorldService(repo,Date.now,()=>({seed:crypto.getRandomValues(new Uint32Array(1))[0],battleId:crypto.randomUUID()}));
  const headers={apikey:config.serviceKey,Authorization:`Bearer ${config.serviceKey}`,'Content-Type':'application/json'};
  return createOnlineHandler(config,{execute:async(user,raw)=>{
-  if(typeof raw==='object'&&raw!==null&&'action'in raw&&['send','messages','block','report','watch','view'].includes(String(raw.action))){
+  if(typeof raw==='object'&&raw!==null&&'action'in raw&&(actions as readonly string[]).includes(String(raw.action))){
    const input=request.parse(raw),data=schemas[input.action].parse(input.data);
    if(input.action==='view'){
     const parsed=schemas.view.parse(input.data);
@@ -47,7 +53,8 @@ export function createLiveHandler(config:Config,fetcher:typeof fetch=fetch){
     return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[side]??b.replays[b.attacker],look:{sectId:mine.sectId??null,weaponId:mine.equipment.weapon??null},
      attacker:b.attacker,defender:b.defender,winner:b.winner??null,seasonDelta:b.seasonDelta,jadeAwards:b.jadeAwards,characters:{[b.attacker]:b.characters[b.attacker],[b.defender]:b.characters[b.defender]}};
    }
-   const response=await fetcher(`${config.url}/rest/v1/rpc/jianghu_live_social`,{method:'POST',headers,body:JSON.stringify({p_user:user,p_action:input.action,p_data:data}),signal:AbortSignal.timeout(8000)});
+   const rpc=(friendActions as readonly string[]).includes(input.action)?'jianghu_friends_action':'jianghu_live_social';
+   const response=await fetcher(`${config.url}/rest/v1/rpc/${rpc}`,{method:'POST',headers,body:JSON.stringify({p_user:user,p_action:input.action,p_data:data}),signal:AbortSignal.timeout(8000)});
    if(!response.ok){const error=await response.json().catch(()=>null);throw new OnlineError(error?.code==='P0429'?429:response.status>=500?503:409,['P0001','P0429'].includes(error?.code)?error.message:'同遊消息暫時未能處理，請重試。');}
    return response.json();
   }
