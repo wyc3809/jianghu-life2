@@ -783,6 +783,7 @@ export default function InkSectWar({
           <Duel
             replay={duel.replay}
             character={duel.character}
+            peer={{}}
             rewardCoins={0}
             unified
             reduceMotion={reduced}

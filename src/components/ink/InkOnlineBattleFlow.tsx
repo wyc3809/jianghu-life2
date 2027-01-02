@@ -51,7 +51,7 @@ export default function InkOnlineBattleFlow({ battle, me, reduceMotion, notice, 
         right: { name: replay.foeName, appearance: replay.foeAppearance, rating: ratings.theirs, caption: battle.before[other] != null ? `第 ${battle.before[other]} 名` : undefined },
       }}
       renderBattle={(finish) => (
-        <InkAutoBattleView replay={scaleReplay(replay, hpScale(mine), hpScale(theirs))} rewardCoins={0} reduceMotion={reduceMotion} notice={notice} actorLook={{ sectId: mine?.sectId ?? null, weaponId: mine?.equipment?.weapon ?? null }} onDone={finish} />
+        <InkAutoBattleView peer={{ weaponId: theirs ? theirs.equipment?.weapon ?? null : undefined }} replay={scaleReplay(replay, hpScale(mine), hpScale(theirs))} rewardCoins={0} reduceMotion={reduceMotion} notice={notice} actorLook={{ sectId: mine?.sectId ?? null, weaponId: mine?.equipment?.weapon ?? null }} onDone={finish} />
       )}
       result={result}
       onDone={onDone}

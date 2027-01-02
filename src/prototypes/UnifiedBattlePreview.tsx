@@ -19,7 +19,7 @@ export default function UnifiedBattlePreview() {
   if (kind === 'live' && liveMode === 'old') return <InkAutoBattle key={`live-old-${attempt}`} replay={replay} rewardCoins={0} unified reduceMotion={reduceMotion}
     liveClock={{ startedAt: Date.now(), endsAt: Date.now() + 40_000, offsetMs: 0 }} actorLook={{ sectId: null, weaponId: null }}
     notice={<span>同遊交鋒 · 同步演出 · 離開演出不影響戰果</span>} onDone={() => setFinished(true)} />;
-  if (kind === 'live') return <InkAutoBattleView key={`live-new-${attempt}`} replay={replay} rewardCoins={0} reduceMotion={reduceMotion} actorLook={{ sectId: null, weaponId: null }} onDone={() => setFinished(true)} />;
+  if (kind === 'live') return <InkAutoBattleView peer={search.get('peer') === 'off' ? undefined : {}} key={`live-new-${attempt}`} replay={replay} rewardCoins={0} reduceMotion={reduceMotion} actorLook={{ sectId: null, weaponId: null }} onDone={() => setFinished(true)} />;
   return <InkAutoBattle key={`${kind}-${attempt}`} replay={replay} unified reduceMotion={reduceMotion} season={kind === 'spar' ? 'autumn' : 'spring'} onDone={() => setFinished(true)}
     battleBackdropSrc={`${import.meta.env.BASE_URL || '/'}ink/art/battle-preview/${kind === 'spar' ? 'autumn' : 'spring'}.webp`}
     notice={finished ? <>

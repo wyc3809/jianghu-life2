@@ -15,6 +15,7 @@
  * - 新敵人：加一個 EnemyDef（單圖 + 腳底錨點 + 眼部位置），喺 STAGE 揀用。
  */
 
+import { HERO_SIL } from './silhouetteDraw';
 import { FOE_SPRITES, FOE_SPRITE_IDS } from '@data/foes/roster';
 
 /** 骨骼屬性：rot＝角度（度，順時針為正）、x/y＝du 位移、sy＝垂直縮放、alpha＝透明度 */
@@ -95,6 +96,8 @@ export interface EnemyDef {
   /** 冇獨立倒地圖集時直接用現有貼地收身。 */
   hasCollapseFrames?: boolean;
   snowApe?: boolean;
+  /** 真人對手：用主角同一套身形、招式圖同兵器，鏡像望左；唔用敵人圖。 */
+  peer?: boolean;
 }
 
 /** 一款武器嘅貼圖 + 掛點數據（全部原圖垂直、柄上鋒下） */
@@ -247,6 +250,9 @@ export function worldBossEnemy(id: string): EnemyDef {
     hasCollapseFrames: false,
   };
 }
+
+/** 真人對戰（華山論劍、江湖切磋、同遊交鋒）嘅對手：同主角一樣嘅身形。 */
+export const PEER_ENEMY: EnemyDef = { part: { ...HERO_SIL.idle }, eyes: [], scale: 1, hasCollapseFrames: false, peer: true };
 
 /**
  * 江湖敵手（AI 水墨剪影，側身面左行向俠客）＋墨影，組成出敵池。

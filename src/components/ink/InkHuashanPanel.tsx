@@ -102,6 +102,8 @@ export function InkHuashanPanel({ state, onClaim, onSijue }: Props) {
   const claimed = last ? state.character.flags.huashan_claimed === last.season : false;
   const lowMartial = state.character.martial < HUASHAN_MIN_MARTIAL;
   const replay = useMemo(() => (watching && last ? replayMatch(last, me, watching) : null), [watching, last, me]);
+  const foeBuild = watching && last ? last.group.contestants[watching.aId === me ? watching.bId : watching.aId] : undefined;
+  const foeWeapon = foeBuild ? foeBuild.equipment?.weapon ?? null : undefined;
   const won = watching ? watching.winnerId === me : false;
   const sijue = info?.sijue;
   const myRow = sijue?.rows.find((r) => r.id === me);
@@ -248,7 +250,7 @@ export function InkHuashanPanel({ state, onClaim, onSijue }: Props) {
             left: { name: replay.playerName, appearance: replay.playerAppearance, rating: combatRating(state) },
             right: { name: replay.foeName, appearance: replay.foeAppearance },
           }}
-          renderBattle={(finish) => <InkAutoBattleView replay={scaleReplay(replay, hpScale(state.character), hpScale(state.character))} onDone={finish} />}
+          renderBattle={(finish) => <InkAutoBattleView peer={{ weaponId: foeWeapon }} replay={scaleReplay(replay, hpScale(state.character), hpScale(state.character))} onDone={finish} />}
           result={{
             won,
             heading: won ? '論劍勝出' : '論劍落敗',
