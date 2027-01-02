@@ -81,6 +81,12 @@ export function liveWatchResult(watch: LiveWatch, me: string | null | undefined,
   };
 }
 
+/** 對手（畫面右邊嗰位）拎緊嘅兵器；舊伺服器冇角色資料就交返 undefined，由畫面按武學揀 */
+export function liveWatchFoeWeapon(watch: LiveWatch): string | null | undefined {
+  const foe = [watch.attacker, watch.defender].map((id) => id ? watch.characters?.[id] : undefined).find((c) => c?.name === watch.replay.foeName);
+  return foe ? foe.equipment?.weapon ?? null : undefined;
+}
+
 /** 同遊重播換氣血顯示數：兩邊各自用自己境界倍率；舊伺服器冇角色資料就用自己倍率 */
 export function liveWatchReplay(watch: LiveWatch, snapshot: OnlineSnapshot | null) {
   const mine = snapshot?.me.character;

@@ -12,7 +12,7 @@ import { getGearDef } from '@data/equipment/catalog';
 import { VOLUME_COUNT, VOLUME_NUMERALS, artVolumeMoves, replayArtAt } from '@data/skills/volumes';
 import { SparStage, loadSparImage, loadSparImages, loadSparUiImages, type SparCombatHooks } from '../../spar/engine';
 import { worldBossSkinForName } from '@data/foes/worldBossSkins';
-import { ENEMY_POOL, SPAR_BACKGROUNDS, WEAPON_SPRITES, rigForSect, worldBossEnemy } from '../../spar/rig';
+import { ENEMY_POOL, SPAR_BACKGROUNDS, WEAPON_SPRITES, rigForSect, worldBossEnemy, PEER_ENEMY } from '../../spar/rig';
 import { formatSparNumber } from '@core/life/sparDuel';
 import { InkBrushBar } from './InkBrush';
 import { useLifeStore } from '../../store/lifeStore';
@@ -36,6 +36,8 @@ export const AUTO_BATTLE_MAX_MS = 45_000;
 type Props = {
   /** 同遊以伺服器共同起點追播；不接受本機加速改動時間軸。 */
   liveClock?: {startedAt:number;endsAt:number;offsetMs:number};
+  /** 真人對戰：對手用主角身形同佢自己嘅兵器，唔用敵人圖。weaponId 冇資料就按佢第一門外功揀兵器。 */
+  peer?: {weaponId?:string|null};
   actorLook?: {sectId:string|null;weaponId:string|null};
   /** 多人戰報用伺服器快照，唔借用或寫入本機人生角色。 */
   character?: LifeCharacter;
@@ -97,9 +99,9 @@ export function InkAutoBattle(props: Props) {
   const [opening] = useState(() => ({
     replay: props.replay, character: props.character, allies: props.allies,
     unified: props.unified ?? false, season: props.season ?? 'spring',
-    battleBackdropSrc: props.battleBackdropSrc, rewardCoins: props.rewardCoins ?? 6,
+    battleBackdropSrc: props.battleBackdropSrc, peer: props.peer, rewardCoins: props.rewardCoins ?? 6,
   }));
-  const { replay, character, allies, unified, season, battleBackdropSrc, rewardCoins } = opening;
+  const { replay, character, allies, unified, season, battleBackdropSrc, peer, rewardCoins } = opening;
   const { onDone, reduceMotion = false, notice, review, liveClock, actorLook, onHit } = props;
   useBgmScene('combat');
   const onHitRef = useRef(onHit);
@@ -161,9 +163,9 @@ export function InkAutoBattle(props: Props) {
     let supportHold = 0;
     let simulatedTime=0;
     let lastFoeHp = replay.startFoeHp;
-    const mythic = replay.foeBoss ? worldBossSkinForName(replay.foeName) : undefined;
-    const enemies = mythic ? [worldBossEnemy(mythic.id)] : ENEMY_POOL;
-    const look = mythic ? 0 : foeLook(replay.foeName, Boolean(replay.foeBoss));
+    const mythic = replay.foeBoss && !peer ? worldBossSkinForName(replay.foeName) : undefined;
+    const enemies = peer ? [PEER_ENEMY] : mythic ? [worldBossEnemy(mythic.id)] : ENEMY_POOL;
+    const look = mythic || peer ? 0 : foeLook(replay.foeName, Boolean(replay.foeBoss));
     let presentingCombo = false;
     const end = (ms: number) => {
       if (ended) return;
@@ -236,11 +238,11 @@ export function InkAutoBattle(props: Props) {
         return { dmg: h.damage, heroDown, fx, foeHeal, foeCue: h.foeCue };
       },
       nextFoe: () => ({
-        boss: Boolean(replay.foeBoss),
+        boss: Boolean(replay.foeBoss) && !peer,
         look,
-        tier: replay.foeTier,
+        tier: peer ? 'minion' : replay.foeTier,
         trait: replay.foeTrait,
-        accent: FOE_BY_NAME.get(replay.foeName)?.entry.accent ?? (replay.foeTrait ? FOE_TRAITS[replay.foeTrait].rgb : undefined),
+        accent: peer ? undefined : FOE_BY_NAME.get(replay.foeName)?.entry.accent ?? (replay.foeTrait ? FOE_TRAITS[replay.foeTrait].rgb : undefined),
       }),
       // 下一下敵人出手係蓄力重擊 → 光環暴漲預告
       foeCharging: () => hits[i]?.side === 'foe' && Boolean(hits[i]?.traitFx?.some((f) => f.kind === 'charge')),
@@ -333,6 +335,12 @@ export function InkAutoBattle(props: Props) {
         images.characterAppearance = replay.playerAppearance ? readAppearance(replay.playerAppearance) : appearanceOf(actor ?? {});
         images.opponentAppearance = replay.foeAppearance ? readAppearance(replay.foeAppearance) : appearanceForIndex(foeLook(replay.foeName,replay.foeBoss??false));
         images.opponentFamily = martialPoseFor(hits.find(h=>h.side==='foe')?.skillId)?.family ?? 'fist';
+        if (peer) {
+          const peerKind = peer.weaponId === undefined ? images.opponentFamily : peer.weaponId ? getGearDef(peer.weaponId)?.weaponKind : undefined;
+          const def = peerKind ? WEAPON_SPRITES[peerKind] : undefined;
+          const image = def ? await loadSparImage(def.src).catch(() => null) : null;
+          images.peerWeapon = def && image ? { def, kind: peerKind!, image } : null;
+        }
         const supports = reviewRef.current?.supports ?? (actorLook?[]:actor ? equippedMartialArts(actor).filter(id => getSkillDef(id)?.kind !== 'external') : []);
         const requested = [...hits.flatMap(h => h.skillId ? [canonicalSkillId(h.skillId)] : []), ...supports];
         if(images.wardrobe)await Promise.all([prepareAppearance(images.wardrobe,images.characterAppearance,[...hits.filter(h=>h.side==='player').flatMap(h=>h.skillId?[canonicalSkillId(h.skillId)]:[]),...supports],weaponId?getGearDef(weaponId)?.weaponKind??'fist':'fist'),images.opponentAppearance?prepareAppearance(images.wardrobe,images.opponentAppearance,hits.filter(h=>h.side==='foe').flatMap(h=>h.skillId?[canonicalSkillId(h.skillId)]:[]),images.opponentFamily):Promise.resolve()]);

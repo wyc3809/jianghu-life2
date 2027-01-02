@@ -77,6 +77,6 @@ export default function InkGuildWorld({onBack,backLabel='返回同遊江湖'}:{o
   </>}
   {noticeOpen&&<InkModal aria-label="修改幫主公告" onDismiss={()=>setNoticeOpen(false)}><form className="ink-modal-card" onSubmit={e=>{e.preventDefault();void run('notice',{notice:noticeDraft}).then(()=>setNoticeOpen(false));}}><h3>幫主公告</h3><textarea aria-label="公告內容" maxLength={GUILD_NOTICE_MAX} rows={3} value={noticeDraft} onChange={e=>setNoticeDraft(e.target.value)}/><button type="submit" className="ink-btn ink-btn--primary" disabled={busy}>發佈公告</button><button type="button" className="ink-btn" onClick={()=>setNoticeOpen(false)}>取消</button></form></InkModal>}
   {confirm&&<InkModal aria-label="確認幫會操作" onDismiss={()=>setConfirm(null)}><div className="ink-modal-card"><h3>{confirm.text}</h3><button type="button" className="ink-btn ink-btn--primary" disabled={busy} onClick={()=>void run(confirm.action,confirm.data)}>確認</button><button type="button" className="ink-btn" disabled={busy} onClick={()=>setConfirm(null)}>再想想</button>{error&&<p role="alert">{error}</p>}</div></InkModal>}
-  {report&&<Suspense fallback={<p role="status">正在展開城戰……</p>}><Battle replay={report.replay} actorLook={report.look} rewardCoins={0} unified onDone={()=>setReport(null)}/></Suspense>}
+  {report&&<Suspense fallback={<p role="status">正在展開城戰……</p>}><Battle peer={{}} replay={report.replay} actorLook={report.look} rewardCoins={0} unified onDone={()=>setReport(null)}/></Suspense>}
  </section>;
 }

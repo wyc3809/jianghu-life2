@@ -1,6 +1,7 @@
 import { appearanceForIndex } from '@data/appearances';
 /** 第26項：隔離畫面原型用嘅真引擎戰報；唔寫存檔／唔派獎勵。 */
 import type { CombatReplay } from '@interfaces/lifeEngine';
+import { simulateOnlineBattle } from '@core/online/combat';
 import { createNewLife } from '@core/life/gameState';
 import { startCombat } from '@core/life/combat';
 import { runAutoCombat } from '@core/life/autoCombat';
@@ -24,13 +25,22 @@ export function makeBattlePreview(kind: BattlePreviewKind): CombatReplay {
     c.mainArts = { external: 'art_river_fist' };
     c.equippedArts = [...c.skills];
     c.volumes = { art_river_fist: [1, 6], art_rain_sword: [1, 3], art_thunder_blade: [1, 2] };
+    // 同遊交手：對手係另一位玩家，用真人對戰規則出戰報
+    if (kind === 'live') {
+      const foe = structuredClone(c);
+      foe.name = '蘇晚晴';
+      foe.appearance = appearanceForIndex(3);
+      foe.skills = ['art_thunder_blade'];
+      foe.maxHealth = foe.health = 140;
+      foe.mainArts = { external: 'art_thunder_blade' };
+      foe.equippedArts = [...foe.skills];
+      return { ...simulateOnlineBattle(c, foe, 42).forward, title: '同遊交鋒' };
+    }
     if (kind !== 'spar') {
-      startCombat(state, { source: 'event', title: kind === 'event-boss' ? '江湖首領 · 黑風寨' : kind === 'live' ? '同遊交鋒' : '鏢旗告急',
-        foeName: kind === 'event-boss' ? '鎮上惡霸' : kind === 'live' ? '蘇晚晴' : '黑衣刀客', foePower: kind === 'event-boss' ? 'boss' : 'strong', lifeOrDeath: false });
+      startCombat(state, { source: 'event', title: kind === 'event-boss' ? '江湖首領 · 黑風寨' : '鏢旗告急',
+        foeName: kind === 'event-boss' ? '鎮上惡霸' : '黑衣刀客', foePower: kind === 'event-boss' ? 'boss' : 'strong', lifeOrDeath: false });
       const result = runAutoCombat(state);
       if (!result) throw new Error('原型戰報未建立');
-      // 同遊交手：對手係另一位玩家（用玩家外觀，唔係首領造型）
-      if (kind === 'live') return { ...result, foeBoss: false, foeAppearance: appearanceForIndex(3) };
       return result;
     }
     const duel = new SparDuel(sparHeroStats(state), 2, sparRand(42, 2));

@@ -27,7 +27,7 @@ import type { LiveFriend } from '@interfaces/live';
 import type { GuildSnapshot } from '@interfaces/guild';
 import { useBgmScene } from '../../audio/bgm';
 import { InkBattleFlow } from './InkBattleFlow';
-import { liveWatchReplay, liveWatchResult, liveWatchVs } from './liveBattleResult';
+import { liveWatchFoeWeapon, liveWatchReplay, liveWatchResult, liveWatchVs } from './liveBattleResult';
 import { LIVE_ROOMS, LIVE_SAFE_ROOM, SECT_ROOM_PREFIX, WILD_SHADOW, WILD_SILVER_MUL, liveRoom, WILD, luckAt } from '@data/redesign/liveRoomParams';
 import {LiveRidge,chooseSeats} from './LiveRidge';
 import { ONLINE_TEST } from '@data/redesign/onlineTestParams';
@@ -535,7 +535,7 @@ export default function InkLiveWorld({onBack,backLabel='返回同遊江湖',onAc
   {watch&&<Suspense fallback={<p role="status">正在展開交鋒……</p>}><InkBattleFlow key={watch.id}
     // 對陣頁同首領交手一樣完整展示；戰果由伺服器定，演出快慢唔影響結果
     vs={{title:'同遊交鋒',...liveWatchVs(watch,snapshot)}}
-    renderBattle={finish=><Battle replay={liveWatchReplay(watch,snapshot)} actorLook={watch.look} rewardCoins={0} reduceMotion={reduced||motionReduced()} onDone={finish}/>}
+    renderBattle={finish=><Battle peer={{weaponId:liveWatchFoeWeapon(watch)}} replay={liveWatchReplay(watch,snapshot)} actorLook={watch.look} rewardCoins={0} reduceMotion={reduced||motionReduced()} onDone={finish}/>}
     result={liveWatchResult(watch,snapshot?.me.id,snapshot)}
     onDone={closeWatch}/></Suspense>}
  </section>;

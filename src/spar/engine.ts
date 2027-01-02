@@ -364,6 +364,8 @@ export interface SparStageImages {
   characterAppearance?: CharacterAppearance;
   opponentAppearance?: CharacterAppearance;
   opponentFamily?: string;
+  /** 真人對手嘅兵器圖 */
+  peerWeapon?: { def: WeaponSpriteDef; kind: string; image: HTMLImageElement } | null;
   /** 主角待機／行路／受擊／倒地共用細節人物；與武學圖集同一腳底錨點。 */
   heroAppearance?: HeroAppearance;
   art?: SparArtImages;
@@ -774,7 +776,7 @@ export class SparStage {
     const idx = next?.look !== undefined ? next.look : defIdx ?? Math.floor(this.visualRng() * pool.length);
     const def = pool[idx % pool.length]!;
     this.prepareCollapse(def);
-    this.enemyFrames.request(def.part.src);
+    if (!def.peer) this.enemyFrames.request(def.part.src);
     if (def.snowApe) x = this.cssW * .64;
     return {
       x,
@@ -784,7 +786,7 @@ export class SparStage {
       stopJitter: 1,
       def,
       speedMul: 1,
-      scaleMul: next?.guardScale ?? (boss ? 1.3 : tier === 'elite' ? 1.12 : 0.94 + this.visualRng() * 0.1),
+      scaleMul: next?.guardScale ?? (def.peer ? 1 : boss ? 1.3 : tier === 'elite' ? 1.12 : 0.94 + this.visualRng() * 0.1),
       boss,
       tier,
       traitRgb: trait?.rgb ?? null,
@@ -2541,6 +2543,81 @@ export class SparStage {
   }
 
 
+  /** 真人對手：同主角同一套圖，鏡像望左；出招用返佢嗰門武學嘅招式圖。 */
+  private drawPeer(g: ReturnType<SparStage['geom']>, e: EnemyInst, pose: Pose) {
+    const { ctx } = this;
+    const k = this.enemyKe(e), H = SILHOUETTE_DESIGN_H * k;
+    const artOff = this.artFoeOffset(e);
+    const striking = e.state !== 'dead' && e.lungeT !== null;
+    const motion = striking && !this.quiet ? volumeMotion(e.martialId, e.volume) : undefined;
+    const step = motion ? volumePose(motion, e.lungeT!, LUNGE_HIT_AT, LUNGE_DUR) : null;
+    // 兩個人一樣大細，撲前只到拳腳掂到為止，唔好疊埋一齊
+    const x = e.x - (step ? step.dx * H * .5 : 0) + (pose.x < 0 ? pose.x * .4 : pose.x) * k + artOff.dx;
+    const y = g.groundY - (step ? step.dy * H : 0) + pose.y * k - artOff.dy;
+    e.markX = x;
+    e.markY = y;
+    ctx.save();
+    // 受擊唔閃半透明：分條畫會露出橫紋
+    ctx.globalAlpha *= e.state === 'dead' || e.state === 'spawn' ? Math.max(0, Math.min(1, pose.alpha)) : 1;
+    ctx.translate(x, y);
+    ctx.scale(-1, 1);
+    if (e.state === 'dead' && this.art) {
+      const img = this.art.heroDown[collapseSample(e.t, SPAR_CLIPS['enemy-death'].dur).frame]!;
+      ctx.drawImage(img, -450 * k, -788 * k, 900 * k, 800 * k);
+      ctx.restore();
+      return;
+    }
+    const asset = striking && e.martialId ? this.martialAssets.get(e.martialId) : undefined;
+    const art = asset && !asset.guard ? martialPoseFor(e.martialId) : undefined;
+    if (asset && art) {
+      const c = choreoForArt(e.martialId);
+      const hits = c?.events.filter((ev) => ev.kind === 'hit').map((ev) => ev.t) ?? [];
+      const contact = hits[0] ?? .36, dur = Math.max(c?.dur ?? .72, contact + .2);
+      // 撲擊時鐘換成呢門武學自己嘅時間，接觸嗰格同到肉同一刻
+      const t = e.lungeT! <= LUNGE_HIT_AT ? contact * e.lungeT! / LUNGE_HIT_AT
+        : contact + (dur - contact) * Math.min(1, (e.lungeT! - LUNGE_HIT_AT) / (LUNGE_DUR - LUNGE_HIT_AT));
+      if (asset.volumeSheet) {
+        const row = actorRow(e.volume), frame = actorFrame(art.id, row, t, dur, [contact], this.quiet);
+        const s = k * 605 / 100;
+        ctx.drawImage(asset.atlas, frame * CELL_W, row * CELL_H, CELL_W, CELL_H, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s);
+        ctx.restore();
+        return;
+      }
+      const ink = martialInkAtlas(asset.atlas);
+      if (ink) {
+        const unit = k * 605 / 204 * Math.min(1.03, heroFigureScale(asset.scaleId ?? art.id) / HERO_VISUAL_SCALE);
+        const frame = sampleMartialPose(art, t, dur, contact, null, this.quiet) % 8;
+        ctx.drawImage(ink, frame * 256, 0, 256, 176, -256 * unit, -328 * unit, 512 * unit, 352 * unit);
+        ctx.restore();
+        return;
+      }
+    }
+    let img: CanvasImageSource = this.images.heroIdle;
+    let part: { w: number; h: number; dx: number; dy: number } = HERO_SIL.idle;
+    let key = 'idle';
+    if (striking) {
+      const fi = attackFrameIndex(e.lungeT!, LUNGE_DUR);
+      if (this.images.heroAtk?.[fi]) { img = this.images.heroAtk[fi]!; part = HERO_ATK_FRAMES[fi]!; key = `atk-${fi}`; }
+    } else if (e.state === 'walk' || e.state === 'spawn') {
+      const fi = gaitFrame(e.t * 2.4);
+      if (this.images.heroWalk?.[fi]) { img = this.images.heroWalk[fi]!; part = HERO_WALK_FRAMES[fi]!; key = `walk-${fi}`; }
+    }
+    // 已鏡像，轉角同條帶位移都要反方向
+    ctx.rotate(-(pose.rot + artOff.rot) * DEG);
+    ctx.scale(1, pose.sy * artOff.sy);
+    drawWarpedSprite(ctx, img, { k, w: part.w, h: part.h, dx: part.dx, dy: part.dy }, (t) => -e.rig.offsetAt(t));
+    const weapon = this.images.peerWeapon;
+    if (weapon) {
+      const grip = HERO_WEAPON_GRIPS[key] ?? HERO_WEAPON_GRIPS.idle!, source = part.h / SILHOUETTE_DESIGN_H;
+      const wd = weapon.def;
+      const s = (WEAPON_SIL_LENGTH[weaponFromKind(weapon.kind)] ?? WEAPON_SIL_LENGTH.fist!) * k / Math.max(1, wd.tip.y - wd.grip.y);
+      ctx.translate((grip.x * source + part.dx - e.rig.offsetAt(grip.y / SILHOUETTE_DESIGN_H)) * k, (grip.y * source + part.dy) * k);
+      ctx.rotate(grip.angle * DEG - Math.PI / 2 + (striking ? 0 : Math.sin(e.bob * 2.2) * .03));
+      ctx.drawImage(toInkSilhouette(weapon.image), -wd.grip.x * s, -wd.grip.y * s, wd.w * s, wd.h * s);
+    }
+    ctx.restore();
+  }
+
   private drawEnemy(g: ReturnType<SparStage['geom']>, e: EnemyInst) {
     const pose = this.enemyPose(e);
     if (pose.alpha <= 0.01) return;
@@ -2558,6 +2635,7 @@ export class SparStage {
       });
       return;
     }
+    if (e.def.peer && this.usesSilhouetteActors) { this.drawPeer(g, e, pose); return; }
     const figure = this.enemyFigure(e);
     const ke = figure.k;
     const artOff = this.artFoeOffset(e);
