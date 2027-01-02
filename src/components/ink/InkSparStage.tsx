@@ -1,3 +1,8 @@
+import { playInkGrade } from '../../audio/inkAudio';
+import { sparNextHint } from '@core/life/nearGoals';
+import { FORGE_RARITIES, FORGE_RARITY_NAME } from '@data/redesign/forgeParams';
+import { gearGrade, gradeRank, type Grade } from '@data/redesign/grades';
+import { gradeTextClass } from './InkGrade';
 import { SIGNATURES } from '@data/redesign/signatureParams';
 import { playInkSeal } from '../../audio/inkAudio';
 import { gateTriesLeft, isSparGate } from '@core/life/sparGate';
@@ -193,6 +198,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   const displayedArt = activeArt ?? (character ? sparArtAt(character, 0) : null);
   const entering = bossBattle && enteredKey !== bossKey;
   const [clearNote, setClearNote] = useState<string | null>(null);
+  const [clearExtra, setClearExtra] = useState<{ text: string; grade?: Grade } | null>(null);
   /** 關卡首領敗退：寫明仲欠咩 */
   const [gateLoss, setGateLoss] = useState<GateLoss | null>(null);
   const [gateWin, setGateWin] = useState<GateWin | null>(null);
@@ -304,6 +310,10 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       setClearNote(clue ?? `${cleared}　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
       if (noteTimer) clearTimeout(noteTimer);
       noteTimer = setTimeout(() => setClearNote(null), clue ? 4300 : 2400);
+      const gate = isSparGate(r.clearedStage);
+      const rarity = reward.table && !gate ? FORGE_RARITIES.find(x => reward.table!.includes(FORGE_RARITY_NAME[x])) : undefined;
+      const hint = clue || gate ? null : sparNextHint(r.clearedStage + 1);
+      setClearExtra(rarity ? { text: `得${FORGE_RARITY_NAME[rarity]}鍛造台`, grade: gearGrade(rarity) } : hint ? { text: hint } : null);
       return true;
     };
     const combat: SparCombatHooks | undefined = duel
@@ -663,6 +673,16 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   }, [placeTitle]);
 
   // 過關提示、餘敵數字
+  // 跌鍛造台或進度提示：返到主畫面先出同計時；跌台按品階響聲（關主嘅寫喺結算卡）
+  const [uncovered, setUncovered] = useState(false);
+  useEffect(() => watchVisualActivity(setUncovered, { covered: true, dialogs: true }), []);
+  const extraShown = Boolean(clearExtra) && !bossBattle && !waitingBoss && uncovered;
+  useEffect(() => {
+    if (!extraShown || !clearExtra) return;
+    if (clearExtra.grade) playInkGrade(gradeRank(clearExtra.grade) as 0 | 1 | 2 | 3);
+    const t = setTimeout(() => setClearExtra(null), clearExtra.grade ? 3400 : 2400);
+    return () => clearTimeout(t);
+  }, [extraShown, clearExtra]);
   useEffect(() => {
     if (clearNote && !placeTitle) inkPopIn(clearNoteRef.current, { y: 8 });
   }, [clearNote, placeTitle]);
@@ -879,6 +899,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
               <ClearNoteText text={clearNote} />
             </p>
           )}
+          {extraShown && clearExtra && <p className={`ink-spar-clear-extra${clearExtra.grade ? ` is-drop ${gradeTextClass(clearExtra.grade)}` : ''}`} role="status">{clearExtra.text}</p>}
           {placeTitle && (
             <div className="ink-spar-place" key={placeTitle.n} aria-live="polite" ref={placeRef}>
               {clearNote && <small className="ink-spar-clear-note ink-spar-clear-note--inline"><ClearNoteText text={clearNote} /></small>}

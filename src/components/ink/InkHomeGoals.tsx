@@ -8,6 +8,7 @@ import { InkAccountTasks } from './InkAccountTasks';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { createPortal } from 'react-dom';
 import type { LifeGameState } from '@interfaces/lifeEngine';
+import { nearGoals } from '@core/life/nearGoals';
 import { currentGoal, type GoalAction } from '@core/life/goals';
 import { newbieGuide } from '@core/life/newbieGuide';
 import { useLifeStore } from '../../store/lifeStore';
@@ -61,6 +62,7 @@ export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, 
   const rate = effectiveCultivationRate(state);
   const stage = sparSavedStage(state);
   const reward = sparStageRewardFor(state, stage);
+  const near = detailOpen && goal.id !== 'newbie_trial' && goal.id !== 'newbie_equip' ? nearGoals(state, stage) : [];
   const pending = Math.floor(idleSilverPending(state));
   const cap = idleSilverCap(state);
   const pct = goal.progress ? Math.min(100, (goal.progress.cur / Math.max(1, goal.progress.max)) * 100) : 0;
@@ -100,6 +102,7 @@ export function InkHomeGoals({ week, state, onAction, onHarvest, busy, section, 
           <small className="ink-goal-kicker">{goal.kicker}</small>
           <p className="ink-task-full-title">{goal.title}</p>
           <p className="ink-goal-detail">{goal.detail}</p>
+          {near.length > 0 && <ul className="ink-near-goals">{near.map(line => <li key={line}>{line}</li>)}</ul>}
           <footer>
             <button type="button" className="ink-goal-btn" onClick={() => setDetailOpen(false)}>關閉</button>
             {goal.action && <button type="button" className="ink-goal-btn" disabled={busy} onClick={() => act(goal.action!)}>{goal.action === 'equip' ? '前往人物' : goal.actionLabel}</button>}

@@ -42,3 +42,12 @@ it('test_live_http_頻道訊息_room傳入資料庫並拒絕私訊夾頻道',asy
  expect((await f.call('send',{requestId:target,body:'私',target,room:'road'})).status).toBe(400);
  expect((await f.call('messages',{room:'Bad Room!'})).status).toBe(400);
 });
+
+it('test_live_http_好友指令_行獨立函式並只用已驗證身份',async()=>{
+ const f=fixture({ok:true,friend:true});
+ expect((await f.call('friendAnswer',{target,accept:true})).status).toBe(200);
+ expect(f.calls.at(-1)!.url).toBe('https://test.invalid/rest/v1/rpc/jianghu_friends_action');
+ expect(f.calls.at(-1)!.body).toEqual({p_user:user,p_action:'friendAnswer',p_data:{target,accept:true}});
+ expect((await f.call('friendAsk',{target,user:target})).status).toBe(400);
+ expect((await f.call('friendAnswer',{target})).status).toBe(400);
+});

@@ -781,7 +781,7 @@ export function InkPlayScreen({ state }: Props) {
           choicesReady={choicesReady}
           eligibleChoices={eligibleChoices}
           onChoose={choose}
-          onDismiss={(label?: string) => dismissEvent(label)}
+          onDismiss={() => dismissEvent()}
         />
       )}
 

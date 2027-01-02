@@ -45,10 +45,11 @@ async function boot(){
     post(ME,"好，帶上酒，路上慢慢說。","qiandeng");
   }
 }
+let mockFriends:any=null;
 const clientId='20000000-0000-4000-8000-000000000001';
 function room(u:string){return liveRoom((state.payload.world.players[u]?.live as any)?.room).id;}
 function visible(u:string,d:any){const t=d.target??null,r=d.room??null;return msgs.filter(m=>t?((m.sender===u&&m.recipient===t)||(m.sender===t&&m.recipient===u)):(m.recipient===null&&m.room===r)).slice(-100);}
-function check(u:string,r:string|null){if(!r)return;const me=state.payload.world.players[u] as any;if(r.startsWith('sect:')){if(me.character.sectId!==r.slice(5))throw new Error('只有同門才可進入門派頻道。');}else if(r!==room(u))throw new Error('你已離開此地，請重新進入頻道。');}
+function check(u:string,r:string|null){if(!r)return;const me=state.payload.world.players[u] as any;if(r.startsWith('sect:')){if(me.character.sectId!==r.slice(5))throw new Error('只有同門才可進入門派頻道。');}else if(r!=='sihai'&&r!==room(u))throw new Error('你已離開此地，請重新進入頻道。');}
 import { OnlineApiError } from '../../../src/online/client';
 export async function liveRequest<T>(action:string,data:any={}):Promise<T>{
   ready??=boot();await ready;
@@ -56,6 +57,9 @@ export async function liveRequest<T>(action:string,data:any={}):Promise<T>{
   if(action==='view'){const snapshot=await svc.execute(ME,{action:data.renew?'liveHeartbeat':'world',clientId,data:{}}) as OnlineSnapshot;check(ME,data.room??null);return {snapshot,chat:{messages:visible(ME,data),blocked:[]}} as T;}
   if(action==='messages'){check(ME,data.room??null);return {messages:visible(ME,data),blocked:[]} as T;}
   if(action==='send'){check(ME,data.room??null);post(ME,data.body,data.room??null,data.target??null);return {ok:true} as T;}
+  if(action==='friends'){const f=(i:number)=>({id:ids[i],name:others[i][0]});return structuredClone(mockFriends??={friends:[f(0),f(5)],incoming:[f(2)],outgoing:[f(4)]}) as T;}
+  if(action.startsWith('friend')){const m=mockFriends!,f={id:data.target,name:profiles[data.target].name},from=m.incoming.some((x:any)=>x.id===f.id);for(const k of ['friends','incoming','outgoing'])m[k]=m[k].filter((x:any)=>x.id!==f.id);
+   const yes=from&&(action==='friendAsk'||data.accept);if(yes)m.friends.push(f);else if(action==='friendAsk')m.outgoing.push(f);return {ok:true,friend:!!yes} as T;}
   if(action==='block'||action==='report')return {ok:true} as T;
   if(action==='watch'){const b=[...battles.values()].find(x=>x.id===data.id)!;const c=b.characters[b.attacker];return {id:b.id,startedAt:b.startedAt,endsAt:b.endsAt,serverNow:Date.now(),replay:b.replays[b.attacker],look:{sectId:c.sectId??null,weaponId:c.equipment.weapon??null},attacker:b.attacker,defender:b.defender,winner:b.winner??null,seasonDelta:b.seasonDelta,jadeAwards:b.jadeAwards,characters:b.characters} as T;}
   if(action==='liveEnter'){await svc.execute(ME,{action,clientId,data});

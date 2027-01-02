@@ -83,7 +83,7 @@ export interface LifeStore {
   retire: () => void;
   choose: (choiceId: string) => void;
   /** 無可選抉擇時暫避；label：顯示喺結果嘅所擇（例如「一笑置之」） */
-  dismissEvent: (label?: string) => void;
+  dismissEvent: () => void;
   dismissCoach: () => void;
   /** 首次展示即保存已讀；不變更任務、裝備或獎勵。 */
   markCoachSeen: (hint: CoachHint) => void;
