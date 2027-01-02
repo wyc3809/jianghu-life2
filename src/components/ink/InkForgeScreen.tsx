@@ -1,3 +1,5 @@
+import { gearGrade, gradeRank } from '@data/redesign/grades';
+import { playInkAnvil, playInkGrade } from '../../audio/inkAudio';
 import { createPortal } from 'react-dom';
 import { InkModal } from './InkModal';
 import { GearPowerPreview } from './InkPowerPreview';
@@ -204,6 +206,11 @@ function ForgeBody({ state, onClose }: { state: LifeGameState; onClose: () => vo
   );
 }
 
+/** 六級裝備品 → 四級揭曉聲（銀、金、玉、鑽） */
+const rarityLevel = (r: GearRarity) => gradeRank(gearGrade(r)) as 0 | 1 | 2 | 3;
+/** 先見剪影、後見真容：品階越高停得越耐（毫秒） */
+const REVEAL_MS: Partial<Record<GearRarity, number>> = { rare: 1080, epic: 1500, mythic: 1900, divine: 2400 };
+
 /** 逐敲播放：撳鐵砧敲一下揭一條；升品時墨環爆開 */
 function ForgeStrike({ state, onDone }: { state: LifeGameState; onDone: () => void }) {
   const rec = state.character.forgeLast!;
@@ -239,7 +246,7 @@ function ForgeStrike({ state, onDone }: { state: LifeGameState; onDone: () => vo
     if (busy) return;
     if (step >= total) { finish(); return; }
     const next = rec.strikes[step]!;
-    if (motionReduced()) { setStep(step + 1); return; }
+    if (motionReduced()) { playInkAnvil(step); setStep(step + 1); return; }
     setBusy(true);
     // 鎚由右上揮落，撞正鐵胚即刻反彈
     animate(hammerRef.current!, {
@@ -251,6 +258,7 @@ function ForgeStrike({ state, onDone }: { state: LifeGameState; onDone: () => vo
     });
     window.setTimeout(() => {
       inkShake(ingotRef.current, 3, 220);
+      if (next.upgraded) playInkGrade(rarityLevel(next.rarity as GearRarity)); else playInkAnvil(step);
       playSparks(sparkRef.current);
       if (next.upgraded && burstRef.current) {
         burstRef.current.src = forgeArt(`burst-${next.rarity}`);
@@ -314,9 +322,16 @@ function playSparks(el: HTMLDivElement | null) {
 function ForgeReveal({ def }: { def: GearDef }) {
   const art = equipmentArtUrl(def, def.slot);
   const [ready, setReady] = useState(false);
+  // 剪影轉亮嗰刻先響
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => playInkGrade(rarityLevel(def.rarity)), motionReduced() ? 0 : (REVEAL_MS[def.rarity] ?? 1080) * 0.35);
+    return () => window.clearTimeout(t);
+  }, [ready, def.rarity]);
   const style = {
     '--forge-piece': `url("${art}")`,
     '--forge-reveal-scene': `url("${forgeArt('scene')}")`,
+    '--forge-reveal-ms': `${REVEAL_MS[def.rarity] ?? 1080}ms`,
   } as CSSProperties;
   return (
     <div className={`ink-forge-reveal${ready ? ' is-ready' : ''}`} data-slot={def.slot} data-kind={def.weaponKind} data-rarity={def.rarity} style={style} aria-hidden="true">
@@ -354,7 +369,7 @@ function ForgeDone({ state, onAgain, onClose }: { state: LifeGameState; onAgain:
   const reveal = FORGE_RARITIES.indexOf(def.rarity) >= FORGE_RARITIES.indexOf('rare');
   return (
     <div className="ink-forge-done">
-      <div className="ink-forge-result">
+      <div className="ink-forge-result" data-reveal={reveal || undefined} style={reveal ? { '--forge-reveal-ms': `${REVEAL_MS[def.rarity] ?? 1080}ms` } as CSSProperties : undefined}>
         {!reveal && <img src={forgeArt(`burst-${def.rarity}`)} alt="" className="ink-forge-result-ring" draggable={false} />}
         <p className={`ink-forge-rarity ${RARITY_COLOR_CLASS[def.rarity]}`}>{RARITY_SHORT[def.rarity]}品 · {result.slotLabel}</p>
         <h3 ref={nameRef} className={RARITY_COLOR_CLASS[def.rarity]}>{def.name}</h3>

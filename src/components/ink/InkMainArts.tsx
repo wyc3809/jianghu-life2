@@ -1,3 +1,7 @@
+import { schoolSignature, topSchool, type SchoolSignature } from '@core/life/signature';
+import { schoolName } from '@core/life/schoolCounter';
+import { SCHOOLS } from '@data/redesign/schools';
+import { SIGNATURES, SIGNATURE_FULL, SIGNATURE_MIN } from '@data/redesign/signatureParams';
 import { powerLabel, type UpgradeHints } from './InkPowerPreview';
 import { artGist } from './InkArtTraits';
 import { useState } from 'react';
@@ -21,6 +25,9 @@ const portrait = (id:string|null) => inkArtUrl('art/gacha/reveal/'+(id ? scrollS
 import { rankName } from '@core/life/martialRanks';
 import './martial-screen.css';
 
+/** 合勢而家實際效果一句 */
+const signatureLine=(s:SchoolSignature)=>`${s.def.gain}。儲滿${s.def.need}勢，${s.def.effect}：傷害為儲勢期間的${Math.round(s.share*100)}%${s.heal?`，回復${Number((s.heal*100).toFixed(1))}%氣血`:''}${s.ward?`，護體${Number((s.ward*100).toFixed(1))}%氣血`:''}。`;
+
 type Props = { onRules?: () => void; upgrades: UpgradeHints; state: LifeGameState; selected: string | null; busy: boolean; onCancel: () => void; onChoose: (slot: number) => void };
 
 /** 配搭固定一屏；點欄位先比較確認，長說明與加成放於冊頁。 */
@@ -28,6 +35,7 @@ export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel
   const c=state.character, slots=martialSlots(c), support=supportMartialSlots(c), regen=internalQiRegen(c);
   const [sheet,setSheet]=useState<'recovery'|'synergy'|'details'|null>(null);
   const active=schoolTally(c).filter(t=>t.level!=='none');
+  const signature=schoolSignature(c), top=topSchool(c);
   const chosen=selected?getSkillDef(selected):null;
   const amount=(v:number)=>Number(v.toFixed(2)).toLocaleString('zh-Hant');
   const ids=[...slots,support.internal,support.qinggong];
@@ -72,7 +80,7 @@ export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel
     <div className="folio-links">
       {onRules&&<button type="button" onClick={onRules}>規則 ›</button>}
       <button type="button" aria-label="查看耗內與回內" onClick={()=>setSheet('recovery')}>耗內與回內 ›</button>
-      <button type="button" onClick={()=>setSheet('synergy')}>配搭加成 · {active.length+'項'} ›</button>
+      <button type="button" onClick={()=>setSheet('synergy')}>{signature?`合勢 · ${signature.def.name}${signature.count}門`:'配搭加成 · '+active.length+'項'} ›</button>
     </div>
     {!chosen&&<div className="folio-actions">
       <button type="button" disabled={busy} onClick={()=>onChoose(focus)}>{current?'更換':'裝入'}</button>
@@ -88,7 +96,11 @@ export function InkMainArts({ onRules, upgrades, state, selected, busy, onCancel
         <h3>整門連招</h3><p>各欄戰力按卸下該門前後的差額計算。戰力持平時，招式效果仍會生效。每回合輪替一門外功，只扣該門一次起手內力，已學卷次依序連出。收齊七卷亦不加耗內；演武台不耗內。</p>
         <h3>每回合回內</h3><p>自然回內 {amount(NATURAL_QI_REGEN_RATIO*100)}%，按本場內力上限計算。</p><p>已配內功另回：{regen.flat>0?`${amount(hpView(regen.flat, c))}點`:regen.percent>0?`${amount(regen.percent*100)}%`:'尚無加成'}。固定回內與百分比回內均按現行內功、熟練及藏本升階計算。</p>
         <p>所有外功均無法使出時，調息回復30%內力。開戰後更改配搭，於下一場生效。</p>
-      </>:<><p>同派兩門小成、三門大成；同派裝備可計一門。所有流派均可混合配搭。</p>{active.length?<ul>{active.map(t=><li key={t.school.id}><h3>{t.school.name} · {t.level==='major'?'大成':'小成'}</h3><p>{describeSchoolBonus(t.level==='major'?t.school.major:t.school.minor)}{t.gear?`（含裝備「${getGearDef(t.gear)?.name??''}」）`:''}</p></li>)}</ul>:<p>目前尚無同派加成。</p>}</>}</div>
+      </>:<><h3>合勢{signature?` · ${schoolName(signature.school)}${signature.count}門`:''}</h3>
+        {signature&&<p>{signatureLine(signature)}</p>}
+        <p>{signature?signature.count>=SIGNATURE_FULL?'六門已滿，威力最高。':`再裝一門${schoolName(signature.school)}武學，威力更高，六門最高。`:`演武台上，同派武學滿${SIGNATURE_MIN}門便有合勢。${top?`現時最多是${schoolName(top.school)}，${top.count}門。`:''}`}</p>
+        {!signature&&<ul>{SCHOOLS.map(s=><li key={s.id}><h3>{s.name} · {SIGNATURES[s.id].name}</h3><p>{SIGNATURES[s.id].gain}，儲滿{SIGNATURES[s.id].need}勢：{SIGNATURES[s.id].effect}。</p></li>)}</ul>}
+        <h3>流派加成</h3><p>同派兩門小成、三門大成；同派裝備可計一門。用於江湖交手及多人對戰。</p>{active.length?<ul>{active.map(t=><li key={t.school.id}><h3>{t.school.name} · {t.level==='major'?'大成':'小成'}</h3><p>{describeSchoolBonus(t.level==='major'?t.school.major:t.school.minor)}{t.gear?`（含裝備「${getGearDef(t.gear)?.name??''}」）`:''}</p></li>)}</ul>:<p>目前尚無同派加成。</p>}</>}</div>
     </InkPersonSheet>}
   </section>;
 }

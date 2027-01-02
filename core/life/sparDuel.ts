@@ -4,6 +4,8 @@ import { sparGateFactor, sparStrikeFactor, type SparTraining } from "./sparPhase
 import { rebirthCount, rebirthFoeMult, rebirthRewardMult } from './rebirth';
 import { EVASION_CAP } from '@data/redesign/growthCaps';
 import { artPassives } from './artPassives';
+import { schoolSignature, type SchoolSignature } from './signature';
+import type { SignatureDef } from '@data/redesign/signatureParams';
 import { dominantSchool, foeSchool, schoolDamageMult, schoolEdge, type SchoolEdge } from './schoolCounter';
 import type { SchoolId } from '@data/redesign/schools';
 import { EXECUTE_HP_RATIO, RALLY_HP_RATIO } from '@data/redesign/schoolCounterParams';
@@ -15,7 +17,7 @@ import { QD_GUARDS, SNOW_APE, SNOW_APE_READY, SNOW_APE_STAGE } from '@data/foes/
 import { SparRounds } from './sparRounds';
 import { sumInternalPassives, sumEvasionBonus, type CombatMoveDef } from '@data/skills/catalog';
 import type { CombatFighterState, CombatFoeCue } from '@interfaces/lifeEngine';
-import { appliedFoeCue, artStrikeMult, foeCueState, applyOnHitEffects, applyControl, consumeStun, tickStatus } from './combatCore';
+import { appliedFoeCue, artStrikeMult, foeCueState, applyOnHitEffects, applyControl, consumeStun, gainWard, tickStatus } from './combatCore';
 import { BOSS_CONTROL_RESISTANCE, SPAR_FOE_DEFENSE } from '@data/redesign/martialEconomyParams';
 import { equippedMartialArts } from './martialLoadout';
 import {
@@ -95,6 +97,8 @@ export interface SparHeroStats {
   school?: SchoolId;
   /** 內功輕功場上特色 */
   arts?: ArtPassives;
+  /** 合勢（同派四門起） */
+  signature?: SchoolSignature | null;
 }
 
 /** 修為境界每升一境，演武數值 ×1.32（對應 15 境曲線，頂境約 ×48） */
@@ -178,6 +182,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     training: { attack: gear.attack, defense: def, tier },
     school: dominantSchool(c),
     arts,
+    signature: schoolSignature(c),
     maxHp: Math.max(1, Math.round(c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0))),
     atk: Math.round((atk.base + atk.fromMartial + atk.fromWeapon) * scale * (1 + (arts.attackPct ?? 0))),
     critRate: Math.min(CRIT_CAP, crit.base + crit.fromTalent + crit.fromWeapon + crit.fromGear),
@@ -473,6 +478,8 @@ export interface SparHeroHit {
   school?: SchoolEdge;
   /** 今招觸發嘅武學特色（畫面彈字用） */
   procs?: ArtProc[];
+  /** 合勢打出（傷害已扣，唔計入 dmg） */
+  signature?: { school: SchoolId; dmg: number; heal: number };
 }
 
 export interface SparFoeHit {
@@ -506,6 +513,8 @@ export interface SparDuelSnapshot {
   foeCharging: boolean;
   /** 當前敵人：狂怒中 */
   foeEnraged: boolean;
+  /** 合勢儲勢進度；未夠四門＝null */
+  signature: { def: SignatureDef; cur: number; need: number } | null;
 }
 
 export type SparRand = () => number;
@@ -541,8 +550,14 @@ export class SparDuel {
   private foeEffects = statusFighter();
   private heroStatusRound = 0;
   /** 護體、必閃、反擊、翻身：每關重置 */
+  /** 合勢：儲咗幾多、上次打出之後嘅傷害；換關歸零 */
+  private sig = { gauge: 0, pool: 0 };
+  get signature(): { def: SignatureDef; cur: number; need: number } | null {
+    const s = this.hero.signature;
+    return s ? { def: s.def, cur: Math.min(s.def.need, this.sig.gauge), need: s.def.need } : null;
+  }
   private art = { ward: 0, phantom: 0, counter: 0, rallied: false };
-  private resetArt() { this.art = { ward: this.hero.maxHp * (this.hero.arts?.startWard ?? 0), phantom: this.hero.arts?.phantom ?? 0, counter: 0, rallied: false }; }
+  private resetArt() { this.sig = { gauge: 0, pool: 0 }; this.art = { ward: this.hero.maxHp * (this.hero.arts?.startWard ?? 0), phantom: this.hero.arts?.phantom ?? 0, counter: 0, rallied: false }; }
   private fxRng = createRng(0);
   readonly usedArtIds = new Set<string>();
 
@@ -627,6 +642,7 @@ export class SparDuel {
     const foe = this.foe;
     const bossIdx = this.queue.length - 1;
     return {
+      signature: this.signature,
       stage: this.stage,
       theme: sparThemeFor(this.stage).name,
       sceneBg: sparSceneFor(this.stage).bg,
@@ -712,10 +728,30 @@ export class SparDuel {
       if(this.foeEffects.hp<this.foeHp){procs.push('detonate');total+=this.foeHp-this.foeEffects.hp;this.foeHp=Math.max(0,this.foeEffects.hp);}
       heal+=Math.max(0,this.heroEffects.hp-before);this.heroHp=Math.max(1,Math.min(this.hero.maxHp,this.heroEffects.hp));
     }
+    const signature=this.releaseSignature(total);
     if(this.rounds.phase==='foe')this.heroEffects.stunProtected=false;
     const killed=this.foeHp<=0;
     const foeCue = !killed && total > 0 ? appliedFoeCue(before, this.foeEffects) : undefined;
-    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(combo?{combo}:{}),...(edge?{school:edge}:{}),...(procs.length?{procs}:{}),...(foeCue ? { foeCue } : {})};
+    return {dmg:total,crit,heal,killed,bossKilled:killed&&foe.boss,fx,reflect,...(combo?{combo}:{}),...(edge?{school:edge}:{}),...(procs.length?{procs}:{}),...(signature?{signature}:{}),...(foeCue ? { foeCue } : {})};
+  }
+
+  /** 每回合收招儲勢；滿咗即場打出。唔擲骰，勝負隨機次序不變。 */
+  private releaseSignature(dealt: number): SparHeroHit['signature'] {
+    const s = this.hero.signature;
+    if (!s) return undefined;
+    this.sig.pool += dealt;
+    if (this.rounds.phase !== 'foe') return undefined;
+    if (s.school !== 'jingang') this.sig.gauge += 1;
+    if (s.school === 'xueren' && this.foeEffects.bleedTurns > 0) this.sig.gauge += 1;
+    if (this.sig.gauge < s.def.need || this.foeHp <= 0) return undefined;
+    const dmg = Math.min(this.foeHp, Math.max(1, Math.round(this.sig.pool * s.share)));
+    this.foeHp -= dmg;
+    this.foeEffects.hp = this.foeHp;
+    const heal = Math.min(this.hero.maxHp - this.heroHp, Math.round(this.hero.maxHp * s.heal));
+    this.heroHp += heal;
+    if (s.ward) this.art.ward = gainWard(this.art.ward, this.hero.maxHp, s.ward);
+    this.sig = { gauge: 0, pool: 0 };
+    return { school: s.school, dmg, heal };
   }
 
   /** 敵人一擊：主角減傷後扣血；蓄力／狂怒加倍、噬血回血、分影多打一擊 */
@@ -732,6 +768,7 @@ export class SparDuel {
     this.foeEffects.blind*=.35;
     const phantom=this.art.phantom>0;if(phantom)this.art.phantom-=1;
     if(phantom||(evade>0 && this.rand()<Math.min(.85,evade))){this.art.counter=Math.max(this.art.counter,this.hero.arts?.counter??0);
+      if(this.hero.signature?.school==='qingling')this.sig.gauge+=1;
       const back=this.hero.gearCounter?Math.max(1,Math.round(this.hero.atk*this.hero.gearCounter*100/(100+Math.max(0,SPAR_FOE_DEFENSE[foe.tier]+this.foeEffects.defenseMod)))):0;
       this.foeHp=Math.max(0,this.foeHp-back);
       return {dmg:0,heroDown:false,fx:[],foeHeal:0,...status,...(back?{counter:back,foeKilled:this.foeHp<=0}:{})};}
@@ -747,6 +784,7 @@ export class SparDuel {
       dmg += extra;
       fx.push({ kind: 'combo', value: extra });
     }
+    if (this.hero.signature?.school === 'jingang') this.sig.gauge += 1;
     // 護體先擋，餘下先扣氣血
     const absorbed = Math.round(Math.min(this.art.ward, dmg));
     this.art.ward = Math.max(0, this.art.ward - absorbed);

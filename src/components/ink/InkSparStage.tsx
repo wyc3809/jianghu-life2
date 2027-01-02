@@ -1,3 +1,4 @@
+import { SIGNATURES } from '@data/redesign/signatureParams';
 import { playInkSeal } from '../../audio/inkAudio';
 import { gateTriesLeft, isSparGate } from '@core/life/sparGate';
 import { InkGateLoss, InkGateWin, type GateLoss, type GateWin } from './InkGateLoss';
@@ -316,7 +317,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
             sync();
             // 回血同反震打落自己身上嘅數，用氣血顯示倍率（hpView）
             const hs = hpScaleRef.current;
-            return { ...r, volumeTotal: sparVolumeTotal(duel.rounds, move, r.dmg, r.killed), heal: hpBy(r.heal, hs), reflect: r.reflect ? hpBy(r.reflect, hs) : r.reflect };
+            if (r.signature) setCallout(`合勢 · ${SIGNATURES[r.signature.school].name}`);
+            return { ...r, ...(r.signature ? { signature: { ...r.signature, heal: hpBy(r.signature.heal, hs) } } : {}), volumeTotal: sparVolumeTotal(duel.rounds, move, r.dmg, r.killed), heal: hpBy(r.heal, hs), reflect: r.reflect ? hpBy(r.reflect, hs) : r.reflect };
           },
           foeStrike: () => {
             if (duel.foeHp <= 0) return { dmg: 0, heroDown: false, fx: [] };
@@ -793,7 +795,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         </>}
         callout={naming === bossKey ? undefined : <span>{callout}</span>}
         skills={<InkBattleArts artId={displayedArt ?? undefined} volumes={character && displayedArt ? ownedVolumes(character, displayedArt) : []}
-          activeVolume={activeVolume}
+          activeVolume={activeVolume} signature={snap.signature}
           rotation={character ? sparArtOrder(character).map(id => ({ id, vols: ownedVolumes(character, id) })) : []} />}
       /> : <div className="ink-spar-inline-slot" ref={sceneSlotRef} />}
       {createPortal(<div className={bossBattle ? 'ink-spar-battle-canvas' : 'ink-spar-stage'} ref={wrapRef} aria-label="切磋演武">

@@ -35,8 +35,8 @@ describe('戰力及演武氣血改版', () => {
     expect(sparStageFoes(1)[0]!.atk).toBe(8);
     expect(sparStageFoes(3)[0]!.atk).toBe(15);
     expect(sparStageFoes(10)[0]!.atk).toBe(25);
-    // 2026-12-27 氣血每境設頂，後段敵人攻擊同步放緩
-    expect(sparStageFoes(40).at(-1)!.atk).toBe(233);
+    // 2026-12-27 氣血每境設頂，後段敵人攻擊同步放緩；2027-01-02 關主配合合勢調高
+    expect(sparStageFoes(40).at(-1)!.atk).toBe(250);
     expect(sparStageFoes(260).at(-1)!.atk).toBeGreaterThan(1400);
     expect(sparStageFoes(40).at(-1)!.atk).toBeGreaterThan(sparStageFoes(30).at(-1)!.atk);
     expect(sparStageFoes(260).at(-1)!.atk).toBeGreaterThan(sparStageFoes(180).at(-1)!.atk);

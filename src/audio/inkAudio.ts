@@ -342,6 +342,27 @@ export function playInkAscend(kind: 'learn' | 'rank' | 'title' | 'cure' = 'learn
   scale.forEach((f, i) => pluck(f, t + i * 0.09, 0.028));
 }
 
+/** 落鎚打鐵：短金屬聲，越敲越高 */
+export function playInkAnvil(step: number) {
+  haptic('medium');
+  const audioCtx = getAC();
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime, f = 620 * 1.06 ** Math.min(8, Math.max(0, step));
+  synth({ freq: f, dur: 0.05, gain: 0.032, harmonics: [2.76, 5.4], harmonicGain: 0.3, adsr: { attack: 0.001, decay: 0.08, sustain: 0.12, release: 0.3 }, when: t });
+  synth({ freq: 92, dur: 0.07, gain: 0.05, noiseMix: 0.25, noiseFilter: 500, adsr: { attack: 0.002, decay: 0.06, sustain: 0.1, release: 0.08 }, when: t });
+}
+
+/** 揭曉品階：銀一聲、金三聲、玉五聲上行、鑽五聲加寺鐘 */
+export function playInkGrade(level: 0 | 1 | 2 | 3) {
+  haptic(level >= 2 ? 'ritual' : 'medium');
+  const audioCtx = getAC();
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const scale = [[392], [392, 523, 659], [392, 440, 523, 659, 784], [392, 523, 659, 784, 1047]][level]!;
+  scale.forEach((f, i) => pluck(f, t + i * 0.085, 0.028));
+  if (level === 3) synth({ freq: 196, dur: 1.2, type: 'sine', gain: 0.045, harmonics: [2.76, 5.4, 8.93], harmonicGain: 0.2, adsr: { attack: 0.004, decay: 0.6, sustain: 0.25, release: 1.4 }, when: t + 0.3 });
+}
+
 /** 境界突破：寺鐘（非諧和泛音）＋低頻；失敗：沉悶破音 */
 export function playInkBreakthrough(success: boolean) {
   haptic(success ? 'ritual' : 'fail');

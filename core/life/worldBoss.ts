@@ -110,7 +110,7 @@ export interface WorldBossLogEntry {
 /** 九十秒挑戰（唔改存檔；seed 決定結果） */
 export function simulateWorldBossFight(state: LifeGameState, weekIndex: number, seed: number): WorldBossFightResult {
   const boss = worldBossFoe(state, weekIndex);
-  const duel = new SparDuel(sparHeroStats(state), 1, sparRand(seed, weekIndex + 1), [boss]);
+  const duel = new SparDuel({ ...sparHeroStats(state), signature: null }, 1, sparRand(seed, weekIndex + 1), [boss]);
   const rounds = duel.rounds;
   let sec = 0, damage = 0, hits = 0, crits = 0, heroDown = false;
   const strikes: number[] = [];

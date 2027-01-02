@@ -1,7 +1,8 @@
+import { artGrade, gradeRank } from '@data/redesign/grades';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSkillDef } from '@data/skills/catalog';
-import { isInkAudioMuted, toggleInkAudioMuted, playInkPageFlip, playInkSeal } from '../../audio/inkAudio';
+import { isInkAudioMuted, toggleInkAudioMuted, playInkPageFlip, playInkGrade } from '../../audio/inkAudio';
 import { inkArtUrl } from '../../ui/inkAssets';
 import { showModalStable } from '../../ui/stableModal';
 import { drawScrollInk } from '../../fx/highlight/scrollInk';
@@ -28,7 +29,8 @@ function ScrollPicture({card, playing, first, onFinish}: {
   const [failed,setFailed] = useState(false);
   const style = scrollStyle(card.skillId!);
   const rare = !!card.isPremium;
-  const duration = rare ? 4350 : card.isWish ? 3350 : 2200;
+  const level = gradeRank(artGrade(card.skillId!)) as 0 | 1 | 2 | 3;
+  const duration = level === 3 ? 5000 : rare ? 4350 : card.isWish ? 3350 : 2200;
   const finish = useRef(onFinish);
   finish.current = onFinish;
   useEffect(() => {
@@ -45,14 +47,14 @@ function ScrollPicture({card, playing, first, onFinish}: {
       if (!document.hidden) elapsed += Math.min(100, now-previous);
       previous = now;
       const progress = elapsed / duration;
-      if (progress >= .71 && !sounded) { sounded=true;playInkSeal(); }
+      if (progress >= .71 && !sounded) { sounded=true;playInkGrade(level); }
       if (progress >= 1) { finish.current(); return; }
       if (c && progress >= .47) drawScrollInk(c,style,Math.min(1,(progress-.47)/.48),rare);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  },[playing,loaded,duration,rare,style,first]);
+  },[playing,loaded,duration,rare,style,first,level]);
   return <div className="scroll-art" data-playing={playing ? loaded ? 'yes':'wait':'no'}
     style={{animationDuration:duration+'ms'}}>
     {playing && <>

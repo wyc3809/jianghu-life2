@@ -13,6 +13,7 @@
  *   - 生死戰一律推辭；事件揀第一個非逃避選項。
  * 用法：DAYS=60 npx vite-node scripts/balance/pacingSim.mts
  */
+import { SIGNATURES } from '../../data/redesign/signatureParams';
 import { initRng } from '../../core/random';
 import { choreoForArt } from '../../src/fx/art/recipes';
 import { SPAR_CLIPS } from '../../src/spar/rig';
@@ -63,6 +64,8 @@ import type { AncestryMeta } from '../../interfaces/ancestry';
 
 const WEEK_PACKS: WeekPack[] = [{ 精力: 100, 良品鍛造台: 1 }, { 武學殘卷: 150, 淬鐵: 3 }, { 精力: 150, 機關核心: 2 }, { 武學殘卷: 250, 天工圖譜: 1 }, { 淬鐵: 5, 珍品鍛造台: 1 }, { 機關核心: 3, 天工圖譜: 2, 精力: 250 }, { 武學殘卷: 600, 淬鐵: 8, 絕品鍛造台: 1 }];
 const DAYS = Number(process.env.DAYS ?? 60);
+// SIG=0 關閉合勢（對照用）
+if (process.env.SIG === '0') for (const d of Object.values(SIGNATURES)) d.need = 1e9;
 const PROFILES = [
   { id: 'light', name: '輕度', minutes: 20, sessions: 1 },
   { id: 'normal', name: '一般', minutes: 60, sessions: 3 },
