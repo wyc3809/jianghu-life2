@@ -1,5 +1,6 @@
+import { playInkSeal } from '../../audio/inkAudio';
 import { gateTriesLeft, isSparGate } from '@core/life/sparGate';
-import { InkGateLoss } from './InkGateLoss';
+import { InkGateLoss, InkGateWin, type GateLoss, type GateWin } from './InkGateLoss';
 import { sparVolumeTotal } from '../../spar/volumeTotal';
 import { SCHOOL_SHORT } from '@core/life/schoolCounter';
 import { inkArtUrl } from '../../ui/inkAssets';
@@ -139,6 +140,9 @@ function ClearNoteText({ text }: { text: string }) {
   );
 }
 
+/** 關主亮名停留（毫秒） */
+const GATE_NAME_MS = 1150;
+
 export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin, enemies = ENEMY_POOL, background = SPAR_DEFAULT_BACKGROUND, overlay, homePlace, trialButton, season = 'spring' }: Props) {
   const seasonRef = useRef(season);
   seasonRef.current = season;
@@ -189,7 +193,12 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   const entering = bossBattle && enteredKey !== bossKey;
   const [clearNote, setClearNote] = useState<string | null>(null);
   /** 關卡首領敗退：寫明仲欠咩 */
-  const [gateLoss, setGateLoss] = useState<{ stage: number; name: string; hpLeft: number } | null>(null);
+  const [gateLoss, setGateLoss] = useState<GateLoss | null>(null);
+  const [gateWin, setGateWin] = useState<GateWin | null>(null);
+  // 關主亮名：墨暈揭幕之後停一停，先開打
+  const [naming, setNaming] = useState('');
+  const namingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (namingTimer.current) clearTimeout(namingTimer.current); }, []);
   const gate = snap ? isSparGate(snap.stage) : false;
   const gateLeft = useLifeStore(s => s.state ? gateTriesLeft(s.state, Date.now()) : 0);
   const heroBarRef = useRef<HTMLDivElement | null>(null);
@@ -282,6 +291,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
     /** 敵人 0 血就換人；過咗關就入賬、出提示。回傳係咪過關 */
     const settleDeadFoe = (): boolean => {
       if (!duel) return false;
+      const fallen = duel.foe?.name ?? '';
       const r = duel.ensureLiveFoe();
       if (!r) return false;
       sync();
@@ -289,6 +299,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
       const clue = r.clearedStage === 40 && useLifeStore.getState().state?.character.flags.qd_duel_won ? undefined : QD_AFTER_BATTLE[r.clearedStage];
       const reward = useLifeStore.getState().sparStageClear(r.clearedStage);
       const cleared = r.clearedStage === SPAR_CAMPAIGN_END ? '演武主線通關' : `第 ${r.clearedStage} 關 過關`;
+      if (isSparGate(r.clearedStage)) setGateWin({ stage: r.clearedStage, name: fallen, ...reward });
       setClearNote(clue ?? `${cleared}　銀兩 +${reward.silver.toLocaleString('zh-Hant')}　修為 +${Math.round(reward.xp).toLocaleString('zh-Hant')}`);
       if (noteTimer) clearTimeout(noteTimer);
       noteTimer = setTimeout(() => setClearNote(null), clue ? 4300 : 2400);
@@ -359,6 +370,8 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
           },
           foeCharging: () => duel.foeCharging,
           foeEnraged: () => duel.foeEnraged,
+          foeHpRatio: () => duel.foeHp / Math.max(1, duel.foe?.maxHp ?? 1),
+          foeLow: () => { if (duel.foe) setCallout(`${duel.foe.name}站不穩了`); },
           foeDefeated: () => ({ coins: settleDeadFoe() ? 6 : 0 }),
           stageTime: (dt: number) => {
             if (!duel.addStageTime(dt)) return false;
@@ -369,7 +382,10 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
             const reason = timedOut ? '時限已到' : '演武敗退';
             timedOut = false;
             const lostTo = duel.foe;
-            if (lostTo?.boss && isSparGate(duel.stage)) setGateLoss({ stage: duel.stage, name: lostTo.name, hpLeft: duel.foeHp / Math.max(1, lostTo.maxHp) });
+            if (lostTo?.boss && isSparGate(duel.stage)) {
+              const hpLeft = duel.foeHp / Math.max(1, lostTo.maxHp);
+              setGateLoss({ stage: duel.stage, name: lostTo.name, hpLeft, best: useLifeStore.getState().sparGateLost(duel.stage, hpLeft) });
+            }
             duel.retreat();
             useLifeStore.getState().sparSetStage(duel.stage);
             setClearNote(`${reason}　第 ${duel.stage} 關重新挑戰`);
@@ -751,6 +767,7 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
   return (
     <div ref={slotRef} className="ink-spar-slot">
       {gateLoss && homeVisible && <InkGateLoss loss={gateLoss} onClose={() => setGateLoss(null)} />}
+      {gateWin && homeVisible && <InkGateWin win={gateWin} onClose={() => setGateWin(null)} />}
       {createPortal(<>
       {bossBattle && snap?.foe ? <InkUnifiedBattleFrame
         trait={snap.foe.trait ? <span title={FOE_TRAITS[snap.foe.trait].blurb} aria-label={`${FOE_TRAITS[snap.foe.trait].name}：${FOE_TRAITS[snap.foe.trait].blurb}`}>
@@ -763,13 +780,18 @@ export function InkSparStage({ eventDeferred = false, reduceMotion = false, skin
         onSkip={() => { skipRef.current = true; }} entering={entering}
         entrance={entering ? <InkBattleEntrance key={bossKey} ready={stageReady && backdropKey === bossKey && (!giantId || !isGiantId(giantId) || readyGiant === giantId)}
           reduceMotion={reduceMotion || motionReduced()} onEntered={() => {
-            if (bossKeyRef.current === bossKey) { enteredKeyRef.current = bossKey; setEnteredKey(bossKey); }
+            const enter = () => { if (bossKeyRef.current === bossKey) { enteredKeyRef.current = bossKey; setEnteredKey(bossKey); } };
+            if (!gate || reduceMotion || motionReduced()) { enter(); return; }
+            setNaming(bossKey);
+            playInkSeal();
+            namingTimer.current = setTimeout(() => { setNaming(''); enter(); }, GATE_NAME_MS);
           }} /> : undefined}
         scene={<>
           <div className="ink-unified-canvas-host" ref={sceneSlotRef} />
+          {naming === bossKey && <div className="ink-gate-name" aria-hidden="true"><small>第 {snap.stage} 關</small><b>{snap.foe.name}</b></div>}
           {snap.foe.weakness && <p className="ink-spar-boss-clue">{snap.foe.weakness.clue}</p>}
         </>}
-        callout={<span>{callout}</span>}
+        callout={naming === bossKey ? undefined : <span>{callout}</span>}
         skills={<InkBattleArts artId={displayedArt ?? undefined} volumes={character && displayedArt ? ownedVolumes(character, displayedArt) : []}
           activeVolume={activeVolume}
           rotation={character ? sparArtOrder(character).map(id => ({ id, vols: ownedVolumes(character, id) })) : []} />}

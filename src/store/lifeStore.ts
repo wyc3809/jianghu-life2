@@ -173,11 +173,13 @@ export interface LifeStore {
   sparStrike: () => number;
   sparFoeDefeated: (usedArts: string[]) => void;
   /** 演武台：首領倒下過關（銀兩＋修為），記低去到第幾關；回傳實際獎勵 */
-  sparStageClear: (clearedStage: number) => { silver: number; xp: number };
+  sparStageClear: (clearedStage: number) => { silver: number; xp: number; jade: number; iron: number; table: string | null };
   /** 演武台：敗退後記低退返嘅關數 */
   sparSetStage: (stage: number) => void;
   /** 開始挑戰首領；關卡首領扣今日次數，用完回傳 false */
   sparGateStart: (stage: number) => boolean;
+  /** 關主敗退：記低首領剩餘氣血，回傳之前最好成績 */
+  sparGateLost: (stage: number, hpLeft: number) => number | null;
   /** 演武對練氣血同步；唔會令角色死亡。 */
   sparSyncHealth: (health: number, progress?: import('@core/life/sparDuel').SparProgress) => void;
   /** 突破：修為滿咗先可以觸發 */
