@@ -211,7 +211,7 @@ export function InkCultivationHud({ state, onAdvance, onBreakthrough, disabled, 
           onResume ? '續前事，返回待決事件' : rest ? '調息，查看回元丹' : isBreakthroughReady
             ? `修為已滿．突破（${tier.name}）`
             : blockedByExhaustion
-              ? '過勞未歇，調息片刻先好翻頁'
+              ? '疲勞未消，歇息片刻才可過月'
               : `翻過一頁．過一月（${tier.name}．${Math.floor(shownXp).toLocaleString('zh-Hant')}）`
         }
       >

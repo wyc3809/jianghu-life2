@@ -555,7 +555,6 @@ function finishCombatWin(state: LifeGameState, dispositionLabel?: CombatFoeDispo
   c.health = clamp(Math.round(c.maxHealth * Math.min(1, hpRatio)), 0, c.maxHealth);
   // 戰後不回滿內力：沿用交手結束時剩餘內力
   c.qi = clamp(Math.round(combat.player.qi), 0, c.maxQi);
-  c.actionPoints = clamp(c.actionPoints - 8, 0, 100);
   c.stats.combats += 1;
   c.stats.combatsWon += 1;
   if (combat.foePower === 'boss') c.flags.boss_wins = Number(c.flags.boss_wins ?? 0) + 1;
@@ -695,7 +694,6 @@ function finishCombat(state: LifeGameState, won: boolean): string[] {
   c.health = clamp(Math.round(c.maxHealth * Math.min(1, hpRatio)), 0, c.maxHealth);
   // 戰敗同樣不回滿內力
   c.qi = clamp(Math.round(combat.player.qi), 0, c.maxQi);
-  c.actionPoints = clamp(c.actionPoints - 14, 0, 100);
   c.stats.combats += 1;
   if (combat.usedDesperateBurn) {
     addCondition(state, 'internal');
@@ -907,7 +905,6 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
         syncPlayerVitalsToCharacter(state, combat);
         state.character.health = Math.max(1, state.character.health);
         state.character.reputation = Math.max(0, state.character.reputation - 2);
-        state.character.actionPoints = clamp(state.character.actionPoints - 6, 0, 100);
         const fleeLines = [`你足尖一點，借身法抽身離場（逃離成功）。`, '名望－2'];
         lines.push(...fleeLines);
         combat.log.push(...fleeLines);

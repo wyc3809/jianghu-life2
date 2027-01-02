@@ -68,6 +68,9 @@ function playedBefore(ancestry: string): boolean {
   try { return Number((JSON.parse(ancestry) as AncestryMeta).gacha?.pulls ?? 0) > 0; } catch { return false; }
 }
 
+/** 上次計疲勞度嘅真實時間 */
+let lastRestAt = 0;
+
 export function createProgressionSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
@@ -163,6 +166,8 @@ export function createProgressionSlice(
       accrueCourt(state,Date.now(),true);
       const offline = applyOfflineCultivation(state, elapsedMs);
       // 掛機銀兩：同修為一樣最多計 48 小時，入「待收成」
+      tickActionPoints(state, elapsedMs / 1000);
+      lastRestAt = Date.now();
       const offlineSilver = accrueIdleSilver(state, offline.countedSeconds);
       if (state.court || offline.gainedXp > 0 || offlineSilver >= 1) {
         track('cultivation_offline_gain', {
@@ -434,11 +439,15 @@ export function createProgressionSlice(
     tickCultivation: (deltaSeconds: number) => {
       const { state } = get();
       if (!state || state.phase !== 'playing' || !state.character.alive) return;
+      // 手機鎖屏時計時器可能停咗，疲勞度用真實時間補返
+      const now = Date.now();
+      const restSeconds = Math.max(deltaSeconds, lastRestAt ? (now - lastRestAt) / 1000 : 0);
+      lastRestAt = now;
       const next = produce(state, (draft) => {
         // 野外掛機：修為 ×WILD_XP_MUL（只限同遊頁開住、伺服器確認身處野外，見 src/cloud/liveBoost.ts）
         tickCultivationCore(draft, deltaSeconds * wildXpMultiplier());
         accrueCourt(draft,Date.now());
-        tickActionPoints(draft, deltaSeconds);
+        tickActionPoints(draft, restSeconds);
         accrueIdleSilver(draft, deltaSeconds);
       });
       save(next, false);

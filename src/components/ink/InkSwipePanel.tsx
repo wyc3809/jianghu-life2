@@ -19,7 +19,7 @@ type Side = 'left' | 'right';
  * - 拉扯紙張力：越拉越重（阻力漸增），平移卡面；過門檻輕震、提示放大，鬆手即選
  * 直向拖照常捲動內文；只有橫向意圖明確先當掃卡。
  */
-function useSwipeCard(opts: { enabled: boolean; blocked: boolean; onCommit: (side: Side) => void }) {
+function useSwipeCard(opts: { enabled: boolean; onCommit: (side: Side) => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; t: number; active: boolean; dx: number } | null>(null);
   const [flying, setFlying] = useState<Side | null>(null);
@@ -47,7 +47,7 @@ function useSwipeCard(opts: { enabled: boolean; blocked: boolean; onCommit: (sid
 
   const commit = useCallback(
     (side: Side) => {
-      if (flying || !opts.enabled || opts.blocked) return;
+      if (flying || !opts.enabled) return;
       drag.current = null;
       const el = cardRef.current;
       haptic('medium');
@@ -83,10 +83,8 @@ function useSwipeCard(opts: { enabled: boolean; blocked: boolean; onCommit: (sid
       d.active = true;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
-    // 拉扯阻力：越拉越重（指數收斂，最多約 210px）；過勞：拖唔郁幾多
-    const eased = opts.blocked
-      ? dx * 0.18
-      : Math.sign(dx) * SWIPE_MAX_PULL * (1 - Math.exp(-Math.abs(dx) / SWIPE_PULL_K));
+    // 拉扯阻力：越拉越重（指數收斂，最多約 210px）
+    const eased = Math.sign(dx) * SWIPE_MAX_PULL * (1 - Math.exp(-Math.abs(dx) / SWIPE_PULL_K));
     d.dx = eased;
     d.t = e.timeStamp;
     const over = Math.abs(eased) >= SWIPE_COMMIT_PX;
@@ -101,7 +99,7 @@ function useSwipeCard(opts: { enabled: boolean; blocked: boolean; onCommit: (sid
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
     if (!d.active) return;
-    const side = resolveSwipeRelease(e.type, opts.blocked, d.dx, e.timeStamp - d.t);
+    const side = resolveSwipeRelease(e.type, false, d.dx, e.timeStamp - d.t);
     if (side) commit(side);
     else setDx(0, true);
   };
@@ -117,19 +115,16 @@ function useSwipeCard(opts: { enabled: boolean; blocked: boolean; onCommit: (sid
 /** 左右兩格：甲（左掃）、乙（右掃） */
 export type Slot = { key: string; label: string; pick: () => void };
 
-export function InkSwipePanel({ slots, children, label = '待決之事', choicesReady = true, lowActionPoints = false, extraChoices, rest }: {
+export function InkSwipePanel({ slots, children, label = '待決之事', choicesReady = true, extraChoices }: {
   slots: Slot[];
   children: ReactNode;
   label?: string;
   choicesReady?: boolean;
-  lowActionPoints?: boolean;
   extraChoices?: (flying: boolean) => ReactNode;
-  rest?: (flying: boolean) => ReactNode;
 }) {
   const canSwipe = choicesReady && slots.length === 2;
   const swipe = useSwipeCard({
     enabled: canSwipe,
-    blocked: lowActionPoints,
     onCommit: (side) => slots[side === 'left' ? 0 : 1]?.pick(),
   });
 
@@ -138,14 +133,14 @@ export function InkSwipePanel({ slots, children, label = '待決之事', choices
       className="ink-panel ink-event ink-event--focus"
       aria-label={label}
       onKeyDown={(e) => {
-        if (!canSwipe || lowActionPoints) return;
+        if (!canSwipe) return;
         if (e.key === 'ArrowLeft') swipe.commit('left');
         else if (e.key === 'ArrowRight') swipe.commit('right');
       }}
     >
       <div
         ref={swipe.cardRef}
-        className={`ink-swipe-card${canSwipe ? ' is-swipeable' : ''}${lowActionPoints ? ' is-blocked' : ''}`}
+        className={`ink-swipe-card${canSwipe ? ' is-swipeable' : ''}`}
         {...swipe.handlers}
       >
         {canSwipe && (
@@ -177,11 +172,9 @@ export function InkSwipePanel({ slots, children, label = '待決之事', choices
                 type="button"
                 className={`ink-choice ink-choice--swipe ink-choice--${i === 0 ? 'left' : 'right'}`}
                 style={{ ['--i' as string]: i }}
-                disabled={!choicesReady || lowActionPoints || !!swipe.flying}
-                aria-disabled={lowActionPoints}
+                disabled={!choicesReady || !!swipe.flying}
                 aria-label={`${i === 0 ? '甲（左掃）' : '乙（右掃）'}：${slot.label}`}
                 onClick={() => {
-                  if (lowActionPoints) return;
                   swipe.commit(i === 0 ? 'left' : 'right');
                 }}
               >
@@ -196,7 +189,6 @@ export function InkSwipePanel({ slots, children, label = '待決之事', choices
         )}
         {extraChoices?.(Boolean(swipe.flying))}
       </div>
-      {rest?.(Boolean(swipe.flying))}
     </section>
   );
 }

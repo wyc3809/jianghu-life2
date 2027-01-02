@@ -333,7 +333,6 @@ export function applyHuashanRewards(state: LifeGameState, placement: number): st
   const martialBefore = c.martial;
   c.martial += martial;
   const capped = enforceMartialCap(state, martialBefore);
-  c.actionPoints = Math.max(0, c.actionPoints - 8);
   lines.push(...rewriteMartialGainText([`名望＋${rep}，銀兩＋${money}，武學＋${martial}`], capped));
   if (placement === 1) {
     c.flags.title_huashan_champion = bracketSeasonFlag(state);

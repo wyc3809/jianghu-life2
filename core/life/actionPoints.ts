@@ -1,17 +1,15 @@
 import type { LifeGameState } from '@interfaces/lifeEngine';
 
 /**
- * 行動力池：處理事件會即時扣減，隨真實時間緩慢回復——避免玩家可以不停狂㩒
+ * 行動力池：只有過月事件會扣（每件 5 點；修煉、交手、門務都唔扣），隨真實時間緩慢回復——避免玩家可以不停狂㩒
  * 事件選項。同修為（cultivation.ts）一樣行實時 tick，唔靠遊戲內月結。
  */
 
 export const ACTION_POINT_MAX = 100;
 export const EVENT_ACTION_POINT_COST = 5;
-/**
- * 回復速度：約 6 秒回 1 點（扣一次事件代價 5 點後約 30 秒回夠再選）。
- * 曾試過 10 分鐘回 5 點，玩家會喺待決事件畫面見到選項但撳唔到，等同軟鎖。
- */
-const ACTION_POINT_REGEN_PER_SEC = 1 / 6;
+/** 由零回滿要幾耐（玩家 2027-01-02 定：四小時；開住同離線一樣計）。做一件事件約等於 12 分鐘。 */
+export const ACTION_POINT_FULL_SECONDS = 4 * 3600;
+const ACTION_POINT_REGEN_PER_SEC = ACTION_POINT_MAX / ACTION_POINT_FULL_SECONDS;
 
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -34,7 +32,8 @@ export function tickActionPoints(state: LifeGameState, deltaSeconds: number): vo
   c.actionPoints = clamp((c.actionPoints ?? 0) + ACTION_POINT_REGEN_PER_SEC * deltaSeconds, 0, ACTION_POINT_MAX);
 }
 
-/** 只計到可以再次揀選項，唔係等整條氣力回滿。 */
-export function secondsToChoice(state: LifeGameState): number {
-  return Math.max(0, Math.ceil((EVENT_ACTION_POINT_COST - state.character.actionPoints) / ACTION_POINT_REGEN_PER_SEC));
+/** 仲要歇幾多分鐘先夠氣力再過一個月；已經夠就係 0。 */
+export function minutesToNextMonth(state: LifeGameState): number {
+  const short = EVENT_ACTION_POINT_COST - (state.character.actionPoints ?? 0);
+  return Math.max(0, Math.ceil(short / ACTION_POINT_REGEN_PER_SEC / 60));
 }
