@@ -11,4 +11,6 @@ export interface LiveView {snapshot:OnlineSnapshot;chat:LiveMessages}
 
 /** 好友（2027-01-02）：只有對方答應後先入 friends；被婉拒嘅申請唔再列出。 */
 export interface LiveFriend {id:string;name:string}
-export interface LiveFriends {friends:LiveFriend[];incoming:LiveFriend[];outgoing:LiveFriend[]}
+export interface LiveFriends {friends:LiveFriend[];incoming:LiveFriend[];outgoing:LiveFriend[];gifts?:LiveGifts}
+/** 今日送禮：sent＝已送俾邊個；waiting＝邊個送咗俾你未收；claimed＝今日已收份數 */
+export interface LiveGifts {day:string;sent:string[];waiting:string[];claimed:number;cap:number}

@@ -1,3 +1,4 @@
+import { settleFriendGifts } from '@core/life/friendGifts';
 import { deferAftermath } from '@core/life/aftermath';
 import {courtAction,totalHits} from '@core/life/trainingCourt';
 import type {Strike} from '@interfaces/trainingCourt';
@@ -57,7 +58,7 @@ export function createEventSlice(
   set: (partial: Partial<LifeStore>) => void,
   get: () => LifeStore,
   save: (state: LifeGameState, immediate?: boolean) => void,
-): Pick<LifeStore, 'choose' | 'dismissEvent' | 'practice' | 'trainCourt'> {
+): Pick<LifeStore, 'choose' | 'dismissEvent' | 'practice' | 'trainCourt' | 'settleGifts'> {
   return {
     trainCourt: action=>{
       const {state}=get();
@@ -66,6 +67,14 @@ export function createEventSlice(
       const next=produce(state,draft=>{result=courtAction(draft,action,Date.now());});
       if(next!==state){set({state:next});save(next,action.type!=='tap'||!!next.court&&(totalHits(next.court)%25===0||!!(result as Strike|null)?.chest));}
       return result;
+    },
+    settleGifts: (day, claimed) => {
+      const { state } = get();
+      if (!state) return 0;
+      let energy = 0;
+      const next = produce(state, draft => { energy = settleFriendGifts(draft, day, claimed, Date.now()); });
+      if (energy) { set({ state: next }); void save(next); }
+      return energy;
     },
     choose: (choiceId: string) => {
       const { state } = get();

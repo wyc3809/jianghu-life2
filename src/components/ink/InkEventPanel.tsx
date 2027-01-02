@@ -1,3 +1,4 @@
+import { eventArtUrl } from '../../ui/eventArt';
 import { aftermathBanner } from '../../ui/aftermathBanner';
 import { InkBriefStory } from './InkBriefStory';
 import { useState } from 'react';
@@ -39,7 +40,7 @@ export function InkEventPanel({
     body: pendingEvent.body,
     tags: pendingEvent.tags,
   });
-  const eventBannerSrc = aiEventBannerUrl(bannerKind);
+  const eventBannerSrc = eventArtUrl(pendingEvent.id) ?? aiEventBannerUrl(bannerKind);
   const eventBodyParas = pendingEvent.body
     ? pendingEvent.body.split(/\n\n+/).map((p) => p.trim()).filter(Boolean)
     : [];

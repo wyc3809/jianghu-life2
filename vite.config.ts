@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { readFileSync } from 'node:fs';
@@ -24,9 +24,33 @@ const splitSpineFallback = {
   },
 };
 
+/** 將遊戲本體（src/game.tsx 連同靜態依賴）嘅檔名同大小寫入 index.html，封面用嚟計載入進度。 */
+const listGameFiles: Plugin = {
+  name: 'list-game-files',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, { bundle }) {
+      if (!bundle) return;
+      const chunks = Object.values(bundle).filter(item => item.type === 'chunk');
+      const reach = (names: string[], seen = new Set<string>()) => {
+        for (const name of names) {
+          const chunk = seen.has(name) ? undefined : chunks.find(c => c.fileName === name);
+          if (chunk) { seen.add(name); reach(chunk.imports, seen); }
+        }
+        return seen;
+      };
+      const shell = reach(chunks.filter(c => c.isEntry).map(c => c.fileName));
+      const game = reach(chunks.filter(c => c.moduleIds.some(id => id.endsWith('/src/game.tsx'))).map(c => c.fileName));
+      const files = chunks.filter(c => game.has(c.fileName) && !shell.has(c.fileName))
+        .map(c => [`${process.env.VITE_BASE || '/'}${c.fileName}`, Buffer.byteLength(c.code)]);
+      return [{ tag: 'script', attrs: { type: 'application/json', id: 'game-files' }, children: JSON.stringify(files), injectTo: 'body-prepend' }];
+    },
+  },
+};
+
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
-  plugins: [splitSpineFallback, react()],
+  plugins: [splitSpineFallback, react(), listGameFiles],
   server: {
     proxy: { '/api/jianghu': { target: `http://127.0.0.1:${process.env.ONLINE_PORT || '8787'}` } },
   },

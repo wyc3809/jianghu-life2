@@ -1,4 +1,6 @@
 /** 固定種子重跑演武、突破及免費秘笈，估算上線時間同現實日數。 */
+import { isSparGate } from '../../core/life/sparGate';
+import { SPAR_GATE_FIRST_JADE } from '../../data/redesign/gateParams';
 import { SPAR_STAGE_TIME_LIMIT_SEC } from "../../data/redesign/cultivationPacing";
 import { writeFileSync } from 'node:fs';
 import { createNewLife } from '../../core/life/gameState';
@@ -153,7 +155,7 @@ function run(seed: number, account: typeof accounts[number]) {
         addCultivationXp(state, sparStageClearXp(state, stage));
         c.flags.spar_stage = stage + 1;
         if (stage % 10 === 0) {
-          addFreeJade(meta, JADE_PER_SPAR_SCENE);
+          addFreeJade(meta, JADE_PER_SPAR_SCENE + (isSparGate(stage) ? SPAR_GATE_FIRST_JADE : 0));
           learnOwned();
         }
         if (checkpoints.includes(stage)) reached[stage] = {

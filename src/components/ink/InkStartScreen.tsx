@@ -1,5 +1,7 @@
 import { TitleTools } from "./TitleTools";
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
+import { loadPercent, watchLoad } from '../../gameFiles';
+import { InkBrushBar } from './InkBrush';
 import { InkOpening, shouldPlayOpening } from './InkOpening';
 import { prepareOpeningAudio } from "../../audio/inkAudio";
 import type { Game } from '../../App';
@@ -10,6 +12,7 @@ export function InkStartScreen({ game, failed }: { game: Game | null; failed?: b
   const [slot, setSlot] = useState<'checking' | 'empty' | 'saved' | 'error'>('checking');
   const [hint, setHint] = useState('');
   const [opening, setOpening] = useState(shouldPlayOpening);
+  const percent = useSyncExternalStore(watchLoad, loadPercent);
   const closeOpening = useCallback(() => setOpening(false), []);
   useEffect(() => { if (failed) setSlot('error'); }, [failed]);
   useEffect(() => {
@@ -71,9 +74,10 @@ export function InkStartScreen({ game, failed }: { game: Game | null; failed?: b
       </div>
 
       <div className="ink-cta-stack">
-        <button type="button" className="ink-btn ink-btn--primary"
+        <button type="button" className={`ink-btn ink-btn--primary${slot === 'checking' ? ' is-loading' : ''}`}
           disabled={slot === 'checking'} onClick={() => void proceed()}>
-          {slot === 'checking' ? (game ? '查閱存檔中…' : '正在展卷…') : slot === 'saved' ? '續寫前緣' : slot === 'error' ? '重新讀取' : '開卷'}
+          {slot === 'checking' ? (game ? '查閱存檔中…' : `正在展卷…${percent === null ? '' : ` ${percent}%`}`) : slot === 'saved' ? '續寫前緣' : slot === 'error' ? '重新讀取' : '開卷'}
+          {slot === 'checking' && !game && percent !== null && <InkBrushBar pct={percent} tone="cinnabar" className="ink-start-load" />}
           {slot === 'saved' && hint && <span className="ink-btn-sub">{hint}</span>}
           {slot === 'error' && <span className="ink-btn-sub">{failed ? '未能載入遊戲，請檢查網絡' : '未能確認存檔，請稍後再試'}</span>}
         </button>

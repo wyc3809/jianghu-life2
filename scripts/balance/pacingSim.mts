@@ -56,7 +56,7 @@ import { collectionVolumes, ownedVolumes } from '../../core/life/volumes';
 import { martialSlots, setMartialSlot, supportMartialSlots, INTERNAL_ART_SLOT, QINGGONG_ART_SLOT } from '../../core/life/martialLoadout';
 import { combatRating } from '../../core/life/combatRating';
 import { getSkillDef } from '../../data/skills/catalog';
-import { JADE_PER_SPAR_SCENE } from '../../data/redesign/testParams';
+import { awardSparJade } from '../../core/life/sparGate';
 import type { LifeGameState } from '../../interfaces/lifeEngine';
 import { SPAR_STAGE_TIME_LIMIT_SEC } from '../../data/redesign/cultivationPacing';
 import { currentCultivationTier } from '../../core/life/cultivation';
@@ -377,7 +377,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
         const c = s.character;
         c.money += sparStageRewardFor(s, stage).silver;
         addCultivationXp(s, sparStageClearXp(s, stage));
-        if (stage % 10 === 0 && Number(c.flags.spar_jade_stage ?? 0) < stage) { c.flags.spar_jade_stage = stage; addJadePending(s, JADE_PER_SPAR_SCENE); }
+        awardSparJade(s, stage);
         c.flags.spar_stage = stage + 1;
         awardSparStageForgeTable(s, stage);
         awardSparBossIron(s, stage);

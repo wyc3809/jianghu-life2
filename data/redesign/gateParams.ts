@@ -3,6 +3,8 @@ import type { Grade } from './grades';
 
 /** 演武台每幾多關一個關卡首領 */
 export const SPAR_GATE_EVERY = 20;
+/** 歷來第一次打贏每個關卡首領加發玉石（連原本過關 30，合共 90；玩家 2027-01-02 定） */
+export const SPAR_GATE_FIRST_JADE = 60;
 /** 關卡首領每日可以挑戰幾多次（普通首領唔限） */
 export const SPAR_GATE_DAILY_TRIES = 5;
 /**

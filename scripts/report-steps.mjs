@@ -1,5 +1,5 @@
 // 新手步驟同錯誤報告（只讀）。用法：node scripts/report-steps.mjs [日數，預設 14]
-// 需要環境變數 SUPABASE_PROJECT_REF、SUPABASE_ACCESS_TOKEN（經代理注入時可留空）
+// 需要環境變數 SUPABASE_PROJECT_REF、SUPABASE_ACCESS_TOKEN（經代理注入時可留空）；雲端工作環境要加 NODE_USE_ENV_PROXY=1
 const days=Math.min(90,Math.max(1,Number(process.argv[2])||14)),ref=process.env.SUPABASE_PROJECT_REF
 if(!ref)throw new Error('請設定 SUPABASE_PROJECT_REF')
 const query=async sql=>{const token=process.env.SUPABASE_ACCESS_TOKEN
