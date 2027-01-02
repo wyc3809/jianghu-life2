@@ -127,6 +127,7 @@ export function snapshotContestantFromLife(state: LifeGameState): ContestantBuil
     id: 'player',
     appearance: appearanceOf(c),
     capsIncludeGear: true,
+    gearPower: true,
     name: c.name,
     martial: c.martial,
     reputation: c.reputation,

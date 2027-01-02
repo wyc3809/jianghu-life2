@@ -11,7 +11,7 @@ export const SPAR_GATE_DAILY_TRIES = 5;
  * 十三個關卡首領（第 20、40……260 關）相對原本章末首領嘅氣血倍率；攻擊只加當中一部分。
  * 由 scripts/balance/gateSolve.mts 校準：免費一般玩家喺 SPAR_GATE_TARGET_DAYS 嗰日，每次挑戰約一成半至兩成勝率。
  */
-export const SPAR_GATE_HP = [2.4, 1.6, 1.45, 1.2, 1.55, 2.6, 3.1, 3, 5.1, 4.6, 5, 8.2, 6.6] as const;
+export const SPAR_GATE_HP = [2.6, 2.2, 3, 2.2, 2.5, 3, 2.6, 2.1, 3, 2.4, 2.55, 3, 2.6] as const;
 export const SPAR_GATE_ATK_SHARE = 0.3;
 /** 目標過關日（一般玩家每日 60 分鐘、唔課金） */
 export const SPAR_GATE_TARGET_DAYS = [1, 4, 8, 14, 20, 25, 30, 35, 40, 45, 50, 55, 60] as const;
@@ -26,11 +26,19 @@ export const REFORGE_COST = { base: 2.5, step: 0.5, cap: 20 } as const;
 
 /** 各關卡建議（境界.段、五門主修合共冊數、裝備品階 0 凡–5 神）：取自模擬中免費一般玩家過關嗰刻 */
 export const SPAR_GATE_ADVICE: readonly { tier: number; stage: number; volumes: number; gear: number }[] = [
-  { tier: 3, stage: 0, volumes: 8, gear: 0 }, { tier: 7, stage: 0, volumes: 18, gear: 0 }, { tier: 9, stage: 1, volumes: 24, gear: 1 },
-  { tier: 10, stage: 1, volumes: 26, gear: 1 }, { tier: 11, stage: 0, volumes: 28, gear: 2 }, { tier: 11, stage: 1, volumes: 28, gear: 3 },
-  { tier: 11, stage: 2, volumes: 28, gear: 3 }, { tier: 12, stage: 1, volumes: 29, gear: 4 }, { tier: 12, stage: 2, volumes: 30, gear: 4 },
-  { tier: 13, stage: 0, volumes: 30, gear: 4 }, { tier: 13, stage: 2, volumes: 31, gear: 4 }, { tier: 13, stage: 3, volumes: 32, gear: 4 },
-  { tier: 14, stage: 0, volumes: 32, gear: 4 },
+  { tier: 3, stage: 0, volumes: 8, gear: 0 },
+  { tier: 6, stage: 0, volumes: 18, gear: 1 },
+  { tier: 9, stage: 0, volumes: 27, gear: 3 },
+  { tier: 10, stage: 2, volumes: 28, gear: 4 },
+  { tier: 11, stage: 3, volumes: 28, gear: 4 },
+  { tier: 12, stage: 1, volumes: 29, gear: 4 },
+  { tier: 12, stage: 2, volumes: 29, gear: 4 },
+  { tier: 12, stage: 3, volumes: 29, gear: 4 },
+  { tier: 13, stage: 1, volumes: 30, gear: 4 },
+  { tier: 13, stage: 3, volumes: 31, gear: 4 },
+  { tier: 14, stage: 0, volumes: 33, gear: 4 },
+  { tier: 14, stage: 0, volumes: 33, gear: 4 },
+  { tier: 14, stage: 0, volumes: 33, gear: 4 },
 ];
 
 /** 武學突破（玉、鑽外功齊冊後）：每重要幾多重複冊、每重威力加幾成 */

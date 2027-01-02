@@ -194,3 +194,6 @@ body .ink-person-footer .ink-person-presets button { min-height:44px; font-size:
 @keyframes ink-person-gain { 0% { opacity:0; transform:translateY(14px) scale(1.3); } 18%,72% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-12px); } }
 @media (prefers-reduced-motion:reduce) { .ink-person-summary > div:first-child .ink-person-gain,.ink-person-summary > div:first-child:has(.ink-person-gain) strong { animation:none; } }
 .ink-spar-clear-extra.ink-grade-text--silver { color:#454b52; }
+/* 高品裝備氣血可達六位數：細手機都要一行顯示 */
+.ink-person-vitals b { white-space:nowrap; }
+@media (max-width:360px) { .ink-person-footer .ink-person-vitals { gap:8px; } .ink-person-vitals b { font-size:12px; letter-spacing:0; } }

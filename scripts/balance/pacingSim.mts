@@ -150,6 +150,13 @@ function forgeAll(s: LifeGameState, st: { forges: number; forgeSilver: number })
   }
 }
 
+/** 手上有絕品或以上嘅台而未夠銀兩：先儲錢，唔投入礦山（SAVE=0 關） */
+function forgeSavings(s: LifeGameState): number {
+  if (process.env.SAVE === '0') return 0;
+  const best = (['divine', 'mythic', 'epic'] as const).find((r) => forgeTableCount(s, r) > 0);
+  return best ? forgeCost(s, best, 'gentle') : 0;
+}
+
 /** 玩家預期操作：銀兩打唔晒先合台；書頁剩返就研習主修 */
 function mergeTables(s: LifeGameState) {
   for (const r of FORGE_RARITIES) while (forgeTableCount(s, r) >= 3 && mergeForgeTables(s, r));
@@ -322,7 +329,7 @@ for (const prof of PROFILES.filter((p) => !process.env.PROFILE || p.id === proce
           t += 250;
           if (s.court && !s.court.energy && t >= s.court.fury) break;
         }
-        for (const site of [0, 1, 2] as const) for (const slot of [5, 0, 1, 15, 16, 19]) if (quote(s.court!, site, slot, 1, s.character.money * 0.3).ok) courtAction(s, { type: 'buy', site, slot, batch: 1 }, t);
+        for (const site of [0, 1, 2] as const) for (const slot of [5, 0, 1, 15, 16, 19]) if (quote(s.court!, site, slot, 1, Math.max(0, s.character.money - forgeSavings(s)) * 0.3).ok) courtAction(s, { type: 'buy', site, slot, batch: 1 }, t);
         court.silver += s.character.money - m0;
       }
       // PAY=每月買入玉石（等值翡翠），第 1、31 日入帳

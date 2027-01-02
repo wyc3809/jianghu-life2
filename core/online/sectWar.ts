@@ -356,7 +356,7 @@ export class SectWarService {
                   fighter: buildPlayerFighter({
                     ...state,
                     character: normalized,
-                  }),
+                  }, true),
                 });
               }
             const replay = simulateSectBattle(roster, entropy.seed, true, true);

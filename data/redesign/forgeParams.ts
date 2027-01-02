@@ -3,6 +3,7 @@
  * 全部係候選值，待試玩；平衡用 scripts/balance/pacingSim.mts 驗證。
  */
 import type { GearRarity, GearSlot } from '@data/equipment/catalog';
+import { GEAR_ATTACK_POWER, GEAR_HP_POWER } from './gearPower';
 
 export const FORGE_RARITIES: readonly GearRarity[] = ['common', 'fine', 'rare', 'epic', 'mythic', 'divine'];
 
@@ -74,11 +75,15 @@ export const FORGE_MELT_REFUND = 0.4;
 export type ForgeStatKey = 'attack' | 'defense' | 'maxHpBonus' | 'maxQiBonus' | 'martialBonus'
   | 'hitBonus' | 'evasion' | 'reflect' | 'pierce' | 'lifesteal' | 'bleedChance' | 'critRate' | 'combo';
 
+const scaleRanges = (ranges: readonly (readonly [number, number])[], power: readonly number[]): readonly (readonly [number, number])[] =>
+  ranges.map(([lo, hi], i) => [lo * power[i]!, hi * power[i]!] as const);
+
 export const FORGE_STAT_RANGES: Record<ForgeStatKey, readonly (readonly [number, number])[]> = {
-  attack: [[3, 6], [8, 12], [12, 17], [22, 28], [32, 38], [44, 52]],
+  // 攻擊、氣血再按品階放大（gearPower.ts）
+  attack: scaleRanges([[3, 6], [8, 12], [12, 17], [22, 28], [32, 38], [44, 52]], GEAR_ATTACK_POWER),
   // 2026-12-24 護甲主數值拉闊：凡 4、良 8、珍 14、絕 22、曠世 32、神 46（目錄值；打造再 × 1.0–1.4）
   defense: [[3, 5], [7, 9], [12, 16], [20, 24], [29, 35], [42, 50]],
-  maxHpBonus: [[10, 15], [18, 25], [30, 40], [45, 60], [65, 80], [90, 110]],
+  maxHpBonus: scaleRanges([[10, 15], [18, 25], [30, 40], [45, 60], [65, 80], [90, 110]], GEAR_HP_POWER),
   maxQiBonus: [[8, 12], [15, 20], [24, 32], [36, 44], [50, 60], [72, 88]],
   martialBonus: [[1, 2], [2, 3], [3, 6], [8, 10], [12, 14], [15, 18]],
   hitBonus: [[0.02, 0.02], [0.02, 0.03], [0.03, 0.04], [0.04, 0.05], [0.05, 0.06], [0.06, 0.06]],

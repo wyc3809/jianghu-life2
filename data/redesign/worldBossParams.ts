@@ -17,11 +17,11 @@ export const WORLD_BOSS_REPLAY_MOVES = 28;
 export const WORLD_BOSS_STAGE_BASE = 10;
 export const WORLD_BOSS_STAGE_PER_TIER = 5;
 /** 首領氣血＝該關首領 × 呢個倍數（九十秒內打唔死；2026-12-27 由 12 升 30，七卷連招後高境界一場就打空） */
-export const WORLD_BOSS_HP_MUL = 30;
+export const WORLD_BOSS_HP_MUL = 26;
 /** 第 9 境之後每境首領氣血再乘呢個數（後期玩家輸出升得快過關數曲線） */
-export const WORLD_BOSS_LATE = { fromTier: 9, perTier: 1.2 } as const;
+export const WORLD_BOSS_LATE = { fromTier: 9, perTier: 1.12 } as const;
 /** 首領攻擊＝該關首領 × 呢個倍數 */
-export const WORLD_BOSS_ATK_MUL = 0.9;
+export const WORLD_BOSS_ATK_MUL = 0.6;
 
 /** 傷害段：最高一次傷害佔首領氣血比例 → 每週派嘅鍛造台（模擬：一般玩家單次約 0.05–0.13） */
 export const WORLD_BOSS_TIERS: readonly { minRatio: number; name: string; tables: readonly GearRarity[]; iron?: number; plans?: number }[] = [

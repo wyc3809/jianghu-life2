@@ -69,3 +69,4 @@ EA0.154.0（1–7）、EA0.155.0（8 轉世）已完成。待玩家批准部署�
 - 充值：20–50 人試玩後才做。五樣已傾完，開始實作 EA0.178.0。
 - EA0.178.0：頭四樣完成。待玩家批准：套用 `supabase/migrations/20270102180000_jianghu_friend_gifts.sql` 同部署 jianghu-live；等 Codex 20 幅開局事件圖（到手加入 `src/ui/eventArt.ts` READY）。
 - EA0.178.1：送禮已開通（jianghu-live 第 19 版），正式伺服器實測通過。剩：Codex 20 幅開局事件圖、20 幅連載插畫、20–50 人試玩。
+- EA0.179.0：鍛造台品質差距完成。上線後要重新部署五個伺服器功能（world、live、world-boss、organizations、sect），部署前要玩家批准；未部署前真人對戰唔會減半。

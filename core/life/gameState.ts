@@ -1,6 +1,6 @@
 import { memoryLines } from './qiandengOrigin';
 import { LEGACY_FEATURES_ENABLED, isLegacyEventPaused } from '@data/redesign/legacyFeatures';
-import { convertCloakSpecials, syncForgedRegistry } from './forge';
+import { convertCloakSpecials, convertGearPower, syncForgedRegistry } from './forge';
 import { backfillSparIron } from './weaponRefine';
 import { ensureCombatPreset } from './loadoutPresets';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
@@ -330,7 +330,7 @@ function migrateLadderV2(c: LifeGameState['character']): void {
 
 export function migrateLifeState(raw: LifeGameState): LifeGameState {
   // 打造品要喺計裝備加成之前登記（2026-11-28 鍛造台）
-  if (raw.character?.forgedGear) convertCloakSpecials(raw);
+  if (raw.character?.forgedGear) { convertCloakSpecials(raw); convertGearPower(raw); }
   syncForgedRegistry(raw);
   // 兵器淬鍊（2026-12-22）：已打過嘅演武首領補發淬鐵
   if (raw.character?.flags) backfillSparIron(raw);
