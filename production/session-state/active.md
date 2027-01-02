@@ -61,3 +61,10 @@ EA0.154.0（1–7）、EA0.155.0（8 轉世）已完成。待玩家批准部署�
 - EA0.176.1：好友全流程（申請、答應、私訊、解除）已用兩個臨時帳戶喺正式伺服器試過，帳戶已刪。名冊加結交掣、申請即時通知。
 - EA0.177.0：硬傷、匿名步驟回報、新手指引完成。待玩家批准：將 `supabase/migrations/20270102150000_jianghu_steps.sql` 套用到正式資料庫，之後先開始有數據（`scripts/report-steps.mjs`）。
 - 2027-01-02：玩家批准後已套用 `20270102150000_jianghu_steps.sql`，正式網站實測送出成功（204），公開讀取被拒。睇報告：`NODE_USE_ENV_PROXY=1 SUPABASE_PROJECT_REF=… node scripts/report-steps.mjs 14`。
+# 逐步傾（2027-01-02，EA0.177.0 之後；全部傾完先一次過做）
+- 開局等待：封面顯示載入進度。
+- 事件圖：為新玩家頭 20 件事件畫專圖（Codex；Claude 寫 prompt）。
+- 關主首勝玉石 30→90。
+- 好友每日送禮：每位好友每日送一次 20 礦洞精力，每人每日最多收 5 份（要 migration，部署前再問）。
+- 充值：20–50 人試玩後才做。五樣已傾完，開始實作 EA0.178.0。
+- EA0.178.0：頭四樣完成。待玩家批准：套用 `supabase/migrations/20270102180000_jianghu_friend_gifts.sql` 同部署 jianghu-live；等 Codex 20 幅開局事件圖（到手加入 `src/ui/eventArt.ts` READY）。

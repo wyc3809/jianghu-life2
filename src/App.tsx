@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { fetchGameFiles } from './gameFiles';
 import { InkStartScreen } from './components/ink/InkStartScreen';
 
 export type Game = typeof import('./game');
@@ -6,7 +7,7 @@ export type Game = typeof import('./game');
 let loading: Promise<Game> | null = null;
 /** 遊戲本體只載入、預備一次 */
 export function loadGame(): Promise<Game> {
-  return loading ??= import('./game').then(async game => { await game.prepareGame(); return game; });
+  return loading ??= fetchGameFiles().then(() => import('./game')).then(async game => { await game.prepareGame(); return game; });
 }
 
 const noWatch = () => () => {};

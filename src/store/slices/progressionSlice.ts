@@ -1,5 +1,5 @@
 import type { AncestryMeta } from '@interfaces/ancestry';
-import { isSparGate, recordGateLoss, startGateTry } from '@core/life/sparGate';
+import { awardSparJade, isSparGate, recordGateLoss, startGateTry } from '@core/life/sparGate';
 import {accrueCourt,courtGift} from '@core/life/trainingCourt';
 import { pushChronicle } from '@core/life/chronicle';
 import { syncForgedRegistry } from '@core/life/forge';
@@ -15,8 +15,6 @@ import { COACH_HINTS, coachHintFlag } from '@core/life/coachHints';
 import { BREAKTHROUGH_FIRST_JADE, BREAKTHROUGH_JADE_STEP } from '@data/redesign/martialEconomyParams';
 import { settleSparTraining } from '@core/life/sparTraining';
 import { accrueIdleSilver, harvestIdleSilver } from '@core/life/idleHarvest';
-import { addJadePending } from '@core/life/jadePending';
-import { JADE_PER_SPAR_SCENE } from '@data/redesign/testParams';
 import { produce } from 'immer';
 import { shiftMoment } from '@core/life/moments';
 import type { LifeGameState } from '@interfaces/lifeEngine';
@@ -477,12 +475,7 @@ export function createProgressionSlice(
         c.money += reward.silver;
         const g = addCultivationXp(draft, sparStageClearXp(draft, clearedStage));
         xp = g.toXp + g.toReserve;
-        // 演武台每過 10 關（換場景）送免費玉石；每代各自計
-        if (clearedStage % 10 === 0 && Number(c.flags.spar_jade_stage ?? 0) < clearedStage) {
-          c.flags.spar_jade_stage = clearedStage;
-          addJadePending(draft, JADE_PER_SPAR_SCENE);
-          jade = JADE_PER_SPAR_SCENE;
-        }
+        jade = awardSparJade(draft, clearedStage);
         c.flags.spar_stage = clearedStage + 1;
         if (clearedStage === 40 && !c.flags.qd_duel_won) {
           c.flags.qd_duel_won = true;

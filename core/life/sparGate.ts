@@ -1,6 +1,8 @@
 /** 演武台關卡首領：每 20 關一個，每日限次；普通關唔受影響。 */
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { SPAR_GATE_DAILY_TRIES, SPAR_GATE_ATK_SHARE, SPAR_GATE_EVERY, SPAR_GATE_HP } from '@data/redesign/gateParams';
+import { SPAR_GATE_DAILY_TRIES, SPAR_GATE_ATK_SHARE, SPAR_GATE_EVERY, SPAR_GATE_FIRST_JADE, SPAR_GATE_HP } from '@data/redesign/gateParams';
+import { JADE_PER_SPAR_SCENE } from '@data/redesign/testParams';
+import { addJadePending } from './jadePending';
 import { economyDay } from './accountEconomy';
 
 /** 主線最後一關（同 sparDuel 嘅 SPAR_CAMPAIGN_END 一致，測試核對；唔 import 免循環） */
@@ -42,4 +44,23 @@ export function startGateTry(state: LifeGameState, stage: number, now: number): 
   f.spar_gate_day = economyDay(now);
   f.spar_gate_used = SPAR_GATE_DAILY_TRIES - left + 1;
   return true;
+}
+
+/**
+ * 過關玉石：每 10 關首領每世一次；關主再加發，只計歷來第一次（轉世唔重派，免得靠轉世刷玉石）。
+ * 回傳今次得幾多。
+ */
+export function awardSparJade(state: LifeGameState, stage: number): number {
+  const f = state.character.flags;
+  let jade = 0;
+  if (stage % 10 === 0 && Number(f.spar_jade_stage ?? 0) < stage) {
+    f.spar_jade_stage = stage;
+    jade += JADE_PER_SPAR_SCENE;
+  }
+  if (isSparGate(stage) && Number(f.spar_gate_jade ?? 0) < stage) {
+    f.spar_gate_jade = stage;
+    jade += SPAR_GATE_FIRST_JADE;
+  }
+  if (jade) addJadePending(state, jade);
+  return jade;
 }

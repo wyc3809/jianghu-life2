@@ -51,3 +51,10 @@ it('test_live_http_好友指令_行獨立函式並只用已驗證身份',async()
  expect((await f.call('friendAsk',{target,user:target})).status).toBe(400);
  expect((await f.call('friendAnswer',{target})).status).toBe(400);
 });
+it('test_live_http_名冊附今日送禮_送收禮走獨立函式並拒絕多餘欄位',async()=>{
+ const f=fixture({day:'2027-01-02'});const list=await f.call('friends');
+ expect(await list.json()).toEqual({day:'2027-01-02',gifts:{day:'2027-01-02'}});
+ expect(f.calls.slice(1).map(c=>[c.url.split('/').pop(),c.body?.p_action])).toEqual([['jianghu_gifts_action','gifts'],['jianghu_friends_action','friends']]);
+ expect((await f.call('giftSend',{target})).status).toBe(200);expect(f.calls.at(-1)).toMatchObject({url:expect.stringContaining('jianghu_gifts_action'),body:{p_user:user,p_action:'giftSend',p_data:{target}}});
+ expect((await f.call('giftClaim',{count:99})).status).toBe(400);
+});

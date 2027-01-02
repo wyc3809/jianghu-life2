@@ -90,6 +90,8 @@ export interface LifeStore {
   markCoachSeen: (hint: CoachHint) => void;
   /** 只重開提示，不重設實際進度或已領獎勵。 */
   resumeCoach: () => void;
+  /** 補足今日好友送嘅礦洞精力，回傳得幾多 */
+  settleGifts: (day: string, claimed: number) => number;
   openEntrance: (id: Entrance) => void;
   /** 比較前修復舊版遺失的已得試煉兵器，不代玩家換裝。 */
   prepareNewbieEquipment: () => void;
