@@ -12,6 +12,13 @@ export function useFriends(joined: boolean) {
     try { setFriends(await liveRequest<LiveFriends>('friends')); }
     catch (e) { if (e instanceof OnlineApiError && e.status === 400) off.current = true; }
   }, []);
+  // 伺服器通知同場任何變動都會響，合併成最多兩秒讀一次
+  const waking = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wake = useCallback(() => {
+    if (waking.current) return;
+    waking.current = setTimeout(() => { waking.current = null; void load(); }, 2000);
+  }, [load]);
+  useEffect(() => () => { if (waking.current) clearTimeout(waking.current); waking.current = null; }, []);
   useEffect(() => {
     if (!joined) return;
     void load();
@@ -19,5 +26,5 @@ export function useFriends(joined: boolean) {
     return () => clearInterval(timer);
   }, [joined, load]);
   const has = (list: 'friends' | 'incoming' | 'outgoing', id: string) => Boolean(friends?.[list].some(f => f.id === id));
-  return { friends, load, has };
+  return { friends, load, wake, has };
 }
