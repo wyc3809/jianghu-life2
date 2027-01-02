@@ -16,12 +16,12 @@ import type {
 import { sumInternalPassives } from '@data/skills/catalog';
 import { hasVolumes } from '@data/skills/volumes';
 import { autoBattleArt, autoBattleRotation, ownedVolumes } from './volumes';
-import { wuxiaAttributeKeys } from '@interfaces/lifeEngine';
+import { talentBonus } from './talents';
 import { getRng } from '@core/random';
 import { ensureGear } from './equipment';
 import { pushChronicle } from './chronicle';
 import { snapshotRng, syncRngFromState } from './gameState';
-import { defaultAttributes, simulateContestDuel } from './duelSim';
+import { simulateContestDuel } from './duelSim';
 import { getMasterName } from './bonds';
 import { syncAchievements } from './achievements';
 import { recordHuashanPlacement, applyHuashanPlacementRank } from './jianghuRank';
@@ -123,8 +123,6 @@ export function huashanSeasonLabel(seasonKey: string): string {
 export function snapshotContestantFromLife(state: LifeGameState): ContestantBuild {
   const c = characterForPreset(state.character, 'duel');
   ensureGear(c);
-  const attrs = {} as Record<(typeof wuxiaAttributeKeys)[number], number>;
-  for (const k of wuxiaAttributeKeys) attrs[k] = c.attributes[k];
   return {
     id: 'player',
     appearance: appearanceOf(c),
@@ -135,7 +133,7 @@ export function snapshotContestantFromLife(state: LifeGameState): ContestantBuil
     age: c.age,
     maxHealth: c.maxHealth - (c.flags.caps_include_internal ? sumInternalPassives(equippedMartialArts(c),c.skillRanks,c.manualStars).maxHp ?? 0 : 0),
     maxQi: c.maxQi - (c.flags.caps_include_internal ? sumInternalPassives(equippedMartialArts(c),c.skillRanks,c.manualStars).maxQi ?? 0 : 0),
-    attributes: attrs,
+    talent: talentBonus(c),
     skills: equippedMartialArts(c),
     skillRanks: { ...(c.skillRanks ?? {}) },
     manualStars: { ...c.manualStars },
@@ -161,15 +159,14 @@ function autoLoadout(c: LifeGameState['character']): Pick<ContestantBuild, 'auto
 function buildGhost(id: string, templateIndex: number, playerMartial: number, tier: number, rng: ReturnType<typeof getRng>): ContestantBuild {
   const t = GHOST_TEMPLATES[templateIndex % GHOST_TEMPLATES.length]!;
   const martial = Math.max(8, playerMartial + t.martialDelta + rng.nextInt(-2, 2));
-  const attrs = defaultAttributes(martial);
   const skillRanks: Record<string, number> = {};
   t.skills.forEach((sid, i) => {
     skillRanks[sid] = t.ranks[i] ?? 0;
   });
   // 資深名手以境界氣血作保底，實力按籤上對手分級。
   const veteranHp = templateIndex < 4 ? 0 : EVENT_FOE_BASELINE[tier]!.maxHp * (0.78 + (templateIndex - 4) * 0.1);
-  const maxHealth = Math.max(160 + Math.floor(attrs.genGu * 2.2), Math.round(veteranHp));
-  const maxQi = 120 + Math.floor(attrs.wuXing * 2);
+  const maxHealth = Math.max(160 + Math.floor((44 + Math.floor(martial / 3)) * 2.2), Math.round(veteranHp));
+  const maxQi = 120 + (40 + Math.floor(martial / 3)) * 2;
   return {
     id,
     name: t.name,
@@ -179,7 +176,6 @@ function buildGhost(id: string, templateIndex: number, playerMartial: number, ti
     age: rng.nextInt(22, 48),
     maxHealth,
     maxQi,
-    attributes: attrs,
     skills: [...t.skills],
     skillRanks,
     gear: [...t.gear],

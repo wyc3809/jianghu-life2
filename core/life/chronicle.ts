@@ -1,20 +1,11 @@
-import type { GameEffect, LifeGameState, NatureAttr, WuxiaAttribute, WorldAttr } from '@interfaces/lifeEngine';
-import { natureLabels, wuxiaAttributeLabels, worldAttrLabels } from '@interfaces/lifeEngine';
+import type { GameEffect, LifeGameState, NatureAttr, WorldAttr } from '@interfaces/lifeEngine';
+import { natureLabels, worldAttrLabels } from '@interfaces/lifeEngine';
 import { displaySkillName, sanitizePlayerLine, LEARN_SKILL_MARKER } from './playerText';
 
 export function formatEffectLine(eff: GameEffect, state: LifeGameState): string | null {
   switch (eff.type) {
     case 'narrate':
       return eff.text;
-    case 'attr': {
-      const parts = Object.entries(eff.delta)
-        .filter(([, v]) => v !== undefined && v !== 0)
-        .map(([k, v]) => {
-          const label = wuxiaAttributeLabels[k as WuxiaAttribute] ?? k;
-          return `${label}${v! > 0 ? '＋' : '－'}${Math.abs(v!)}`;
-        });
-      return parts.length ? parts.join(' · ') : null;
-    }
     case 'nature': {
       const parts = Object.entries(eff.delta)
         .filter(([, v]) => v !== undefined && v !== 0)

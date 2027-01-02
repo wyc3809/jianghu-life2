@@ -1,6 +1,5 @@
 import type { LifeGameState, EquipmentSlots } from '@interfaces/lifeEngine';
 import { GEAR_SLOTS } from '@data/equipment/catalog';
-import { wuxiaAttributeKeys } from '@interfaces/lifeEngine';
 import { familyGearCarry, getHeirName, listChildNames, previewInheritanceMoney } from './family';
 import { sealGenealogyForLegacy, writeGenealogyChronicle } from './genealogy';
 import { alignClanSurnames } from './clanNames';
@@ -118,7 +117,6 @@ export function applyLegacyToCharacter(state: LifeGameState, legacy: LegacyCarry
   // 家族接班：子女（血脈）或旁支（承祧）；銀庫、裝備庫全數承接
   c.flags.born_with_family_legacy = true;
   c.flags.family_legacy = true;
-  c.attributes.fuYuan = Math.min(100, c.attributes.fuYuan + 5);
   if (legacy.heirName && !legacy.collateral) {
     c.flags.legacy_heir_of = legacy.heirName;
     // 族譜：你這一世被看作繼承人血脈；父母與本人同承先祖姓
@@ -165,15 +163,10 @@ export function applyLegacyToCharacter(state: LifeGameState, legacy: LegacyCarry
 
   if (legacy.teacherLegacy) {
     c.flags.born_with_teacher_legacy = true;
-    for (const k of wuxiaAttributeKeys) {
-      if (k === 'wuXing' || k === 'genGu') {
-        c.attributes[k] = Math.min(100, c.attributes[k] + 3);
-      }
-    }
     for (const id of c.skills) {
       c.skillProgress[id] = (c.skillProgress[id] ?? 0) + 3;
     }
-    lines.push('前世傳功餘韻：根骨悟性略增，武學進度有苗頭。');
+    lines.push('前世傳功餘韻：武學進度有苗頭。');
   }
 
   if (legacy.birthplace) {

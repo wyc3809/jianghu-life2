@@ -60,7 +60,6 @@ function Progress({state,onView,onStats}:Props) {
     </Banner>
     <Meter label="武學根基" value={num(c.martial)+' ／ '+num(cap)} percent={clampPct(c.martial,cap)}/>
     <div className="ledger-facts">
-      <Row label="根骨">{c.attributes.genGu}</Row><Row label="悟性">{c.attributes.wuXing}</Row>
       <Row label="名望">{num(c.reputation)}</Row><Row label="銀兩">{num(c.money)}</Row>
     </div>
     {sect&&<Meter label={state.sects[c.sectId!]?.name??'門派地位'} value={sect.label+(sect.nextLabel?' → '+sect.nextLabel:'')} percent={sect.percent}/>}
@@ -97,7 +96,7 @@ function Cultivation({state,busy,onBreakthrough}:Props) {
       <Row label="儲備修為">{num(Math.floor(reserve))} ／ {num(limit)}</Row>
       <Row label="突破後武學上限">{num(martialCap(state))} → {num(martialCapForLevel(next))}</Row>
       <Row label={minor?'小突破':'突破成功率'}>{minor?'必定成功':pct(breakthroughChance(state))}</Row>
-      {!minor&&<p>根骨 {c.attributes.genGu} · 悟性 {c.attributes.wuXing}。若失手，扣 {num(tier.cap*TEST_BREAKTHROUGH_FAIL_XP_LOSS)} 修為及部分氣血、內力。儲備保留。</p>}
+      {!minor&&<p>若失手，扣 {num(tier.cap*TEST_BREAKTHROUGH_FAIL_XP_LOSS)} 修為及部分氣血、內力。儲備保留。</p>}
       {left===0&&<button className="ledger-go" disabled={busy||!canAttemptBreakthrough(state)} onClick={onBreakthrough}>閉關突破</button>}
     </>:<Row label="修為">{num(xp)}</Row>}
     <details><summary>吐納速率 <b>{effective.toFixed(2)}／秒</b></summary>
@@ -135,7 +134,7 @@ function Combat({state,preset,upgrades,onView}:Props) {
       <Row label="裝備攻擊">+{num(s.atk.fromWeapon)}</Row>
       <Row label="根基氣血">{num(stats.maxHp)}</Row>
       <Row label="裝備防禦">{num(s.gearDefense)}</Row><Row label="減傷上限">{pct(s.guard.cap)}</Row>
-      <Row label="基礎暴擊">{pct(s.crit.base)}</Row><Row label="膽識與悟性">{pct(s.crit.fromDanShi+s.crit.fromWuXing)}</Row>
+      <Row label="基礎暴擊">{pct(s.crit.base)}</Row>{s.crit.fromTalent>0&&<Row label="轉世天賦">{pct(s.crit.fromTalent)}</Row>}
       <Row label="兵器與裝備暴擊">{pct(s.crit.fromWeapon+s.crit.fromGear)}</Row>
       <Row label="暴擊上限">{pct(s.crit.cap)}</Row>
       {s.lifesteal.skillNames.length>0&&<Row label="吸血武學">{s.lifesteal.skillNames.join('、')}</Row>}

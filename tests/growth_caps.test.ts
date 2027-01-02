@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createNewLife, migrateLifeState } from '../core/life/gameState';
 import { baseHpCap, raiseBaseMaxHp } from '../core/life/equipment';
-import { changeAttribute } from '../core/life/attributeGrowth';
 import { volumeSetMult, VOLUME_POWER_MULT } from '../data/skills/volumes';
 import { emptyAncestry } from '../core/life/ancestry';
 import { pull, setWish, selectSchoolGachaPool } from '../core/life/gacha';
@@ -37,20 +36,6 @@ describe('成長收束（2026-12-27 八項平衡定案）', () => {
     expect(once.character.flags.baseMaxHp).toBe(baseHpCap(once.character));
     expect(once.character.health).toBeLessThanOrEqual(hp);
     expect(migrateLifeState(structuredClone(once)).character.maxHealth).toBe(hp);
-  });
-
-  it('test_attributes_slow_down_after_sixty_and_eighty_and_keep_fractions', () => {
-    const c = life().character;
-    c.attributes.wuXing = 58;
-    expect(changeAttribute(c, 'wuXing', 2)).toBe(2);
-    expect(changeAttribute(c, 'wuXing', 1)).toBe(0);
-    expect(changeAttribute(c, 'wuXing', 1)).toBe(1);
-    c.attributes.wuXing = 80;
-    expect(changeAttribute(c, 'wuXing', 3)).toBe(0);
-    expect(changeAttribute(c, 'wuXing', 1)).toBe(1);
-    expect(changeAttribute(c, 'wuXing', -5)).toBe(-5);
-    changeAttribute(c, 'wuXing', 1000);
-    expect(c.attributes.wuXing).toBe(100);
   });
 
   it('test_volume_set_total_depends_only_on_count_and_spans_two_and_half_times', () => {
@@ -93,7 +78,7 @@ describe('成長收束（2026-12-27 八項平衡定案）', () => {
   it('test_evasion_only_rolls_on_cloak_and_feet_and_is_capped', () => {
     const slots = Object.entries(FORGE_SLOT_PLAN).filter(([, p]) => p.main === 'evasion' || p.affixes.includes('evasion')).map(([k]) => k);
     expect(slots.sort()).toEqual(['cloak', 'feet']);
-    const s = life(); s.character.attributes.danShi = 100;
+    const s = life();
     s.character.forgedGear = [{ id: 'forged:t-1', name: '試', slot: 'cloak', rarity: 'divine', combat: { evasion: 0.9 }, description: '' }] as never;
     s.character.gear.push('forged:t-1'); s.character.equipment.cloak = 'forged:t-1';
     migrateLifeState(s);

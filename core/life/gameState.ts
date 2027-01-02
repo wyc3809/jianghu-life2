@@ -4,8 +4,7 @@ import { convertCloakSpecials, syncForgedRegistry } from './forge';
 import { backfillSparIron } from './weaponRefine';
 import { ensureCombatPreset } from './loadoutPresets';
 import { martialSlots, supportMartialSlots } from './martialLoadout';
-import type { LifeCharacter, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
-import { wuxiaAttributeKeys } from '@interfaces/lifeEngine';
+import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { initRng, getRng, getRngState } from '@core/random';
 import {
   chineseSurnameOf,
@@ -24,10 +23,11 @@ import { applyLegacyToCharacter, type LegacyCarry } from './legacy';
 import { ensureStarterNpcs } from './npcCatalog';
 import { ensureLifeTheme, scheduleLegacyScripts, themeHintLine } from './lifeVariance';
 import { syncAchievements } from './achievements';
-import { wuxiaAttributeLabels } from '@interfaces/lifeEngine';
 import type { NatureAttr } from '@interfaces/lifeEngine';
 import { convertCharacterArts } from './artRetire';
 import { migrateInjuries } from './injuries';
+import { talentKeys } from '@interfaces/lifeEngine';
+import { LEGACY_ATTRIBUTES, START_MAX_HP, START_MAX_QI } from '@data/redesign/baseStats';
 import { applyAncestry } from './ancestry';
 import { CULTIVATION_TIERS, LEGACY_TIER_MAP } from './cultivation';
 
@@ -39,14 +39,6 @@ export const SECT_DEFS = SECT_CONTENT.map((s) => ({
   natureGate: s.natureGate,
 }));
 
-function createAttributes(rng: ReturnType<typeof getRng>): Record<WuxiaAttribute, number> {
-  const attrs = {} as Record<WuxiaAttribute, number>;
-  for (const k of wuxiaAttributeKeys) {
-    attrs[k] = rng.nextInt(30, 75);
-  }
-  return attrs;
-}
-
 export interface CreateLifeOptions {
   openingMemories?: string;
   appearance?: import('@interfaces/appearance').CharacterAppearance;
@@ -56,9 +48,8 @@ export interface CreateLifeOptions {
   birthplace?: string;
   /** 人生題眼；不填則天定 */
   lifeTheme?: import('./lifeVariance').LifeThemeId | 'fate';
-  /** 少時往事結算：屬性／心性加成與年譜 */
+  /** 少時往事結算：心性加成與年譜 */
   originBonuses?: {
-    attributes?: Partial<Record<WuxiaAttribute, number>>;
     nature?: Partial<Record<NatureAttr, number>>;
     chronicle?: string[];
   };
@@ -92,9 +83,8 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
   const birthplace = opts.birthplace || opts.legacy?.birthplace || '千燈鎮';
   const fatherName = randomChineseName(clanSurname);
   const motherName = randomChineseMotherName(clanSurname);
-  const attrs = createAttributes(rng);
-  const maxHealth = 180 + Math.floor(attrs.genGu * 2.2);
-  const maxQi = 140 + Math.floor(attrs.wuXing * 2);
+  const maxHealth = START_MAX_HP;
+  const maxQi = START_MAX_QI;
 
   const character: LifeCharacter = {
     name,
@@ -113,7 +103,7 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
     birthplace,
     location: birthplace,
     conditions: [],
-    attributes: attrs,
+    attributes: { ...LEGACY_ATTRIBUTES },
     nature: defaultNature(),
     skills: ['基礎吐納', 'art_river_fist'],
     equippedArts: ['art_river_fist', null, null, null, null],
@@ -159,26 +149,9 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
 
   const originLines: string[] = [];
   if (opts.originBonuses) {
-    const attrDelta = opts.originBonuses.attributes ?? {};
-    for (const k of wuxiaAttributeKeys) {
-      const d = attrDelta[k];
-      if (!d) continue;
-      attrs[k] = Math.max(1, Math.min(100, attrs[k] + d));
-      originLines.push(`${wuxiaAttributeLabels[k]}${d > 0 ? '＋' : ''}${d}`);
-    }
-    character.attributes = attrs;
     if (opts.originBonuses.nature) {
       originLines.push(...applyNatureDelta(character, opts.originBonuses.nature));
     }
-    // 少時加成後重算氣血／內力上限
-    const newMaxHp = 180 + Math.floor(attrs.genGu * 2.2);
-    const newMaxQi = 140 + Math.floor(attrs.wuXing * 2);
-    character.maxHealth = newMaxHp;
-    character.health = newMaxHp;
-    character.maxQi = newMaxQi;
-    character.qi = newMaxQi;
-    character.flags.baseMaxHp = newMaxHp;
-    character.flags.baseMaxQi = newMaxQi;
   }
 
   recomputeCapBonuses(character);
@@ -215,7 +188,6 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
     ...memories,
     ...(opts.originBonuses?.chronicle ?? []),
     memories.length ? `【千燈鎮】${name}年滿十六，聽說周家武館丟了刀，便往武館看榜。` : `【${year}年${month}月·${birthplace}】${name}辭別父母，踏上江湖。`,
-    `根骨 ${attrs.genGu} · 悟性 ${attrs.wuXing} · 福緣 ${attrs.fuYuan} · 魅力 ${attrs.meiLi} · 膽識 ${attrs.danShi}`,
     `心性 俠${character.nature.xia} · 邪${character.nature.xie} · 狂${character.nature.kuang} · 惡${character.nature.e}`,
     `氣血上限 ${character.maxHealth} · 內力上限 ${character.maxQi}`,
     ...(originLines.length ? [`少時成形：${originLines.join(' · ')}`] : []),
@@ -254,6 +226,7 @@ export function createNewLife(options: CreateLifeOptions | number = {}): LifeGam
 
   if (opts.ancestry) {
     state.lifeLog.push(...applyAncestry(state, opts.ancestry));
+    recomputeCapBonuses(state.character);
   }
 
   const themeId = ensureLifeTheme(state, opts.lifeTheme);
@@ -365,6 +338,10 @@ export function migrateLifeState(raw: LifeGameState): LifeGameState {
     raw.moments = raw.moments.filter(moment => moment.kind !== 'rank');
   }
   const c = raw.character;
+  // 五項屬性已移除（2027-01-02）：欄位填固定值，清走零頭同年譜開頭嗰行數字
+  c.attributes = { ...LEGACY_ATTRIBUTES };
+  if (c.flags) for (const k of talentKeys) delete c.flags[`attr_part_${k}`];
+  if (raw.lifeLog) raw.lifeLog = raw.lifeLog.filter((l) => !/^根骨 \d+ · 悟性 \d+/.test(l));
   if (c.qi === undefined) c.qi = 80;
   if (c.maxQi === undefined) c.maxQi = 120;
   // 體力（耐力）已併入內力（2026-10-14）：舊存檔欄位清走

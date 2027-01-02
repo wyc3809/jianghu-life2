@@ -192,7 +192,6 @@ describe('injury system (design/gdd/injury-system.md)', () => {
     const state = fresh(11);
     state.character.age = 30;
     state.character.money = 200;
-    state.character.attributes.wuXing = 50;
     for (const ev of INJURY_CURE_EVENTS) {
       expect(gameEventSchema.safeParse(ev).success).toBe(true);
       expect(meetsRequirements(state, ev.requirements, ev.id)).toBe(false);

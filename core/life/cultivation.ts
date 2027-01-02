@@ -390,22 +390,18 @@ export function grantEventCultivation(state: LifeGameState): number {
   return g.toXp + g.toReserve;
 }
 
-const BREAKTHROUGH_BASE_CHANCE = 0.66;
+const BREAKTHROUGH_BASE_CHANCE = 1.095;
 /** 境界越高，突破越難：每境基本減 3.5 個百分點 */
 const BREAKTHROUGH_TIER_PENALTY = 0.035;
 /** 大周天起，每境額外降低一個百分點，入門突破沿用原本成功率。 */
 const BREAKTHROUGH_ADVANCED_PENALTY = 0.01;
-/** 根骨／悟性合計每點加成 */
-const BREAKTHROUGH_ATTR_BONUS = 0.003;
 
-/** 突破成功率（0.15–0.92）：境界越高越難，根骨＋悟性加成。純函數，畀介面事先顯示 */
+/** 突破成功率（0.15–0.92）：境界越高越難。純函數，畀介面事先顯示 */
 export function breakthroughChance(state: LifeGameState): number {
-  const c = state.character;
   const tier = currentCultivationTier(state);
-  const attrBonus = (c.attributes.genGu + c.attributes.wuXing) * BREAKTHROUGH_ATTR_BONUS;
   const tierPenalty = tier.level * BREAKTHROUGH_TIER_PENALTY
     + Math.max(0, tier.level - 3) * BREAKTHROUGH_ADVANCED_PENALTY;
-  return Math.max(0.15, Math.min(0.92, BREAKTHROUGH_BASE_CHANCE - tierPenalty + attrBonus));
+  return Math.max(0.15, Math.min(0.92, BREAKTHROUGH_BASE_CHANCE - tierPenalty));
 }
 
 export function canAttemptBreakthrough(state: LifeGameState): boolean {
@@ -525,7 +521,7 @@ export function attemptCultivationBreakthrough(state: LifeGameState): Breakthrou
   c.cultivation.xp -= setback;
   lines.push(
     '運功衝關，行至緊要關頭卻氣息紊亂，未能破關。',
-    `修為－${setback.toLocaleString('zh-Hant')}，氣血－${hpLoss}，內力－${qiLoss}。修為儲滿可再試（本次成功率約 ${Math.round(chance * 100)}%，看根骨、悟性）。`,
+    `修為－${setback.toLocaleString('zh-Hant')}，氣血－${hpLoss}，內力－${qiLoss}。修為儲滿可再試（本次成功率約 ${Math.round(chance * 100)}%）。`,
   );
   pushChronicle(state, lines);
   snapshotRng(state);

@@ -12,7 +12,7 @@ import { create } from 'zustand';
 import {courtGift} from '@core/life/trainingCourt';
 import { produce } from 'immer';
 import type { AncestryMeta } from '@interfaces/ancestry';
-import type { WuxiaAttribute } from '@interfaces/lifeEngine';
+import type { TalentKey } from '@interfaces/lifeEngine';
 import {
   buySecondSlot,
   buyTalent,
@@ -63,7 +63,7 @@ interface AncestryStore {
   clearMilestoneToast: () => void;
   /** 人生去到總結：結算一次（靠角色 flag 防重複） */
   awardCurrentLife: () => void;
-  buyTalent: (attr: WuxiaAttribute) => void;
+  buyTalent: (attr: TalentKey) => void;
   unlockArt: (skillId: string) => void;
   buySecondSlot: () => void;
   toggleFamilyArt: (skillId: string) => void;

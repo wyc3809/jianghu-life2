@@ -29,7 +29,6 @@ function effectsOf(g: AftermathGain | undefined, tier: number, nameOf: (npcId: s
     ...(g.maxQi ? [{ type: 'maxQi' as const, amount: sv(g.maxQi) }] : []),
     ...(g.martial ? [{ type: 'martial' as const, amount: g.martial }] : []),
     ...(g.rep ? [{ type: 'reputation' as const, amount: sv(g.rep) }] : []),
-    ...(g.attr ? [{ type: 'attr' as const, delta: g.attr }] : []),
     ...(g.nature ? [{ type: 'nature' as const, delta: g.nature }] : []),
     ...(g.bond ? [{ type: 'memory' as const, npcId: g.bond[0], text: g.bond[2], affinity: g.bond[1] }] : []),
     ...(g.bond && nameOf(g.bond[0]) ? [{ type: 'narrate' as const, text: `${nameOf(g.bond[0])}記住了這件事，待你親近了幾分。` }] : []),

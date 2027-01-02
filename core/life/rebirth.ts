@@ -1,14 +1,15 @@
 /** 轉世：純函數，數值見 data/redesign/rebirthParams.ts。 */
-import type { LifeCharacter, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
-import { wuxiaAttributeKeys } from '@interfaces/lifeEngine';
+import type { LifeCharacter, LifeGameState, TalentKey } from '@interfaces/lifeEngine';
+import { talentKeys } from '@interfaces/lifeEngine';
+import { START_MAX_HP, START_MAX_QI } from '@data/redesign/baseStats';
+import { rebirthTalent, talentValue } from './talents';
 import { GEAR_SLOTS, getGearDef } from '@data/equipment/catalog';
-import { createRng } from '@core/random';
 import {
   REBIRTH_CULTIVATION_STEP, REBIRTH_FOE_ATK_STEP, REBIRTH_FOE_HP_STEP, REBIRTH_REWARD_STEP, REBIRTH_SCALE_CAP,
-  REBIRTH_START_ATTR_CAP, REBIRTH_TALENT_POINTS, REBIRTH_TALENT_STEP,
+  REBIRTH_TALENT_POINTS, TALENT_MAX_POINTS,
 } from '@data/redesign/rebirthParams';
 
-export type TalentPlan = Partial<Record<WuxiaAttribute, number>>;
+export type TalentPlan = Partial<Record<TalentKey, number>>;
 /** 演武主線總關數（同 sparDuel 嘅 SPAR_CAMPAIGN_END 一致，測試核對；呢度唔 import 免循環） */
 export const REBIRTH_STAGE = 260;
 
@@ -26,9 +27,10 @@ export function bestSparStage(c: Pick<LifeCharacter, 'flags'>): number {
   return Math.max(1, Number(c.flags.spar_stage ?? 1) || 1, Number(c.flags.spar_best_stage ?? 1) || 1);
 }
 
-/** 某項已放幾多天賦點 */
-export function rebirthTalent(c: Pick<LifeCharacter, 'flags'>, key: WuxiaAttribute): number {
-  return Math.max(0, Math.floor(Number(c.flags[`rebirth_talent_${key}`] ?? 0) || 0));
+/** 今次轉世要分配幾多點：全部項目就到頂時只計剩返嘅位 */
+export function rebirthPointsToSpend(c: Pick<LifeCharacter, 'flags'>): number {
+  const room = talentKeys.reduce((n, k) => n + Math.max(0, TALENT_MAX_POINTS - rebirthTalent(c, k)), 0);
+  return Math.min(REBIRTH_TALENT_POINTS, room);
 }
 
 export function canRebirth(state: LifeGameState): boolean {
@@ -37,28 +39,23 @@ export function canRebirth(state: LifeGameState): boolean {
     && Number(c.flags.spar_stage ?? 1) > REBIRTH_STAGE;
 }
 
-function validPlan(plan: TalentPlan): boolean {
+function validPlan(c: LifeCharacter, plan: TalentPlan): boolean {
   const values = Object.entries(plan);
-  return values.every(([k, v]) => wuxiaAttributeKeys.includes(k as WuxiaAttribute) && Number.isInteger(v) && v! >= 0)
-    && values.reduce((n, [, v]) => n + v!, 0) === REBIRTH_TALENT_POINTS;
+  return values.every(([k, v]) => talentKeys.includes(k as TalentKey) && Number.isInteger(v) && v! >= 0
+    && (!v || rebirthTalent(c, k as TalentKey) + v <= TALENT_MAX_POINTS))
+    && values.reduce((n, [, v]) => n + v!, 0) === rebirthPointsToSpend(c);
 }
 
 /** 轉世：就地重置今世進度；唔符合條件或天賦點未分配好就唔郁，回傳 false。 */
 export function rebirth(state: LifeGameState, plan: TalentPlan): boolean {
-  if (!canRebirth(state) || !validPlan(plan)) return false;
+  if (!canRebirth(state) || !validPlan(state.character, plan)) return false;
   const c = state.character, f = c.flags, n = rebirthCount(c) + 1;
   f.spar_best_stage = bestSparStage(c);
   f.rebirths = n;
   // 演武台、任務用嘅「邊一世」鍵
   f.legacy_generation = Math.max(1, Number(f.legacy_generation ?? 1) || 1) + 1;
-  for (const [k, v] of Object.entries(plan)) if (v) f[`rebirth_talent_${k}`] = rebirthTalent(c, k as WuxiaAttribute) + v;
+  for (const [k, v] of Object.entries(plan)) if (v) f[`rebirth_talent_${k}`] = rebirthTalent(c, k as TalentKey) + v;
 
-  // 屬性：由存檔種子同世數決定，再加歷世天賦
-  const rng = createRng((state.seed ^ Math.imul(n, 0x9e3779b1)) >>> 0);
-  for (const k of wuxiaAttributeKeys) {
-    c.attributes[k] = Math.min(REBIRTH_START_ATTR_CAP, rng.nextInt(30, 60) + rebirthTalent(c, k) * REBIRTH_TALENT_STEP);
-    delete f[`attr_part_${k}`];
-  }
   c.cultivation = { xp: 0, tier: 0 };
   c.martial = 8;
   c.conditions = [];
@@ -87,7 +84,7 @@ export function rebirth(state: LifeGameState, plan: TalentPlan): boolean {
   // 劇情等候嘅關數唔好跟住由頭等
   for (const k of ['qd_next_stage', 'ym_next_stage']) if (f[k] !== undefined) f[k] = 1;
 
-  f.baseMaxHp = 180 + Math.floor(c.attributes.genGu * 2.2);
-  f.baseMaxQi = 140 + Math.floor(c.attributes.wuXing * 2);
+  f.baseMaxHp = START_MAX_HP + talentValue(c, 'genGu');
+  f.baseMaxQi = START_MAX_QI + talentValue(c, 'wuXing');
   return true;
 }

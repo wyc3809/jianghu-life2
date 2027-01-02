@@ -13,23 +13,20 @@ describe('origin chronicle + no english gear names', () => {
       { eventId: 'origin_vow', choiceId: 'vow_master' },
     ]);
     expect(result.lifeTheme).toBe('master');
-    expect((result.attributes.wuXing ?? 0) + (result.attributes.genGu ?? 0)).toBeGreaterThan(0);
     expect(result.chronicle).toHaveLength(ORIGIN_EVENTS.length);
   });
 
-  it('applies origin bonuses into starting attributes and nature', () => {
+  it('applies origin bonuses into starting nature', () => {
     const base = createNewLife({ seed: 101, skipCoach: true });
     const withOrigin = createNewLife({
       seed: 101,
       skipCoach: true,
       lifeTheme: 'revenge',
       originBonuses: {
-        attributes: { danShi: 5 },
         nature: { kuang: 4 },
         chronicle: ['【少時·試】膽識開。'],
       },
     });
-    expect(withOrigin.character.attributes.danShi).toBe(base.character.attributes.danShi + 5);
     expect(withOrigin.character.nature.kuang).toBe(base.character.nature.kuang + 4);
     expect(withOrigin.lifeLog.some((l) => l.includes('少時'))).toBe(true);
     expect(withOrigin.character.flags.life_theme).toBe('revenge');

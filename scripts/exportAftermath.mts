@@ -1,10 +1,10 @@
 /** 將餘波連載輸出成易讀稿：npx vite-node scripts/exportAftermath.mts [起始編號] [終止編號] > production/review/雙章餘波-第二批.md */
 import { AFTERMATH_THREADS, type AftermathContext, type AftermathGain } from '../data/story/aftermath';
 import { NPC_NAME } from './lib/aftermathNames.mts';
-const A: Record<string, string> = { genGu: '根骨', wuXing: '悟性', fuYuan: '福緣', meiLi: '魅力', danShi: '膽識', xia: '俠', xie: '邪', kuang: '狂', e: '惡' };
+const A: Record<string, string> = { xia: '俠', xie: '邪', kuang: '狂', e: '惡' };
 const L: [keyof AftermathGain, string][] = [['money', '銀兩'], ['hp', '氣血'], ['maxHp', '氣血上限'], ['maxQi', '內力上限'], ['martial', '武學'], ['rep', '名望']];
 const sign = (n: number) => (n > 0 ? '增' : '減');
-const gain = (g?: AftermathGain) => !g ? '' : `〔${[...L.filter(([k]) => g[k]).map(([k, n]) => n + sign(g[k] as number)), ...Object.keys({ ...g.attr, ...g.nature }).map((k) => `${A[k]}增`), ...(g.bond ? [`${NPC_NAME[g.bond[0]]}記得你「${g.bond[2]}」`] : [])].join('、')}〕`;
+const gain = (g?: AftermathGain) => !g ? '' : `〔${[...L.filter(([k]) => g[k]).map(([k, n]) => n + sign(g[k] as number)), ...Object.keys({ ...g.nature }).map((k) => `${A[k]}增`), ...(g.bond ? [`${NPC_NAME[g.bond[0]]}記得你「${g.bond[2]}」`] : [])].join('、')}〕`;
 /** 列出同一段文字喺唔同結局、之前選擇下嘅版本 */
 function versions(t: string | ((x: AftermathContext) => string), after: string, n: number): string[] {
   if (typeof t === 'string') return [t];

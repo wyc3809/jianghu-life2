@@ -42,7 +42,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { danShi: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'reputation', amount: -1 },
               { type: 'narrate', text: '你折回岔口，沿着羊踩出的細路翻山。到背坡時，才把鞋裡的砂倒乾淨。' },
             ],
@@ -119,7 +119,6 @@ const RAW: GameEvent[] = [
             effects: [
               { type: 'money', amount: -10 },
               { type: 'martial', amount: 1 },
-              { type: 'attr', delta: { danShi: 1 } },
               { type: 'narrate', text: '你把銀包拋進乾葉裡。兩人低頭找，你從樹後穿出去，認清了其中一人袖口的三道白線。' },
             ],
           },
@@ -211,7 +210,6 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'reputation', amount: 1 },
-              { type: 'attr', delta: { meiLi: 1 } },
               { type: 'narrate', text: '你說內息這幾日不穩，另約時辰。他側身讓出半步。「好。到時別再叫我等。」' },
             ],
           },
@@ -270,7 +268,6 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'health', amount: 2 },
-              { type: 'attr', delta: { fuYuan: 1 } },
               { type: 'narrate', text: '你跑到還亮着燈的麵攤。攤主挪出條板凳，你坐下把氣喘勻。街尾始終沒人跟來。' },
             ],
           },

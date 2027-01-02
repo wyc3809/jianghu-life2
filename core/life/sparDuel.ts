@@ -1,3 +1,4 @@
+import { talentBonus } from './talents';
 import { isSparGate, sparGatePower } from './sparGate';
 import { sparGateFactor, sparStrikeFactor, type SparTraining } from "./sparPhases";
 import { rebirthCount, rebirthFoeMult, rebirthRewardMult } from './rebirth';
@@ -111,7 +112,7 @@ export interface SparHeroBreakdown {
   scale: number;
   hp: { fromHealth: number; fromMartial: number };
   atk: { base: number; fromMartial: number; fromWeapon: number };
-  crit: { base: number; fromDanShi: number; fromWuXing: number; fromWeapon: number; fromGear: number; cap: number };
+  crit: { base: number; fromTalent: number; fromWeapon: number; fromGear: number; cap: number };
   lifesteal: { fromSkills: number; fromGear: number; cap: number; skillNames: string[] };
   /** 回血武學（有先會擊倒回血） */
   heal: { skillNames: string[]; onKill: number };
@@ -133,6 +134,7 @@ export const GUARD_DEFENSE_K = 60;
 export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const c = state.character;
   const gear = gearTotals(c);
+  const talent = talentBonus(c);
   const tier = Math.max(0, Math.floor(c.cultivation?.tier ?? 0));
   // 分段境界每段當四分一境（2026-11-28 節奏檢視），段與段之間都有成長
   const scale = SPAR_TIER_SCALE ** (tier + (c.cultivation?.stage ?? 0) / 4);
@@ -140,12 +142,11 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
   const hp = { fromHealth: c.maxHealth, fromMartial: 0 };
   const passive = sumInternalPassives(equippedMartialArts(c), c.skillRanks, c.manualStars);
   const gearFx = sumGearCombatBonuses(c);
-  const atk = { base: 24 + (passive.attack ?? 0), fromMartial: martial * 1.6, fromWeapon: gear.attack * SPAR_WEAPON_ATK_MUL };
+  const atk = { base: 24 + talent.attack + (passive.attack ?? 0), fromMartial: martial * 1.6, fromWeapon: gear.attack * SPAR_WEAPON_ATK_MUL };
   const weapon = weaponCombat(c);
   const crit = {
     base: CRIT_BASE,
-    fromDanShi: (c.attributes.danShi ?? 0) * SPAR_CRIT.danShi,
-    fromWuXing: (c.attributes.wuXing ?? 0) * SPAR_CRIT.wuXing,
+    fromTalent: talent.critRate,
     fromWeapon: weapon.critRate,
     fromGear: gearFx.critRate,
     cap: CRIT_CAP,
@@ -170,7 +171,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     skillNames: stealSkills,
   };
   const heal = { skillNames: healSkills, onKill: healSkills.length ? SPAR_KILL_HEAL : 0 };
-  const def = Math.max(0, gear.defense);
+  const def = Math.max(0, gear.defense + talent.defense);
   const guard = { fromArmor: 1 - (1 - def / (def + GUARD_DEFENSE_K)) * (100 / (100 + (passive.defense ?? 0))), cap: GUARD_CAP };
   const arts = artPassives(c);
   const stats: SparHeroStats = {
@@ -179,7 +180,7 @@ export function sparHeroBreakdown(state: LifeGameState): SparHeroBreakdown {
     arts,
     maxHp: Math.max(1, Math.round(c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0))),
     atk: Math.round((atk.base + atk.fromMartial + atk.fromWeapon) * scale * (1 + (arts.attackPct ?? 0))),
-    critRate: Math.min(CRIT_CAP, crit.base + crit.fromDanShi + crit.fromWuXing + crit.fromWeapon + crit.fromGear),
+    critRate: Math.min(CRIT_CAP, crit.base + crit.fromTalent + crit.fromWeapon + crit.fromGear),
     critMul: 1.85 + weapon.critDamage,
     lifesteal: Math.min(LIFESTEAL_CAP, lifesteal.fromSkills + lifesteal.fromGear + (arts.lifesteal ?? 0)),
     killHeal: heal.onKill,

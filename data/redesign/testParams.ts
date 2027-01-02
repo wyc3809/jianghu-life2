@@ -159,8 +159,8 @@ export const MARTIAL_LOADOUT_LIMIT = 5;
 
 /**
  * 演武暴擊（2026-12-24 玩家定：屬性貢獻減半，等頭飾同兵器專屬暴擊唔會白費）。
- * 暴擊率＝底數＋膽識×danShi＋悟性×wuXing＋兵器專屬＋裝備，封頂 cap。
+ * 暴擊率＝底數＋轉世天賦＋兵器專屬＋裝備，封頂 cap。
  */
-export const SPAR_CRIT = { base: 0.1, danShi: 0.0015, wuXing: 0.0005, cap: 0.45 } as const;
+export const SPAR_CRIT = { base: 0.24, cap: 0.45 } as const;
 /** 連擊機率保險上限（兵器＋鞋具） */
 export const SPAR_COMBO_CAP = 0.3;

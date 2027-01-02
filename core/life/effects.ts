@@ -1,9 +1,8 @@
-import type { GameEffect, LifeGameState, WuxiaAttribute, WorldAttr } from '@interfaces/lifeEngine';
-import { wuxiaAttributeKeys, wuxiaAttributeLabels, worldAttrLabels } from '@interfaces/lifeEngine';
+import type { GameEffect, LifeGameState, WorldAttr } from '@interfaces/lifeEngine';
+import { worldAttrLabels } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { randomChineseName } from '@core/ids';
 import { artForStanding } from '@data/content/packs';
-import { changeAttribute } from './attributeGrowth';
 import { grantGear, hpGainLines, qiGainLines, raiseBaseMaxHp, raiseBaseMaxQi, ensureGear } from './equipment';
 import { addCondition } from './monthly';
 import { addInjury, cureCrippled } from './injuries';
@@ -35,14 +34,6 @@ export function applyEffects(state: LifeGameState, effects: GameEffect[]): Effec
     switch (eff.type) {
       case 'narrate':
         logs.push(eff.text);
-        break;
-      case 'attr':
-        for (const [k, v] of Object.entries(eff.delta)) {
-          const key = k as WuxiaAttribute;
-          if (!wuxiaAttributeKeys.includes(key) || v === undefined) continue;
-          const gained = changeAttribute(c, key, v);
-          if (gained) deltas.push(`${wuxiaAttributeLabels[key]}${gained > 0 ? '＋' : '－'}${Math.abs(gained)}`);
-        }
         break;
       case 'nature': {
         const lines = applyNatureDelta(c, eff.delta);

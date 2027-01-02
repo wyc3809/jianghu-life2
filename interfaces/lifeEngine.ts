@@ -4,15 +4,16 @@ import { z } from 'zod';
 import { characterAppearanceSchema, type CharacterAppearance } from './appearance';
 
 /** 根骨、悟性、福緣、魅力、膽識 */
-export const wuxiaAttributeKeys = ['genGu', 'wuXing', 'fuYuan', 'meiLi', 'danShi'] as const;
-export type WuxiaAttribute = (typeof wuxiaAttributeKeys)[number];
+/** 轉世／祖祠天賦項；鍵名沿用舊存檔（2027-01-02 五項屬性已移除） */
+export const talentKeys = ['genGu', 'wuXing', 'fuYuan', 'meiLi', 'danShi'] as const;
+export type TalentKey = (typeof talentKeys)[number];
 
-export const wuxiaAttributeLabels: Record<WuxiaAttribute, string> = {
-  genGu: '根骨',
-  wuXing: '悟性',
-  fuYuan: '福緣',
-  meiLi: '魅力',
-  danShi: '膽識',
+export const talentLabels: Record<TalentKey, string> = {
+  genGu: '氣血',
+  wuXing: '內力',
+  fuYuan: '攻擊',
+  meiLi: '防禦',
+  danShi: '暴擊',
 };
 
 /** 心性：俠、邪、狂、惡 */
@@ -44,10 +45,6 @@ export const worldAttrLabels: Record<WorldAttr, string> = {
   rumors: '傳聞',
 };
 
-const partialAttrsSchema = z.partialRecord(
-  z.enum(wuxiaAttributeKeys),
-  z.number(),
-);
 
 const injuryPartSchema = z.enum(['head', 'torso', 'arm', 'leg']);
 const injuryTierSchema = z.enum(['light', 'heavy', 'crippled']);
@@ -61,8 +58,6 @@ export const requirementSchema = z.object({
   maxTier: z.number().optional(),
   /** 修為境界下限（含）：未到就唔出（2026-11-28 境界事件包） */
   minTier: z.number().optional(),
-  minAttrs: partialAttrsSchema.optional(),
-  maxAttrs: partialAttrsSchema.optional(),
   minNature: partialNatureSchema.optional(),
   maxNature: partialNatureSchema.optional(),
   flags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).optional(),
@@ -84,7 +79,6 @@ export type EventRequirement = z.infer<typeof requirementSchema>;
 
 export const effectSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('narrate'), text: z.string() }),
-  z.object({ type: z.literal('attr'), delta: partialAttrsSchema }),
   z.object({ type: z.literal('nature'), delta: partialNatureSchema }),
   z.object({ type: z.literal('world'), delta: partialWorldSchema }),
   z.object({ type: z.literal('money'), amount: z.number() }),
@@ -268,7 +262,8 @@ export interface LifeCharacter {
   conditions: LifeCondition[];
   /** 部位傷勢；每部位最多一條。舊存檔無此欄＝無傷 */
   injuries?: LifeInjury[];
-  attributes: Record<WuxiaAttribute, number>;
+  /** 已移除嘅舊屬性：固定值，只為資料格式相容（data/redesign/baseStats.ts） */
+  attributes: Record<TalentKey, number>;
   /** 心性：俠、邪、狂、惡 */
   nature: NatureState;
   skills: string[];
@@ -361,7 +356,10 @@ export interface ContestantBuild {
   capsIncludeGear?: boolean;
   maxHealth: number;
   maxQi: number;
-  attributes: Record<WuxiaAttribute, number>;
+  /** 只有移除屬性之前嘅舊快照先有；重播舊賽果要用返佢 */
+  attributes?: Record<TalentKey, number>;
+  /** 轉世天賦（已換算做數值） */
+  talent?: { attack: number; defense: number; critRate: number };
   skills: string[];
   skillRanks: Record<string, number>;
   gear: string[];
@@ -765,7 +763,7 @@ export const lifeCharacterSchema = z.object({
       }),
     )
     .optional(),
-  attributes: z.record(z.enum(wuxiaAttributeKeys), z.number()),
+  attributes: z.record(z.enum(talentKeys), z.number()),
   nature: z
     .object({
       xia: z.number(),

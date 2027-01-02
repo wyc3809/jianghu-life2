@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { wuxiaAttributeKeys, type WuxiaAttribute } from './lifeEngine';
+import { talentKeys, type TalentKey } from './lifeEngine';
 
 /** 帳戶層祖蔭（跨世永久，唔跟人生存檔） */
 export interface AncestryMeta {
@@ -10,7 +10,7 @@ export interface AncestryMeta {
   earnedTotal: number;
   lives: number;
   /** 五維天賦等級 0–5 */
-  talents: Record<WuxiaAttribute, number>;
+  talents: Record<TalentKey, number>;
   /** 歷代學過嘅武學 id（可解鎖範圍） */
   artsSeen: string[];
   unlockedArts: string[];
@@ -89,7 +89,7 @@ export const ancestryMetaSchema = z.object({
   points: z.number().int().min(0),
   earnedTotal: z.number().int().min(0),
   lives: z.number().int().min(0),
-  talents: z.record(z.enum(wuxiaAttributeKeys), z.number().int().min(0).max(10)),
+  talents: z.record(z.enum(talentKeys), z.number().int().min(0).max(10)),
   artsSeen: z.array(z.string()),
   unlockedArts: z.array(z.string()),
   familyArts: z.array(z.string()),

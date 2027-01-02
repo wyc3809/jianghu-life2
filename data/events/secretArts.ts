@@ -50,7 +50,7 @@ const RAW: GameEvent[] = [
     body: '橋上有個青衣人避雨。他挪開鞋子，指着濕石說：「你方才差點滑下去。來，我教你三步。」',
     tags: ['special', 'martial', 'secret'],
     weight: 7,
-    requirements: { minAge: 16, minAttrs: { wuXing: 40 }, minNature: { xia: 10 }, maxNature: { e: 50 } },
+    requirements: { minAge: 16, minNature: { xia: 10 }, maxNature: { e: 50 } },
     choices: [
       {
         id: 'accept',
@@ -91,7 +91,7 @@ const RAW: GameEvent[] = [
     body: '墓道塌開一道口，石台插着一柄無銘長劍。走近才見牆上的劍痕，起落分得很清楚。',
     tags: ['special', 'martial', 'secret', 'gear'],
     weight: 5,
-    requirements: { minAge: 18, minAttrs: { danShi: 45 }, once: true, minNature: { kuang: 12 } },
+    requirements: { minAge: 18, once: true, minNature: { kuang: 12 } },
     choices: [
       {
         id: 'draw',
@@ -113,7 +113,6 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { fuYuan: 3 } },
               { type: 'maxQi', amount: 10 },
               { type: 'narrate', text: '你上完香，在石台前坐到煙散。牆上那道收腕的劍痕，你出墓後仍記得。' },
             ],
@@ -215,7 +214,7 @@ const RAW: GameEvent[] = [
     body: '落日前有人在崖頂練拳。西斜的光把影子拉到對面岩壁，三次換腳看得分明。',
     tags: ['special', 'martial', 'secret', 'qiuyu'],
     weight: 8,
-    requirements: { minAge: 16, minAttrs: { wuXing: 35 }, minNature: { kuang: 10 } },
+    requirements: { minAge: 16, minNature: { kuang: 10 } },
     choices: [
       {
         id: 'imitate',
@@ -279,7 +278,6 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'maxQi', amount: 15 },
-              { type: 'attr', delta: { fuYuan: 2 } },
               { type: 'narrate', text: '你用石砣把譜重新壓在供桌上。鐘再響時，你數着餘聲吐完一口氣。' },
             ],
           },
@@ -321,7 +319,6 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'health', amount: 20 },
-              { type: 'attr', delta: { meiLi: 2 } },
               { type: 'narrate', text: '你替他添了幾塊木頭，聽他數村裡今年倒的樹。湯喝完，兩手已能自己繫靴。' },
             ],
           },
@@ -417,7 +414,7 @@ const RAW: GameEvent[] = [
     body: '危牆上有人腳尖踩着磚縫走。他落到街面，拋給你一頁紙。「先挑穩的磚，別踩裂的。」',
     tags: ['special', 'martial', 'secret'],
     weight: 5,
-    requirements: { minAge: 16, once: true, minAttrs: { danShi: 38 }, maxNature: { e: 50 } },
+    requirements: { minAge: 16, once: true, maxNature: { e: 50 } },
     choices: [
       {
         id: 'learn',
@@ -463,7 +460,6 @@ const RAW: GameEvent[] = [
     requirements: {
       minAge: 16,
       once: true,
-      minAttrs: { danShi: 40 },
       minNature: { xia: 8 },
       maxNature: { e: 48 },
     },

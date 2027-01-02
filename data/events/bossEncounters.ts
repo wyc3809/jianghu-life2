@@ -229,7 +229,7 @@ const RUMORS: GameEvent[] = [
           {
             effects: [
               { type: 'flag', key: 'rumor_boss_monk', value: true },
-              { type: 'attr', delta: { fuYuan: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'narrate', text: '你朝破廟方向合掌。賣酒人少找了一文，數到最後又撿出來放還你手裡。' },
             ],
           },
@@ -446,7 +446,7 @@ const RUMORS: GameEvent[] = [
           {
             effects: [
               { type: 'flag', key: 'rumor_boss_mirror', value: true },
-              { type: 'attr', delta: { fuYuan: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'narrate', text: '你朝燈下行禮。漁人見你不急着上船，便讓你在岸邊看完一回收網。' },
             ],
           },
@@ -545,7 +545,6 @@ const FIGHTS: GameEvent[] = [
     weight: 3,
     requirements: {
       minAge: 18,
-      minAttrs: { wuXing: 48 },
       once: true,
       minNature: { xia: 8 },
     },
@@ -578,7 +577,7 @@ const FIGHTS: GameEvent[] = [
           {
             effects: [
               { type: 'narrate', text: '你立在門檻外合掌。瘋僧沒追，從裡頭敲了一記木魚才唱起經來。' },
-              { type: 'attr', delta: { fuYuan: 1 } },
+              { type: 'reputation', amount: 2 },
             ],
           },
         ],
@@ -772,7 +771,7 @@ const FIGHTS: GameEvent[] = [
           {
             effects: [
               { type: 'narrate', text: '你起身還禮。隱士挪回那盞燈，讓你看清渡頭最後一級石階。' },
-              { type: 'attr', delta: { fuYuan: 1 } },
+              { type: 'reputation', amount: 2 },
             ],
           },
         ],

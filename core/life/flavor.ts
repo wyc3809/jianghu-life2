@@ -1,5 +1,5 @@
 import { recomputeCapBonuses } from './equipment';
-import type { LifeCharacter, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
+import type { LifeCharacter, LifeGameState } from '@interfaces/lifeEngine';
 import { pushMoment } from './moments';
 import { headProgressFactor } from './injuryMath';
 import { getRng } from '@core/random';
@@ -320,10 +320,3 @@ export function learnMartialArt(state: LifeGameState, skillId: string, displayNa
   return applyLearnMartialArt(state, skillId, displayName).story;
 }
 
-export const ATTR_FEEL: Record<WuxiaAttribute, string> = {
-  genGu: '根骨',
-  wuXing: '悟性',
-  fuYuan: '福緣',
-  meiLi: '魅力',
-  danShi: '膽識',
-};

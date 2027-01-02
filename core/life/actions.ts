@@ -10,7 +10,6 @@ import { artForStanding, FAMILY_RULES, MAX_SECT_STANDING, getSectContent } from 
 import { addCondition } from './monthly';
 import { addInjury, healInjuries } from './injuries';
 import { HEAL_MONTHS } from '@data/injuries/tuning';
-import { changeAttribute } from './attributeGrowth';
 import { grantGear, hpGainLines, qiGainLines, raiseBaseMaxHp, raiseBaseMaxQi, equipGear, ensureGear } from './equipment';
 import { snapshotRng, syncRngFromState, SECT_DEFS } from './gameState';
 import { pushChronicle } from './chronicle';
@@ -312,7 +311,6 @@ export function applyPracticeOutcome(
         break;
       }
       c.actionPoints = clamp(c.actionPoints - rng.nextInt(4, 10), 0, 100);
-      if (rng.chance(0.4)) changeAttribute(c, 'danShi', 1);
       logs.push('你守了一夜山門，風聲鶴唳中心膽更定。');
       if (rng.chance(0.15)) {
         logs.push('遇著探子，你與師兄合力驅離。');
@@ -475,7 +473,8 @@ export function applyPracticeOutcome(
         );
       } else {
         logs.push('你上山問到最後一戶。主人說師傅已走了三日，給你指了另一條下山路。');
-        changeAttribute(c, 'wuXing', 1);
+        c.martial += 1;
+        logs.push('武學＋1');
       }
       break;
     }

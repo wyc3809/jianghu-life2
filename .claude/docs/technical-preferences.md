@@ -63,5 +63,5 @@
 
 ## Project-Specific Notes
 
-- Attributes: 根骨 genGu, 悟性 wuXing, 福緣 fuYuan, 魅力 meiLi, 膽識 danShi
+- 五項屬性（根骨、悟性、福緣、魅力、膽識）已移除（2027-01-02）；`genGu` 等鍵名只係轉世天賦（氣血、內力、攻擊、防禦、暴擊）嘅存檔鍵
 - Path aliases: `@core/*`, `@interfaces/*`, `@data/*`
