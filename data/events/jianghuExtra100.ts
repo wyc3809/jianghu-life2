@@ -61,12 +61,6 @@ const RAW: GameEvent[] = [
                 amount: 4
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你在門外尋了個背風的位置。屋裡算盤打到四更，天亮前你靠着行囊睡了一會兒。"
               }
@@ -269,12 +263,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你沿原路返到岔口，找見砍柴人走的小徑。翻過山脊時天已黑了，前頭再沒人攔路。"
@@ -362,12 +351,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你跟挑菜人走了下游的木橋。鞋底多沾了一層泥，進鎮的門還開着。"
@@ -433,12 +417,6 @@ const RAW: GameEvent[] = [
                 amount: 4
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你挪根木樑擋住風，在廟前等到發白。牆角只剩幾個隆起的破麻袋，裡頭塞的是稻草。"
               }
@@ -499,12 +477,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
               },
               {
                 type: "narrate",
@@ -596,12 +568,6 @@ const RAW: GameEvent[] = [
                 amount: 4
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你拿石頭壓住四角，照鞋印挪了幾趟。最後那一下轉身省出半步，倒能讓過迎面的一擊。"
               }
@@ -645,12 +611,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你拿石頭壓住紙角，順手把草繩露在外頭。真有人循路找來，一眼就能認得。"
@@ -720,12 +681,6 @@ const RAW: GameEvent[] = [
                 amount: 2
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "台上那人每回吸氣都先抬右膝。你看了兩趟，等他露出空門時已猜得着下一拳。"
               }
@@ -787,12 +742,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "world",
                 delta: {
@@ -903,12 +853,6 @@ const RAW: GameEvent[] = [
                 amount: -5
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你靠岸才看清那是挖土人掛在鏟柄上的燈。驚動他們後動了手，幾人逃走，把散銀留在土堆旁。"
               }
@@ -926,12 +870,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 3
-              },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
               },
               {
                 type: "narrate",
@@ -1000,12 +938,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 2
-                }
               },
               {
                 type: "narrate",
@@ -1103,12 +1035,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你從行囊翻出一根合用的弦。他把兩頭扣緊，調了兩次音便接着彈完，第一個重音還落在原處。"
               }
@@ -1132,12 +1058,6 @@ const RAW: GameEvent[] = [
                 amount: -4
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你問前一段怎樣滑過去。他把你手指往旁邊移了一寸，挑一根沒斷的弦重新示範。"
               }
@@ -1155,12 +1075,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -1204,12 +1118,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把棋子放到角上。老者順着走了兩手，便請茶博士多添一個空碗，好把三碗茶分着喝。"
               }
@@ -1233,12 +1141,6 @@ const RAW: GameEvent[] = [
                 amount: -4
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你繞着死角算了半天。擺局的人替你提起一枚黑子：「且想想它若已經不在呢？」"
               }
@@ -1256,12 +1158,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -1305,12 +1201,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你借硯臺添上下聯。看客讀出聲來，掌櫃把白漿放回牆腳，說等客少了再補刷旁邊。"
               }
@@ -1334,12 +1224,6 @@ const RAW: GameEvent[] = [
                 amount: -4
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你問題字人末筆如何從牆上提走。他拿筷子蘸水，在桌面演了兩趟給你看。"
               }
@@ -1357,12 +1241,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -1406,12 +1284,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: -6
-              },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
               },
               {
                 type: "narrate",
@@ -1542,12 +1414,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
               },
               {
                 type: "narrate",
@@ -1744,12 +1610,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你借藥單逐味核了分量，又讓郎中把剩下的藥倒出來看。他把價目抹去一行，病人也把聲音放低了。"
               }
@@ -1842,12 +1702,7 @@ const RAW: GameEvent[] = [
                   kuang: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你把凳子推給他。他罵了一夜舊仇，天快亮才提到那人如今在哪間馬房歇腳。"
@@ -1942,12 +1797,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你和兩邊談妥一個數，攔路的接了便放下紅繩。送親人另外給一點跑腿錢，回頭趕緊叫鼓手吹起來。"
               }
@@ -2008,12 +1857,6 @@ const RAW: GameEvent[] = [
                 amount: -5
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你說出住處和來路，又花了點打點銀。門吏去翻簿子，回來把你的行囊推還給你。"
               }
@@ -2038,12 +1881,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你在街尾買了頂寬檐斗笠，跟在一隊賣菜人身後。過了城門，才把帽檐往上掀。"
@@ -2147,12 +1985,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "world",
                 delta: {
@@ -2180,12 +2013,7 @@ const RAW: GameEvent[] = [
                   xia: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你把信投入火裡，等寫着門牌的紙角一併燒掉，才把窗臺讓還給鴿子。"
@@ -2249,12 +2077,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
               },
               {
                 type: "world",
@@ -2469,12 +2291,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "world",
                 delta: {
                   rumors: 2
@@ -2574,12 +2390,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你叫人拿繩，大夥從岸上把繩結拋過去。孩子抱住後，三個人一同用力把他拉回來。"
               }
@@ -2597,12 +2407,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -2708,12 +2512,6 @@ const RAW: GameEvent[] = [
                 amount: 6
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把兵器掛回牆上，幾天只做吐納。到第四次坐下，先前堵住的位置才慢慢鬆開。"
               }
@@ -2817,12 +2615,6 @@ const RAW: GameEvent[] = [
                 amount: 6
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把一整輪拆作幾段，中間停下揉鬆舊傷。進境慢，耳鳴倒沒有再來。"
               }
@@ -2865,12 +2657,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   kuang: 1
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
                 }
               },
               {
@@ -2922,12 +2708,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
               },
               {
                 type: "narrate",
@@ -3022,12 +2802,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "world",
                 delta: {
@@ -3103,12 +2878,6 @@ const RAW: GameEvent[] = [
                 amount: 2
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把用不上的東西交到他手裡。他借來鐵條，指給你看交手時刀根得留多大空隙。"
               }
@@ -3126,12 +2895,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
               },
               {
                 type: "narrate",
@@ -3171,12 +2934,6 @@ const RAW: GameEvent[] = [
               {
                 type: "money",
                 amount: -6
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -3227,12 +2984,6 @@ const RAW: GameEvent[] = [
                 amount: 3
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你等他用布擦乾劍身才離開。出廊時雨還沒停，石上的水卻已順着凹痕流盡。"
               }
@@ -3270,12 +3021,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
               },
               {
                 type: "narrate",
@@ -3330,12 +3075,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你趁他撿銅板時說了一句，收掌前左肘露得太久。他把布帽遞給身旁的人，請你照剛才那一下試試。"
               }
@@ -3377,12 +3116,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把水深處和踏腳石都說清楚。僧人謝過，從腕上褪下一串念珠：「若遇夜路，摸一粒算一步。」"
               }
@@ -3400,12 +3133,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
               },
               {
                 type: "world",
@@ -3495,12 +3222,6 @@ const RAW: GameEvent[] = [
                 amount: 2
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你付了銀，請他把轉腕那一下放慢。鞭梢第二次捲住木樁，你才看清他拇指幾時鬆。"
               }
@@ -3515,12 +3236,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你搖了頭，從圈外走開。他收鞭之前又提醒看客，待會兒想買的自己捲好袖。"
@@ -3654,12 +3370,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "world",
                 delta: {
                   order: 1
@@ -3709,12 +3419,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "narrate",
                 text: "你站在校場外看完，記住頭兩排怎樣錯開。教頭吹散場哨，你便沿牆根走了。"
@@ -3891,12 +3596,6 @@ const RAW: GameEvent[] = [
                 amount: 6
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把雙方留下的帳對過一遍。錢莊答應把後半筆挪到下月，欠戶買了張新紙叫他寫明白。"
               }
@@ -3985,12 +3684,6 @@ const RAW: GameEvent[] = [
               {
                 type: "money",
                 amount: 6
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
               },
               {
                 type: "narrate",
@@ -4112,12 +3805,6 @@ const RAW: GameEvent[] = [
                 amount: 4
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把行囊搬到高地，隔一陣便看橋腳露出多少。夕陽向西時，原先沒頂的第三級橋墩又露出來了。"
               }
@@ -4217,12 +3904,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: -3
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 2
-                }
               },
               {
                 type: "narrate",
@@ -4326,12 +4007,6 @@ const RAW: GameEvent[] = [
                 amount: -3
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你快走到前頭的茶棚，請茶博士提一壺水，把路上倒在那一段的人指給他。"
               }
@@ -4394,12 +4069,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 4
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
               },
               {
                 type: "narrate",
@@ -4487,12 +4156,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 4
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
               },
               {
                 type: "narrate",
@@ -4604,12 +4267,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你把那枚釘拔出來，撕下紙角，再把整封信收走。三日後選了一條離林子遠些的路出門。"
@@ -4656,12 +4314,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把銀秤給他，叫他先過關，第二份等有餘錢再算。他把催票重新折過，走前又說了一遍哪日領工錢。"
               }
@@ -4705,12 +4357,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "world",
                 delta: {
@@ -4756,12 +4403,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   xia: 1
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 2
                 }
               },
               {
@@ -4858,12 +4499,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你把糖推回去，掰一塊乾糧給他。他把糖一塊塊收入紙裡，留下最小那塊，說等娘來了再吃。"
               }
@@ -4907,12 +4542,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "narrate",
                 text: "你教他把手收好，陪到天黑有人來叫他回家。他問明日還來不來，你只叮囑他把今天那一步練熟。"
@@ -5062,12 +4692,6 @@ const RAW: GameEvent[] = [
                 amount: -6
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你在洞口找到羊皮上的三道鑿痕。裡頭幾把舊兵器鏽成一塊，牆縫倒掉出些銀角。爬回洞口時，你讓碎石擦破了小腿。"
               }
@@ -5198,12 +4822,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你用清水洗去泥，叫兩人看清玉邊新磕的缺口。車夫肯賠磨玉錢，失主另塞了些碎銀謝你。"
               }
@@ -5262,12 +4880,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
               },
               {
                 type: "narrate",
@@ -5361,12 +4973,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
               },
               {
                 type: "narrate",
@@ -5490,12 +5096,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "world",
                 delta: {
@@ -5523,12 +5124,7 @@ const RAW: GameEvent[] = [
                   xia: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你將信塞進煮茶的灶膛。等巡街弟子借火時，灶裡只剩一塊焦黑的封蠟。"
@@ -5597,12 +5193,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "world",
                 delta: {
@@ -5630,12 +5221,7 @@ const RAW: GameEvent[] = [
                   xia: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你將書卷推進爐膛。追到爐邊的人用火鉗挑了一下，夾出一團碎灰，轉身走了。"
@@ -5676,12 +5262,6 @@ const RAW: GameEvent[] = [
                 amount: -5
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你搬凳坐到他面前，把姓名和來路說明。茶客問完最後一家腳店，記在紙上，讓你結了茶帳先走。"
               }
@@ -5706,12 +5286,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你在隔壁布攤買件粗褂，換下外袍，跟着扛貨的人出了後門。茶客抬眼時，桌角只剩你那隻空碗。"
@@ -5894,12 +5469,6 @@ const RAW: GameEvent[] = [
                 amount: -5
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你替那婦人念出紙上的日子，花銀請代筆抄陳情狀。監斬官讓人收下，招刀斧手等他看完。"
               }
@@ -5924,12 +5493,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你向布攤買了條長巾遮面，擠到人群最後。再回頭時，有幾個剛才站在柵前的人正被差役盤問。"
@@ -6011,12 +5575,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你給粥棚添了些米錢，把一碗新粥端到小孩面前。大孩子伸手，你輕拍他手背，叫他回去排隊。"
               }
@@ -6060,12 +5618,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "narrate",
                 text: "你留在桌邊等他們分完粥。老婆婆把兩把勺分開掛，讓大孩子替後來的人端空碗。"
@@ -6108,12 +5661,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你照着後台約好的拍子走了幾招。台下一聲「再來」，班主在幕後竪起三根手指，催你多打一輪。"
               }
@@ -6137,12 +5684,6 @@ const RAW: GameEvent[] = [
                 amount: -4
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你付了學藝錢。班主拿竹竿點你膝前：「亮相時這條腿先定住。再給我走一遍。」"
               }
@@ -6160,12 +5701,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -6230,12 +5765,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
               },
               {
                 type: "world",
@@ -6304,12 +5833,6 @@ const RAW: GameEvent[] = [
                 amount: 8
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 2
-                }
-              },
-              {
                 type: "world",
                 delta: {
                   rumors: 1
@@ -6333,12 +5856,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
               },
               {
                 type: "narrate",
@@ -6422,12 +5939,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
               },
               {
                 type: "world",
@@ -6529,12 +6040,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "狗聽你喝了一聲，止步認人。你叫主人從背後牽住牠，他另給你一把碎銀，託你順路找鐵匠補鏈。"
               }
@@ -6630,12 +6135,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你叫前頭的人讓道，又喊車夫從兩側包上去。馬停住那刻，菜販已讓人從攤腳下拖了出來。"
               }
@@ -6653,12 +6152,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -6723,12 +6216,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
               },
               {
                 type: "world",
@@ -6833,12 +6320,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   xie: 1
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
                 }
               },
               {
@@ -6951,12 +6432,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你離開棧道，走了較遠的乾路。霧散時回頭，先前傳來掌聲那段木板有一頭已沉下水。"
@@ -7059,12 +6535,6 @@ const RAW: GameEvent[] = [
                 amount: -3
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你找到一處淺凹地，趴低身子熬過風頭。起身時臉上讓沙礫刮破，卻摸清了迎風走該怎麼下腳。"
               }
@@ -7157,12 +6627,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "world",
                 delta: {
@@ -7213,12 +6678,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你比過成色，給了驗玉同交易的銀錢。胡商順手提起你的刀，告訴你邊地怎樣磨短刃的刃口。"
               }
@@ -7236,12 +6695,6 @@ const RAW: GameEvent[] = [
               {
                 type: "money",
                 amount: 10
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
               },
               {
                 type: "world",
@@ -7339,12 +6792,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你故意說要去鎮口取銀，他脫口說那裡有人等。失主在旁聽得分明，認出是前日騙他的那夥人，另拿些碎銀謝你。"
               }
@@ -7436,12 +6883,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你用肩撐住老人，把盆踢回牆邊。車子在遠處撞停了，街坊都在往那頭跑。"
               }
@@ -7468,12 +6909,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   xia: 2
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 2
                 }
               },
               {
@@ -7569,12 +7004,7 @@ const RAW: GameEvent[] = [
                   xie: 2
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "world",
                 delta: {
@@ -7656,12 +7086,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你讓伙計把茶壺提來。「你喝你的，我陪一碗熱茶。」先笑你的人喝空了酒，末了也拿自己的碗來討茶。"
               }
@@ -7729,12 +7153,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   xie: 1
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
                 }
               },
               {
@@ -7874,12 +7292,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你留在老人身邊，替他提了掃帚。到墳前他才說，妻子最怕墳頭長藤，要你扶他起身一同拔掉。"
               }
@@ -7906,12 +7318,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   xia: 2
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 2
                 }
               },
               {
@@ -7983,12 +7389,6 @@ const RAW: GameEvent[] = [
                 amount: 6
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你請攤販把藥名寫在包紙上，老婦拿去向郎中核對。他一聽便退了錢，另賠你跑這一趟的銀子。"
               }
@@ -8050,12 +7450,6 @@ const RAW: GameEvent[] = [
                 amount: -5
               },
               {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你遞了路引和例銀。差役對着文書念一遍地名，在邊上蓋章，抬手放你過橋。"
               }
@@ -8080,12 +7474,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你買了件行商的舊褂，替貨郎扶住車上兩筐土布。差役點完筐數，讓你跟車一道過橋。"
@@ -8163,12 +7552,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "world",
                 delta: {
                   order: 2
@@ -8229,12 +7612,6 @@ const RAW: GameEvent[] = [
                 amount: 3
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你沿乾地繞回大道。身後那群人還在商量，一會兒來認包裹的人該先回答什麼。"
               }
@@ -8278,12 +7655,6 @@ const RAW: GameEvent[] = [
                 amount: 3
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你出了謎錢，猜到第二道時把前排逗笑了。出題人另外卸下一盞燈，叫你把燭芯扶直再提回去。"
               }
@@ -8307,12 +7678,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你問出題人為何將謎紙倒掛，再站到台另一側看。說出答案那一刻，他把燈下的銀子推到你面前。"
               }
@@ -8330,12 +7695,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 4
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -8381,12 +7740,6 @@ const RAW: GameEvent[] = [
                 amount: 3
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你合錢補了一支短槳，坐在最後跟鼓聲划。龍舟靠岸，船頭的人跳上岸回頭喊，叫你明年還坐這個位。"
               }
@@ -8410,12 +7763,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你守住內彎，等別船的浪頭過去才把舵壓到底。船頭先撞紅繩，報名處依約取錢分給你。"
               }
@@ -8433,12 +7780,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 4
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -8484,12 +7825,6 @@ const RAW: GameEvent[] = [
                 amount: 3
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你另叫一壺，在他桌邊坐下。他把多出的杯子洗淨推給你，慢慢說起去年陪他看月的人。"
               }
@@ -8513,12 +7848,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
-              },
-              {
                 type: "narrate",
                 text: "你接過上一人漏掉的字，把整句補齊。店家從梁上摘下紅紙包，當眾數了彩銀給你。"
               }
@@ -8536,12 +7865,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 4
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -8610,12 +7933,6 @@ const RAW: GameEvent[] = [
               {
                 type: "money",
                 amount: 6
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 2
-                }
               },
               {
                 type: "narrate",
@@ -8732,12 +8049,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "world",
                 delta: {
@@ -8819,12 +8131,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你在欄杆上連敲幾下，獸群掉頭鑽進林裡。主人當場喝罵，押獸的人悄悄替你拉開了側門。"
               }
@@ -8887,12 +8193,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你將香插在爐中間，替身後的人讓出半步。長老這才敲下第一聲磬，門外等候的人魚貫進來。"
               }
@@ -8945,12 +8245,6 @@ const RAW: GameEvent[] = [
                 amount: 2
               },
               {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你奉了香，退到堂側讓人過去。等最後一個孩子也把手合好，你才從側門出去。"
               }
@@ -8986,12 +8280,6 @@ const RAW: GameEvent[] = [
                 amount: 8
               },
               {
-                type: "attr",
-                delta: {
-                  fuYuan: 2
-                }
-              },
-              {
                 type: "world",
                 delta: {
                   rumors: 1
@@ -9015,12 +8303,6 @@ const RAW: GameEvent[] = [
               {
                 type: "martial",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 2
-                }
               },
               {
                 type: "narrate",
@@ -9104,12 +8386,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -9205,12 +8481,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你請井架旁的人去搬撬桿，讓熟坑道的礦工先指支樑的位置。最後一人剛爬出來，洞口便落下第二堆石。"
               }
@@ -9228,12 +8498,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -9281,12 +8545,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你補上欠款，把收據在妝台上壓穩。戲班抬箱出門時，她把你送到街口，囑咐伙計下次留個好座。"
               }
@@ -9330,12 +8588,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              {
-                type: "attr",
-                delta: {
-                  danShi: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "world",
                 delta: {
@@ -9387,12 +8640,7 @@ const RAW: GameEvent[] = [
                   xia: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你把包袱扔上雇來的車，催車夫趁天黑前出城。走到下一站，腰背被硬車板顛得發痛。"
@@ -9412,12 +8660,7 @@ const RAW: GameEvent[] = [
                 type: "money",
                 amount: -4
               },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "world",
                 delta: {
@@ -9446,12 +8689,6 @@ const RAW: GameEvent[] = [
               {
                 type: "reputation",
                 amount: 1
-              },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
               },
               {
                 type: "narrate",
@@ -9597,12 +8834,6 @@ const RAW: GameEvent[] = [
                 }
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你在靈前叩首，把長香放在磨薄了的爐沿下。守靈的人起身回禮，從桌底搬張凳子請你坐。"
               }
@@ -9653,12 +8884,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 2
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
               },
               {
                 type: "narrate",
@@ -9728,12 +8953,7 @@ const RAW: GameEvent[] = [
                   xie: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
-                }
-              },
+              { type: "martial", amount: 1 },
               {
                 type: "world",
                 delta: {
@@ -9761,12 +8981,7 @@ const RAW: GameEvent[] = [
                   xia: 1
                 }
               },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
-              },
+              { type: "reputation", amount: 2 },
               {
                 type: "narrate",
                 text: "你把那紙在燭上點着，放到空碗裡等它燒盡。還有人要你回話，你把凳子推回桌下，出了門。"
@@ -9806,12 +9021,6 @@ const RAW: GameEvent[] = [
                 type: "nature",
                 delta: {
                   xia: 1
-                }
-              },
-              {
-                type: "attr",
-                delta: {
-                  wuXing: 1
                 }
               },
               {
@@ -9873,12 +9082,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: 3
-              },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
               },
               {
                 type: "narrate",
@@ -10031,12 +9234,6 @@ const RAW: GameEvent[] = [
                 amount: 1
               },
               {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
-              },
-              {
                 type: "narrate",
                 text: "你按秤砣重對了一遍茶磚，另付馬夫試走的腳錢。兩家認了數，讓譯者把成交價寫回本子。"
               }
@@ -10054,12 +9251,6 @@ const RAW: GameEvent[] = [
               {
                 type: "money",
                 amount: 10
-              },
-              {
-                type: "attr",
-                delta: {
-                  meiLi: 1
-                }
               },
               {
                 type: "world",
@@ -10130,12 +9321,6 @@ const RAW: GameEvent[] = [
               {
                 type: "health",
                 amount: -6
-              },
-              {
-                type: "attr",
-                delta: {
-                  fuYuan: 1
-                }
               },
               {
                 type: "narrate",

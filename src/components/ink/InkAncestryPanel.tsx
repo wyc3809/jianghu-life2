@@ -5,9 +5,10 @@ import { inkSurfaceIn } from '../../ui/inkMotion';
 import { FAMILY_MILESTONES } from '@data/ancestry/milestones';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { wuxiaAttributeKeys, wuxiaAttributeLabels } from '@interfaces/lifeEngine';
+import { talentText } from '@core/life/talents';
+import { talentKeys, talentLabels } from '@interfaces/lifeEngine';
 import { talentCost } from '@core/life/ancestry';
-import { ART_UNLOCK_COST, SECOND_SLOT_COST, TALENT_MAX_LEVEL, TALENT_STEP } from '@data/ancestry/tuning';
+import { ART_UNLOCK_COST, SECOND_SLOT_COST, TALENT_MAX_LEVEL, } from '@data/ancestry/tuning';
 import { getSkillDef } from '@data/skills/catalog';
 import { useAncestryStore } from '../../store/ancestryStore';
 import { showModalStable } from '../../ui/stableModal';
@@ -50,20 +51,20 @@ export function InkAncestryPanel({ onClose }: { onClose: () => void }) {
 
         <div className="ink-ancestry-content">
         <section aria-label="天賦加點">
-          <p className="ink-ancestry-label">天賦 · 每級開局＋{TALENT_STEP}</p>
-          {wuxiaAttributeKeys.map((k) => {
+          <p className="ink-ancestry-label">天賦 · 每世開局都有</p>
+          {talentKeys.map((k) => {
             const lv = meta.talents[k] ?? 0;
             const maxed = lv >= TALENT_MAX_LEVEL;
             const cost = talentCost(lv);
             return (
               <div key={k} className="ink-ancestry-row">
-                <span className="ink-ancestry-name">{wuxiaAttributeLabels[k]}</span>
+                <span className="ink-ancestry-name">{talentLabels[k]}</span>
                 <span className="ink-ancestry-pips" aria-label={`${lv}／${TALENT_MAX_LEVEL} 級`}>
                   {Array.from({ length: TALENT_MAX_LEVEL }, (_, i) => (
                     <i key={i} className={i < lv ? 'is-on' : undefined} />
                   ))}
                 </span>
-                <span className="ink-ancestry-bonus">{lv ? `＋${lv * TALENT_STEP}` : ''}</span>
+                <span className="ink-ancestry-bonus">{lv ? talentText(k, lv) : ''}</span>
                 <button
                   type="button"
                   className="ink-btn ink-btn--quiet ink-ancestry-buy"

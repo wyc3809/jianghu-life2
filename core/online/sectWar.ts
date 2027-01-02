@@ -102,6 +102,8 @@ export function sectCombatSnapshot(state: LifeGameState): LifeGameState {
       (out.character as unknown as Record<string, unknown>)[key] =
         structuredClone((view as unknown as Record<string, unknown>)[key]);
   out.character.flags = { caps_include_internal: true };
+  // 轉世天賦直接入攻擊、防禦、暴擊
+  for (const [k, v] of Object.entries(view.flags)) if (k.startsWith('rebirth_talent_')) out.character.flags[k] = v;
   out.character.sectId = view.sectId;
   out.character.family = {};
   out.character.money = 0;

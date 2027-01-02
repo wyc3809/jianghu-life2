@@ -12,7 +12,7 @@ const RAW: GameEvent[] = [
     body: '石上盤着一條蛇，頸下有道新傷。老人拿碗接了血。「這血走經脈。喝多了，毒也走經脈。」',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 7,
-    requirements: { minAge: 16, once: true, minAttrs: { genGu: 35 } },
+    requirements: { minAge: 16, once: true },
     choices: [
       {
         id: 'drink',
@@ -23,7 +23,6 @@ const RAW: GameEvent[] = [
               { type: 'maxQi', amount: 28 },
               { type: 'qi', amount: 40 },
               { type: 'martial', amount: 10 },
-              { type: 'attr', delta: { genGu: 3 } },
               { type: 'health', amount: -18 },
               { type: 'condition', id: 'poison' },
               { type: 'flag', key: 'jy_snake_blood', value: true },
@@ -85,7 +84,6 @@ const RAW: GameEvent[] = [
               { type: 'learnSkill', skillId: 'jy_cliff_fist', name: '絕壁殘拳' },
               { type: 'martial', amount: 14 },
               { type: 'maxHealth', amount: 12 },
-              { type: 'attr', delta: { wuXing: 2 } },
               { type: 'flag', key: 'jy_cliff_cave', value: true },
               {
                 type: 'narrate',
@@ -134,7 +132,7 @@ const RAW: GameEvent[] = [
     body: '潭邊有張石床，四角結霜。一個採藥人從那兒下來，甩着手說：「我坐過一晚。別把靴子也泡了。」',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 6,
-    requirements: { minAge: 17, once: true, minAttrs: { wuXing: 30 } },
+    requirements: { minAge: 17, once: true },
     choices: [
       {
         id: 'soak',
@@ -145,7 +143,6 @@ const RAW: GameEvent[] = [
               { type: 'maxQi', amount: 22 },
               { type: 'qi', amount: 35 },
               { type: 'martial', amount: 8 },
-              { type: 'attr', delta: { genGu: 2, wuXing: 1 } },
               { type: 'health', amount: -10 },
               { type: 'flag', key: 'jy_cold_pool', value: true },
               {
@@ -206,7 +203,6 @@ const RAW: GameEvent[] = [
               { type: 'learnSkill', skillId: 'jy_tomb_step', name: '墓中步' },
               { type: 'martial', amount: 12 },
               { type: 'maxQi', amount: 16 },
-              { type: 'attr', delta: { danShi: 2 } },
               { type: 'flag', key: 'jy_ancient_tomb', value: true },
               {
                 type: 'narrate',
@@ -255,7 +251,7 @@ const RAW: GameEvent[] = [
     body: '有人把帛書藏在香灰底下。殘頁倒着摺，翻過來才看見「玄陰」兩字。',
     tags: ['special', 'martial', 'secret', 'jinyong'],
     weight: 5,
-    requirements: { minAge: 18, once: true, minAttrs: { wuXing: 45 } },
+    requirements: { minAge: 18, once: true },
     choices: [
       {
         id: 'decipher',
@@ -389,7 +385,6 @@ const RAW: GameEvent[] = [
               { type: 'learnSkill', skillId: 'jy_toad_art', name: '蟾池功' },
               { type: 'martial', amount: 13 },
               { type: 'maxQi', amount: 12 },
-              { type: 'attr', delta: { genGu: 2 } },
               { type: 'nature', delta: { xie: 2, kuang: 1 } },
               { type: 'condition', id: 'poison' },
               { type: 'flag', key: 'jy_toad', value: true },
@@ -510,7 +505,6 @@ const RAW: GameEvent[] = [
             effects: [
               { type: 'health', amount: 12 },
               { type: 'martial', amount: 6 },
-              { type: 'attr', delta: { wuXing: 1 } },
               { type: 'nature', delta: { xia: 1 } },
               { type: 'flag', key: 'met_beggar_chef', value: true },
               {
@@ -570,7 +564,6 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'martial', amount: 7 },
-              { type: 'attr', delta: { wuXing: 2, danShi: 1 } },
               { type: 'flag', key: 'jy_eavesdrop', value: true },
               {
                 type: 'narrate',
@@ -688,7 +681,6 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: 45 },
               { type: 'martial', amount: 4 },
               { type: 'health', amount: -12 },
-              { type: 'attr', delta: { fuYuan: 1 } },
               {
                 type: 'narrate',
                 text: '照圖向西走了幾日，你從枯井壁裡摳出一箱銀。水先喝完，最後那段路只能走走停停。',
@@ -866,7 +858,6 @@ const RAW: GameEvent[] = [
               { type: 'money', amount: -12 },
               { type: 'learnSkill', skillId: 'jy_drunk_step', name: '醉步殘影' },
               { type: 'martial', amount: 8 },
-              { type: 'attr', delta: { danShi: 2 } },
               {
                 type: 'narrate',
                 text: '他叫你跟着換腿。你先撞翻一張凳，到第三趟才端住碗。小二把倒酒和修凳的錢一起記給你。',
@@ -1002,7 +993,6 @@ const RAW: GameEvent[] = [
             effects: [
               { type: 'health', amount: -30 },
               { type: 'martial', amount: -2 },
-              { type: 'attr', delta: { danShi: -1 } },
               { type: 'nature', delta: { kuang: 1 } },
               {
                 type: 'narrate',
@@ -1046,7 +1036,6 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'martial', amount: 5 },
-              { type: 'attr', delta: { wuXing: 2, meiLi: 1 } },
               { type: 'qi', amount: 12 },
               {
                 type: 'narrate',
@@ -1220,7 +1209,7 @@ const RAW: GameEvent[] = [
     body: '島上有人留了一盤殘棋，棋缽裡放着木籤：「解了可宿。摘桃請走另一頭。」',
     tags: ['ordinary', 'jinyong', 'story'],
     weight: 10,
-    requirements: { minAge: 16, minAttrs: { wuXing: 35 }, once: true },
+    requirements: { minAge: 16, once: true },
     choices: [
       {
         id: 'solve',
@@ -1228,7 +1217,6 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { wuXing: 3 } },
               { type: 'martial', amount: 4 },
               { type: 'qi', amount: 15 },
               { type: 'flag', key: 'jy_peach', value: true },
@@ -1383,7 +1371,7 @@ const RAW: GameEvent[] = [
           {
             effects: [
               { type: 'money', amount: -5 },
-              { type: 'attr', delta: { danShi: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'nature', delta: { xie: 1 } },
               {
                 type: 'narrate',
@@ -1430,7 +1418,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { wuXing: 1 } },
+              { type: 'martial', amount: 1 },
               { type: 'money', amount: -3 },
               {
                 type: 'narrate',

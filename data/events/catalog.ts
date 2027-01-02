@@ -13,13 +13,13 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'cry',
         text: '放聲啼哭',
         mechanicsText: '哭聲洪亮',
-        outcomes: [{ effects: [{ type: 'attr', delta: { genGu: 2 } }, { type: 'narrate', text: '你一哭，門外的人總算敢進來了。穩婆把你交到爹手上：「托住頭。嗓門這麼大，倒省我費心。」' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'narrate', text: '你一哭，門外的人總算敢進來了。穩婆把你交到爹手上：「托住頭。嗓門這麼大，倒省我費心。」' }] }],
       },
       {
         id: 'quiet',
         text: '睜眼看看',
         mechanicsText: '安靜凝視',
-        outcomes: [{ effects: [{ type: 'attr', delta: { wuXing: 2 } }, { type: 'narrate', text: '屋裡換了盞燈，你還睜着眼。穩婆把燈挪遠些，叫來看你的人都輕一點。' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'narrate', text: '屋裡換了盞燈，你還睜着眼。穩婆把燈挪遠些，叫來看你的人都輕一點。' }] }],
       },
     ],
   },
@@ -32,12 +32,12 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'stick',
         text: '拿木劍比畫',
         mechanicsText: '木劍為伴',
-        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'attr', delta: { danShi: 1 } }, { type: 'narrate', text: '你照說書人講的站法揮了幾下，把木劍磕掉一小截。天黑回家吃飯，端碗時才發覺手腕發酸。' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'narrate', text: '你照說書人講的站法揮了幾下，把木劍磕掉一小截。天黑回家吃飯，端碗時才發覺手腕發酸。' }] }],
       },
       {
         id: 'book',
         text: '偷聽說書',
-        outcomes: [{ effects: [{ type: 'attr', delta: { wuXing: 2, meiLi: 1 } }, { type: 'narrate', text: '你在棚邊聽完漏講的半回。說書人講到刺客錯認門牌，朝你一指：「這一段得記牢，下回可要問你。」' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'narrate', text: '你在棚邊聽完漏講的半回。說書人講到刺客錯認門牌，朝你一指：「這一段得記牢，下回可要問你。」' }] }],
       },
     ],
   },
@@ -50,13 +50,13 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'help',
         text: '到米行幫工',
         mechanicsText: '幫父母分憂',
-        outcomes: [{ effects: [{ type: 'money', amount: 5 }, { type: 'attr', delta: { meiLi: 1 } }, { type: 'narrate', text: '你在米行扛了一日米袋，掌櫃把工錢當面數清。回家路上，你買了半袋雜糧。' }] }],
+        outcomes: [{ effects: [{ type: 'money', amount: 5 }, { type: 'narrate', text: '你在米行扛了一日米袋，掌櫃把工錢當面數清。回家路上，你買了半袋雜糧。' }] }],
       },
       {
         id: 'complain',
         text: '摔碗抱怨',
         mechanicsText: '怨天尤人',
-        outcomes: [{ effects: [{ type: 'attr', delta: { fuYuan: -2 } }, { type: 'reputation', amount: -3 }, { type: 'narrate', text: '你一句話頂了回去，順手把碗摔了。娘沒回嘴，提着空竹筒去鄰家借米。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: -3 }, { type: 'narrate', text: '你一句話頂了回去，順手把碗摔了。娘沒回嘴，提着空竹筒去鄰家借米。' }] }],
       },
     ],
   },
@@ -69,12 +69,12 @@ export const EVENT_CATALOG: GameEvent[] = [
       {
         id: 'keep',
         text: '收進懷裡',
-        outcomes: [{ effects: [{ type: 'money', amount: 15 }, { type: 'attr', delta: { fuYuan: 1 } }, { type: 'narrate', text: '你把那枚銅錢連紅線一起收好。賣菜人從你身邊走過，又低頭找了一趟。' }] }],
+        outcomes: [{ effects: [{ type: 'money', amount: 15 }, { type: 'narrate', text: '你把那枚銅錢連紅線一起收好。賣菜人從你身邊走過，又低頭找了一趟。' }] }],
       },
       {
         id: 'return',
         text: '交還失主',
-        outcomes: [{ effects: [{ type: 'reputation', amount: 8 }, { type: 'attr', delta: { meiLi: 2 } }, { type: 'narrate', text: '你追上賣菜人，把紅線繫着的銅錢還他。他捏住線頭笑了：「我家孩子用來練穿線的，丟了要問我的。」' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 8 }, { type: 'narrate', text: '你追上賣菜人，把紅線繫着的銅錢還他。他捏住線頭笑了：「我家孩子用來練穿線的，丟了要問我的。」' }] }],
       },
     ],
   },
@@ -120,7 +120,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'decline',
         text: '謝絕入門',
         mechanicsText: '婉言謝絕',
-        outcomes: [{ effects: [{ type: 'attr', delta: { danShi: 1 } }, { type: 'narrate', text: '你把腰牌推回去。門中人點了點頭，將本來替你留的名額劃去。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 2 }, { type: 'narrate', text: '你把腰牌推回去。門中人點了點頭，將本來替你留的名額劃去。' }] }],
       },
     ],
   },
@@ -157,7 +157,6 @@ export const EVENT_CATALOG: GameEvent[] = [
             effects: [
               { type: 'learnSkill', skillId: 'skill_sword_basic', name: '青雲劍法（殘篇）' },
               { type: 'martial', amount: 8 },
-              { type: 'attr', delta: { wuXing: 2 } },
               { type: 'narrate', text: '你把殘頁上的圈點一一對過，照着修正出劍的角度。再練幾次，劍鋒便不往外飄了。' },
             ],
           },
@@ -193,7 +192,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'shy',
         text: '看一眼便走',
         mechanicsText: '遠遠相望',
-        outcomes: [{ effects: [{ type: 'attr', delta: { meiLi: -1 } }, { type: 'narrate', text: '你接回未點的河燈，隨人群走過橋。到另一頭回望時，方才那人已讓位給等着放燈的孩子。' }] }],
+        outcomes: [{ effects: [{ type: 'narrate', text: '你接回未點的河燈，隨人群走過橋。到另一頭回望時，方才那人已讓位給等着放燈的孩子。' }] }],
       },
     ],
   },
@@ -216,7 +215,6 @@ export const EVENT_CATALOG: GameEvent[] = [
             chance: 0.65,
             effects: [
               { type: 'lover', npcId: 'lover_candidate' },
-              { type: 'attr', delta: { meiLi: 3 } },
             ],
           },
           {
@@ -230,7 +228,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'wait',
         text: '把話留到下次',
         mechanicsText: '再等等',
-        outcomes: [{ effects: [{ type: 'attr', delta: { danShi: -1 } }, { type: 'narrate', text: '你指着橋下問水位，把原先想說的話岔開了。分手時對方站了片刻，見你沒叫住，才往回走。' }] }],
+        outcomes: [{ effects: [{ type: 'narrate', text: '你指着橋下問水位，把原先想說的話岔開了。分手時對方站了片刻，見你沒叫住，才往回走。' }] }],
       },
     ],
   },
@@ -262,7 +260,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'flee',
         text: '收劍讓路',
         mechanicsText: '避其鋒芒',
-        outcomes: [{ effects: [{ type: 'reputation', amount: -5 }, { type: 'attr', delta: { danShi: -2 } }, { type: 'narrate', text: '你往人群後讓，把街心留給對手。剛挪走攤子的賣豆腐人嘆了一聲，又把豆腐抬了回來。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: -5 }, { type: 'narrate', text: '你往人群後讓，把街心留給對手。剛挪走攤子的賣豆腐人嘆了一聲，又把豆腐抬了回來。' }] }],
       },
     ],
   },
@@ -297,20 +295,20 @@ export const EVENT_CATALOG: GameEvent[] = [
         text: '躲開山賊',
         mechanicsText: '躲入草叢',
         combat: false,
-        outcomes: [{ effects: [{ type: 'attr', delta: { danShi: -1 } }, { type: 'narrate', text: '你伏在牆外的草叢裡，等到馬蹄聲過了才起身。城門邊翻倒了一隻車簍，沒人顧得上撿。' }] }],
+        outcomes: [{ effects: [{ type: 'narrate', text: '你伏在牆外的草叢裡，等到馬蹄聲過了才起身。城門邊翻倒了一隻車簍，沒人顧得上撿。' }] }],
       },
     ],
   },
   {
     id: 'wealth_trade',
     title: '商路機緣',
-    requirements: { minAge: 18, minAttrs: { wuXing: 45 } },
+    requirements: { minAge: 18 },
     choices: [
       {
         id: 'invest',
         text: '出銀入股',
         mechanicsText: '投資貨棧',
-        outcomes: [{ effects: [{ type: 'money', amount: 60 }, { type: 'attr', delta: { fuYuan: 1 } }, { type: 'narrate', text: '你付了船訂，掌櫃在貨單上補了你的名字。布運到對岸售清，他按先前說好的份額把銀兩送來。' }] }],
+        outcomes: [{ effects: [{ type: 'money', amount: 60 }, { type: 'narrate', text: '你付了船訂，掌櫃在貨單上補了你的名字。布運到對岸售清，他按先前說好的份額把銀兩送來。' }] }],
       },
       {
         id: 'pass',
@@ -369,7 +367,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'watch',
         text: '在棚下看招',
         mechanicsText: '旁觀學藝',
-        outcomes: [{ effects: [{ type: 'martial', amount: 5 }, { type: 'attr', delta: { wuXing: 2 } }, { type: 'narrate', text: '你坐完三場比試，照着一位落敗弟子的步子，在地上劃出鞋印。原來他退的那一步，早把自己逼到了臺邊。' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 5 }, { type: 'narrate', text: '你坐完三場比試，照着一位落敗弟子的步子，在地上劃出鞋印。原來他退的那一步，早把自己逼到了臺邊。' }] }],
       },
     ],
   },
@@ -387,7 +385,6 @@ export const EVENT_CATALOG: GameEvent[] = [
             chance: 0.6,
             effects: [
               { type: 'martial', amount: 12 },
-              { type: 'attr', delta: { genGu: 3 } },
               { type: 'learnSkill', skillId: 'skill_internal', name: '混元心法' },
             ],
           },
@@ -465,7 +462,7 @@ export const EVENT_CATALOG: GameEvent[] = [
   {
     id: 'treasure_map',
     title: '藏寶圖',
-    requirements: { minAge: 18, minAttrs: { fuYuan: 50 }, once: true },
+    requirements: { minAge: 18, once: true },
     choices: [
       {
         id: 'dig',
@@ -488,13 +485,13 @@ export const EVENT_CATALOG: GameEvent[] = [
   {
     id: 'wine_poet',
     title: '酒肆詩會',
-    requirements: { minAge: 16, minAttrs: { meiLi: 40 } },
+    requirements: { minAge: 16 },
     choices: [
       {
         id: 'recite',
         text: '即席續詩',
         mechanicsText: '即興吟詩',
-        outcomes: [{ effects: [{ type: 'reputation', amount: 12 }, { type: 'attr', delta: { meiLi: 2 } }, { type: 'narrate', text: '你念了自己添上的末句。角落那人點了點前頭兩個字：「把這兩個換掉，這一回就通了。」說罷叫夥計開壇。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 12 }, { type: 'narrate', text: '你念了自己添上的末句。角落那人點了點前頭兩個字：「把這兩個換掉，這一回就通了。」說罷叫夥計開壇。' }] }],
       },
       {
         id: 'drink',
@@ -543,7 +540,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'care',
         text: '留在床前照料',
         mechanicsText: '床前盡孝',
-        outcomes: [{ effects: [{ type: 'money', amount: -25 }, { type: 'attr', delta: { meiLi: 3, fuYuan: 2 } }, { type: 'narrate', text: '你付了藥錢，回去把涼掉的那帖重煎一遍。天快亮時，病人總算自己端得起碗。' }] }],
+        outcomes: [{ effects: [{ type: 'money', amount: -25 }, { type: 'reputation', amount: 10 }, { type: 'narrate', text: '你付了藥錢，回去把涼掉的那帖重煎一遍。天快亮時，病人總算自己端得起碗。' }] }],
       },
       {
         id: 'doctor',
@@ -588,14 +585,14 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'mediate',
         text: '分開打架兩桌',
         mechanicsText: '居中調停',
-        outcomes: [{ effects: [{ type: 'reputation', amount: 6 }, { type: 'attr', delta: { meiLi: 1 } }, { type: 'narrate', text: '你叫兩桌各留一人，把旁邊的朋友先勸回座上。小二抄下破了幾隻碗，兩人這才肯一起把賬付了。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 6 }, { type: 'narrate', text: '你叫兩桌各留一人，把旁邊的朋友先勸回座上。小二抄下破了幾隻碗，兩人這才肯一起把賬付了。' }] }],
       },
     ],
   },
   {
     id: 'secret_manual',
     title: '密室經書',
-    requirements: { minAge: 20, minAttrs: { wuXing: 55 }, once: true },
+    requirements: { minAge: 20, once: true },
     choices: [
       {
         id: 'read',
@@ -635,7 +632,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'quit',
         text: '收錢離桌',
         mechanicsText: '見好就收',
-        outcomes: [{ effects: [{ type: 'attr', delta: { danShi: 1 } }, { type: 'narrate', text: '你把沒押出去的錢數齊，收回荷包。莊家見你起身，順手把凳位讓給了下一個客人。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 2 }, { type: 'narrate', text: '你把沒押出去的錢數齊，收回荷包。莊家見你起身，順手把凳位讓給了下一個客人。' }] }],
       },
     ],
   },
@@ -648,7 +645,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'save',
         text: '下水拉孩子',
         mechanicsText: '跳水救人',
-        outcomes: [{ effects: [{ type: 'reputation', amount: 10 }, { type: 'health', amount: -8 }, { type: 'attr', delta: { danShi: 2 } }, { type: 'narrate', text: '你拉着孩子的後領游到岸邊，幾雙手一齊把他接了上去。有人拿了條布巾給你，這才看見你手臂劃破了一道。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 10 }, { type: 'health', amount: -8 }, { type: 'narrate', text: '你拉着孩子的後領游到岸邊，幾雙手一齊把他接了上去。有人拿了條布巾給你，這才看見你手臂劃破了一道。' }] }],
       },
     ],
   },
@@ -723,7 +720,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         text: '讓對方帶信離開',
         mechanicsText: '選擇信任',
         combat: false,
-        outcomes: [{ effects: [{ type: 'attr', delta: { meiLi: 2 } }, { type: 'narrate', text: '你把想問的那句收住，讓人帶着信先走。到橋另一頭，對方回身朝你點了一下頭。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 4 }, { type: 'narrate', text: '你把想問的那句收住，讓人帶着信先走。到橋另一頭，對方回身朝你點了一下頭。' }] }],
       },
     ],
   },
@@ -736,13 +733,13 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'give',
         text: '把銅錢放進缽裡',
         mechanicsText: '布施銀錢',
-        outcomes: [{ effects: [{ type: 'money', amount: -5 }, { type: 'attr', delta: { fuYuan: 3 } }, { type: 'narrate', text: '你往缽裡放了幾枚銅錢。和尚數出其中一枚，叫來避雨的小孩：「拿去買熱餅，記得分你妹一半。」' }] }],
+        outcomes: [{ effects: [{ type: 'money', amount: -5 }, { type: 'reputation', amount: 6 }, { type: 'narrate', text: '你往缽裡放了幾枚銅錢。和尚數出其中一枚，叫來避雨的小孩：「拿去買熱餅，記得分你妹一半。」' }] }],
       },
       {
         id: 'listen',
         text: '坐下聽和尚講',
         mechanicsText: '聽經半日',
-        outcomes: [{ effects: [{ type: 'attr', delta: { wuXing: 2 } }, { type: 'narrate', text: '你在長凳上坐到雨小。和尚講到一半停下來，把缽挪給旁人騰地方：「後半段，下回遇見再講。」' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'narrate', text: '你在長凳上坐到雨小。和尚講到一半停下來，把缽挪給旁人騰地方：「後半段，下回遇見再講。」' }] }],
       },
     ],
   },
@@ -807,7 +804,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'ignore_rumor',
         text: '喝完茶便走',
         mechanicsText: '一笑置之',
-        outcomes: [{ effects: [{ type: 'attr', delta: { wuXing: 1 } }, { type: 'narrate', text: '你付了茶錢便走。隔壁桌才換了一撥客，傳聞已從橋頭搬到了碼頭。' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 1 }, { type: 'narrate', text: '你付了茶錢便走。隔壁桌才換了一撥客，傳聞已從橋頭搬到了碼頭。' }] }],
       },
     ],
   },
@@ -821,7 +818,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         text: '親口試藥',
         mechanicsText: '親自試毒',
         outcomes: [
-          { chance: 0.6, effects: [{ type: 'reputation', amount: 10 }, { type: 'attr', delta: { danShi: 3 } }] },
+          { chance: 0.6, effects: [{ type: 'reputation', amount: 10 }] },
           {
             chance: 0.4,
             label: '事與願違',
@@ -901,7 +898,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'calm',
         text: '循水聲找出路',
         mechanicsText: '靜心辨位',
-        outcomes: [{ effects: [{ type: 'attr', delta: { wuXing: 2, danShi: 1 } }, { type: 'narrate', text: '你沿水聲慢慢下坡，再也沒遇到那根倒木。到溪邊，沿岸石上有人踩過一道窄路。' }] }],
+        outcomes: [{ effects: [{ type: 'martial', amount: 2 }, { type: 'narrate', text: '你沿水聲慢慢下坡，再也沒遇到那根倒木。到溪邊，沿岸石上有人踩過一道窄路。' }] }],
       },
       {
         id: 'panic',
@@ -921,7 +918,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         text: '趁值守下樓偷閱',
         mechanicsText: '偷閱秘笈',
         outcomes: [
-          { chance: 0.5, effects: [{ type: 'martial', amount: 7 }, { type: 'attr', delta: { wuXing: 3 } }] },
+          { chance: 0.5, effects: [{ type: 'martial', amount: 7 }] },
           {
             chance: 0.5,
             label: '事與願違',
@@ -980,7 +977,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'accept',
         text: '留家歇養',
         mechanicsText: '安然面對',
-        outcomes: [{ effects: [{ type: 'attr', delta: { danShi: 3 } }, { type: 'narrate', text: '你請家人把四處替你問藥的人都勸回去，搬了把椅子坐到窗邊。有人送來一碗粥，你叫他也坐下吃點。' }] }],
+        outcomes: [{ effects: [{ type: 'reputation', amount: 6 }, { type: 'narrate', text: '你請家人把四處替你問藥的人都勸回去，搬了把椅子坐到窗邊。有人送來一碗粥，你叫他也坐下吃點。' }] }],
       },
     ],
   },
@@ -1032,14 +1029,14 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'pay',
         text: '付錢擲卦',
         mechanicsText: '花錢算命',
-        outcomes: [{ effects: [{ type: 'money', amount: -8 }, { type: 'attr', delta: { fuYuan: 2 } }, { type: 'narrate', text: '你付了錢，把銅錢拋在卦紙上。先生沒急着開口，先問你那件事打算哪天去做，再叫你等到路乾了才動身。' }] }],
+        outcomes: [{ effects: [{ type: 'money', amount: -8 }, { type: 'reputation', amount: 4 }, { type: 'narrate', text: '你付了錢，把銅錢拋在卦紙上。先生沒急着開口，先問你那件事打算哪天去做，再叫你等到路乾了才動身。' }] }],
       },
     ],
   },
   {
     id: 'kidnap_plot',
     title: '綁架陰謀',
-    requirements: { minAge: 16, minAttrs: { danShi: 35 } },
+    requirements: { minAge: 16 },
     choices: [
       {
         id: 'rescue',
@@ -1069,7 +1066,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'rest',
         text: '修牆曬醬',
         mechanicsText: '平淡度日',
-        outcomes: [{ effects: [{ type: 'health', amount: 5 }, { type: 'attr', delta: { fuYuan: 1 } }, { type: 'narrate', text: '你把鬆掉的幾塊磚補回去，才把醬缸挪到太陽下。晚上點着燈，把話本剩下的半回看完了。' }] }],
+        outcomes: [{ effects: [{ type: 'health', amount: 5 }, { type: 'narrate', text: '你把鬆掉的幾塊磚補回去，才把醬缸挪到太陽下。晚上點着燈，把話本剩下的半回看完了。' }] }],
       },
     ],
   },
@@ -1084,7 +1081,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         id: 'lucky',
         text: '抓住藤蔓',
         outcomes: [
-          { chance: 0.7, effects: [{ type: 'attr', delta: { fuYuan: 2 } }, { type: 'martial', amount: 2 }] },
+          { chance: 0.7, effects: [{ type: 'martial', amount: 2 }] },
           {
             chance: 0.3,
             label: '事與願違',
@@ -1101,7 +1098,7 @@ export const EVENT_CATALOG: GameEvent[] = [
   {
     id: 'meet_hermit',
     title: '世外高人',
-    requirements: { minAge: 25, minAttrs: { fuYuan: 55 }, once: true },
+    requirements: { minAge: 25, once: true },
     choices: [
       {
         id: 'kowtow',
@@ -1152,7 +1149,7 @@ export const EVENT_CATALOG: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { danShi: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'narrate', text: '你把紙條還給那人。灰袍人接過去，順手在手心搓成一小團，沒有再留你。' },
             ],
           },

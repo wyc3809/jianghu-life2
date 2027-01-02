@@ -92,7 +92,7 @@ export function InkBreakthroughModal({ result, stats, onClose }: Props) {
               首破獎勵　免費玉石 ＋{result.jadeGain.toLocaleString('zh-Hant')}</p>}
           </> : <>
             <p>修為儲滿後，可再試一次。</p>
-            {result.chance != null && <p className={styles.note}>本次成功率約 {Math.round(result.chance * 100)}% · 根骨、悟性越高越易</p>}
+            {result.chance != null && <p className={styles.note}>本次成功率約 {Math.round(result.chance * 100)}%</p>}
           </>}
         </section>
         <button type="button" className={styles.ack}>{ok ? '繼續' : '返回'}</button>

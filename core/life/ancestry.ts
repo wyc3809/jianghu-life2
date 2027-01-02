@@ -3,8 +3,8 @@
  * 花喺天賦加點同家傳武學；開新一世時套用。純函數、唔用 RNG。
  */
 import { convertAncestryArts } from './artRetire';
-import type { LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
-import { wuxiaAttributeKeys, wuxiaAttributeLabels } from '@interfaces/lifeEngine';
+import type { LifeGameState, TalentKey } from '@interfaces/lifeEngine';
+import { talentKeys, talentLabels } from '@interfaces/lifeEngine';
 import { ancestryMetaSchema, type AncestryMeta } from '@interfaces/ancestry';
 import {
   ART_UNLOCK_COST,
@@ -13,9 +13,10 @@ import {
   TALENT_BASE_COST,
   TALENT_COST_STEP,
   TALENT_MAX_LEVEL,
-  TALENT_STEP,
 } from '@data/ancestry/tuning';
 import { getSkillDef } from '@data/skills/catalog';
+import { START_MAX_HP, START_MAX_QI } from '@data/redesign/baseStats';
+import { talentText, talentValue } from './talents';
 import { allTitles } from './titles';
 import { FAMILY_MILESTONES, type FamilyMilestone } from '@data/ancestry/milestones';
 
@@ -92,7 +93,7 @@ export function talentCost(level: number): number {
   return TALENT_BASE_COST + level * TALENT_COST_STEP;
 }
 
-export function buyTalent(meta: AncestryMeta, attr: WuxiaAttribute): boolean {
+export function buyTalent(meta: AncestryMeta, attr: TalentKey): boolean {
   const lv = meta.talents[attr] ?? 0;
   if (lv >= TALENT_MAX_LEVEL) return false;
   const cost = talentCost(lv);
@@ -129,16 +130,18 @@ export function toggleFamilyArt(meta: AncestryMeta, skillId: string): boolean {
   return true;
 }
 
-/** 開新一世：天賦加屬性、家傳武學直接識（階位 0，唔入特效時刻）；回傳年譜行 */
+/** 開新一世：天賦加戰鬥數值、家傳武學直接識（階位 0，唔入特效時刻）；回傳年譜行 */
 export function applyAncestry(state: LifeGameState, meta: AncestryMeta): string[] {
   const c = state.character;
   const bits: string[] = [];
-  for (const k of wuxiaAttributeKeys) {
-    const add = (meta.talents[k] ?? 0) * TALENT_STEP;
-    if (!add) continue;
-    c.attributes[k] = Math.min(100, (c.attributes[k] ?? 0) + add);
-    bits.push(`${wuxiaAttributeLabels[k]}＋${add}`);
+  for (const k of talentKeys) {
+    const lv = meta.talents[k] ?? 0;
+    if (!lv) continue;
+    c.flags[`ancestry_talent_${k}`] = lv;
+    bits.push(`${talentLabels[k]}${talentText(k, lv)}`);
   }
+  c.flags.baseMaxHp = Number(c.flags.baseMaxHp ?? START_MAX_HP) + talentValue(c, 'genGu');
+  c.flags.baseMaxQi = Number(c.flags.baseMaxQi ?? START_MAX_QI) + talentValue(c, 'wuXing');
   const arts = meta.familyArts
     .filter((id) => meta.unlockedArts.includes(id) && getSkillDef(id))
     .slice(0, meta.familySlots);

@@ -1,5 +1,7 @@
 # 祖蔭傳承（Ancestral Merit）
 
+> 2027-01-02：五項屬性已移除。下文「五維」天賦改為氣血、內力、攻擊、防禦、暴擊，每級數值見 `data/redesign/rebirthParams.ts` 嘅 `TALENT_PER_POINT`。
+
 > 狀態：已定方向（用戶選：帳戶永久；用途＝家傳武學＋天賦加點）　·　模組：`core/life/ancestry.ts`、`src/store/ancestryMeta.ts`、`InkAncestryPanel`
 
 ## 1. Overview

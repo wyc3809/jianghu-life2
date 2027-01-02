@@ -1,4 +1,3 @@
-import { changeAttribute } from './attributeGrowth';
 import type { LifeGameState } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { syncRngFromState, snapshotRng } from './gameState';
@@ -17,13 +16,6 @@ export interface OutcomeResolveResult {
   success: boolean;
 }
 
-const ATTR_PATH_LABEL: Record<string, string> = {
-  courage: '膽識',
-  perception: '悟性',
-  intelligence: '悟性',
-  charisma: '魅力',
-};
-
 const MEMORY_TAG_LINE: Record<string, string> = {
   acted_with_courage: '你記下這份挺身而出的江湖見聞。',
   chose_safety: '你記下這次抽身避禍的抉擇。',
@@ -41,11 +33,6 @@ const ITEM_NAME: Record<string, string> = {
   token: '信物',
   map_scrap: '殘圖一角',
 };
-
-function pathTail(path: string): string {
-  const parts = path.split('.').filter(Boolean);
-  return parts[parts.length - 1] ?? '';
-}
 
 function stringifyPackValue(value: unknown): string {
   if (value == null) return '';
@@ -102,7 +89,7 @@ export function resolvePackOutcomes(
   const rt = choice.result_text;
   const feedback =
     (typeof rt === 'string' ? rt : success ? rt?.success : rt?.failure) ||
-    logs.find((l) => !/^(銀兩|氣血|名望|武學|內息|疲勞|膽識|悟性|魅力|根骨|福緣|人情)/.test(l)) ||
+    logs.find((l) => !/^(銀兩|氣血|名望|武學|內息|疲勞|人情)/.test(l)) ||
     logs[0] ||
     (success ? '你的選擇改變了事情的走向。' : '事情沒有完全按你的預期發展。');
 
@@ -169,24 +156,8 @@ function applyPackOutcome(
         c.reputation += Math.sign(amount) || 1;
         return { log: '人情有變', delta: `名望${Math.sign(amount) > 0 ? '＋' : '－'}1` };
       }
-      if (path.includes('attributes')) {
-        const gain = Math.sign(amount) * Math.max(1, Math.ceil(Math.abs(amount) / 8));
-        const key = pathTail(path);
-        const label = ATTR_PATH_LABEL[key] ?? '武學';
-        let changed = gain;
-        if (path.includes('perception') || path.includes('intelligence')) {
-          changed = changeAttribute(c, 'wuXing', gain);
-        } else if (path.includes('charisma')) {
-          changed = changeAttribute(c, 'meiLi', gain);
-        } else if (path.includes('courage')) {
-          changed = changeAttribute(c, 'danShi', gain);
-        } else {
-          c.martial += Math.abs(gain);
-        }
-        if (!changed) return { log: `${label}略有進境` };
-        const line = `${label}${changed > 0 ? '＋' : ''}${changed}`;
-        return { log: line, delta: line };
-      }
+      // 屬性已移除（2027-01-02）：舊事件包嘅屬性得失唔再計
+      if (path.includes('attributes')) return {};
       if (path.includes('internal') || path.includes('qi')) {
         raiseBaseMaxQi(c, Math.max(1, Math.ceil(Math.abs(amount) / 2)));
         c.qi = clamp(c.qi + Math.abs(amount), 0, c.maxQi);

@@ -1,3 +1,4 @@
+import { LEGACY_ATTRIBUTES } from '@data/redesign/baseStats';
 import { EVASION_CAP } from '@data/redesign/growthCaps';
 import { createRng } from '@core/random';
 import { appearanceOf } from '@interfaces/appearance';
@@ -5,13 +6,12 @@ import { sumInternalPassives, sumEvasionBonus } from '@data/skills/catalog';
 import { artPassives } from './artPassives';
 import { dominantSchool } from './schoolCounter';
 import { gearTotals, ensureGear, sumGearCombatBonuses, equippedDefs } from './equipment';
-import type { CombatFighterState, LifeCharacter, WuxiaAttribute, CombatReplay, CombatReplayHit, ContestantBuild } from '@interfaces/lifeEngine';
+import type { CombatFighterState, LifeCharacter, CombatReplay, CombatReplayHit, ContestantBuild } from '@interfaces/lifeEngine';
 import { normalizeVolumes } from '@data/skills/volumes';
 import { internalQiRegen, resolveMartialTurn } from './martialTurn';
 export type ContestFighter = CombatFighterState;
 
 function fakeCharacter(loadout: ContestantBuild): LifeCharacter {
-  const attrs = { ...loadout.attributes };
   const c: LifeCharacter = {
     name: loadout.name,
     gender: 'male' as const,
@@ -29,7 +29,7 @@ function fakeCharacter(loadout: ContestantBuild): LifeCharacter {
     birthplace: '',
     location: '',
     conditions: [],
-    attributes: attrs,
+    attributes: { ...LEGACY_ATTRIBUTES },
     nature: { xia: 0, xie: 0, kuang: 0, e: 0 },
     skills: [...loadout.skills],
     skillRanks: { ...loadout.skillRanks },
@@ -68,7 +68,10 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
   const gear = gearTotals(c);
   const gearCombat = sumGearCombatBonuses(c);
   const passive = sumInternalPassives(c.skills, c.skillRanks ?? {}, c.manualStars);
-  const evasion = sumEvasionBonus(c.skills, c.skillRanks ?? {}, c.manualStars) + c.attributes.danShi / 500;
+  // 舊快照帶住當時嘅屬性，重播先會同賽果一致；新快照冇呢欄，用固定值
+  const old = loadout.attributes ?? LEGACY_ATTRIBUTES;
+  const talent = loadout.talent ?? { attack: 0, defense: 0, critRate: 0 };
+  const evasion = sumEvasionBonus(c.skills, c.skillRanks ?? {}, c.manualStars) + old.danShi / 500;
   const maxHp = c.maxHealth + (loadout.capsIncludeGear ? 0 : gear.maxHpBonus) + (passive.maxHp ?? 0);
   const maxQi = c.maxQi + (loadout.capsIncludeGear ? 0 : gear.maxQiBonus) + (passive.maxQi ?? 0);
   const arts = artPassives(c, c.skills);
@@ -79,9 +82,9 @@ export function buildContestantFighter(loadout: ContestantBuild, isPlayerSide = 
     maxHp,
     qi: maxQi,
     maxQi,
-    attack: Math.round((12 + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0)) * (1 + (arts.attackPct ?? 0))),
-    defense: 6 + Math.floor(c.attributes.genGu / 12) + gear.defense + (passive.defense ?? 0),
-    hitBonus: 0.05 + c.attributes.danShi / 400 + (passive.hitBonus ?? 0) + gearCombat.hitBonus,
+    attack: Math.round((12 + talent.attack + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0)) * (1 + (arts.attackPct ?? 0))),
+    defense: 6 + Math.floor(old.genGu / 12) + talent.defense + gear.defense + (passive.defense ?? 0),
+    hitBonus: 0.05 + old.danShi / 400 + talent.critRate + (passive.hitBonus ?? 0) + gearCombat.hitBonus,
     evasion: Math.min(EVASION_CAP, evasion + gearCombat.evasion),
     qiRegen: internalQiRegen(c).flat,
     qiRegenPercent: internalQiRegen(c).percent,
@@ -210,13 +213,3 @@ export function simulateContestDuel(opts: {
   return { winnerId, loserId, log, draw, replay };
 }
 
-export function defaultAttributes(martial: number): Record<WuxiaAttribute, number> {
-  const base = 40 + Math.floor(martial / 3);
-  return {
-    genGu: base + 4,
-    wuXing: base,
-    fuYuan: base - 2,
-    meiLi: base - 4,
-    danShi: base + 2,
-  };
-}

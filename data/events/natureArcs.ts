@@ -69,7 +69,6 @@ export const NATURE_ARC_EVENTS: GameEvent[] = [
           {
             chance: 0.5,
             effects: [
-              { type: 'attr', delta: { danShi: -1 } },
               { type: 'narrate', text: '你退回抄契。那農人沒攔，只沿着新拔起的石樁挨個去找人說話。' },
             ],
           },
@@ -217,7 +216,6 @@ export const NATURE_ARC_EVENTS: GameEvent[] = [
             chance: 0.4,
             effects: [
               { type: 'reputation', amount: 10 },
-              { type: 'attr', delta: { meiLi: -2 } },
               { type: 'flag', key: 'nature_arc_kuang_done', value: true },
               { type: 'narrate', text: '你講到第三場，席上有人拿筷子比出對方原來那招。幾桌都聽過你的名，沒幾個再肯替你接話。' },
             ],
@@ -232,7 +230,7 @@ export const NATURE_ARC_EVENTS: GameEvent[] = [
           {
             chance: 0.5,
             effects: [
-              { type: 'attr', delta: { danShi: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'narrate', text: '你把四張帖子一併束起來。那日還是照常去練拳，練完從第四家館門前走過。' },
             ],
           },

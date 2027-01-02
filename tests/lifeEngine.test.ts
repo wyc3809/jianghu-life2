@@ -49,7 +49,6 @@ describe('life event catalog', () => {
 
     const state = createNewLife({ seed: 77, name: '試劍', birthplace: '千燈鎮' });
     state.character.age = 22;
-    state.character.attributes.genGu = 40;
     const snake = getEventById(fullCatalog(), 'jy_snake_blood')!;
     expect(meetsRequirements(state, snake.requirements, snake.id)).toBe(true);
     const drink = snake.choices.find((c) => c.id === 'drink')!;

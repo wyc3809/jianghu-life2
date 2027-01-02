@@ -1,5 +1,4 @@
-import { changeAttribute } from './attributeGrowth';
-import type { GameEvent, LifeGameState, WuxiaAttribute } from '@interfaces/lifeEngine';
+import type { GameEvent, LifeGameState } from '@interfaces/lifeEngine';
 import { getRng } from '@core/random';
 import { rememberNpc, ensureStarterNpcs } from './npcCatalog';
 import { pushChronicle } from './chronicle';
@@ -29,7 +28,7 @@ type ArcBeat = {
 };
 
 /** 落幕回報：屬性種類 + 數值 + 顯示字句 */
-export type ArcRewardKind = 'martial' | 'health' | 'money' | 'reputation' | WuxiaAttribute;
+export type ArcRewardKind = 'martial' | 'health' | 'money' | 'reputation';
 
 export type ArcReward = {
   kind: ArcRewardKind;
@@ -71,8 +70,6 @@ function applyArcReward(state: LifeGameState, reward: ArcReward): string {
     case 'reputation':
       c.reputation += reward.amount;
       break;
-    default:
-      changeAttribute(c, reward.kind, reward.amount);
   }
   return reward.label;
 }
@@ -245,7 +242,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [2],
     severMemory: '不再替你捎信',
     bondMemory: '認你做雁門的自己人',
-    reward: { kind: 'danShi', amount: 1, label: '膽識＋1' },
+    reward: { kind: 'martial', amount: 1, label: '武學＋1' },
     doneFlag: 'arc_done_qd_han',
     qiandeng: true,
     // 第一章讀完：韓七每隔幾月南下替周百川送信
@@ -297,7 +294,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [2],
     severMemory: '與你絕了紙緣',
     bondMemory: '認你為忘年筆友',
-    reward: { kind: 'wuXing', amount: 1, label: '悟性＋1' },
+    reward: { kind: 'martial', amount: 1, label: '武學＋1' },
     doneFlag: 'arc_done_lu',
     canStart: (s) => !s.character.flags.arc_done_lu,
     beats: [
@@ -552,7 +549,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '不再讓你進繡莊',
     bondMemory: '認你做能聽懂她手勢的人',
-    reward: { kind: 'danShi', amount: 3, label: '膽識＋3' },
+    reward: { kind: 'martial', amount: 3, label: '武學＋3' },
     canStart: (s) => dominantNature(s.character) === 'xia' && !s.character.flags.arc_done_arc_liu_embroidery,
     beats: [
       {
@@ -853,8 +850,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你太假仁假義',
     bondMemory: '認你做擂臺上的招牌',
-    reward: { kind: 'danShi', amount: 4, label: '膽識＋4' },
-    canStart: (s) => s.character.attributes.danShi >= 60 && !s.character.flags.arc_done_arc_tie_ring,
+    reward: { kind: 'martial', amount: 4, label: '武學＋4' },
+    canStart: (s) => s.character.cultivation.tier >= 2 && !s.character.flags.arc_done_arc_tie_ring,
     beats: [
       {
         opening: "鐵無敵敲響開臺鑼，目光掃過一排候場的人，敲到你面前便停了。",
@@ -902,8 +899,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你不肯陪他賣藝',
     bondMemory: '認你做班子的義兄弟',
-    reward: { kind: 'meiLi', amount: 4, label: '魅力＋4' },
-    canStart: (s) => s.character.attributes.meiLi >= 40 && !s.character.flags.arc_done_arc_tong_troupe,
+    reward: { kind: 'reputation', amount: 8, label: '名望＋8' },
+    canStart: (s) => s.character.cultivation.tier >= 1 && !s.character.flags.arc_done_arc_tong_troupe,
     beats: [
       {
         opening: "童三通正替把戲班綁繩，見你踩石樁還站得穩，拍了拍身邊空出的一根。",
@@ -951,8 +948,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [2, 4],
     severMemory: '嫌你塵緣未了',
     bondMemory: '認你有幾分悟性',
-    reward: { kind: 'wuXing', amount: 4, label: '悟性＋4' },
-    canStart: (s) => s.character.attributes.wuXing >= 70 && !s.character.flags.arc_done_arc_liaochen_monk,
+    reward: { kind: 'martial', amount: 4, label: '武學＋4' },
+    canStart: (s) => s.character.cultivation.tier >= 4 && !s.character.flags.arc_done_arc_liaochen_monk,
     beats: [
       {
         opening: "藏經閣前，了塵拿舊帚把落葉掃出一條窄路，正好掃到你鞋邊。",
@@ -1007,8 +1004,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你不懂他的沉默',
     bondMemory: '認你懂他手勢裡的話',
-    reward: { kind: 'genGu', amount: 4, label: '根骨＋4' },
-    canStart: (s) => s.character.attributes.genGu >= 70 && !s.character.flags.arc_done_arc_ouyang_sword,
+    reward: { kind: 'martial', amount: 4, label: '武學＋4' },
+    canStart: (s) => s.character.cultivation.tier >= 5 && !s.character.flags.arc_done_arc_ouyang_sword,
     beats: [
       {
         opening: "鑄劍師歐陽鑄說不了話。他從砧邊拉過凳，指指你，再指指那把粗胚。",
@@ -1056,7 +1053,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你太把他當回事',
     bondMemory: '認你是聽得懂瘋話的人',
-    reward: { kind: 'wuXing', amount: 3, label: '悟性＋3' },
+    reward: { kind: 'martial', amount: 3, label: '武學＋3' },
     canStart: (s) => dominantNature(s.character) === 'kuang' && !s.character.flags.arc_done_arc_xuanxuzi_taoist,
     beats: [
       {
@@ -1105,8 +1102,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你棋品太差',
     bondMemory: '認你是唯一贏過他的人',
-    reward: { kind: 'wuXing', amount: 5, label: '悟性＋5' },
-    canStart: (s) => s.character.attributes.wuXing >= 60 && !s.character.flags.arc_done_arc_yiwuya_chess,
+    reward: { kind: 'martial', amount: 5, label: '武學＋5' },
+    canStart: (s) => s.character.cultivation.tier >= 3 && !s.character.flags.arc_done_arc_yiwuya_chess,
     beats: [
       {
         opening: "山中棋亭，弈無涯把一盒白子往對座推了推。「贏了我教你一事，輸了就陪我下滿百局。」",
@@ -1154,8 +1151,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你福緣太淺',
     bondMemory: '認你有幾分醫緣',
-    reward: { kind: 'fuYuan', amount: 4, label: '福緣＋4' },
-    canStart: (s) => s.character.attributes.fuYuan >= 60 && !s.character.flags.arc_done_arc_du_herb,
+    reward: { kind: 'reputation', amount: 8, label: '名望＋8' },
+    canStart: (s) => s.character.cultivation.tier >= 3 && !s.character.flags.arc_done_arc_du_herb,
     beats: [
       {
         opening: "杜若蘭拿兩個顏色不同的紙包配藥，抬起頭，問你近幾日睡得好不好。",
@@ -1301,8 +1298,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你看輕她',
     bondMemory: '認你是唯一沒把她當貨物看的人',
-    reward: { kind: 'meiLi', amount: 5, label: '魅力＋5' },
-    canStart: (s) => s.character.attributes.meiLi >= 60 && !s.character.flags.arc_done_arc_su_courtesan,
+    reward: { kind: 'reputation', amount: 10, label: '名望＋10' },
+    canStart: (s) => s.character.cultivation.tier >= 4 && !s.character.flags.arc_done_arc_su_courtesan,
     beats: [
       {
         opening: "蘇小蟬唱完一曲，讓簾外的人把空杯收走，只留下一張寫着你姓名的箋。",
@@ -1399,7 +1396,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你信不過外鄉人',
     bondMemory: '認你做東土第一個朋友',
-    reward: { kind: 'fuYuan', amount: 3, label: '福緣＋3' },
+    reward: { kind: 'reputation', amount: 6, label: '名望＋6' },
     canStart: (s) => s.character.money >= 50 && !s.character.flags.arc_done_arc_ayigulli_trade,
     beats: [
       {
@@ -1448,7 +1445,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你採藥太貪心',
     bondMemory: '認你識得山裡的規矩',
-    reward: { kind: 'fuYuan', amount: 3, label: '福緣＋3' },
+    reward: { kind: 'reputation', amount: 6, label: '名望＋6' },
     canStart: (s) =>
       dominantNature(s.character) !== 'kuang' && !s.character.flags.arc_done_arc_bu_herbmountain,
     beats: [
@@ -1604,8 +1601,8 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你擾她清修',
     bondMemory: '認你是荒寺難得的訪客',
-    reward: { kind: 'fuYuan', amount: 4, label: '福緣＋4' },
-    canStart: (s) => s.character.attributes.danShi <= 30 && !s.character.flags.arc_done_arc_jingming_nun,
+    reward: { kind: 'reputation', amount: 8, label: '名望＋8' },
+    canStart: (s) => s.character.cultivation.tier >= 2 && !s.character.flags.arc_done_arc_jingming_nun,
     beats: [
       {
         opening: "荒寺裡只有一位靜明師太在誦經。你踩到門邊碎瓦，她替你把蒲團推開半個。",
@@ -1751,7 +1748,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌你辜負一番好意',
     bondMemory: '認你是講良心的主顧',
-    reward: { kind: 'meiLi', amount: 3, label: '魅力＋3' },
+    reward: { kind: 'reputation', amount: 6, label: '名望＋6' },
     canStart: (s) => !s.character.loverId && !s.character.flags.arc_done_arc_ran_matchmaker,
     beats: [
       {
@@ -1898,7 +1895,7 @@ const ARC_DEFS: ArcDef[] = [
     severAtBeats: [1, 3],
     severMemory: '嫌他礙手礙腳',
     bondMemory: '認他做生死相隨的家臣',
-    reward: { kind: 'danShi', amount: 3, label: '膽識＋3' },
+    reward: { kind: 'martial', amount: 3, label: '武學＋3' },
     canStart: (s) => s.character.reputation >= 10 && !s.character.flags.arc_done_arc_shi_orphan,
     beats: [
       {

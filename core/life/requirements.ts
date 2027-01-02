@@ -39,19 +39,6 @@ export function meetsRequirements(
     return false;
   }
 
-  if (req.minAttrs) {
-    for (const [k, v] of Object.entries(req.minAttrs)) {
-      const key = k as keyof typeof c.attributes;
-      if ((c.attributes[key] ?? 0) < (v ?? 0)) return false;
-    }
-  }
-  if (req.maxAttrs) {
-    for (const [k, v] of Object.entries(req.maxAttrs)) {
-      const key = k as keyof typeof c.attributes;
-      if ((c.attributes[key] ?? 0) > (v ?? 0)) return false;
-    }
-  }
-
   const nature = ensureNature(c);
   if (req.minNature) {
     for (const [k, v] of Object.entries(req.minNature)) {

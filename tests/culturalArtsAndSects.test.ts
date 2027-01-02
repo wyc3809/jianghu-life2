@@ -184,15 +184,15 @@ describe('點擊手感飄字', () => {
 });
 
 describe('雅藝里程碑（2026-12-26）', () => {
-  it('test_arts_milestone_到100俾屬性同名望_10000封頂', async () => {
+  it('test_arts_milestone_到100俾武學同名望_10000封頂', async () => {
     const { applyStudyArt, ART_PROFICIENCY_MAX, nextArtMilestone } = await import('../core/life/arts');
     initRng(5);
     const s = createNewLife(5);
     s.character.flags.art_guqin = 99;
-    const mei = s.character.attributes.meiLi, rep = s.character.reputation;
+    const martial = s.character.martial, rep = s.character.reputation;
     const logs = applyStudyArt(s, 'guqin');
-    expect(logs).toContain('魅力＋1');
-    expect(s.character.attributes.meiLi).toBe(mei + 1);
+    expect(logs).toContain('武學＋1');
+    expect(s.character.martial).toBe(martial + 1);
     expect(s.character.reputation).toBe(rep + 5);
     expect(nextArtMilestone(100)).toEqual({ from: 100, at: 300 });
     s.character.flags.art_guqin = ART_PROFICIENCY_MAX;

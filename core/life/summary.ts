@@ -1,6 +1,5 @@
 import { LEGACY_FEATURES_ENABLED } from '@data/redesign/legacyFeatures';
 import type { LifeGameState } from '@interfaces/lifeEngine';
-import { wuxiaAttributeLabels, wuxiaAttributeKeys } from '@interfaces/lifeEngine';
 import { skillDisplay } from './flavor';
 import { deathCauseOf } from './death';
 import { titleLabels } from './titles';
@@ -58,11 +57,6 @@ export function buildLifeSummary(state: LifeGameState): string {
   lines.push(`　　題眼：${theme}　·　心性偏「${natureLabels[dom]}」`);
 
   lines.push(
-    '',
-    '　　【五維】',
-    ...wuxiaAttributeKeys.map(
-      (k) => `　　${wuxiaAttributeLabels[k]}　${c.attributes[k]}`,
-    ),
     '',
     `　　武學 ${c.martial}　·　名望 ${c.reputation}`,
     `　　財富峰值 ${c.stats.wealthPeak} 兩`,

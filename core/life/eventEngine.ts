@@ -526,7 +526,7 @@ function applyChoiceInner(
     if (arcLines.length) {
       logs.push(...arcLines);
       for (const line of arcLines) {
-        if (/武學|書頁|氣血|悟性/.test(line)) deltas.push(line);
+        if (/武學|書頁|氣血|名望/.test(line)) deltas.push(line);
       }
     }
   }

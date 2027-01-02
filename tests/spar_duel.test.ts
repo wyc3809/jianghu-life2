@@ -122,7 +122,7 @@ describe('spar duel (演武台對打)', () => {
     expect(high.maxHp).toBe(low.maxHp);
   });
 
-  it('test_fresh_hero_must_train_before_clearing_harder_stage_three', () => {
+  it('test_fresh_hero_must_train_before_clearing_harder_stage_four', () => {
     initRng(4);
     const s = createNewLife(4);
     const run = (duel: SparDuel) => {
@@ -138,9 +138,9 @@ describe('spar duel (演武台對打)', () => {
       }
       return false;
     };
-    expect(run(new SparDuel(sparHeroStats(s), 3, seq([0.37, 0.61, 0.12, 0.88, 0.45])))).toBe(false);
+    expect(run(new SparDuel(sparHeroStats(s), 4, seq([0.37, 0.61, 0.12, 0.88, 0.45])))).toBe(false);
     s.character.cultivation.tier = 6;
-    expect(run(new SparDuel(sparHeroStats(s), 3, seq([0.37, 0.61, 0.12, 0.88, 0.45])))).toBe(true);
+    expect(run(new SparDuel(sparHeroStats(s), 4, seq([0.37, 0.61, 0.12, 0.88, 0.45])))).toBe(true);
   });
 
   it('test_reward_and_saved_stage', () => {
@@ -162,7 +162,7 @@ describe('spar hero breakdown (戰力頁)', () => {
     const b = sparHeroBreakdown(s);
     expect(b.stats.atk).toBe(Math.round((b.atk.base + b.atk.fromMartial + b.atk.fromWeapon) * b.scale));
     expect(b.stats.maxHp).toBe(s.character.maxHealth);
-    expect(b.stats.critRate).toBeCloseTo(Math.min(b.crit.cap, b.crit.base + b.crit.fromDanShi + b.crit.fromWuXing), 9);
+    expect(b.stats.critRate).toBeCloseTo(Math.min(b.crit.cap, b.crit.base + b.crit.fromTalent), 9);
     expect(b.stats).toEqual(sparHeroStats(s));
   });
 });

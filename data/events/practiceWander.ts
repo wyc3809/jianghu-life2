@@ -143,7 +143,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { wuXing: 1 } },
+              { type: 'martial', amount: 1 },
               { type: 'narrate', text: '鐵匠等火色退了一分才落錘。你盯着他換手的位置，記住了怎樣免得鐵口歪斜。' },
             ],
           },
@@ -181,7 +181,7 @@ const RAW: GameEvent[] = [
         outcomes: [
           {
             effects: [
-              { type: 'attr', delta: { fuYuan: 1 } },
+              { type: 'reputation', amount: 2 },
               { type: 'narrate', text: '賣柴的給你指出東坡，說要過一口廢井。你在路碑旁記了個記號。' },
             ],
           },

@@ -21,13 +21,11 @@ describe('paused ancestral features in production paths', () => {
     old.character.flags.legacy_script_rival = true;
     old.character.flags.legacy_rival = '舊敵';
     old.character.flags.legacy_generation = 3;
-    old.character.attributes.genGu = 91;
     old.lifeLog.push('祖蔭：舊時已生效。');
     const baseline = migrateLifeState(structuredClone(old));
     const queued = { ...structuredClone(old), pending: { eventId: 'legacy_script_rival', year: old.year } };
     const restored = migrateLifeState(queued);
     expect(restored).toEqual(baseline);
-    expect(restored.character.attributes.genGu).toBe(91);
     expect(restored.lifeLog).toContain('祖蔭：舊時已生效。');
     expect(restored.character.flags.legacy_generation).toBe(3);
     const flags = structuredClone(restored.character.flags);

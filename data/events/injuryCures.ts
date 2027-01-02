@@ -82,7 +82,7 @@ export const INJURY_CURE_EVENTS: GameEvent[] = [
     body: '藏經閣塌了一角，有半頁經文卡在瓦下。你抽出來看，頁邊有人將行氣路線畫到傷筋附近便停筆。',
     tags: ['special', 'injury_cure', 'secret'],
     weight: 3,
-    requirements: { minAge: 16, once: true, hasCrippled: true, minAttrs: { wuXing: 30 } },
+    requirements: { minAge: 16, once: true, hasCrippled: true },
     choices: [
       {
         id: 'study',

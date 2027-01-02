@@ -28,6 +28,8 @@ import { addCondition } from './monthly';
 import { applyCombatInjuries } from './injuries';
 import { armAttackFactor, legEvasionPenalty } from './injuryMath';
 import { rankPowerMult } from './martialRanks';
+import { BASE_DEFENSE, BASE_EVASION, BASE_FLEE, BASE_HIT_BONUS } from '@data/redesign/baseStats';
+import { talentBonus } from './talents';
 import { grantGear, ensureGear, gearTotals, sumGearCombatBonuses, equippedDefs } from './equipment';
 import { applyGearSpecialOnHit, tryGearRevive } from './gearSpecialEffects';
 import { titleBonusTotals } from './titles';
@@ -110,7 +112,8 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
   const passive = sumInternalPassives(equippedMartialArts(c), c.skillRanks ?? {}, c.manualStars);
   const titleBonus = titleBonusTotals(state);
-  const evasion = sumEvasionBonus(equippedMartialArts(c), c.skillRanks ?? {}, c.manualStars) + c.attributes.danShi / 500;
+  const talent = talentBonus(c);
+  const evasion = sumEvasionBonus(equippedMartialArts(c), c.skillRanks ?? {}, c.manualStars) + BASE_EVASION;
   // 每場滿氣血／滿內力；舊檔未鏡像內功上限時才補一次。
   const maxHp = c.maxHealth + (c.flags.caps_include_internal ? 0 : passive.maxHp ?? 0);
   // 流派協同（主修＋裝備；只用喺回合制交手，唔影響演武台）
@@ -128,16 +131,16 @@ export function buildPlayerFighter(state: LifeGameState): CombatFighter {
     maxQi: c.maxQi + (c.flags.caps_include_internal ? 0 : passive.maxQi ?? 0),
     // 手臂傷：出手按比例扣
     attack: Math.round(
-      (12 + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0) + titleBonus.attack) *
+      (12 + talent.attack + Math.floor(c.martial / 4) + gear.attack + gear.martialBonus + (passive.attack ?? 0) + titleBonus.attack) *
         armAttackFactor(c) *
         (1 + sb.attackPct + (arts.attackPct ?? 0)),
     ),
     defense: Math.round(
-      (6 + Math.floor(c.attributes.genGu / 12) + gear.defense + (passive.defense ?? 0) + titleBonus.defense) *
+      (BASE_DEFENSE + talent.defense + gear.defense + (passive.defense ?? 0) + titleBonus.defense) *
         (1 + sb.defensePct),
     ),
     hitBonus:
-      0.05 + c.attributes.danShi / 400 + (passive.hitBonus ?? 0) + gearCombat.hitBonus + titleBonus.hitBonus + sb.hitBonus,
+      BASE_HIT_BONUS + talent.critRate + (passive.hitBonus ?? 0) + gearCombat.hitBonus + titleBonus.hitBonus + sb.hitBonus,
     // 腿腳傷：閃避扣減
     evasion: Math.max(
       0,
@@ -897,7 +900,7 @@ export function playerCombatTurn(state: LifeGameState, moveId: string, chain: Tu
         combat.log.push(...burnLines);
       }
     } else if (move.id === FLEE_MOVE.id) {
-      const chance = clamp(0.32 + combat.player.evasion + state.character.attributes.danShi / 400, 0.15, 0.82);
+      const chance = clamp(BASE_FLEE + combat.player.evasion, 0.15, 0.82);
       if (rng.chance(chance)) {
         syncPlayerVitalsToCharacter(state, combat);
         state.character.health = Math.max(1, state.character.health);

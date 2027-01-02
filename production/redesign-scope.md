@@ -2537,3 +2537,4 @@ B 款保留朱砂掃底，名稱、加減符號、滾動中同最後數字統一
 - 第二批 15 條、75 幕已寫（`data/story/aftermathMore.ts`），未過目，遊戲內不出現。稿見 `production/review/雙章餘波-第二批.md`。
 - 五個伺服器功能已部署（world 19、live 16、world-boss 9、organizations 9、sect 10）。
 - EA0.171.1：連載故事逐條指定插圖；20 幅專圖 prompt 見 `production/prompts/雙章餘波插畫-prompt.md`；第二批稿改正兩處同主線唔夾。
+- EA0.172.0：移除五項屬性（玩家 2027-01-02 定）。事件、連載、雅藝、人物故事唔再加屬性，冇其他得益嘅選項改俾少量武學或名望；出現條件取消，八條人物故事改按境界；戰鬥用人人相同嘅基本值（`data/redesign/baseStats.ts`）；轉世天賦改加氣血、內力、攻擊、防禦、暴擊（`TALENT_PER_POINT`）。三個種子 70 日模擬進度同之前相若。

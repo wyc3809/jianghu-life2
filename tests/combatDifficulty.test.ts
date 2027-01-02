@@ -83,11 +83,9 @@ describe('combat difficulty', () => {
 
   it('test_修煉成長_保留首境突破率_中後期加大突破難度', () => {
     const state = createNewLife({ seed: 42, skipCoach: true });
-    state.character.attributes.genGu = 60;
-    state.character.attributes.wuXing = 60;
     expect(breakthroughChance(state)).toBeCloseTo(0.92);
     state.character.cultivation.tier = 11;
-    expect(breakthroughChance(state)).toBeCloseTo(0.555);
+    expect(breakthroughChance(state)).toBeCloseTo(0.63);
     state.character.cultivation.tier = 13;
     expect(effectiveCultivationRate(state)).toBeGreaterThanOrEqual(1284000 / (24 * 3600));
   });

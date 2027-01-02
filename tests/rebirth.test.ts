@@ -6,7 +6,9 @@ import { SPAR_CAMPAIGN_END, SparDuel, sparHeroStats, sparStageFoes, sparStageRew
 import { effectiveCultivationRate } from '../core/life/cultivation';
 import { battleControls } from '../core/life/battleControls';
 import { currentGoal } from '../core/life/goals';
-import { REBIRTH_TALENT_STEP } from '../data/redesign/rebirthParams';
+import { talentBonus, talentText } from '../core/life/talents';
+import { START_MAX_HP } from '../data/redesign/baseStats';
+import { TALENT_MAX_POINTS, TALENT_PER_POINT } from '../data/redesign/rebirthParams';
 
 const PLAN = { genGu: 2, danShi: 3 };
 function veteran() {
@@ -60,7 +62,10 @@ describe('轉世（八項平衡第 8 項）', () => {
     const a = veteran(), b = veteran(), none = veteran();
     rebirth(a, PLAN); rebirth(b, PLAN); rebirth(none, { meiLi: 5 });
     expect(a).toEqual(b);
-    expect(a.character.attributes.danShi - none.character.attributes.danShi).toBe(3 * REBIRTH_TALENT_STEP);
+    expect(Number(a.character.flags.baseMaxHp)).toBe(START_MAX_HP + 2 * TALENT_PER_POINT.genGu);
+    expect(Number(none.character.flags.baseMaxHp)).toBe(START_MAX_HP);
+    expect(sparHeroStats(a).critRate - sparHeroStats(none).critRate).toBeCloseTo(3 * TALENT_PER_POINT.danShi);
+    expect(sparHeroStats(none).guard).toBeGreaterThan(sparHeroStats(a).guard);
     a.character.flags.spar_stage = SPAR_CAMPAIGN_END + 1;
     rebirth(a, PLAN);
     expect(a.character.flags.rebirth_talent_danShi).toBe(6);
@@ -92,5 +97,14 @@ describe('轉世（八項平衡第 8 項）', () => {
     expect(currentGoal(s).action).toBe('rebirth');
     rebirth(s, PLAN);
     expect(currentGoal(s).action).not.toBe('rebirth');
+  });
+
+  it('test_talent_text_and_cap', () => {
+    expect([talentText('genGu', 2), talentText('fuYuan', 3), talentText('danShi', 3)]).toEqual(['＋20', '＋6', '＋1.5%']);
+    const s = veteran(); s.character.flags.rebirth_talent_fuYuan = TALENT_MAX_POINTS + 9;
+    expect(talentBonus(s.character).attack).toBe(TALENT_MAX_POINTS * TALENT_PER_POINT.fuYuan);
+    expect(rebirth(s, { fuYuan: 5 })).toBe(false);
+    for (const k of ['genGu', 'wuXing', 'meiLi', 'danShi']) s.character.flags[`rebirth_talent_${k}`] = TALENT_MAX_POINTS;
+    expect(rebirth(s, {})).toBe(true);
   });
 });

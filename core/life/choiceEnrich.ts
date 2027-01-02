@@ -29,7 +29,7 @@ function scaleEffects(effects: GameEffect[], factor: number): GameEffect[] {
     ) {
       return { ...eff, amount: scaleAmount(eff.amount, factor) };
     }
-    if (eff.type === 'nature' || eff.type === 'attr' || eff.type === 'world') {
+    if (eff.type === 'nature' || eff.type === 'world') {
       const delta: Record<string, number> = {};
       for (const [k, v] of Object.entries(eff.delta ?? {})) {
         if (typeof v === 'number') delta[k] = scaleAmount(v, factor);

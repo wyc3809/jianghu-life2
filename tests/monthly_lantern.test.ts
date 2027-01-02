@@ -12,7 +12,7 @@ const DAY = 86_400_000;
 const reset = Date.parse('2026-12-07T20:00:00Z');
 
 function life() {
-  const state = createNewLife({ seed: 42, skipCoach: true });
+  const state = createNewLife({ seed: 58, skipCoach: true });
   state.pending = null;
   return state;
 }
